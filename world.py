@@ -35,6 +35,10 @@ class World:
             for yy in range(y, y + h):
                 for xx in range(x, x + w):
                     self.room_at[(xx, yy)] = r
+        try:                          # area D: every district has its own tile set
+            gfx.set_district(level.get('district', 0))
+        except Exception:
+            pass
         self.floor_surf = pygame.Surface((self.pw, self.ph))
         for y in range(self.h):
             for x in range(self.w):
@@ -229,13 +233,15 @@ class World:
             col = MINI_COL.get(t, (52, 48, 62))
             self.mini.fill(col, (tx * 2, ty * 2, 2, 2))
 
-    def damage_tile(self, tx, ty, dmg):
-        """returns the destroyed tile id or None"""
+    def damage_tile(self, tx, ty, dmg, tool=False):
+        """returns the destroyed tile id or None. Locked doors only give way to real tools (tool=True) or heavy hits."""
         if not (0 < tx < self.w - 1 and 0 < ty < self.h - 1):
             return None
         t = self.tiles[ty][tx]
         if t not in TILE_HP:
             return None
+        if t == C.T_DOOR_LOCKED and not tool and dmg < 55:
+            return None             # bullets, fire and light melee bounce off a locked door
         self.hp[ty][tx] -= dmg
         if self.hp[ty][tx] > 0:
             return None
@@ -325,8 +331,8 @@ class World:
             e = self.tile(x + 1, ty) in TALL
             w = self.tile(x - 1, ty) in TALL
             if not so:
-                s.blit(gfx.wall_face(t, x), (x * T, T))
-            s.blit(gfx.wall_top(t, n, e, so, w), (x * T, 0))
+                s.blit(gfx.wall_face(t, x, ty), (x * T, T))
+            s.blit(gfx.wall_top(t, n, e, so, w, x, ty), (x * T, 0))
         self.strips[ty] = s
 
     def draw_floor(self, dst, camx, camy):

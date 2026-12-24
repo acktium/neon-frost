@@ -630,6 +630,8 @@ def floor(tile_id, x=0, y=0):
     if lst is None:
         return _placeholder(48, 48) if tile_id != T_VOID else _floors[T_VOID][0]
     h = _hash(x, y)
+    if tile_id in _THEMED_FLOORS.get(_theme, ()):
+        return _tfloor(_theme, tile_id, h)
     n = len(lst)
     if n <= 4:
         return lst[h % n]
@@ -821,9 +823,11 @@ def _mk_top(t, n, e, so, w):
     return s
 
 
-def wall_top(tile_id, n=False, e=False, s=False, w=False):
+def wall_top(tile_id, n=False, e=False, s=False, w=False, x=0, y=0):
     if not _ready:
         init()
+    if tile_id == T_WALL:
+        return _themed_top(tile_id, n, e, s, w, x, y)
     r = _tops.get((tile_id, bool(n), bool(e), bool(s), bool(w)))
     return r if r is not None else _placeholder(48, 48)
 
@@ -1037,9 +1041,13 @@ def _mk_face(t, v):
     return s
 
 
-def wall_face(tile_id, x=0):
+def wall_face(tile_id, x=0, y=0):
     if not _ready:
         init()
+    if tile_id == T_WALL and _theme:
+        r = _themed_face(x, y)
+        if r is not None:
+            return r
     lst = _faces.get(tile_id)
     if not lst:
         return _placeholder(48, WALL_H)
@@ -2052,6 +2060,8 @@ def _vkey(kind, variant):
 def prop(kind, variant=0):
     if not _ready:
         init()
+    if (_theme, kind) in _THEME_PROPS:
+        return _themed_prop(kind, variant)[0]
     k = _vkey(kind, variant)
     if k is None:
         return _placeholder(32, 32)
@@ -2063,6 +2073,8 @@ def prop(kind, variant=0):
 def prop_glow(kind, variant=0):
     if not _ready:
         init()
+    if (_theme, kind) in _THEME_PROPS:
+        return _themed_prop(kind, variant)[1]
     k = _vkey(kind, variant)
     if k is None:
         return None
@@ -2349,3 +2361,551 @@ def init():
         decal('blood', v)
     for sz in ((28, 12), (36, 14), (48, 18), (80, 28)):
         shadow(*sz)
+
+
+# ------------------------------------------------------------------ district themes (round 2, area D)
+# theme = district index 0..4 (set by world.World via gfx.set_district). Themed tiles and props are built lazily
+# on first use and cached per theme, so init() time does not grow.
+_theme = 0
+_tfl, _ttop, _tface, _tprop = {}, {}, {}, {}
+_THEMED_FLOORS = {0: (T_STREET, T_SIDEWALK), 1: (T_STREET, T_SIDEWALK, T_SNOW), 2: (T_STREET, T_SIDEWALK, T_ICE),
+                  3: (T_STREET, T_SIDEWALK), 4: (T_STREET, T_SIDEWALK, T_SNOW, T_ICE)}
+_TOPCOL = {0: ((108, 70, 54), (76, 84, 102), (92, 78, 66), (70, 92, 88)),
+           1: ((152, 56, 54), (36, 98, 108), (118, 58, 130), (170, 118, 44)),
+           2: ((160, 62, 46), (42, 92, 142), (58, 122, 88), (198, 128, 42), (110, 116, 130)),
+           3: ((34, 46, 80), (40, 54, 88)),
+           4: ((70, 22, 30), (60, 20, 36))}
+
+
+def set_theme(d):
+    global _theme
+    try:
+        _theme = max(0, min(4, int(d)))
+    except Exception:
+        _theme = 0
+
+
+def _block_ci(d, x, y):
+    if d == 2:
+        return _hash(x // 4, y // 3) % 5
+    return _hash(x // 7 + 3, y // 7 + 11) % len(_TOPCOL[d])
+
+
+def _mk_tfloor(d, t, v):
+    rs = random.Random(d * 9000 + t * 100 + v)
+    R = rs.randrange
+    sd = d * 7001 + t * 131 + v * 17
+    if d == 0:  # Unterstadt: the base set, but broken and dirty
+        src = _floors[t]
+        s = src[v % len(src)].copy()
+        if t == T_STREET:
+            s.fill((14, 14, 10, 0), special_flags=pygame.BLEND_RGBA_SUB)
+            _crack(s, rs, (30, 30, 46), R(48), R(48), 16 + v * 4, (84, 84, 104))
+            if v == 4:  # patched asphalt
+                x, y, w, h = R(4, 20), R(4, 20), R(14, 24), R(12, 22)
+                s.fill((16, 16, 14, 0), (x, y, w, h), special_flags=pygame.BLEND_RGBA_SUB)
+                pygame.draw.rect(s, (36, 36, 52), (x, y, w, h), 1)
+            if v == 5:  # oily puddle with a neon glint
+                cx, cy = R(14, 34), R(14, 34)
+                pygame.draw.ellipse(s, (26, 28, 48), (cx - 11, cy - 6, 22, 12))
+                pygame.draw.ellipse(s, (40, 46, 80), (cx - 9, cy - 4, 18, 8))
+                s.fill((120, 200, 240), (cx - 4, cy - 2, 6, 1))
+                s.fill((230, 90, 200), (cx, cy + 1, 4, 1))
+        else:
+            s.fill((10, 10, 6, 0), special_flags=pygame.BLEND_RGBA_SUB)
+            _crack(s, rs, (40, 40, 56), R(48), R(48), 18, (120, 120, 140))
+            if v == 5:  # missing slab corner: dirt
+                x, y = R(2, 30), R(2, 30)
+                pygame.draw.polygon(s, (50, 44, 48), ((x, y), (x + R(8, 16), y + 2), (x + R(4, 12), y + R(8, 14))))
+            if v == 4:  # trampled newspaper
+                s.fill((150, 148, 140), (R(6, 28), R(6, 30), 11, 8))
+    elif d == 1:  # Neon-Basar
+        if t == T_STREET:  # wet cobblestone
+            base = (84, 74, 104)
+            s = _tex(48, 48, (30, 26, 44), 3, sd, 2)
+            for row in range(6):
+                off = (row % 2) * 6
+                for col in range(-1, 5):
+                    x, y = col * 12 + off, row * 8
+                    c = _a(base, rs.randint(-12, 12))
+                    pygame.draw.rect(s, c, (x + 1, y + 1, 10, 6), border_radius=2)
+                    s.fill(_a(c, 34), (x + 3, y + 1, 5, 1))
+                    s.fill(_m(c, 0.66), (x + 2, y + 6, 8, 1))
+                    if x + 12 > 48:  # wrap the stone that crosses the right edge
+                        pygame.draw.rect(s, c, (x - 47, y + 1, 10, 6), border_radius=2)
+            for _ in range(2 if v < 4 else 4):  # neon reflected in the wet stones
+                _streak(s, rs, rs.choice((MAGENTA, CYAN, AMBER, MAGENTA)), 0.34)
+            if v == 5:
+                pygame.draw.ellipse(s, (36, 30, 66), (10, 16, 28, 16))
+                s.fill((255, 120, 220), (18, 21, 10, 1))
+                s.fill((110, 230, 255), (20, 26, 8, 1))
+        elif t == T_SIDEWALK:  # warm mosaic tiles
+            s = _tex(48, 48, (98, 76, 88), 5, sd, 4)
+            _bevel_grid(s, 8, 8, (56, 40, 54), (136, 108, 112))
+            for _ in range(1 + v % 2):
+                gx, gy = R(6) * 8, R(6) * 8
+                s.fill(rs.choice(((44, 124, 130), (196, 150, 60), (150, 60, 110), (220, 200, 170))), (gx + 2, gy + 2, 5, 5))
+            if v == 4:
+                _snow_blob(s, rs, R(12, 36), R(12, 36), 7, 4)
+        else:  # trampled slush instead of deep snow
+            s = _floors[T_SNOW][v % len(_floors[T_SNOW])].copy()
+            s.fill((34, 40, 26, 0), special_flags=pygame.BLEND_RGBA_SUB)
+            for _ in range(5):
+                x, y = R(4, 40), R(4, 40)
+                pygame.draw.ellipse(s, (120, 116, 150), (x, y, R(5, 10), R(3, 6)))
+            _streak(s, rs, rs.choice((MAGENTA, AMBER)), 0.2)
+    elif d == 2:  # Frosthafen
+        if t == T_STREET:  # concrete quay slabs
+            s = _tex(48, 48, (92, 100, 110), 5, sd, 5)
+            s.fill((54, 60, 72), (0, 0, 48, 1))
+            s.fill((54, 60, 72), (0, 0, 1, 48))
+            s.fill((122, 130, 140), (1, 1, 47, 1))
+            if v in (1, 3):
+                _crack(s, rs, (56, 62, 74), R(48), R(48), 20, (126, 134, 144))
+            if v in (0, 2):  # rust run-off and frost
+                _streak(s, rs, (150, 84, 40), 0.3)
+                _snow_blob(s, rs, R(10, 38), R(10, 38), R(4, 8), R(2, 4))
+            if v == 4:  # hazard stripes
+                for x in range(-48, 48, 12):
+                    pygame.draw.polygon(s, (214, 176, 40), ((x, 30), (x + 6, 30), (x + 18, 18), (x + 12, 18)))
+                s.fill((40, 40, 48), (0, 17, 48, 1))
+                s.fill((40, 40, 48), (0, 30, 48, 1))
+            if v == 5:  # mooring ring / drain
+                pygame.draw.rect(s, (40, 46, 58), (12, 14, 24, 20))
+                for x in range(14, 35, 4):
+                    s.fill((110, 120, 134), (x, 15, 2, 18))
+                pygame.draw.rect(s, (130, 138, 150), (12, 14, 24, 20), 1)
+        elif t == T_SIDEWALK:  # steel checker plate
+            s = _tex(48, 48, (74, 86, 100), 4, sd, 2)
+            for y in range(0, 48, 6):
+                for x in range(0, 48, 6):
+                    if (x // 6 + y // 6) % 2:
+                        pygame.draw.line(s, (128, 142, 158), (x + 1, y + 4), (x + 4, y + 1))
+                    else:
+                        pygame.draw.line(s, (48, 56, 70), (x + 1, y + 1), (x + 4, y + 4))
+            s.fill((40, 46, 58), (0, 0, 48, 1))
+            s.fill((40, 46, 58), (0, 0, 1, 48))
+            for p in ((3, 3), (44, 3), (3, 44), (44, 44)):
+                s.set_at(p, (190, 200, 214))
+            if v % 3 == 0:
+                _snow_blob(s, rs, R(10, 38), R(10, 38), R(5, 9), R(3, 5))
+            if v == 4:
+                _streak(s, rs, (170, 96, 44), 0.35)
+        else:  # dark frozen water with floes
+            s = _tex(48, 48, (18, 36, 60), 4, sd, 4)
+            for _ in range(3 + v % 3):
+                cx, cy, r = R(6, 42), R(6, 42), R(5, 11)
+                pts = [(cx + int(math.cos(a * 1.05) * r * rs.uniform(0.7, 1.1)), cy + int(math.sin(a * 1.05) * r * rs.uniform(0.5, 0.9)))
+                       for a in range(6)]
+                pygame.draw.polygon(s, (176, 208, 232), pts)
+                pygame.draw.polygon(s, (232, 244, 252), pts, 1)
+            for _ in range(6):
+                x, y = R(48), R(48)
+                s.fill((60, 100, 140), (x, y, R(3, 9), 1))
+    elif d == 3:  # Konzernviertel
+        if t == T_STREET:  # polished dark stone
+            s = _tex(48, 48, (46, 52, 76), 3, sd, 2, 1)
+            s.fill((78, 90, 124), (0, 0, 48, 1))
+            s.fill((78, 90, 124), (0, 0, 1, 48))
+            s.fill((30, 34, 52), (0, 47, 48, 1))
+            s.fill((30, 34, 52), (47, 0, 1, 48))
+            for i in range(-48, 48):  # gloss band
+                for k, tt in ((0, 0.10), (1, 0.16), (2, 0.10), (14, 0.07)):
+                    _bp(s, i + k + v * 7, (47 - i) % 48, (190, 220, 255), tt) if 0 <= i + k + v * 7 < 48 else None
+            if v == 4:  # light strip set into the stone
+                s.fill((20, 26, 40), (4, 22, 40, 4))
+                s.fill((150, 230, 255), (5, 23, 38, 2))
+            if v == 5:
+                pygame.draw.rect(s, (70, 82, 112), (12, 12, 24, 24), 1)
+                pygame.draw.rect(s, (60, 70, 100), (16, 16, 16, 16), 1)
+        else:  # pale stone slabs with inlays
+            s = _tex(48, 48, (146, 154, 174), 4, sd, 3)
+            _bevel_grid(s, 24, 24, (96, 104, 128), (196, 204, 222))
+            if v in (1, 4):
+                s.fill((90, 200, 230), (0, 23, 48, 1))
+            if v == 2:
+                _snow_blob(s, rs, R(12, 36), R(12, 36), 6, 3)
+            if v == 5:
+                pygame.draw.rect(s, (104, 112, 136), (14, 14, 20, 20), 1)
+    else:  # Nordpol-Tower: everything is indoors
+        if t == T_STREET:  # red carpet with gold pattern
+            s = _tex(48, 48, (112, 24, 38), 5, sd, 3)
+            for y in range(0, 48, 16):
+                for x in range(0, 48, 16):
+                    for k in range(4):
+                        s.set_at((x + 8 - k, y + 4 + k), (214, 170, 80))
+                        s.set_at((x + 8 + k, y + 4 + k), (214, 170, 80))
+                        s.set_at((x + 8 - k, y + 12 - k), (170, 120, 60))
+                        s.set_at((x + 8 + k, y + 12 - k), (170, 120, 60))
+                    s.set_at((x, y), (176, 60, 70))
+            for y in range(0, 48, 2):
+                _shade(s, (0, y, 48, 1), -5)
+            if v == 4:
+                s.fill((214, 170, 80), (0, 23, 48, 1))
+                s.fill((150, 104, 50), (0, 24, 48, 1))
+        elif t == T_SIDEWALK:  # marble checker
+            s = _S(48, 48)
+            for j in range(2):
+                for i in range(2):
+                    c = (176, 168, 156) if (i + j) % 2 == 0 else (52, 48, 62)
+                    s.blit(_tex(24, 24, c, 4, sd + i * 3 + j * 7, 3), (i * 24, j * 24))
+                    s.fill(_a(c, 26), (i * 24, j * 24, 24, 1))
+                    s.fill(_m(c, 0.7), (i * 24 + 23, j * 24, 1, 24))
+            for _ in range(3):  # veins
+                x, y = R(48), R(48)
+                for k in range(R(6, 14)):
+                    _bp(s, (x + k) % 48, (y + k // 2 + (k % 3 == 0)) % 48, (224, 220, 214), 0.45)
+        elif t == T_SNOW:  # workshop planks
+            s = _tex(48, 48, (132, 92, 58), 6, sd, 4)
+            for y in range(0, 48, 12):
+                s.fill((72, 46, 32), (0, y, 48, 1))
+                s.fill((166, 122, 80), (0, y + 1, 48, 1))
+                x = (y * 7 + v * 11) % 48
+                s.fill((72, 46, 32), (x, y, 1, 12))
+                s.set_at(((x + 3) % 48, y + 3), (60, 40, 30))
+                s.set_at(((x + 45) % 48, y + 3), (60, 40, 30))
+            if v == 4:  # wood shavings and a lost toy block
+                s.fill((210, 60, 60), (R(8, 36), R(8, 36), 5, 5))
+            if v == 5:
+                for x in range(-48, 48, 12):
+                    pygame.draw.polygon(s, (220, 220, 220), ((x, 28), (x + 6, 28), (x + 14, 20), (x + 8, 20)))
+                    pygame.draw.polygon(s, (200, 40, 50), ((x + 6, 28), (x + 12, 28), (x + 20, 20), (x + 14, 20)))
+        else:  # panorama glass floor: the city far below
+            s = _tex(48, 48, (10, 12, 30), 2, sd, 2)
+            for _ in range(5):  # streets of light
+                if rs.random() < 0.5:
+                    y = R(48)
+                    for x in range(0, 48, 3):
+                        s.set_at((x, y), rs.choice(((255, 190, 90), (255, 220, 150), (120, 90, 40))))
+                else:
+                    x = R(48)
+                    for y in range(0, 48, 3):
+                        s.set_at((x, y), rs.choice(((90, 220, 255), (255, 80, 200), (60, 80, 120))))
+            for _ in range(26):
+                s.set_at((R(48), R(48)), rs.choice(((255, 200, 110), (120, 230, 255), (255, 90, 200), (255, 255, 230))))
+            for i in range(48):
+                _bp(s, i, 47 - i, (150, 190, 255), 0.14)
+                _bp(s, (i + 9) % 48, 47 - i, (150, 190, 255), 0.08)
+            pygame.draw.rect(s, (96, 110, 140), (0, 0, 48, 48), 1)
+            s.fill((170, 184, 210), (1, 1, 46, 1))
+    return s
+
+
+def _tfloor(d, t, h):
+    v = 4 + (h // 13) % 2 if h % 13 == 0 else (h // 6) % 4      # the two special variants stay rare
+    k = (d, t, v)
+    s = _tfl.get(k)
+    if s is None:
+        try:
+            s = _mk_tfloor(d, t, v)
+        except Exception as e:
+            print('themed floor failed', k, e)
+            s = _floors[t][0]
+        _tfl[k] = s
+    return s
+
+
+def _mk_ttop(d, n, e, so, w, ci):
+    code = n * 8 + e * 4 + so * 2 + w
+    rs = random.Random(d * 5000 + code * 10 + ci)
+    R = rs.randrange
+    base = _TOPCOL[d][ci % len(_TOPCOL[d])]
+    s = _tex(48, 48, base, 5, d * 911 + code * 13 + ci, 3)
+    if d in (0, 2):  # corrugated iron / container roofs
+        step = 4 if d == 0 else 6
+        for x in range(0, 48, step):
+            s.fill(_a(base, 24), (x, 0, 1, 48))
+            s.fill(_m(base, 0.7), (x + step // 2, 0, 1, 48))
+        if d == 0:
+            for _ in range(4):  # rust and a tarp patch
+                x, y = R(4, 40), R(4, 40)
+                pygame.draw.ellipse(s, (140, 76, 40), (x, y, R(4, 9), R(3, 7)))
+            if code % 3 == 0:
+                pygame.draw.rect(s, (40, 80, 120), (R(6, 20), R(6, 20), 18, 14))
+        else:
+            s.fill(_m(base, 0.6), (0, 23, 48, 1))
+            for p in ((4, 4), (43, 4), (4, 43), (43, 43)):
+                s.fill((220, 224, 232), (p[0], p[1], 2, 2))
+        if rs.random() < 0.7:
+            _snow_blob(s, rs, R(10, 38), R(10, 38), R(5, 11), R(3, 7))
+    elif d == 1:  # glazed roof tiles
+        for y in range(0, 48, 8):
+            s.fill(_a(base, 30), (0, y, 48, 1))
+            s.fill(_m(base, 0.58), (0, y + 7, 48, 1))
+            for x in range((y // 8 % 2) * 4, 48, 8):
+                s.fill(_m(base, 0.68), (x, y + 1, 1, 6))
+        if rs.random() < 0.5:
+            _snow_blob(s, rs, R(10, 38), R(10, 38), R(4, 8), R(3, 5))
+    elif d == 3:  # glass roof with steel frame
+        for k in (0, 24):
+            s.fill((150, 166, 198), (k, 0, 2, 48))
+            s.fill((150, 166, 198), (0, k, 48, 2))
+        for i in range(48):
+            _bp(s, i, 47 - i, (160, 200, 255), 0.22)
+            _bp(s, (i + 6) % 48, 47 - i, (160, 200, 255), 0.12)
+        if code % 2:
+            s.fill((110, 200, 240), (R(4, 18), R(4, 18), 3, 2))
+    else:  # tower: lacquered wall crown with gold inlay
+        pygame.draw.rect(s, (200, 156, 70), (6, 6, 36, 36), 1)
+        for p in ((6, 6), (41, 6), (6, 41), (41, 41), (24, 24)):
+            s.fill((240, 206, 110), (p[0] - 1, p[1] - 1, 2, 2))
+    _rim(s, n, e, so, w, base if d != 3 else (120, 136, 170), 3)
+    return s
+
+
+def _mk_tface(d, v, ci):
+    H = WALL_H
+    rs = random.Random(d * 300 + v * 7 + ci)
+    R = rs.randrange
+    sd = d * 77 + v * 5 + ci
+    if d == 1:  # coloured plaster, cloth banners, paper lanterns
+        base = ((150, 96, 84), (96, 110, 124), (140, 84, 120), (160, 130, 84))[ci % 4]
+        s = _tex(48, H, base, 6, sd, 4)
+        s.fill(_m(base, 0.6), (0, H - 6, 48, 6))
+        if v in (1, 4):
+            c = rs.choice((MAGENTA, CYAN, AMBER, RED))
+            x = R(6, 30)
+            s.fill(_m(c, 0.75), (x, 2, 12, 20))
+            s.fill(c, (x, 2, 12, 2))
+            for y in (8, 12, 16):
+                s.fill((250, 240, 220), (x + 3, y, 6, 1))
+        if v in (2, 5):
+            for x in (10, 34):
+                pygame.draw.line(s, (40, 30, 30), (x, 0), (x, 6))
+                pygame.draw.ellipse(s, (230, 60, 50), (x - 4, 6, 9, 11))
+                pygame.draw.ellipse(s, (255, 170, 90), (x - 2, 8, 5, 7))
+                s.fill((210, 170, 70), (x - 2, 6, 5, 1))
+        if v == 3:
+            s.fill((36, 26, 30), (14, 6, 20, 14))
+            s.fill((255, 196, 110), (16, 8, 16, 10))
+            s.fill((36, 26, 30), (23, 8, 1, 10))
+        _face_fx(s, rs, True, True, 2)
+    elif d == 2:  # container sides
+        base = _TOPCOL[2][ci % 5]
+        s = _tex(48, H, _m(base, 0.82), 5, sd, 3)
+        for x in range(0, 48, 6):
+            s.fill(_a(base, 10), (x, 0, 2, H))
+            s.fill(_m(base, 0.56), (x + 3, 0, 1, H))
+        s.fill(_m(base, 0.5), (0, 0, 48, 2))
+        s.fill(_m(base, 0.5), (0, H - 3, 48, 3))
+        if v in (1, 4):
+            _text((s,), rs.choice(('NF', 'K7', 'HX', '42', 'XM')), 8, 9, (236, 236, 228), 2)
+        if v in (2, 5):
+            for _ in range(3):
+                x = R(4, 44)
+                for y in range(R(4, 12), H - 3):
+                    _bp(s, x, y, (120, 60, 30), 0.5)
+        if v == 3:
+            for x in range(4, 44, 8):
+                pygame.draw.polygon(s, (220, 190, 50), ((x, H - 4), (x + 4, H - 4), (x + 8, H - 10), (x + 4, H - 10)))
+        _face_fx(s, rs, True, True, 3)
+    elif d == 3:  # glass curtain wall with lit offices
+        s = _tex(48, H, (30, 40, 70), 3, sd, 2)
+        for i in range(4):
+            x = i * 12
+            lit = _hash(v * 5 + i, ci + 3) % 3 == 0
+            c = (176, 214, 250) if lit else (44, 60, 100)
+            s.fill(c, (x + 1, 3, 10, 10))
+            s.fill(_m(c, 0.8) if lit else (38, 52, 88), (x + 1, 15, 10, 10))
+            s.fill(_a(c, 30), (x + 1, 3, 10, 1))
+            if lit:
+                s.fill((60, 70, 90), (x + 3, 8, 3, 5))
+            for k in range(8):
+                _bp(s, x + 2 + k, 12 - k, (220, 236, 255), 0.18)
+            s.fill((150, 164, 196), (x, 0, 1, H))
+        s.fill((150, 164, 196), (0, 13, 48, 2))
+        s.fill((188, 200, 226), (0, 0, 48, 2))
+        _face_fx(s, rs, False, True, 0)
+    elif d == 4:  # wood panelling, candy-cane pilasters, garlands
+        base = (104, 60, 44)
+        s = _tex(48, H, base, 5, sd, 3)
+        for x in range(0, 48, 12):
+            s.fill((66, 36, 28), (x, 4, 1, H - 8))
+            s.fill((140, 88, 60), (x + 1, 4, 1, H - 8))
+        s.fill((214, 170, 80), (0, 3, 48, 1))
+        s.fill((60, 20, 26), (0, H - 5, 48, 5))
+        s.fill((214, 170, 80), (0, H - 6, 48, 1))
+        if v in (1, 4):  # candy-cane pilaster
+            for y in range(4, H - 6):
+                for x in range(20, 28):
+                    s.set_at((x, y), (236, 236, 240) if ((x + y) // 4) % 2 else (214, 40, 52))
+            s.fill((255, 255, 255), (21, 4, 1, H - 10))
+            s.fill((120, 20, 30), (27, 4, 1, H - 10))
+        if v in (2, 5):  # garland with baubles
+            for x in range(48):
+                y = 8 + int(4 * math.sin(x / 48 * math.pi))
+                s.fill((30, 110, 60), (x, y, 1, 3))
+                if x % 8 == 4:
+                    s.fill(rs.choice((RED, AMBER, CYAN)), (x, y + 2, 2, 2))
+        if v == 3:  # framed picture window: night sky
+            s.fill((200, 156, 70), (12, 6, 24, 14))
+            s.fill((14, 18, 44), (13, 7, 22, 12))
+            for _ in range(7):
+                s.set_at((R(14, 34), R(8, 18)), (255, 220, 150))
+        _face_fx(s, rs, False, False)
+    else:
+        return None
+    return s
+
+
+def _themed_top(tile_id, n, e, so, w, x, y):
+    d = _theme
+    ci = _block_ci(d, x, y)
+    k = (d, bool(n), bool(e), bool(so), bool(w), ci)
+    s = _ttop.get(k)
+    if s is None:
+        try:
+            s = _mk_ttop(d, bool(n), bool(e), bool(so), bool(w), ci)
+        except Exception as ex:
+            print('themed top failed', k, ex)
+            s = _tops.get((tile_id, bool(n), bool(e), bool(so), bool(w))) or _placeholder(48, 48)
+        _ttop[k] = s
+    return s
+
+
+def _themed_face(x, y):
+    d = _theme
+    ci = _block_ci(d, x, y)
+    h = _hash(x, 7919 + y)
+    v = (1, 3, 4, 5, 2)[(h // 3) % 5] if h % 3 == 0 else (0, 2, 0)[(h // 3) % 3]
+    if d == 3:
+        v = h % 6
+    k = (d, v, ci)
+    if k not in _tface:
+        try:
+            _tface[k] = _mk_tface(d, v, ci)
+        except Exception as ex:
+            print('themed face failed', k, ex)
+            _tface[k] = None
+    return _tface[k]
+
+
+# ---- themed props: same footprint and sprite size as the base prop, different look
+def tp_lamp_basar(P, v):  # wooden pole with paper lanterns
+    c = (104, 68, 50)
+    P.rc(c, (22, 14, 4, 92))
+    P.rc(_a(c, 34), (22, 14, 1, 92))
+    P.rc(_m(c, 0.6), (25, 14, 1, 92))
+    P.box(19, 100, 10, 8, _m(c, 0.8))
+    P.rc(c, (6, 12, 36, 3))
+    P.rc(_a(c, 34), (6, 12, 36, 1))
+    for i, hx in enumerate((10, 38)):
+        P.ln((40, 30, 30), (hx, 15), (hx, 20))
+        col = ((236, 60, 50), (255, 150, 60), (240, 70, 170))[(v + i) % 3]
+        pygame.draw.ellipse(P.s, col, (hx - 6, 20, 13, 16))
+        pygame.draw.ellipse(P.g, _m(col, 0.9), (hx - 6, 20, 13, 16))
+        pygame.draw.ellipse(P.s, (255, 226, 150), (hx - 3, 23, 7, 10))
+        pygame.draw.ellipse(P.g, (255, 226, 150), (hx - 3, 23, 7, 10))
+        P.rc((214, 170, 70), (hx - 3, 19, 7, 2))
+        P.rc((214, 170, 70), (hx - 3, 35, 7, 2))
+        P.rc((200, 40, 40), (hx, 37, 1, 5))
+    P.rc((230, 220, 200), (27, 44, 8, 18))
+    for y in (47, 51, 55):
+        P.rc((150, 40, 40), (29, y, 4, 2))
+    P.snow(7, 11, 34, 2)
+
+
+def tp_lamp_hafen(P, v):  # lattice mast with sodium floodlights
+    c = (88, 96, 108)
+    for y in range(20, 100, 10):
+        P.ln(_m(c, 0.8), (20, y), (27, y + 10))
+        P.ln(_m(c, 0.8), (27, y), (20, y + 10))
+    P.rc(c, (19, 16, 2, 86))
+    P.rc(c, (27, 16, 2, 86))
+    P.rc(_a(c, 36), (19, 16, 1, 86))
+    P.box(15, 100, 18, 8, (60, 64, 74))
+    for x in range(15, 33, 6):
+        P.rc((220, 180, 40), (x, 104, 3, 3))
+    P.box(4, 4, 40, 12, (50, 54, 66))
+    for hx in (6, 19, 32):
+        P.G((255, 176, 70), (hx, 7, 10, 7))
+        P.G((255, 232, 170), (hx + 2, 9, 6, 3))
+    P.led(RED, 23, 1, 2, 2)
+    P.snow(5, 3, 38, 2)
+
+
+def tp_lamp_konzern(P, v):  # slim light pillar
+    c = (190, 198, 214)
+    P.rc(c, (22, 40, 4, 62))
+    P.rc((240, 244, 252), (22, 40, 1, 62))
+    P.rc(_m(c, 0.6), (25, 40, 1, 62))
+    P.box(17, 100, 14, 8, (120, 128, 148))
+    P.G((120, 200, 255), (20, 8, 8, 34))
+    P.G((214, 238, 255), (22, 6, 4, 36))
+    P.G((255, 255, 255), (23, 8, 2, 32))
+    P.rc((60, 70, 96), (19, 4, 10, 3))
+    P.rc((60, 70, 96), (19, 41, 10, 2))
+    P.G((90, 220, 255), (14, 60, 20, 1))
+    P.G((90, 220, 255), (16, 64, 16, 1))
+    P.led((255, 60, 60), 23, 72, 2, 2)
+
+
+def tp_lamp_tower(P, v):  # candy-cane column with a golden star lamp
+    for y in range(22, 102):
+        for x in range(20, 28):
+            P.px((238, 238, 242) if ((x + y) // 5) % 2 else (212, 38, 52), x, y)
+    P.rc((255, 255, 255), (21, 22, 1, 80))
+    P.rc((130, 24, 34), (27, 22, 1, 80))
+    P.box(16, 100, 16, 8, (190, 150, 70))
+    P.box(17, 18, 14, 5, (190, 150, 70))
+    P.Gpoly((255, 214, 110), ((24, 0), (27, 7), (34, 8), (29, 12), (31, 18), (24, 15), (17, 18), (19, 12), (14, 8), (21, 7)))
+    P.Gc((255, 250, 220), (24, 10), 3)
+    for i, y in enumerate((38, 58, 78)):
+        P.rc((30, 110, 60), (19, y, 10, 3))
+        P.led((AMBER, RED, CYAN)[(i + v) % 3], 23, y + 2, 2, 2)
+
+
+def tp_car_tower(P, v):  # toy-factory cart loaded with presents
+    body = ((196, 44, 54), (40, 130, 80), (60, 96, 180), (200, 150, 50))[v % 4]
+    P.box3(8, 26, 84, 26, 8, body)
+    P.rc((214, 170, 80), (8, 40, 84, 2))
+    for x in (20, 74):
+        pygame.draw.circle(P.s, (30, 28, 40), (x, 52), 7)
+        pygame.draw.circle(P.s, (214, 170, 80), (x, 52), 3)
+    rs = P.rs
+    x = 12
+    while x < 80:
+        w, h = rs.randint(12, 20), rs.randint(10, 20)
+        c = rs.choice(((220, 60, 70), (60, 160, 220), (240, 200, 80), (90, 200, 120), (230, 230, 236)))
+        P.box(x, 28 - h, w, h, c)
+        P.rc((250, 240, 220) if c[0] < 225 else (200, 40, 50), (x + w // 2 - 1, 28 - h, 2, h))
+        P.rc((250, 240, 220) if c[0] < 225 else (200, 40, 50), (x, 28 - h // 2 - 1, w, 2))
+        x += w + 1
+    P.led(AMBER, 10, 30, 3, 3)
+    P.led(RED, 87, 30, 3, 3)
+
+
+def tp_dumpster_tower(P, v):  # big open toy crate
+    P.box3(4, 14, 48, 30, 8, (150, 100, 60))
+    P.rc((90, 56, 36), (4, 30, 48, 2))
+    for i, x in enumerate((8, 20, 32, 42)):
+        c = ((220, 60, 70), (60, 160, 220), (240, 200, 80), (90, 200, 120))[(i + v) % 4]
+        P.box(x, 8 + (i % 2) * 3, 9, 9, c)
+    _text((P.s,), 'TOYS', 12, 33, (240, 226, 190), 1)
+
+
+_THEME_PROPS = {(1, 'streetlamp'): tp_lamp_basar, (2, 'streetlamp'): tp_lamp_hafen, (3, 'streetlamp'): tp_lamp_konzern,
+                (4, 'streetlamp'): tp_lamp_tower, (4, 'car'): tp_car_tower, (4, 'dumpster'): tp_dumpster_tower}
+
+
+def _themed_prop(kind, variant):
+    fn = _THEME_PROPS.get((_theme, kind))
+    if fn is None:
+        return None
+    d = _PROP_DEF[kind]
+    try:
+        v = int(variant) % d[3]
+    except Exception:
+        v = 0
+    k = (_theme, kind, v)
+    r = _tprop.get(k)
+    if r is None:
+        P = _P(d[0], d[1], _hash(_theme * 97 + len(kind), v) & 0xFFFFFF)
+        try:
+            fn(P, v)
+            r = _finish(P, 4)
+        except Exception as ex:
+            print('themed prop failed', k, ex)
+            r = (_props.get((kind, v)) or _placeholder(d[0], d[1]), _glows.get((kind, v)))
+        _tprop[k] = r
+    return r

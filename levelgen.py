@@ -1454,7 +1454,8 @@ class _Gen:
         name = '%s - Sektor %d / %s' % (dname, self.rng.randint(2, 99), self.rng.choice(STREETS))
         return {'w': self.w, 'h': self.h, 'tiles': self.t, 'floor': self.floor, 'district': self.d,
                 'rooms': rooms, 'props': self.props, 'npcs': self.npcs, 'items': self.items,
-                'missions': self.missions, 'start': self.start, 'exit': self.exit, 'name': name}
+                'missions': self.missions, 'start': self.start, 'exit': self.exit, 'name': name,
+                'indoor': self.d == 4}      # Nordpol-Tower: the whole floor is inside the tower
 
 
 # ---------------------------------------------------------------- validation

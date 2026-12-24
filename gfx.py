@@ -68,14 +68,28 @@ def floor(tid, x, y):
     return _get(None, 'floor_fb', (tid,), lambda: _ph(C.TILE, C.TILE, _FLOOR_COL.get(tid, (255, 0, 255))))
 
 
-def wall_top(tid, n, e, s, w):
-    return _get(SW, 'wall_top', (tid, n, e, s, w), lambda: _ph(C.TILE, C.TILE, _WALL_COL.get(tid, (255, 0, 255))))
-
-
-def wall_face(tid, x):
+def set_district(d):
+    """area D: choose the tile/prop look of a district (0..4); world.World calls it before it builds its surfaces"""
     if SW is not None:
         try:
-            return SW.wall_face(tid, x)
+            SW.set_theme(d)
+        except Exception as e:
+            print('set_district failed:', e)
+
+
+def wall_top(tid, n, e, s, w, x=0, y=0):
+    if SW is not None:
+        try:
+            return SW.wall_top(tid, n, e, s, w, x, y)
+        except Exception:
+            pass
+    return _get(None, 'wall_top_fb', (tid,), lambda: _ph(C.TILE, C.TILE, _WALL_COL.get(tid, (255, 0, 255))))
+
+
+def wall_face(tid, x, y=0):
+    if SW is not None:
+        try:
+            return SW.wall_face(tid, x, y)
         except Exception:
             pass
     col = tuple(int(c * 0.6) for c in _WALL_COL.get(tid, (255, 0, 255)))
@@ -83,11 +97,21 @@ def wall_face(tid, x):
 
 
 def prop(kind, variant=0):
-    return _get(SW, 'prop', (kind, variant), lambda: _ph(36, 44, (150, 120, 90)))
+    if SW is not None:      # SW caches itself (per district theme)
+        try:
+            return SW.prop(kind, variant)
+        except Exception:
+            pass
+    return _get(None, 'prop_fb', (kind,), lambda: _ph(36, 44, (150, 120, 90)))
 
 
 def prop_glow(kind, variant=0):
-    return _get(SW, 'prop_glow', (kind, variant), None)
+    if SW is not None:
+        try:
+            return SW.prop_glow(kind, variant)
+        except Exception:
+            pass
+    return None
 
 
 def prop_destroyed(kind, variant=0):

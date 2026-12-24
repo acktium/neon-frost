@@ -45,6 +45,7 @@ SFX_NAMES = (
     "mission_done", "level_done", "buy", "deny", "boss_roar", "boss_stomp", "jingle", "step_snow",
     "empty_click", "powerup", "emp", "turret_shot", "alert", "freeze", "speech_blip",
     "thunder", "bell", "hope",
+    "hit_flesh", "hit_armor", "hit_robot", "kill_confirm", "reload", "reload_done",
 )
 _MUSIC_GAIN = 0.75
 _AMB_GAIN = 0.8
@@ -300,6 +301,35 @@ def _build_sfx():
     add("melee_swing", (F(n1, 300, 1200) * (1 - xf) + F(n1, 1200, 5000) * xf) * hump(d, 0.45, 2.0), 0.42, 3)
     d = 0.2
     add("melee_hit", mix(sw(170, 55, d) * ex(d, 0.05), 0.7 * F(ns(d), 100, 1800) * ex(d, 0.025)), 0.7, 3)
+    # --- B (round 2): hit confirms per body type, kill confirm, reload, punchier guns
+    d = 0.11
+    add("hit_flesh", mix(sw(210, 70, d) * ex(d, 0.03), 0.8 * F(ns(d), 200, 1600) * ex(d, 0.016)), 0.5, 3)
+    d = 0.16
+    add("hit_armor", mix(0.8 * sw(2300, 1700, d) * ex(d, 0.035), 0.5 * sw(3650, 3100, d) * ex(d, 0.02),
+                         0.6 * F(ns(d), 1500, 7000) * ex(d, 0.008), 0.5 * sw(180, 80, d) * ex(d, 0.02)), 0.5, 3)
+    d = 0.14
+    add("hit_robot", mix(0.7 * sw(1250, 520, d, "sq") * ex(d, 0.025), 0.6 * F(ns(d), 2500, 8000) * ex(d, 0.012),
+                         0.5 * sw(140, 60, d) * ex(d, 0.03)), 0.48, 3)
+    d = 0.3
+    add("kill_confirm", mix(sw(120, 42, d) * ex(d, 0.07), 0.7 * F(ns(d), 150, 2500) * ex(d, 0.03),
+                            0.35 * at(0.03, bell(79, 0.24, 0.07))), 0.62, 2)
+    add("reload", mix(F(ns(0.03), 1500, 6000) * ex(0.03, 0.006), at(0.09, F(ns(0.05), 700, 4000) * ex(0.05, 0.01)),
+                      0.4 * at(0.09, sw(300, 150, 0.06) * ex(0.06, 0.02))), 0.4)
+    add("reload_done", mix(F(ns(0.04), 1200, 6000) * ex(0.04, 0.007), 0.6 * sw(520, 260, 0.08) * ex(0.08, 0.02),
+                           at(0.07, F(ns(0.04), 2000, 7000) * ex(0.04, 0.006))), 0.45)
+
+    def shot(d, click, body_f, body_tau, n_lo, n_hi, n_tau, tail_tau, drive=1.6, sub=0.0):
+        """gun shot = transient click + noise crack + pitched body thump + low room tail (+ sub), soft-clipped"""
+        tr = np.zeros(int(d * SR))
+        k = int(0.004 * SR)
+        tr[:k] = R.uniform(-1.0, 1.0, k) * np.linspace(1.0, 0.0, k)
+        y = mix(click * tr, F(ns(d), n_lo, n_hi) * ex(d, n_tau), 1.1 * sw(body_f, body_f * 0.28, d) * ex(d, body_tau),
+                0.35 * F(ns(d), 120, 1000) * ex(d, tail_tau), sub * sw(90, 38, d) * ex(d, body_tau * 1.6))
+        return np.tanh(drive * y) * _env(len(y), 0.0005, 0.02)
+    add("shoot_pistol", shot(0.3, 0.9, 330, 0.045, 300, 5200, 0.03, 0.11, 1.8), 0.7, 3)
+    add("shoot_smg", shot(0.15, 0.8, 480, 0.028, 600, 7000, 0.018, 0.05, 1.6), 0.52, 3)
+    add("shoot_shotgun", shot(0.6, 1.0, 170, 0.09, 110, 3800, 0.075, 0.24, 2.4, 0.7), 0.78, 3)
+    add("shoot_minigun", shot(0.085, 0.7, 360, 0.02, 500, 6000, 0.013, 0.03, 1.5), 0.46, 3)
     d = 0.42
     add("katana", mix(F(ns(d), 2500, None) * hump(d, 0.12, 3.0) * 0.8,
                       (0.4 * sw(3100, 3080, d) + 0.3 * sw(4730, 4700, d) + 0.2 * sw(6250, 6200, d)) * ex(d, 0.11)),

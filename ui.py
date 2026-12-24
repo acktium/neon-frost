@@ -827,8 +827,9 @@ def _draw_controls(ui, t, y0=150):
             yy = y0 + 56 + i * 32
             text(ui, a, (x + 24, yy), 19, AMBER, bold=True)
             text(ui, b, (x + 196, yy), 19, WHITE)
-    panel(ui, (W // 2 - 110, y0 + 62 + 12 * 32 + 8, 220, 34), PANEL, 215, None)
-    text(ui, 'Esc / B: Zurück', (W // 2, y0 + 62 + 12 * 32 + 14), 18, (200, 208, 230), 'midtop')
+    nrow = max(len(CONTROLS_HELP.get('kb', [])), len(CONTROLS_HELP.get('pad', [])), 12)
+    panel(ui, (W // 2 - 110, y0 + 62 + nrow * 32 + 8, 220, 34), PANEL, 215, None)
+    text(ui, 'Esc / B: Zurück', (W // 2, y0 + 62 + nrow * 32 + 14), 18, (200, 208, 230), 'midtop')
 
 
 def _draw_stats(ui, stats, cx, y, col=CYAN, w=380):
@@ -1430,9 +1431,34 @@ class RestScreen:
 # ================================================================ pause
 class PauseMenu:
     def __init__(self):
-        self.menu = _Menu(['Weiter', 'Steuerung', 'Ebene neu starten', 'Zum Hauptmenü'])
+        self.menu = _Menu(['Weiter', 'Optionen', 'Steuerung', 'Ebene neu starten', 'Zum Hauptmenü'])
+        self.opt = _Menu(['', '', 'Zurück'])
         self.state = 'menu'
         self.first = True
+        self._opt_labels()
+
+    def _opt_labels(self):
+        try:
+            import settings
+            self.opt.entries[0] = 'Zoom:  %.2f×' % settings.get('zoom')
+            self.opt.entries[1] = 'Bildschirm:  %s' % settings.screen_name()
+        except Exception:
+            self.opt.entries[0], self.opt.entries[1] = 'Zoom', 'Bildschirm'
+
+    def _opt_change(self, row, d):
+        try:
+            import settings
+            if row == 0:
+                z = settings.get('zoom')
+                settings.set('zoom', settings.zoom_step(z, d if d else 0))
+            elif row == 1:
+                keys = [k for k, _ in settings.SCREENS]
+                i = keys.index(settings.get('screen')) if settings.get('screen') in keys else 0
+                settings.set('screen', keys[(i + (d or 1)) % len(keys)])
+            _sfx('ui_move')
+        except Exception:
+            pass
+        self._opt_labels()
 
     def update(self, dt, mgr):
         if self.first:
@@ -1444,6 +1470,19 @@ class PauseMenu:
                 self.state = 'menu'
                 _sfx('ui_back')
             return None
+        if self.state == 'options':
+            if m.back_p or m.pause_p:
+                self.state = 'menu'
+                _sfx('ui_back')
+                return None
+            if self.opt.sel < 2 and (m.left_p or m.right_p):
+                self._opt_change(self.opt.sel, 1 if m.right_p else -1)
+            r = self.opt.update(m)
+            if r == 2:
+                self.state = 'menu'
+            elif r is not None:
+                self._opt_change(r, 0)
+            return None
         if m.pause_p or m.back_p:
             _sfx('ui_back')
             return 'resume'
@@ -1451,23 +1490,35 @@ class PauseMenu:
         if r == 0:
             return 'resume'
         if r == 1:
-            self.state = 'controls'
+            self.state = 'options'
+            self.opt.sel = 0
+            self._opt_labels()
         elif r == 2:
-            return 'restart'
+            self.state = 'controls'
         elif r == 3:
+            return 'restart'
+        elif r == 4:
             return 'menu'
         return None
 
     def draw(self, frame, glow, ui, t):
+        if self.state == 'options':               # lighter veil: the players see zoom / split change behind the menu
+            ui.blit(_panel_surf(W, H, (4, 6, 14), 70, None), (0, 0))
+            panel(ui, (W // 2 - 250, 400, 500, 290), PANEL, 225, CYAN)
+            text(ui, 'OPTIONEN', (W // 2, 436), 38, CYAN, 'center', bold=True)
+            ui.fill(MAGENTA + (200,), (W // 2 - 120, 462, 240, 2))
+            self.opt.draw(ui, None, W // 2, 506, t, 24, 52, CYAN, 440)
+            text(ui, '← → ändern   ·   im Spiel: + / −  bzw. R-Stick drücken', (W // 2, 664), 15, DIM, 'center')
+            return
         ui.blit(_panel_surf(W, H, (4, 6, 14), 175, None), (0, 0))
         if self.state == 'controls':
-            text(ui, 'STEUERUNG', (W // 2, 70), 48, WHITE, 'center', bold=True)
-            _draw_controls(ui, t, 130)
+            text(ui, 'STEUERUNG', (W // 2, 60), 48, WHITE, 'center', bold=True)
+            _draw_controls(ui, t, 110)
             return
-        panel(ui, (W // 2 - 230, 150, 460, 400), PANEL, 235, CYAN)
-        text(ui, 'PAUSE', (W // 2, 210), 60, CYAN, 'center', bold=True)
-        ui.fill(MAGENTA + (200,), (W // 2 - 120, 250, 240, 2))
-        self.menu.draw(ui, None, W // 2, 310, t, 26, 56, CYAN, 380)
+        panel(ui, (W // 2 - 230, 130, 460, 450), PANEL, 235, CYAN)
+        text(ui, 'PAUSE', (W // 2, 190), 60, CYAN, 'center', bold=True)
+        ui.fill(MAGENTA + (200,), (W // 2 - 120, 230, 240, 2))
+        self.menu.draw(ui, None, W // 2, 290, t, 26, 56, CYAN, 380)
 
 
 # ================================================================ game over
@@ -1647,11 +1698,28 @@ def _hud_player(ui, p, i, t):
         gs = _render(W_[gun]['name'] if gun in W_ else str(gun), 16, WHITE, False)
         blit(gs, (X(96, gs.get_width()), ry + 5))
         ammo = p.get('ammo')
-        if ammo is None:
+        mag = p.get('mag')
+        if mag is not None:             # B: big number = magazine, small = reserve, bar = magazine / reload progress
+            rl = p.get('reload') or 0.0
+            rs = _render('/ ' + ('∞' if ammo is None else str(max(0, int(ammo - mag)))), 15, WHITE, True)
+            as_ = _render(str(max(0, int(mag))), 26, RED if (mag <= 0 or rl > 0) else AMBER, True)
+            tw_ = as_.get_width() + 5 + rs.get_width()
+            xl_ = X(334 - tw_, tw_)         # one block, so 'magazine / reserve' reads the same in the mirrored panel
+            blit(as_, (xl_, ry - 3))
+            blit(rs, (xl_ + as_.get_width() + 5, ry + 9))
+            bw_ = 98
+            bx_ = X(236, bw_)
+            frac_ = (1.0 - rl) if rl > 0 else min(1.0, mag / max(1, p.get('magsize') or 1))
+            fw_ = int(bw_ * max(0.0, min(1.0, frac_)))
+            fill((28, 32, 50), (bx_, ry + 27, bw_, 4))
+            if fw_ > 0:
+                fill((255, 110, 90) if rl > 0 else AMBER, (bx_ + bw_ - fw_ if mirror else bx_, ry + 27, fw_, 4))
+        elif ammo is None:
             as_ = _render('∞', 20, AMBER, True)
+            blit(as_, (X(334 - as_.get_width(), as_.get_width()), ry + 2))
         else:
             as_ = _render(str(int(ammo)), 20, AMBER if ammo > 0 else RED, True)
-        blit(as_, (X(334 - as_.get_width(), as_.get_width()), ry + 2))
+            blit(as_, (X(334 - as_.get_width(), as_.get_width()), ry + 2))
     else:
         gs = _render('Keine Schusswaffe', 15, DIM, False)
         blit(gs, (X(62, gs.get_width()), ry + 5))
@@ -1701,8 +1769,13 @@ def draw_hud(ui, hud, t):
             if not m.get('done'):
                 all_done = False
                 nd += 1
-        has_desc = (not all_done) and any((not m.get('done')) and m.get('desc') for m in ms)
-        h = 12 + 22 * len(ms) + (18 if has_desc else 0) + (28 if all_done and exit_open else 0)
+        dlines = ()
+        if not all_done:
+            for m in ms:
+                if (not m.get('done')) and m.get('desc'):
+                    dlines = _wrap(m['desc'], 13, 252)[:2]      # the hint of the next open mission, never cut off
+                    break
+        h = 12 + 22 * len(ms) + ((2 + 16 * len(dlines)) if dlines else 0) + (28 if all_done and exit_open else 0)
         blit(_panel_surf(300, h, PANEL, 150, (70, 90, 130)), (12, 12))
         y = 18
         shown = False
@@ -1720,8 +1793,10 @@ def draw_hud(ui, hud, t):
                 y += 22
                 if not shown and m.get('desc'):
                     shown = True
-                    blit(_render(m['desc'], 13, DIM, False), (42, y - 3), (0, 0, 258, 20))
-                    y += 18
+                    for ln in dlines:
+                        blit(_render(ln, 13, DIM, False), (42, y - 3), (0, 0, 258, 20))
+                        y += 16
+                    y += 2
         if all_done and exit_open:
             k = 0.5 + 0.5 * math.sin(t * 6)
             s = _render('→ Zum Aufzug!', 19, (255, int(170 + 60 * k) // 10 * 10, 90), True)

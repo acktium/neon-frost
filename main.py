@@ -80,6 +80,8 @@ def main():
     menu_fx = dict(lighting=False, snow=0.7, wind=0.25, fog=0.1)
     fps_show = False
     running = True
+    grabbed = False
+    import settings
     demo = '--demo' in sys.argv
     if demo:
         cfg = [{'dev': 'kb', 'brother': 'big', 'cls': 'tank'}, {'dev': 'pad9', 'brother': 'small', 'cls': 'hacker'}]
@@ -110,6 +112,18 @@ def main():
                         pass
                 elif e.key == pygame.K_F3:
                     fps_show = not fps_show
+                elif state == 'play' and game is not None and pause is None:
+                    zd = 0
+                    if e.key in (pygame.K_PLUS, pygame.K_KP_PLUS, pygame.K_PAGEUP, pygame.K_EQUALS) or e.unicode == '+':
+                        zd = 1
+                    elif e.key in (pygame.K_MINUS, pygame.K_KP_MINUS, pygame.K_PAGEDOWN) or e.unicode == '-':
+                        zd = -1
+                    if zd:
+                        try:
+                            game.zoom = settings.zoom_step(game.zoom, zd)
+                            settings.set('zoom', game.zoom)
+                        except Exception:
+                            pass
                 elif e.key == pygame.K_F12:
                     try:
                         renderer.screenshot('screenshot_%d.png' % int(t * 10))
@@ -122,6 +136,21 @@ def main():
                     pass
         mgr.update(events, dt)
         snd('update', dt)
+        # mouse stays inside the window while playing (two monitors!); free in menus, pause and without focus
+        try:
+            grab = (state == 'play' and pause is None and game is not None and not demo and pygame.key.get_focused()
+                    and not any(e.type == getattr(pygame, 'WINDOWFOCUSLOST', -1) for e in events))
+            if grab != grabbed:
+                pygame.event.set_grab(grab)
+                grabbed = grab
+            if state == 'play' and game is not None:
+                if pause is None and any(mgr.get(p.dev).zoom_p for p in game.players):
+                    game.zoom = settings.zoom_step(game.zoom, 0)
+                    settings.set('zoom', game.zoom)
+                elif pause is not None and game.zoom != settings.get('zoom'):
+                    game.zoom = settings.get('zoom')          # changed in the pause menu 'Optionen'
+        except Exception:
+            pass
         frame.fill((0, 0, 0))
         glow.fill((0, 0, 0))
         uis.fill((0, 0, 0, 0))
@@ -225,6 +254,10 @@ def main():
         kw = dict(kw)
         kw.setdefault('time', t)
         renderer.render(frame, glow, uis, occ, lights, **kw)
+    try:
+        pygame.event.set_grab(False)
+    except Exception:
+        pass
     pygame.quit()
 
 

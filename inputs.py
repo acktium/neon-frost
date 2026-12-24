@@ -23,7 +23,7 @@ DEAD = 0.22
 class PlayerInput:
     __slots__ = ('mx', 'my', 'ax', 'ay', 'has_aim', 'mouse', 'fire', 'fire_p', 'melee', 'melee_p', 'dodge_p',
                  'interact', 'interact_p', 'ability_p', 'switch_p', 'item_p', 'item_next_p', 'pause_p',
-                 'up_p', 'down_p', 'left_p', 'right_p', 'confirm_p', 'back_p', 'map_p', 'any_p')
+                 'up_p', 'down_p', 'left_p', 'right_p', 'confirm_p', 'back_p', 'map_p', 'any_p', 'zoom_p')
 
     def __init__(self):
         self.mx = self.my = 0.0          # move vector, length <= 1
@@ -38,6 +38,7 @@ class PlayerInput:
         self.up_p = self.down_p = self.left_p = self.right_p = False   # menu navigation (with auto-repeat)
         self.confirm_p = self.back_p = self.map_p = False
         self.any_p = False
+        self.zoom_p = False              # gamepad: right stick click = next zoom step
 
 
 NEUTRAL = PlayerInput()
@@ -183,6 +184,7 @@ class InputManager:
                 setattr(st, k + '_p', bool(raw[k]) and not prev.get(k, False))
             if raw.get('item_next_pulse'):
                 st.item_next_p = True
+            st.zoom_p = bool(raw.get('zoom')) and not prev.get('zoom', False)
             for k in ('up', 'down', 'left', 'right'):
                 setattr(st, k + '_p', rep.pulse(k, raw[k], dt))
             st.any_p = st.confirm_p or st.fire_p or st.interact_p or st.pause_p or st.dodge_p
@@ -273,7 +275,7 @@ class InputManager:
         return dict(
             mx=mx, my=my, ax=aimx, ay=aimy, has_aim=has_aim, mouse=None,
             fire=rt > 0.35, melee=RB or X, dodge=B, interact=A, ability=lt > 0.35, switch=Y,
-            item=LB, item_next=dr or dl, item_next_pulse=False, pause=start, map=back or rs,
+            item=LB, item_next=dr or dl, item_next_pulse=False, pause=start, map=back, zoom=rs,
             up=du or ly < -0.6, down=dd or ly > 0.6, left=dl or lx < -0.6, right=dr or lx > 0.6,
             confirm=A, back=B,
         )
@@ -282,8 +284,8 @@ class InputManager:
 CONTROLS_HELP = {
     'kb': [('WASD', 'Bewegen'), ('Maus', 'Zielen'), ('LMB', 'Schießen'), ('RMB / V', 'Nahkampf'), ('Leertaste', 'Ausweichrolle'),
            ('E', 'Interagieren / Aufheben / Wiederbeleben'), ('F / Shift', 'Fähigkeit'), ('Q', 'Waffe wechseln'),
-           ('R', 'Item benutzen'), ('Tab / Mausrad', 'Item wählen'), ('M', 'Karte'), ('Esc', 'Pause')],
+           ('R', 'Item benutzen'), ('Tab / Mausrad', 'Item wählen'), ('M', 'Karte'), ('+ / −', 'Zoom näher / weiter'), ('Esc', 'Pause')],
     'pad': [('L-Stick', 'Bewegen'), ('R-Stick', 'Zielen'), ('RT', 'Schießen'), ('RB / X', 'Nahkampf'), ('B', 'Ausweichrolle'),
             ('A', 'Interagieren / Aufheben / Wiederbeleben'), ('LT', 'Fähigkeit'), ('Y', 'Waffe wechseln'),
-            ('LB', 'Item benutzen'), ('Steuerkreuz ←→', 'Item wählen'), ('Back', 'Karte'), ('Start', 'Pause')],
+            ('LB', 'Item benutzen'), ('Steuerkreuz ←→', 'Item wählen'), ('Back', 'Karte'), ('R-Stick drücken', 'Zoom wechseln'), ('Start', 'Pause')],
 }

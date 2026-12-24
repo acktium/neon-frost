@@ -256,3 +256,90 @@ TIPS = [
     'Zivilisten nicht verletzen - sonst kommt die Polizei.',
     'Lebkuchen heilt. Rentiere mögen ihn auch.',
 ]
+
+# ---------------------------------------------------------------- round 2, area C: living world
+NPCS.update({
+    'zombie':      _n('Klon-Zombie', 120, 88, 'flesh', 'psycho', 'fist', 1.1, 320, credits=(0, 3)),
+    'swat':        _n('SEK', 120, 150, 'armor', 'law', 'shotgun', 0.6, 440, radius=15, credits=(10, 20)),
+    'sani':        _n('Sanitäterin', 60, 150, 'flesh', 'civil', flee=True),
+    'fireman':     _n('Feuerwehrmann', 90, 140, 'flesh', 'civil', flee=True),
+    'barkeeper':   _n('Barkeeper', 70, 110, 'flesh', 'civil', flee=True),
+    'bouncer':     _n('Türsteher', 160, 130, 'armor', 'civil', 'bat', 0.8, 300, radius=16, credits=(8, 16)),
+    'dj':          _n('DJ Frostbeat', 40, 120, 'flesh', 'civil', flee=True),
+    'fixer':       _n('Fixerin', 60, 130, 'flesh', 'civil', flee=True),
+    'merc':        _n('Söldnerin', 150, 165, 'armor', 'civil', 'rifle', 0.7, 460, credits=(0, 0)),
+    'streetdoc':   _n('Straßendoc', 60, 120, 'flesh', 'civil', flee=True),
+    'dealer':      _n('Waffenhändler', 80, 120, 'flesh', 'civil', flee=True),
+    'drunk_santa': _n('Betrunkener Weihnachtsmann', 80, 70, 'flesh', 'civil', flee=True),
+})
+BARKS.update({
+    'zombie': ['Hrrrrgh ...', 'Kloooon ...', 'Fleeeisch.', '*gurgelt*'],
+    'sani': ['Platz da, Sanitäter!', 'Puls? ... Na ja.', 'Den flicken wir wieder zusammen.', 'Nicht anfassen, das ist Kassenleistung.'],
+    'fireman': ['Wasser marsch!', 'Zurücktreten!', 'Wer zündet an Heiligabend Mülltonnen an?!', 'Schlauch steht!'],
+    'barkeeper': ['Was darf\'s sein?', 'Wer redet, erfährt was. Wer zahlt, erfährt mehr.', 'Heute Glühwein-Spezial.'],
+    'bouncer': ['Benehmt euch da drin.', 'Waffen bleiben im Holster.', 'Ich seh alles.'],
+    'dj': ['Nächster Track: Stille Nacht, 174 BPM.', 'Hände hoch! ... Nein, zum Tanzen.', 'Bass ist auch Heizung.'],
+    'fixer': ['Ich hätte da was für zwei wie euch.', 'Gutes Geld, kurze Arbeit.', 'Diskretion kostet extra.'],
+    'merc': ['Für Credits schieße ich in jede Richtung.', 'Ich arbeite auch an Feiertagen.', 'Bezahlt wird vorher.'],
+    'streetdoc': ['Tut gleich kurz weh. Also: lang.', 'Chrom rein, Schmerz raus.', 'Garantie? Haha.'],
+    'dealer': ['Fällt alles vom Laster. Fast neu.', 'Qualität hat ihren Preis.', 'Keine Fragen, keine Quittung.'],
+    'drunk_santa': ['Hohoho-hick!', 'Wo hab ich den Schlitten geparkt?', 'Ihr wart ... hick ... halbwegs artig.',
+                    'Rudi! RUDI! Ach, vergiss es.'],
+    'singer': ['♪ Stille Nacht ... ♪', '♪ O Tannenbaum ... ♪', '♪ Leise rieselt der Schnee ... ♪', '♪ Alle Jahre wieder ... ♪'],
+    'ev_watch': ['Das film ich!', 'Guck mal, da drüben!', 'Schon wieder Blaulicht.', 'Hier ist immer was los.', 'Nicht hinschauen, Kind.'],
+    'shakedown': ['Schutzgeld. Heute doppelt, ist ja Weihnachten.', 'Schöner Laden. Wäre schade drum.', 'Kasse auf!'],
+    'cop_arrive': ['Aussteigen! Zugriff!', 'Da sind sie!', 'Fahndung läuft - stehenbleiben!'],
+    'cop_calm': ['Weitergehen.', 'Alles ruhig hier?', 'Frohe Weihnachten. Und keine Dummheiten.'],
+    'guest': ['Prost!', 'Der DJ ist heute gut.', 'Noch einer geht.', 'Hier drin ist es wenigstens warm.'],
+    'informant': ['Ich höre viel. Kostet aber.', 'Psst. Ihr sucht doch was.'],
+})
+
+# ---------------------------------------------------------------- B (Runde 2): Magazine, Nachladen, Balance, wahre Texte
+# magazine size, reload seconds. gun['ammo'] stays the TOTAL (magazine + reserve); gun['mag'] = rounds in the magazine
+_MAG = {'pistol': (12, 0.9), 'smg': (30, 1.2), 'shotgun': (6, 1.5), 'rifle': (20, 1.3), 'railgun': (3, 1.8), 'rocket': (2, 1.9),
+        'launcher': (4, 1.6), 'minigun': (120, 2.2), 'tranq': (5, 1.2), 'snowgun': (40, 1.3), 'flamer': (50, 1.5),
+        'tesla': (12, 1.4), 'ricochet': (8, 1.3), 'giftgun': (6, 1.5)}
+for _k, (_m, _r) in _MAG.items():
+    WEAPONS[_k]['mag'] = _m
+    WEAPONS[_k]['reload'] = _r
+# flamethrower: short range, strong only up close, drinks fuel, burn over time instead of instant kills
+WEAPONS['flamer'].update(dmg=3, range=150, ammo=250,
+                         desc='Kurze Reichweite, säuft Sprit. Aus der Nähe brutal, zündet Fässer und Kisten. Stahl und Türen halten stand.')
+WEAPONS['tranq']['desc'] = 'Lautlos. Schläfert Menschen ein (Gepanzerte nur kurz), Roboter lachen nur.'
+WEAPONS['shotgun']['desc'] = '7 Schrote, wirft Gegner zurück, zerlegt Türen - auch verriegelte.'
+WEAPONS['hammer']['desc'] = 'Langsam. Reißt Wände und verriegelte Türen ein.'
+WEAPONS['railgun']['desc'] = 'Schießt DURCH Wände, Gegner und Kisten. Passanten bleiben verschont.'
+WEAPONS['tesla']['desc'] = 'Blitz springt auf bis zu 4 Ziele, verschont Passanten. Roboter-Killer, betäubt.'
+WEAPONS['katana']['desc'] = 'Schnell. Wehrt Kugeln im Schwung ab. Hinterhalt = x3.'
+WEAPONS['chainsaw']['desc'] = 'Gedrückt halten. Sägt sich durch alles - auch verriegelte Türen.'
+ITEMS['emp']['desc'] = 'Legt Roboter, Geschütze, Kameras lahm, öffnet verriegelte Türen.'
+ITEMS['grenade']['desc'] = 'Werfen. Bumm. Wände und verriegelte Türen weg.'
+CLASSES['hacker'].update(cd=7.0, adesc='Datenstrahl auf alles im Umkreis: Roboter, Drohnen und Geschütze wechseln die Seite, '
+                                        'Kameras aus, Türen + Safes auf, Automaten spucken Credits.')
+CLASSES['ghost'].update(cd=9.0, adesc='6s unsichtbar und 30% schneller. Erster Treffer aus der Tarnung: x3 Schaden.',
+                        passive='Leise Schritte. Hinterhalt x3 auf ahnungslose Gegner (alle anderen x2).')
+MODS['ammo']['desc'] = '+50% Munition aus allen Quellen, Schuss kostet manchmal nichts.'
+TIPS += [
+    'Verriegelte Türen: Schlüsselkarte, Hack, Sprengstoff, Türöffner oder Abrissbirne - Kugeln prallen ab.',
+    'Ausweichrolle + Nahkampf = Sprunghieb mit Extra-Schaden und Wucht.',
+    'Ahnungslose Gegner trifft man doppelt so hart. Leise lohnt sich.',
+    'Wer im Sperrbereich laut schießt, ruft Verstärkung. Aufträge ohne Alarm geben Bonus-Credits.',
+    'Große Zahl = Magazin, kleine Zahl = Reserve. Nachgeladen wird automatisch.',
+    'Cyber-Mods sind selten: Cyberpsychos und Bosse tragen welche.',
+    'Vorsicht: Kugeln und Explosionen treffen auch den Bruder (25% Schaden).',
+]
+
+# ---------------------------------------------------------------- RUHE-DURCHGANG (calm pass, 24.12. late)
+# Difficulty comes from health, armour, damage per landed hit - never from speed or bullet count.
+# All pace numbers of the enemies in one place (actors.py / game.py / combat_fx.py read them).
+CALM = dict(
+    proj_range=430,                     # enemy bullets die after this distance (was 560): fewer strays crossing the screen
+    proj_mult=0.34, proj_cap=285,       # enemy bullets: about 60 % of the old 470 px/s (brothers' guns: 420-1500, unchanged)
+    turret_speed=270, turret_cd=0.55,   # sentry guns: slower single shots instead of a stream
+    hp_base=1.6, hp_floor=0.06,         # enemy health = base + per floor (was 1.35 + 0.035)
+    dmg_base=1.45, dmg_floor=0.07,      # enemy damage per landed hit (was 1.15 + 0.04)
+    armor_chance=0.25, armor_floor=0.02,    # share of thugs / gunners wearing plates, on every floor
+    elite_late=0.06,                    # extra elite chance on floors 6+
+)
+NPCS['krampus'].update(hp=2100, speed=128)      # was 1500 / 150
+NPCS['nikolaus'].update(hp=3100, speed=104)     # was 2600 / 120

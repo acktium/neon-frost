@@ -111,18 +111,23 @@ class Prop:
 
 class Weather:
     STATES = {
-        'schnee':   dict(snow=.8, rain=0, storm=0, fog=.15, clouds=.3, sun=0, wind=.25, amb=1.0, dur=(40, 58), name='Schneefall', hint=''),
-        'bewoelkt': dict(snow=.12, rain=0, storm=0, fog=.35, clouds=.8, sun=0, wind=.2, amb=.94, dur=(24, 34), name='Wolken ziehen auf', hint=''),
-        'regen':    dict(snow=0, rain=.7, storm=.1, fog=.25, clouds=.6, sun=0, wind=.4, amb=.88, dur=(28, 38), name='Eisregen', hint='Regen schluckt Geräusche'),
-        'sturm':    dict(snow=0, rain=1, storm=.9, fog=.3, clouds=.9, sun=0, wind=.9, amb=.74, dur=(22, 30), name='Gewitter', hint='Gegner sehen und hören schlechter'),
-        'blizzard': dict(snow=1, rain=0, storm=1, fog=.5, clouds=.8, sun=0, wind=1.0, amb=.84, dur=(22, 30), name='Schneesturm', hint='Alle langsamer, Sicht stark eingeschränkt'),
-        'sonne':    dict(snow=.08, rain=0, storm=0, fog=.04, clouds=.25, sun=1, wind=.1, amb=1.38, dur=(28, 40), name='Die Sonne bricht durch', hint='Ein Moment Wärme'),
-        'klar':     dict(snow=.03, rain=0, storm=0, fog=.08, clouds=.1, sun=0, wind=.08, amb=1.12, dur=(24, 34), name='Sternklare Nacht', hint=''),
+        'schnee':   dict(snow=.8, rain=0, storm=0, fog=.15, clouds=.3, sun=0, wind=.25, amb=1.0, dur=(60, 90), name='Schneefall', hint=''),
+        'bewoelkt': dict(snow=.12, rain=0, storm=0, fog=.35, clouds=.8, sun=0, wind=.2, amb=.94, dur=(40, 55), name='Wolken ziehen auf', hint=''),
+        'regen':    dict(snow=0, rain=.7, storm=.1, fog=.25, clouds=.6, sun=0, wind=.4, amb=.88, dur=(45, 60), name='Eisregen', hint='dämpft Schritte, löscht Feuer'),
+        'sturm':    dict(snow=0, rain=1, storm=.9, fog=.3, clouds=.9, sun=0, wind=.9, amb=.74, dur=(32, 42), name='Gewitter', hint='Blitz-Ring am Boden = weggehen'),
+        'blizzard': dict(snow=1, rain=0, storm=1, fog=.5, clouds=.8, sun=0, wind=1.0, amb=.84, dur=(32, 42), name='Schneesturm', hint='Böen nehmen kurz die Sicht'),
+        'sonne':    dict(snow=.08, rain=0, storm=0, fog=.04, clouds=.25, sun=1, wind=.1, amb=1.38, dur=(45, 60), name='Die Sonne bricht durch', hint='Läden 15 % billiger'),
+        'klar':     dict(snow=.03, rain=0, storm=0, fog=.08, clouds=.1, sun=0, wind=.08, amb=1.12, dur=(40, 55), name='Sternklare Nacht', hint='Gegner sehen weiter'),
     }
     NEXT = {'schnee': ['bewoelkt', 'bewoelkt', 'blizzard', 'klar'], 'bewoelkt': ['regen', 'schnee', 'sonne'], 'regen': ['sturm', 'sturm', 'bewoelkt'],
             'sturm': ['sonne', 'sonne', 'bewoelkt'], 'blizzard': ['schnee', 'sonne'], 'sonne': ['bewoelkt', 'schnee', 'klar'],
             'klar': ['schnee', 'bewoelkt']}
     KEYS = ('snow', 'rain', 'storm', 'fog', 'clouds', 'sun', 'wind', 'amb')
+    # calm pass: gusts fade over 1.5 s, last 4 s, come every 10-15 s and never take the brothers' own surroundings
+    GUST_FADE, GUST_LEN, GUST_PAUSE = 1.5, 4.0, (10.0, 15.0)
+    GUST_FOG, GUST_DARK, GUST_SIGHT = 0.72, 0.22, 0.6       # picture fog ceiling, darkening, enemy sight loss at full gust
+    BOLT_EVERY, BOLT_FLASH = (10.0, 17.0), 0.6             # sheet lightning (screen flash) in a thunderstorm
+    MIN_INTENSE_GAP = 3                                    # calm weathers between two storms / blizzards
 
     def __init__(self, rng):
         self.rng = rng
@@ -130,12 +135,18 @@ class Weather:
         self.cur = {k: self.STATES['schnee'][k] for k in self.KEYS}
         self.t = rng.uniform(22, 34)
         self.since_intense = 0
-        self.bolt = rng.uniform(3, 6)
+        self.bolt = rng.uniform(6, 10)
         self.thunder = 0.0
         self.flash = 0.0
         self.announce = None
         self.move_mult = self.sight_mult = self.noise_mult = 1.0
         self.forced = None
+        self.gust = 0.0            # 0..1 blizzard white-out pulse, eased (fades in and out over GUST_FADE s)
+        self.gust_lin = 0.0        # the linear ramp behind it
+        self.gust_t = 8.0
+        self.told = set()          # weather kinds already announced in this run: one short toast per kind
+        self.chain_mult = 1.0      # rain: shock chains reach further (combat code may read this)
+        self.shop_mult = 1.0       # sun: shop discount (events.py applies it to priced pickups)
 
     def force(self, state):
         self.forced = state
@@ -144,15 +155,22 @@ class Weather:
 
     def update(self, dt, g):
         self.t -= dt
+        gm = getattr(self, '_gmod', None)       # take the gust's picture changes out again before blending
+        if gm:
+            for k, dv in gm.items():
+                self.cur[k] -= dv
+            self._gmod = None
         if self.t <= 0 and not self.forced:
             opts = list(self.NEXT[self.state])
-            if self.since_intense < 2:
+            if self.since_intense < self.MIN_INTENSE_GAP:
                 opts = [o for o in opts if o not in ('sturm', 'blizzard')] or ['bewoelkt']
             self.state = self.rng.choice(opts)
             self.since_intense = 0 if self.state in ('sturm', 'blizzard') else self.since_intense + 1
             st = self.STATES[self.state]
             self.t = self.rng.uniform(*st['dur'])
-            self.announce = (st['name'], st['hint'])
+            if self.state not in self.told:
+                self.told.add(self.state)
+                self.announce = (st['name'], st['hint'])
         tgt = self.STATES[self.state]
         f = min(1.0, dt / 5.0)
         for k in self.KEYS:
@@ -161,13 +179,35 @@ class Weather:
         self.move_mult = 1.0 - 0.1 * min(c['snow'], c['storm'])
         self.sight_mult = 1.0 - 0.28 * c['storm'] - 0.08 * c['rain'] - 0.06 * c['fog']
         self.noise_mult = 1.0 - 0.3 * c['rain'] - 0.2 * c['storm']
+        indoor = getattr(g, 'indoor', False)
+        if self.state == 'klar' and not indoor:
+            self.sight_mult *= 1.0 + 0.3 * (1.0 - c['clouds'])      # clear night: they see further
+        self.chain_mult = 1.0 + 0.5 * c['rain']
+        self.shop_mult = 0.85 if (self.state == 'sonne' and c['sun'] > 0.5) else 1.0
+        # blizzard gusts: every few seconds the white-out takes almost all sight for a moment
+        want = 0.0
+        if self.state == 'blizzard' and c['snow'] > 0.7 and not indoor:
+            self.gust_t -= dt
+            if self.gust_t <= -self.GUST_LEN:
+                self.gust_t = self.rng.uniform(*self.GUST_PAUSE)
+            want = 1.0 if self.gust_t <= 0 else 0.0
+        step = dt / self.GUST_FADE
+        self.gust_lin += max(-step, min(step, want - self.gust_lin))
+        gl = max(0.0, min(1.0, self.gust_lin))
+        self.gust = gl * gl * (3.0 - 2.0 * gl)
+        if self.gust > 0.01:
+            self.sight_mult *= 1.0 - self.GUST_SIGHT * self.gust
+            self.noise_mult *= 1.0 - 0.4 * self.gust
+            self._gmod = {'amb': -self.GUST_DARK * self.gust * c['amb'], 'fog': max(0.0, self.GUST_FOG - c['fog']) * self.gust}
+            for k, dv in self._gmod.items():
+                c[k] += dv
         if self.flash > 0:
             self.flash -= dt * 2.2
         if self.state == 'sturm' and c['storm'] > 0.5:
             self.bolt -= dt
             if self.bolt <= 0:
-                self.bolt = self.rng.uniform(4, 9)
-                self.flash = 0.75
+                self.bolt = self.rng.uniform(*self.BOLT_EVERY)
+                self.flash = self.BOLT_FLASH
                 self.thunder = self.rng.uniform(0.2, 0.9)
         if self.thunder > 0:
             self.thunder -= dt
@@ -182,8 +222,88 @@ class Weather:
                 pass
 
 
+# big map: place kind -> (letter, colour, German name); unknown kinds are drawn generically by their name
+_MAP_ICONS = {'shop': ('$', (255, 200, 80), 'Laden'), 'bar': ('B', (255, 90, 200), 'Bar'), 'club': ('C', (200, 110, 255), 'Club'),
+              'clinic': ('+', (110, 255, 170), 'Klinik'), 'police': ('P', (90, 150, 255), 'Polizei'),
+              'vault': ('T', (255, 230, 120), 'Tresor'), 'lab': ('L', (110, 230, 255), 'Labor'),
+              'office': ('K', (150, 175, 215), 'Konzern-Büro'), 'factory': ('F', (200, 160, 120), 'Fabrik'),
+              'hideout': ('G', (255, 90, 90), 'Gang-Versteck'), 'arena': ('☠', (255, 70, 70), 'Boss')}
+
+
+def _map_icon(ui, x, y, ch, col, r=7):
+    x, y = int(x), int(y)
+    ui.fill((6, 8, 16), (x - r - 1, y - r - 1, 2 * r + 2, 2 * r + 2))
+    pygame.draw.rect(ui, col, (x - r, y - r, 2 * r, 2 * r), 1)
+    s = text_surf(ch, 11, col)
+    ui.blit(s, (x - s.get_width() // 2 + 1, y - s.get_height() // 2))
+
+
+def _screen_mode():
+    """'dyn' | 'split' | 'never' from settings.json (A)"""
+    try:
+        import settings
+        return settings.get('screen')
+    except Exception:
+        return 'dyn'
+
+
+def _default_zoom():
+    try:
+        import settings
+        return float(settings.get('zoom'))
+    except Exception:
+        return 1.35
+
+
+def _keep_in_view(game, dt):
+    """screen mode 'Nie geteilt': nobody can walk out of the shared picture - he is stopped softly at its edge"""
+    if len(game.players) != 2 or len(game.views) != 1 or _screen_mode() != 'never':
+        return
+    v = game.views[0]
+    x0, x1, y0, y1 = v.camx + 26, v.camx + v.vw - 26, v.camy + 64, v.camy + v.vh - 30
+    for p in game.players:
+        nx, ny = min(max(p.x, x0), x1), min(max(p.y, y0), y1)
+        if nx != p.x or ny != p.y:
+            game._cs['edge'][p.idx] = game.total_time
+            nx, ny = p.x + (nx - p.x) * 0.5, p.y + (ny - p.y) * 0.5
+            if game.world.box_free(nx, ny, p.r):
+                p.x, p.y = nx, ny
+
+
+_DRONE = {}
+
+
+def _drone_sprite(color):
+    """small hovering companion drone (mod 'drone'): (sprite, glow) cached per colour"""
+    key = tuple(color)
+    d = _DRONE.get(key)
+    if d is None:
+        s = pygame.Surface((22, 14), pygame.SRCALPHA)
+        pygame.draw.line(s, (150, 160, 180), (1, 3), (8, 3), 1)
+        pygame.draw.line(s, (150, 160, 180), (13, 3), (20, 3), 1)
+        pygame.draw.line(s, (60, 66, 82), (4, 3), (7, 7), 2)
+        pygame.draw.line(s, (60, 66, 82), (17, 3), (14, 7), 2)
+        pygame.draw.ellipse(s, (38, 42, 56), (5, 5, 12, 8))
+        pygame.draw.ellipse(s, (92, 100, 122), (6, 5, 10, 4))
+        pygame.draw.rect(s, key, (9, 8, 4, 3))
+        g = pygame.Surface((22, 14))
+        pygame.draw.rect(g, key, (9, 8, 4, 3))
+        pygame.draw.circle(g, tuple(c // 3 for c in key), (11, 9), 5)
+        g.set_colorkey((0, 0, 0))
+        d = _DRONE[key] = (s, g)
+    return d
+
+
+def _drone_pos(game, p):
+    t = game.time
+    return p.x + math.cos(t * 1.1 + p.idx * 2.4) * 24 - math.cos(p.ang) * 10, p.y - 4 + math.sin(t * 1.7 + p.idx) * 8
+
+
 class View:
-    __slots__ = ('camx', 'camy', 'ox', 'vw', 'vh', 'vid', 'frame', 'glow')
+    # camx/camy/ox/vw/vh are LOGICAL world px (ox = x offset of this view inside the layers); z = zoom (screen px per
+    # world px), sox = screen x of the view's left edge; vid = index of the player it follows (-1 = shared),
+    # side = 0 left / 1 right half (-1 shared). World-anchored things on the ui layer: ((wx - camx) * z + sox, (wy - camy) * z)
+    __slots__ = ('camx', 'camy', 'ox', 'vw', 'vh', 'vid', 'frame', 'glow', 'z', 'sox', 'side')
 
 
 # =====================================================================================================
@@ -215,7 +335,7 @@ class Game:
         for sz in (11, 12, 13, 14, 15):
             text_surf('0', sz)
         # --- extension points (round 2): other modules register callables here instead of editing shared functions
-        self.zoom = 1.0                   # A: camera zoom factor (1.0 = old view)
+        self.zoom = _default_zoom()       # A: camera zoom the players chose (settings.json); 1.0 = old wide view
         self.indoor = False               # D: set per floor in load_floor; True = no sky weather
         self.update_hooks = []            # fn(game, dt), called every frame in update() after the weather
         self.floor_hooks = []             # fn(game), called at the end of load_floor()
@@ -251,6 +371,7 @@ class Game:
             raise RuntimeError('level generation failed')
         self.level = lv
         self.district = lv.get('district', (n - 1) // 2)
+        self.indoor = bool(lv.get('indoor', False))      # D: Nordpol-Tower floors are inside the building
         self.world = World(lv)
         self.time = 0.0
         self.props, self.npcs, self.pickups, self.bullets = [], [], [], []
@@ -381,6 +502,11 @@ class Game:
         self.lights_static.append(p.light)
 
     def add_pickup(self, kind, x, y, price=0, ammo=None, mod=None):
+        if kind == 'mod' and not price:       # B: cyber-mods are rare and special (psychos, bosses, rarely elites)
+            if getattr(self, '_mod_ok', 0) > 0:
+                self._mod_ok -= 1
+            elif random.random() > 0.1:
+                kind = random.choice(LOOT_ITEMS)
         if kind == 'mod' and mod is None:
             mod = random.choice(list(D.MODS))
         if kind in D.WEAPONS and not D.WEAPONS[kind]['melee'] and ammo is None:
@@ -428,7 +554,7 @@ class Game:
             self.toasts.pop(0)
 
     def shake(self, v):
-        self.shake_v = min(18, max(self.shake_v, v))
+        self.shake_v = min(10, max(self.shake_v, v * 0.6))      # calmer picture (players' wish 21:15)
 
     def flash(self, v, col=(1, 1, 1)):
         if v > self.flash_v:
@@ -489,6 +615,13 @@ class Game:
                     n.goal = (x, y)
 
     def crime(self, victim):
+        ev = getattr(self, 'events', None)      # area C: star-based wanted system lives in events.py
+        if ev is not None:
+            try:
+                ev.on_crime(victim)
+                return
+            except Exception as e:
+                print('events.on_crime failed:', e)
         if self.wanted <= 0:
             self.toast('Verbrechen beobachtet - die Polizei sucht euch!', (255, 120, 120))
         self.wanted = 25.0
@@ -499,10 +632,10 @@ class Game:
             return False
         if fa == 'psycho' or fb == 'psycho':
             return not (a.st['flee'] and fa != 'psycho')
-        if fa == 'ally':
-            return not b.st['flee'] and fb in ('gang', 'corp', 'law') and (b.state == 'combat' or fb == 'gang' or b.alerted)
+        if fa == 'ally':      # allies only fight who is really hostile to the brothers (not neutrals busy with someone else)
+            return not b.st['flee'] and fb in ('gang', 'corp', 'law') and b.hostile_to_players(self)
         if fb == 'ally':
-            return not a.st['flee'] and fa in ('gang', 'corp', 'law') and (a.alerted or fa == 'gang')
+            return not a.st['flee'] and fa in ('gang', 'corp', 'law') and a.hostile_to_players(self)
         if a.st['flee'] or b.st['flee']:
             return False
         pair = {fa, fb}
@@ -586,7 +719,9 @@ class Game:
         fac = owner.faction
         sp = w['special']
         col = w['color'] if dtype is None else D.DTYPE_COLOR[dtype]
-        self.light_flash(ox, oy + 16, 130, col, 0.07, 1.2)
+        self.light_flash(ox, oy + 16, 130 if isp else 100, col, 0.07, 1.2 if isp else 0.8)
+        if getattr(self, 'cfx', None):
+            self.cfx.on_fire(self, owner, key, ox, oy, ang, col)
         if isp:
             self.sfx(SHOT_SFX.get(key, 'shoot_pistol'), owner.x, owner.y, 0.7)
             self.noise(owner.x, owner.y, w['noise'], owner)
@@ -598,7 +733,17 @@ class Game:
         if sp == 'rail':
             x1, y1 = ox + math.cos(ang) * w['range'], oy + math.sin(ang) * w['range']
             self.beams.append([ox, oy, x1, y1, col, 0.25, 0.25, 5])
+            if isp:                     # the beam also goes through crates, barrels, turrets ...
+                for pr in self.props:
+                    if pr.dead or pr.kind not in BULLET_STOP:
+                        continue
+                    px, py = pr.x - ox, pr.y - (oy + 22)
+                    t = px * math.cos(ang) + py * math.sin(ang)
+                    if 0 < t < w['range'] and abs(-px * math.sin(ang) + py * math.cos(ang)) < 22:
+                        self.hurt_prop(pr, w['dmg'] * mult, owner)
             for a in self.targets_for(owner):
+                if isp and a.faction == 'civil' and not a.psycho:
+                    continue            # spares bystanders
                 # distance of actor to the segment
                 px, py = a.x - ox, a.y - 14 - oy
                 t = px * math.cos(ang) + py * math.sin(ang)
@@ -608,16 +753,35 @@ class Game:
         if sp == 'chain':
             hit = set()
             cx, cy, cur_ang = ox, oy, ang
-            rng = w['range']
+            chain_m = getattr(self.weather, 'chain_mult', 1.0)      # rain: shock chains reach further
+            rng = w['range'] * chain_m
             for i in range(4):
                 best, bd = None, rng
                 for a in self.targets_for(owner):
-                    if a in hit:
+                    if a in hit or (isp and a.faction == 'civil' and not a.psycho):
                         continue
                     dx, dy = a.x - cx, a.y - 14 - cy
                     d = math.hypot(dx, dy)
                     if d < bd and (i > 0 or abs(ang_diff(math.atan2(dy, dx), cur_ang)) < 0.5) and self.world.los(cx, cy + 14, a.x, a.y):
                         best, bd = a, d
+                if best is None and isp:        # no enemy in reach: the arc grabs a machine, barrel or crate
+                    pb, pd = None, rng
+                    for pr in self.props:
+                        if pr.dead or pr.hp > 1e8 or pr.kind not in BULLET_STOP or pr in hit:
+                            continue
+                        dx, dy = pr.x - cx, pr.y - 14 - cy
+                        d = math.hypot(dx, dy)
+                        if d < pd and (i > 0 or abs(ang_diff(math.atan2(dy, dx), cur_ang)) < 0.45):
+                            pb, pd = pr, d
+                    if pb is not None:
+                        hx, hy, _, _ = self.world.raycast(cx, cy + 14, math.atan2(pb.y - 14 - cy, pb.x - cx), pd)
+                        if math.hypot(hx - cx, hy - (cy + 14)) > pd - 40:
+                            self.beams.append([cx, cy, pb.x, pb.y - 24, col, 0.14, 0.14, 3, True])
+                            self.hurt_prop(pb, w['dmg'] * mult, owner)
+                            hit.add(pb)
+                            cx, cy = pb.x, pb.y - 14
+                            rng = 190 * chain_m
+                            continue
                 if best is None:
                     if i == 0:
                         hx, hy, _, _ = self.world.raycast(ox, oy + 16, ang, rng * 0.7)
@@ -627,16 +791,16 @@ class Game:
                 self.hurt(best, w['dmg'] * mult * (0.8 ** i), dt_, owner, 0, 0)
                 hit.add(best)
                 cx, cy = best.x, best.y - 14
-                rng = 190
+                rng = 190 * chain_m
             return
         speed = w['speed']
         spread = w['spread']
         life = w['range'] / max(1, speed)
         dmg = w['dmg'] * mult
         if not isp:
-            speed = min(speed * 0.55, 470)
-            spread += 5
-            life = 560 / speed
+            speed = min(speed * D.CALM['proj_mult'], D.CALM['proj_cap'])      # calm pass: slow enough to see and side-step
+            spread += 3
+            life = D.CALM['proj_range'] / speed
         special, bounces, r = None, 0, 4
         if sp == 'pierce':
             special = 'pierce'
@@ -656,7 +820,12 @@ class Game:
             special, r = 'gift', 7
         if isp and owner.has('ricochet') and bounces == 0 and special in (None, 'pierce'):
             bounces = 1
-        for _ in range(w['pellets']):
+        n_pel = w['pellets']
+        if not isp and n_pel > 1:           # calm pass: enemy shotguns throw 4 heavy pellets instead of 7 light ones
+            n_pel = (n_pel + 1) // 2
+            dmg *= 1.4
+            spread *= 0.75
+        for _ in range(n_pel):
             a = ang + math.radians(random.uniform(-spread, spread))
             s = speed * (random.uniform(0.85, 1.1) if w['pellets'] > 1 or sp == 'flame' else 1)
             b = self.spawn_bullet(owner, ox, oy, a, s, dmg, dt_, fac, col, life, r, special, bounces, w['kb'])
@@ -686,6 +855,9 @@ class Game:
         reach = w['reach'] + owner.r
         if isp and owner.has('melee'):
             reach *= 1.3
+        lunge = isp and getattr(owner, 'lunge', False)
+        if lunge:
+            reach *= 1.45
         owner.swing = 0.16
         owner.swing_key = key
         half = math.radians(w['arc']) / 2
@@ -700,7 +872,7 @@ class Game:
                 if not self.world.los(owner.x, owner.y, a.x, a.y):
                     continue
                 hit_any = True
-                kb = w['kb']
+                kb = w['kb'] * (2.0 if lunge else 1) + (240 if lunge else 0)
                 dealt = self.hurt(a, w['dmg'] * mult, dt_, owner, dx / (d or 1) * kb, dy / (d or 1) * kb, melee=True, special=w['special'])
                 if not isp and 'vampir' in getattr(owner, 'affixes', ()):
                     owner.hp = min(owner.maxhp, owner.hp + dealt * 0.5)
@@ -717,7 +889,15 @@ class Game:
             tx, ty = int(px // T), int(py // T)
             t = self.world.tile(tx, ty)
             if t in (C.T_WINDOW, C.T_DOOR, C.T_DOOR_LOCKED):
-                self.world.damage_tile(tx, ty, max(tile_dmg, w['dmg'] * 0.6))
+                if t == C.T_DOOR_LOCKED and not tile_dmg:      # light melee: last resort, slow and very loud (no soft-lock)
+                    if isp:
+                        if getattr(self, 'cfx', None):
+                            self.cfx.locked(self, tx, ty, owner)
+                        self.world.damage_tile(tx, ty, max(2.0, w['dmg'] * 0.18), True)
+                        self.sfx('door_bash', px, py, 0.6)
+                        self.noise(px, py, 420, owner)
+                    break
+                self.world.damage_tile(tx, ty, max(tile_dmg, w['dmg'] * 0.6), bool(tile_dmg))
                 if t != C.T_WINDOW:
                     self.sfx('door_bash', px, py, 0.6)
                     if isp:
@@ -757,13 +937,20 @@ class Game:
                 if o and not o.downed and math.hypot(o.x - t.x, o.y - t.y) < 260:
                     dmg *= 0.85
             if src is not None and getattr(src, 'is_player', False) and src is not t:
-                return 0            # no friendly fire between brothers
+                if melee or dot or dtype in ('fire', 'tranq', 'cryo'):
+                    return 0        # friendly fire: only bullets and explosions, at 25%
+                dmg *= 0.25
             if t.shield > 0:
                 ab = min(t.shield, dmg)
                 t.shield -= ab
                 dmg -= ab
             t.hp -= dmg
             t.last_hit = self.time
+            if not dot and not melee and src is not None and not getattr(src, 'is_player', False) and getattr(src, 'affixes', None):
+                if 'vampir' in src.affixes:         # elite affixes also work for ranged elites
+                    src.hp = min(src.maxhp, src.hp + dmg * 0.5)
+                if 'frost' in src.affixes:
+                    t.chill = max(t.chill, 2.0)
             if not dot:
                 t.hurt_t = 0.5
                 t.flash = 0.1
@@ -804,11 +991,11 @@ class Game:
         if n.sleep > 0:
             mult *= 2.0
         if srcp and n.state != 'combat' and not n.st['flee'] and not dot and not n.boss:
-            mult *= 3.0 if (src.cls == 'ghost' or special == 'deflect') else 1.5
+            mult *= 3.0 if (src.cls == 'ghost' or special == 'deflect') else 2.0
             self.float_text(n.x, n.y - 54, 'HINTERHALT!', (255, 230, 120), 13)
         if dtype == 'tranq':
-            if n.body == 'flesh' and not n.boss and not n.psycho:
-                n.sleep = 14.0
+            if n.body != 'robot' and not n.boss and not n.psycho:
+                n.sleep = 14.0 if n.body == 'flesh' else 7.0
                 n.state = 'calm'
                 n.target = None
                 self.float_text(n.x, n.y - 50, 'zzz', (160, 255, 160))
@@ -827,23 +1014,28 @@ class Game:
         n.hp -= dmg
         n.last_hit = self.time
         if not dot:
-            n.flash = 0.09
+            n.flash = 0.13
             if not n.boss:
-                n.knock(kx, ky)
-            col = (255, 235, 90) if mult > 1.25 else (150, 150, 160) if mult < 0.75 else (255, 255, 255)
-            if dmg >= 1:
-                self.float_text(n.x, n.y - 44, ('%d!' if mult > 1.25 else '%d') % round(dmg), col, 15 if mult > 1.25 else 13)
-            self.puff(n.x, n.y - 18, (200, 30, 40) if n.body == 'flesh' else (255, 200, 90), 3, glow=n.body != 'flesh')
+                kq = 1.5 if n.body == 'flesh' else 0.8 if n.body == 'armor' else 1.15
+                n.knock(kx * kq, ky * kq)
+            if getattr(self, 'cfx', None):          # number, particles by body type, stagger, hit sound, hit-stop
+                self.cfx.on_hit(self, n, dmg, mult, dtype, src, kx, ky, melee)
+            else:
+                col = (255, 235, 90) if mult > 1.25 else (150, 150, 160) if mult < 0.75 else (255, 255, 255)
+                if dmg >= 1:
+                    self.float_text(n.x, n.y - 44, ('%d!' if mult > 1.25 else '%d') % round(dmg), col, 15 if mult > 1.25 else 13)
+                self.puff(n.x, n.y - 18, (200, 30, 40) if n.body == 'flesh' else (255, 200, 90), 3, glow=n.body != 'flesh')
             # status effects
             if dtype == 'fire':
-                n.burn = 3.0
+                # the flamethrower builds the burn up puff by puff, other fire sets it at once
+                n.burn = min(2.0, max(n.burn, 0.0) + 0.12) if special == 'flame' else max(n.burn, 2.5)
                 n.burn_src = src
             elif dtype == 'cryo' or (srcp and src.has('frost') and random.random() < 0.1):
                 if n.boss or n.psycho:
                     n.slow = 2.0
                 else:
                     n.chill += 0.9
-                    if n.chill > 2.2 or special == 'freeze' and melee:
+                    if n.chill > 2.2 or (special == 'freeze' and melee) or dtype != 'cryo':     # Frostkern proc freezes
                         n.freeze = 4.0
                         n.chill = 0
                         self.sfx('freeze', n.x, n.y, 0.6)
@@ -860,6 +1052,8 @@ class Game:
 
     def kill(self, n, src, melee=False):
         n.dead = True
+        if getattr(self, 'cfx', None):
+            self.cfx.pre_kill(self, n, src, melee)      # body is thrown back, death effects, kill confirm
         srcp = src is not None and getattr(src, 'is_player', False)
         robot = n.body == 'robot'
         self.sfx('robot_death' if robot else 'npc_death', n.x, n.y, 0.7)
@@ -877,6 +1071,7 @@ class Game:
         cr = random.randint(lo, hi) if hi else 0
         if n.psycho:
             cr += 60
+            self._mod_ok = 1
             self.add_pickup('mod', n.x, n.y)
             self.toast('Cyberpsycho ausgeschaltet! Er hinterlässt ein Implantat.', (255, 220, 90))
             self.sfx('mission_done', None, None, 0.7)
@@ -894,6 +1089,9 @@ class Game:
                 self.add_pickup(n.weapon, n.x, n.y + 8)
             elif n.affixes and r < 0.5:
                 self.add_pickup(self.random_weapon(1), n.x, n.y + 8)
+            elif n.affixes and r > 0.93:        # elites rarely carry an implant
+                self._mod_ok = 1
+                self.add_pickup('mod', n.x, n.y + 8)
         if 'feuer' in n.affixes:
             self.explode(n.x, n.y, 75, 22, n)
         if 'frost' in n.affixes:
@@ -910,7 +1108,9 @@ class Game:
             if src.has('boom') and random.random() < 0.2:
                 self.explode(n.x, n.y, 70, 30, src)
         if n.boss:
+            self._mod_ok = 1            # a boss always leaves exactly one implant
             self.boss_dead(n)
+            self._mod_ok = 0
         if n.faction == 'civil' and srcp and not n.psycho:
             self.crime(n)
         self.check_missions()
@@ -978,8 +1178,10 @@ class Game:
         self.shake(min(14, radius / 10))
         self.light_flash(x, y, radius * 3, (255, 190, 100), 0.35, 2.2)
         self.ring(x, y, radius, (255, 200, 120))
-        self.puff(x, y, (255, 200, 90), 22, glow=True, speed=radius * 2.4, life=0.5, size=4)
-        self.puff(x, y, (90, 85, 85), 14, speed=radius * 1.2, life=0.9, size=5)
+        self.puff(x, y, (255, 200, 90), 14, glow=True, speed=radius * 2.4, life=0.5, size=4)      # calm pass: fewer particles
+        self.puff(x, y, (90, 85, 85), 8, speed=radius * 1.2, life=0.9, size=5)
+        if getattr(self, 'cfx', None):
+            self.cfx.on_explode(self, x, y, radius)
         try:
             sc = gfx.decal('scorch')
             self.world.stamp(sc, x, y, 170)
@@ -995,7 +1197,7 @@ class Game:
                     d = math.hypot(tx * T + T / 2 - x, ty * T + T / 2 - y)
                     if d < radius + 10:
                         if w.tile(tx, ty) in (C.T_WALL, C.T_WINDOW, C.T_DOOR, C.T_DOOR_LOCKED):
-                            w.damage_tile(tx, ty, 60 + 160 * (1 - d / (radius + 10)))
+                            w.damage_tile(tx, ty, 60 + 160 * (1 - d / (radius + 10)), True)
         for p in self.props:
             if not p.dead and abs(p.x - x) < radius + 20 and abs(p.y - y) < radius + 20:
                 d = math.hypot(p.x - x, p.y - y)
@@ -1013,7 +1215,8 @@ class Game:
             d = math.hypot(a.x - x, a.y - y)
             if d < radius + a.r:
                 f = 1 - 0.6 * d / (radius + a.r)
-                self.hurt(a, dmg * f * (0.45 if a.is_player else 1), dtype, src, (a.x - x) / (d or 1) * 420, (a.y - y) / (d or 1) * 420)
+                ffk = 1.0 if (not a.is_player or (srcp and a is not src)) else 0.45      # brother: 25% in hurt(); own blast: 45%
+                self.hurt(a, dmg * f * ffk, dtype, src, (a.x - x) / (d or 1) * 420, (a.y - y) / (d or 1) * 420)
 
     def emp(self, x, y, src):
         self.sfx('emp', x, y, 1.0)
@@ -1083,12 +1286,19 @@ class Game:
         self.sfx('alarm', None, None, 0.6)
         self.toast('%s ruft Verstärkung!' % b.name, (255, 160, 90))
         for i in range(n + (1 if self.n_players > 1 else 0)):
-            a = random.random() * TAU
-            x, y = self.world.free_spot_near(b.x + math.cos(a) * 150, b.y + math.sin(a) * 150, 10)
+            x = y = None
+            for _try in range(10):          # calm pass: adds arrive away from the brothers and need a moment to boot up
+                a = random.random() * TAU
+                rr = 170 + 12 * _try
+                x, y = self.world.free_spot_near(b.x + math.cos(a) * rr, b.y + math.sin(a) * rr, 10)
+                if all(math.hypot(p.x - x, p.y - y) > 260 for p in self.players):
+                    break
             q = NPC(self, {'kind': 'elfbot' if (b.kind == 'nikolaus' or i % 2) else 'thug', 'x': x / T, 'y': y / T, 'behavior': 'wander'})
             q.alerted = q.provoked = True
+            q.stun = 1.6 + 0.3 * i
+            q.summoned = True
             self.npcs.append(q)
-            self.ring(x, y, 30, (255, 90, 90))
+            self.ring(x, y, 44, (255, 90, 90))
 
     def boss_dead(self, b):
         self.shake(16)
@@ -1138,17 +1348,36 @@ class Game:
                 if math.hypot(x0 + (p.x - x0) * t - n.x, y0 + (p.y - y0) * t - n.y) < 34 and not n.st['flee']:
                     self.hurt(n, 22, 'shock', p)
         elif ab == 'hack':
+            HR = 380                    # generous radius; every hacked system gets a visible data beam
+            hcol = (220, 90, 255)
             self.sfx('hack_done', p.x, p.y)
-            self.ring(p.x, p.y, 270, (220, 90, 255))
-            cnt = self.unlock_doors(p.x, p.y, 270)
+            self.ring(p.x, p.y, HR, hcol)
+            self.ring(p.x, p.y, HR * 0.5, (255, 170, 255))
+            self.light_flash(p.x, p.y, 420, hcol, 0.3, 1.6)
+
+            def beam(x1, y1, x0=None, y0=None):
+                self.beams.append([p.x if x0 is None else x0, (p.y - 24) if y0 is None else y0, x1, y1, hcol, 0.5, 0.5, 3, True])
+                self.puff(x1, y1, hcol, 7, glow=True, speed=130)
+            cnt = 0
+            w_ = self.world
+            tr = int(HR // T) + 1
+            cx_, cy_ = int(p.x // T), int(p.y // T)
+            for ty in range(cy_ - tr, cy_ + tr + 1):
+                for tx in range(cx_ - tr, cx_ + tr + 1):
+                    if w_.tile(tx, ty) == C.T_DOOR_LOCKED and math.hypot(tx * T + T / 2 - p.x, ty * T + T / 2 - p.y) < HR:
+                        w_.set_tile(tx, ty, C.T_DOOR)
+                        beam(tx * T + T / 2, ty * T + T / 2 - 20)
+                        self.float_text(tx * T + T / 2, ty * T - 10, 'ENTRIEGELT', hcol, 12)
+                        cnt += 1
             for pr in self.props:
-                if pr.dead or math.hypot(pr.x - p.x, pr.y - p.y) > 270:
+                if pr.dead or math.hypot(pr.x - p.x, pr.y - p.y) > HR:
                     continue
+                c0 = cnt
                 if pr.kind == 'turret' and not pr.ally:
                     pr.ally = True
                     pr.disabled = 0
                     cnt += 1
-                elif pr.kind == 'camera':
+                elif pr.kind == 'camera' and pr.disabled < 900:
                     pr.disabled = 999
                     cnt += 1
                 elif pr.kind == 'safe' and not pr.used:
@@ -1156,28 +1385,44 @@ class Game:
                     cnt += 1
                 elif pr.kind == 'atm' and not pr.used:
                     pr.used = True
-                    self.drop_credits(pr.x, pr.y + 26, 45)
+                    self.drop_credits(pr.x, pr.y + 26, 40 + 8 * self.floor)
                     cnt += 1
                 elif pr.kind == 'vending' and not pr.used:
                     pr.used = True
                     self.add_pickup(random.choice(LOOT_ITEMS), pr.x, pr.y + 30)
                     cnt += 1
+                if cnt > c0:
+                    beam(pr.x, pr.y - 24)
+            hacked = []
             for n in self.active:
-                if n.dead or n.body != 'robot' or math.hypot(n.x - p.x, n.y - p.y) > 270:
+                if n.dead or n.body != 'robot' or n.faction == 'ally':
                     continue
+                d = math.hypot(n.x - p.x, n.y - p.y)
+                src_ = None
+                if d > HR:              # chain: the hack jumps from a hacked robot to one more nearby
+                    src_ = next((q for q in hacked if math.hypot(q.x - n.x, q.y - n.y) < 230), None)
+                    if src_ is None or getattr(src_, 'chained', False):
+                        continue
+                    src_.chained = True
                 if n.boss:
-                    n.stun = 1.2
-                elif n.kind == 'drone' and n.faction != 'ally':
-                    n.faction = 'ally'
+                    n.stun = 1.5
+                elif n.kind != 'reindeer':
+                    n.faction = 'ally'          # robots, drones and Wichtel-bots switch sides
                     n.follow = p
                     n.target = None
                     n.state = 'calm'
-                    n.name = 'Gehackte Drohne'
+                    n.provoked = n.alerted = False
+                    n.stun = 0.6
+                    n.name = 'Gehackt: ' + n.st['name']
+                    hacked.append(n)
                     cnt += 1
+                if src_ is None:
+                    beam(n.x, n.y - 16)
                 else:
-                    n.stun = 4.0
-                    cnt += 1
-            self.float_text(p.x, p.y - 60, 'HACK: %d Systeme' % cnt, (220, 90, 255))
+                    beam(n.x, n.y - 16, src_.x, src_.y - 16)
+            self.float_text(p.x, p.y - 60, ('HACK: %d Systeme' % cnt) if cnt else 'HACK: nichts in Reichweite', (220, 90, 255), 15)
+            if not cnt:
+                p.acd = min(p.acd, 2.0)     # an empty hack costs almost no cooldown
         elif ab == 'charge':
             self.sfx('ability_charge', p.x, p.y)
             p.charge_t = 0.42
@@ -1197,8 +1442,10 @@ class Game:
                     self.float_text(o.x, o.y - 56, '+45', (90, 255, 170))
         elif ab == 'cloak':
             self.sfx('ability_cloak', p.x, p.y)
-            p.cloak = 5.0
+            p.cloak = 6.0
             p.ambush = True
+            self.float_text(p.x, p.y - 62, 'GETARNT - nächster Treffer x3', (170, 150, 255), 14)
+            self.ring(p.x, p.y, 70, (150, 130, 255))
             self.puff(p.x, p.y - 20, (120, 160, 255), 12, glow=True)
             for n in self.active:
                 if n.target is p:
@@ -1301,6 +1548,12 @@ class Game:
                     lab = 'Lebkuchen füttern' if p.items.get('cookie') else 'Streicheln (mag Lebkuchen...)'
                 elif n.kind in ('merchant', 'civilian') and n.state == 'calm':
                     lab = 'Reden'
+                ev = getattr(self, 'events', None)      # area C: services, bribes, jobs
+                if ev is not None and n.faction != 'ally':
+                    try:
+                        lab = ev.npc_label(n, p, lab)
+                    except Exception as e:
+                        print('events.npc_label failed:', e)
                 if lab and (best is None or best[1] not in ('pickup', 'revive')):
                     best = (math.hypot(n.x - p.x, n.y - p.y), 'npc', n, lab, 0)
             if best is None:
@@ -1466,6 +1719,13 @@ class Game:
                     self.crime(None)
         elif kind == 'npc':
             n = obj
+            ev = getattr(self, 'events', None)
+            if ev is not None and n.kind != 'hostage':
+                try:
+                    if ev.npc_interact(n, p):
+                        return
+                except Exception as e:
+                    print('events.npc_interact failed:', e)
             if n.kind == 'hostage':
                 n.faction = 'ally'
                 n.follow = p
@@ -1512,6 +1772,10 @@ class Game:
             self.float_text(p.x, p.y - 60, 'Zu teuer!', (255, 120, 120))
             return
         k = pk['kind']
+        if k in D.WEAPONS and D.WEAPONS[k]['melee'] and p.melee == k:
+            self.sfx('deny', p.x, p.y)
+            self.float_text(p.x, p.y - 60, 'Hast du schon', (255, 200, 120))
+            return
         if k == 'ammo' and not self.give_ammo(p):
             self.sfx('deny', p.x, p.y)
             self.float_text(p.x, p.y - 60, 'Munition voll', (255, 200, 120))
@@ -1531,7 +1795,7 @@ class Game:
                 same = [g_ for g_ in p.guns if g_['key'] == k]
                 if same:
                     if same[0]['ammo'] is not None:
-                        same[0]['ammo'] += pk['ammo'] or 0
+                        same[0]['ammo'] += int((pk['ammo'] or 0) * (1.5 if p.has('ammo') else 1))      # Mag-Schmied: all sources
                 elif len(p.guns) < 2:
                     p.guns.append({'key': k, 'ammo': pk['ammo']})
                     p.gi = len(p.guns) - 1
@@ -1827,9 +2091,11 @@ class Game:
                     want = math.atan2(tgt.y - 14 - (p.y - 20), tgt.x - p.x)
                     p.ang += max(-3 * dt, min(3 * dt, ang_diff(want, p.ang)))
                     if p.cd <= 0 and abs(ang_diff(want, p.ang)) < 0.2:
-                        p.cd = 0.32
-                        self.spawn_bullet(p, p.x + math.cos(p.ang) * 20, p.y - 20 + math.sin(p.ang) * 20, p.ang + random.uniform(-.06, .06), 430,
-                                          6 + self.floor * 0.4, 'kinetic', 'ally' if p.ally else 'corp', (255, 90, 90) if not p.ally else (120, 255, 200), 1.2)
+                        p.cd = 0.32 if p.ally else D.CALM['turret_cd']      # calm pass: hostile sentry guns fire slower, slower shots
+                        self.spawn_bullet(p, p.x + math.cos(p.ang) * 20, p.y - 20 + math.sin(p.ang) * 20, p.ang + random.uniform(-.06, .06),
+                                          430 if p.ally else D.CALM['turret_speed'],
+                                          (6 + self.floor * 0.4) * (1.0 if p.ally else 1.6), 'kinetic', 'ally' if p.ally else 'corp',
+                                          (255, 90, 90) if not p.ally else (120, 255, 200), 1.2 if p.ally else 1.9)
                         self.sfx('turret_shot', p.x, p.y, 0.4)
             elif k == 'camera':
                 if self.alarm <= 0:
@@ -1877,12 +2143,23 @@ class Game:
                         w.damage_tile(tx, ty, 99)
                         continue
                     if b.special == 'flame':
+                        if pr is not None and b.faction in ('player', 'ally'):      # fire lights barrels and burns crates
+                            if pr.kind == 'barrel' and pr.hp < 1e8:
+                                if pr.hp > 0.02:
+                                    pr.hp = 0.01
+                                    self.zones.append([pr.x, pr.y, 0, 0.4, b.owner, 'fuse', pr])
+                            elif pr.kind in ('crate', 'snowman', 'shelf', 'dumpster', 'car'):
+                                self.hurt_prop(pr, b.dmg * 2.0, b.owner)
                         dead = True
                         break
                     if hit_tile and b.owner is not None and b.owner.is_player:
                         dmg_t = {'breach': 14, 'rocket': 0, 'saw': 6}.get(b.special, 2.5 if b.dtype == 'kinetic' else 4)
                         if t in (C.T_DOOR, C.T_DOOR_LOCKED) or (t == C.T_WALL and b.special in ('breach', 'saw')):
-                            w.damage_tile(tx, ty, dmg_t)
+                            tool_ = b.special in ('breach', 'saw')
+                            w.damage_tile(tx, ty, dmg_t, tool_)
+                            if t == C.T_DOOR_LOCKED and not tool_ and b.special not in ('rocket', 'nade', 'gift', 'empnade', 'molotov') \
+                                    and getattr(self, 'cfx', None):
+                                self.cfx.locked(self, tx, ty, b.owner)
                     if pr is not None and b.special not in ('nade', 'empnade', 'molotov') and (b.faction in ('player', 'ally') or pr.kind in ('barrel', 'crate')):
                         self.hurt_prop(pr, b.dmg, b.owner)
                     if b.bounces > 0:
@@ -1901,7 +2178,7 @@ class Game:
                     dead = True
                     self.puff(b.px, b.py, b.color, 3, glow=True, speed=70, life=0.25, size=2)
                     break
-                if b.special in ('nade', 'empnade', 'molotov') and b.life > 0.12:
+                if b.special == 'nade' and b.life > 0.12:      # grenades bounce past; EMP + Molotov go off on a direct hit
                     continue
                 for a in actors:
                     if a.dead or (b.hit is not None and a in b.hit):
@@ -1911,7 +2188,10 @@ class Game:
                     if abs(dx) > rr or abs(dy) > rr + 8:
                         continue
                     if not self.bullet_hits(b, a):
-                        continue
+                        # friendly fire: a brother's bullets and rockets hit the other brother (25% damage, see hurt)
+                        if not (a.is_player and b.faction == 'player' and a is not b.owner and b.owner is not None
+                                and b.owner.is_player and b.special not in ('flame', 'sleep', 'freeze', 'nade', 'empnade', 'molotov', 'gift') and b.dmg > 7.5):
+                            continue
                     if a.is_player:
                         if a.downed:
                             continue
@@ -1928,15 +2208,19 @@ class Game:
                         if a.dodge_t > 0:
                             continue
                     sp = math.hypot(b.vx, b.vy) or 1
-                    if b.special in ('rocket', 'gift', 'nade'):
+                    if b.special in ('rocket', 'gift', 'nade', 'empnade', 'molotov'):      # direct hit = goes off right there
                         dead = True
                         break
-                    self.hurt(a, b.dmg, b.dtype, b.owner, b.vx / sp * b.kb, b.vy / sp * b.kb,
-                              special='freeze' if b.special == 'freeze' else None)
+                    fall = min(1.0, 0.3 + 1.1 * b.life / 0.36) if b.special == 'flame' else 1.0   # flames are strong only up close
+                    self.hurt(a, b.dmg * fall, b.dtype, b.owner, b.vx / sp * b.kb, b.vy / sp * b.kb,
+                              special=b.special if b.special in ('freeze', 'flame') else None)
                     if b.special in ('pierce', 'saw', 'flame'):
                         if b.hit is None:
                             b.hit = set()
                         b.hit.add(a)
+                        if b.special == 'flame' and len(b.hit) >= 2:      # a puff does not burn through a whole crowd
+                            dead = True
+                            break
                         continue
                     dead = True
                     b.special = None if b.special not in ('rocket', 'gift', 'nade', 'empnade', 'molotov') else b.special
@@ -2075,57 +2359,161 @@ class Game:
 
     # ==================================================================== rendering
     def compute_views(self):
+        """camera: eased zoom, calm split-screen (one blend value k: 0 = shared picture, 1 = two centred halves)"""
         alive = self.players
-        ww, wh = self.world.pw, self.world.ph
-        if len(alive) == 2:
-            a, b = alive
-            dx, dy = abs(a.x - b.x), abs(a.y - b.y)
-            if self.split:
-                if dx < 880 and dy < 350:
-                    self.split = False
-            elif dx > 1040 or dy > 430:
-                self.split = True
+        w = self.world
+        ww, wh = w.pw, w.ph
+        rt = pygame.time.get_ticks()
+        cs = self.__dict__.get('_cs')
+        if cs is None:
+            cs = self._cs = {'z': max(1.0, min(2.0, float(self.zoom))), 'zu': self.zoom, 'fast': 0.0, 'k': 0.0, 'want': False,
+                             'since': -99.0, 'order': (0, 1), 'tt': self.total_time, 'rt': rt, 'world': None, 'c': None,
+                             'pc': [[0.0, 0.0], [0.0, 0.0]], 'note': -9999, 'edge': {}}
+            try:
+                self.update_hooks.append(_keep_in_view)
+            except Exception:
+                pass
+        dt = self.total_time - cs['tt']
+        if dt <= 0:                                   # paused (options menu): real time
+            dt = (rt - cs['rt']) / 1000.0
+        jump = dt > 0.25                              # long gap since the last picture: do not ease, be there
+        dt = max(0.0, min(0.1, dt))
+        cs['tt'], cs['rt'] = self.total_time, rt
+        fresh = cs['world'] is not w
+        cs['world'] = w
+        now = self.total_time
+        two = len(alive) == 2
+        dx = dy = 0.0
+        if two:
+            dx, dy = abs(alive[0].x - alive[1].x), abs(alive[0].y - alive[1].y)
+        boss = getattr(self, 'boss', None)
+        bossf = bool(boss is not None and getattr(boss, 'aggro', False) and not boss.dead)
+        mode = _screen_mode() if two else 'never'
+        # ---- zoom (self.zoom = what the players chose; eased; in a boss arena it opens up before anything splits)
+        zt = max(1.0, min(2.0, float(self.zoom)))
+        if self.zoom != cs['zu']:
+            cs['zu'] = self.zoom
+            cs['fast'] = 0.45
+            cs['note'] = rt
+        cs['fast'] = max(0.0, cs['fast'] - dt)
+        rate = 14.0
+        if two and mode != 'split' and (bossf or mode == 'never'):
+            if not cs['want']:
+                zfit = min(W * 0.60 / max(1.0, dx), H * 0.48 / max(1.0, dy))
+                if zfit < zt:
+                    zt = max(1.0, zfit)
+            if cs['fast'] <= 0:
+                rate = 3.5
+        z = zt if fresh else cs['z'] + (zt - cs['z']) * min(1.0, dt * rate)
+        if abs(zt - z) < 0.004:
+            z = zt
+        cs['z'] = z
+        LW = max(640, min(W, int(round(W / z / 16.0)) * 16))
+        LH = LW * H // W
+        HW = LW // 2
+        zf = W / float(LW)
+        # ---- split decision: strong hysteresis + minimum time in each state
+        want = cs['want']
+        if not two or mode == 'never':
+            want = False
+        elif mode == 'split':
+            want = True
         else:
-            self.split = False
-        views = []
+            VW, VH = (W, H) if bossf else (LW, LH)
+            since = now - cs['since']
+            if want:
+                if since > (6.0 if bossf else 2.5) and dx < 0.50 * VW and dy < 0.34 * VH:
+                    want = False
+            elif (since > 2.5 and (dx > 0.80 * VW or dy > 0.62 * VH)) or dx > 0.90 * VW or dy > 0.78 * VH:
+                want = True
+        if fresh:
+            want = two and mode == 'split'
+            cs['k'] = 1.0 if want else 0.0
+            cs['want'] = want
+            cs['since'] = now - 99.0
+        if want != cs['want']:
+            cs['want'] = want
+            cs['since'] = now
+            if want and cs['k'] <= 0.0:
+                a, b = alive
+                cs['order'] = (1, 0) if (a.x - b.x > 0.10 * LW and dx > dy * 0.6) else (0, 1)
+        k = cs['k']
+        k = min(1.0, k + dt / 0.55) if want else max(0.0, k - dt / 0.55)
+        if jump:
+            k = 1.0 if want else 0.0
+        cs['k'] = k
+        e = k * k * (3.0 - 2.0 * k)
+        self.split = k > 0.0 and two
+        self.split_a = e
+        # ---- cameras. The camera may leave the map a little so that corners and the lift are never under the HUD
+        mt, mb, mxx = 100.0 / zf, 138.0 / zf, 16.0 / zf
 
         def clampcam(cx, cy, vw, vh):
-            cx = max(T, min(ww - vw - T, cx)) if ww - 2 * T > vw else (ww - vw) / 2
-            cy = max(T - C.WALL_H, min(wh - vh - T, cy)) if wh - 2 * T > vh else (wh - vh) / 2
+            lo, hi = T - mxx, ww - vw - T + mxx
+            cx = max(lo, min(hi, cx)) if hi > lo else (ww - vw) / 2
+            lo, hi = T - C.WALL_H - mt, wh - vh - T + mb
+            cy = max(lo, min(hi, cy)) if hi > lo else (wh - vh) / 2
             return cx, cy
+        f = 1.0 - 0.82 ** (dt * 60.0)
+        f2 = 1.0 - 0.80 ** (dt * 60.0)
+        if jump:
+            f = f2 = 1.0
+        cx = sum(p.x for p in alive) / len(alive)
+        cy = sum(p.y for p in alive) / len(alive) - 20
+        if len(alive) == 1:
+            cx += math.cos(alive[0].ang) * 50
+            cy += math.sin(alive[0].ang) * 40
+        c = cs['c']
+        if fresh or c is None:
+            c = cs['c'] = [cx, cy]
+        else:
+            c[0] += (cx - c[0]) * f
+            c[1] += (cy - c[1]) * f
+        sx0, sy0 = clampcam(c[0] - LW / 2, c[1] - LH / 2, LW, LH)
+        self.cam = [sx0, sy0]
+        views = []
+        pc = cs['pc']
         if self.split:
-            for i, p in enumerate(alive):
+            order = cs['order']
+            for s in (0, 1):
+                p = alive[order[s]]
+                tx, ty = p.x + math.cos(p.ang) * 30, p.y - 20 + math.sin(p.ang) * 30
+                q = pc[s]
+                q[0] += (tx - q[0]) * f2
+                q[1] += (ty - q[1]) * f2
+                qx, qy = clampcam(q[0] - HW / 2, q[1] - LH / 2, HW, LH)
+                bx = sx0 + s * HW                       # the part of the shared picture this half shows at k = 0
                 v = View()
-                v.vw, v.vh, v.ox, v.vid = W // 2, H, i * (W // 2), i
-                tx, ty = clampcam(p.x - v.vw / 2 + math.cos(p.ang) * 30, p.y - 20 - v.vh / 2 + math.sin(p.ang) * 30, v.vw, v.vh)
-                c = self.cams[i]
-                c[0] += (tx - c[0]) * 0.2
-                c[1] += (ty - c[1]) * 0.2
-                c[0], c[1] = clampcam(c[0], c[1], v.vw, v.vh)
-                v.camx, v.camy = int(c[0]), int(c[1])
+                v.vw, v.vh, v.ox, v.vid, v.side, v.z, v.sox = HW, LH, s * HW, p.idx, s, zf, s * (W // 2)
+                v.camx, v.camy = int(round(bx + (qx - bx) * e)), int(round(sy0 + (qy - sy0) * e))
+                self.cams[s] = [qx, qy]
                 views.append(v)
-            mx = (self.cams[0][0] + self.cams[1][0]) / 2 - W / 4
-            self.cam = [mx, (self.cams[0][1] + self.cams[1][1]) / 2]
         else:
             v = View()
-            v.vw, v.vh, v.ox, v.vid = W, H, 0, -1
-            cx = sum(p.x for p in alive) / len(alive)
-            cy = sum(p.y for p in alive) / len(alive) - 20
-            if len(alive) == 1:
-                cx += math.cos(alive[0].ang) * 50
-                cy += math.sin(alive[0].ang) * 40
-            tx, ty = clampcam(cx - W / 2, cy - H / 2, W, H)
-            self.cam[0] += (tx - self.cam[0]) * 0.18
-            self.cam[1] += (ty - self.cam[1]) * 0.18
-            self.cam[0], self.cam[1] = clampcam(self.cam[0], self.cam[1], W, H)
-            v.camx, v.camy = int(self.cam[0]), int(self.cam[1])
+            v.vw, v.vh, v.ox, v.vid, v.side, v.z, v.sox = LW, LH, 0, -1, -1, zf, 0
+            v.camx, v.camy = int(round(sx0)), int(round(sy0))
             views.append(v)
-            for i, p in enumerate(alive):
-                self.cams[i] = list(clampcam(p.x - W / 4, p.y - 20 - H / 2, W // 2, H))
+            for i, p in enumerate(alive[:2]):
+                pc[i][0], pc[i][1] = p.x, p.y - 20
+                self.cams[i] = list(clampcam(p.x - HW / 2, p.y - 20 - LH / 2, HW, LH))
         self.views = views
-        for i, p in enumerate(alive):
-            v = views[i] if self.split else views[0]
-            p.sx, p.sy = p.x - v.camx + v.ox, p.y - v.camy
+        for p in alive:
+            v = views[0]
+            if len(views) == 2:
+                own, oth = (views[0], views[1]) if views[0].vid == p.idx else (views[1], views[0])
+                v = own
+                if not (0 <= p.x - own.camx <= own.vw) and 0 <= p.x - oth.camx <= oth.vw:
+                    v = oth                              # during the blend he may still be in the other half
+            p.sx = (p.x - v.camx) * v.z + v.sox
+            p.sy = (p.y - 22 - v.camy) * v.z + 22        # actors aim from (sx, sy - 22) = his chest on screen
+
+    def world_at(self, sx, sy):
+        """world point under a screen position (1280x720 space) - the inverse of the camera"""
+        vs = self.views
+        if not vs:
+            return 0.0, 0.0
+        v = vs[1] if (len(vs) == 2 and sx >= vs[1].sox) else vs[0]
+        return (sx - v.sox) / v.z + v.camx, sy / v.z + v.camy
 
     def draw(self, frame, glow, ui, occ):
         """draws the world into the layers; returns kwargs for fx.render"""
@@ -2136,7 +2524,7 @@ class Game:
             rect = pygame.Rect(v.ox, 0, v.vw, v.vh)
             v.frame = frame.subsurface(rect)
             v.glow = glow.subsurface(rect)
-            ui.set_clip(rect)
+            ui.set_clip((v.sox, 0, int(v.vw * v.z + 0.5), H))
             self.draw_view(v, ui, lights)
             self.world.draw_occ(occ, v.camx, v.camy, v.ox, v.vw, v.vh)
         ui.set_clip(None)
@@ -2145,15 +2533,21 @@ class Game:
         amb = C.DISTRICTS[self.district][1]
         k = wc['amb'] * (0.95 if self.power_on else 0.74)
         sun = wc['sun']
+        snow, wind, rain, storm, fog, clouds = wc['snow'], wc['wind'], wc['rain'], wc['storm'], wc['fog'], wc['clouds']
+        if getattr(self, 'indoor', False):               # inside a building: nothing falls from the sky
+            snow = rain = storm = clouds = sun = 0.0
+            fog = min(fog, 0.10)
+            wind = 0.0
         amb = (min(1.0, amb[0] * k + sun * 0.12), min(1.0, amb[1] * k + sun * 0.08), min(1.0, amb[2] * k))
         hurt = max((p.hurt_t * 1.4 + (0.5 if p.hp < p.maxhp * 0.3 and not p.downed else 0)) for p in self.players)
         alld = all(p.downed for p in self.players)
         sh = self.shake_v
-        lights = lights[:48]
-        return dict(lights=lights, ambient=amb, split_x=(W // 2 if self.split else None), time=self.total_time,
+        lw = sum(v.vw for v in self.views)
+        return dict(lights=lights, ambient=amb, split_x=(lw // 2 if self.split else None), split_a=getattr(self, 'split_a', 1.0),
+                    view=(lw, self.views[0].vh), time=self.total_time,
                     shake=(random.uniform(-sh, sh), random.uniform(-sh, sh)) if sh > 0.3 else (0.0, 0.0),
                     flash=min(1.0, self.flash_v), flash_color=self.flash_col, hurt=min(1.0, hurt),
-                    snow=wc['snow'], wind=wc['wind'], rain=wc['rain'], storm=wc['storm'], fog=wc['fog'], clouds=wc['clouds'], sun=sun,
+                    snow=snow, wind=wind, rain=rain, storm=storm, fog=fog, clouds=clouds, sun=sun,
                     aberration=1.0 + (1.5 if self.psycho_near() else 0), desaturate=0.85 if alld else 0.0, lighting=True)
 
     def _hook_err(self, hook, e):
@@ -2175,7 +2569,14 @@ class Game:
     def draw_view(self, v, ui, lights):
         fr, gl = v.frame, v.glow
         cx, cy, vw, vh, ox = v.camx, v.camy, v.vw, v.vh, v.ox
+        zm, sox = v.z, v.sox
+        svw = int(vw * zm + 0.5)
         w = self.world
+        if cx < 0 or cy < 0 or cx + vw > w.pw or cy + vh > w.ph:      # beyond the map: deliberate dark backdrop
+            fr.fill((6, 8, 15))
+            for gx in range(-((cx + cy) % 64), vw + vh, 64):
+                pygame.draw.line(fr, (10, 13, 23), (gx, 0), (gx - vh, vh), 9)
+            pygame.draw.rect(fr, (30, 44, 70), (-cx - 3, -cy - 3, w.pw + 6, w.ph + 6), 3)
         w.draw_floor(fr, cx, cy)
         tm = self.time
         for hook in self.draw_hooks['ground']:
@@ -2290,25 +2691,28 @@ class Game:
                 inten *= (1.0 if self.power_on or L[5].used else 0.55) * (0.9 + 0.1 * math.sin(tm * 3))
             elif k == 'streetlamp' and not self.power_on:
                 inten *= 0.72 + (0.2 * (math.sin(tm * 17 + lx) > 0.6) if int(lx) % 5 == 0 else 0)
-            cand.append((abs(lx - cxm) + abs(ly - cym), (lx - cx + ox, ly - cy, lr, L[3], inten, v.vid)))
+            cand.append((abs(lx - cxm) + abs(ly - cym), (lx - cx + ox, ly - cy, lr, L[3], inten, v.side)))
         cand.sort(key=lambda c: c[0])
         budget = 11 if self.split else 20
         for _, L in cand[:budget]:
             lights.append(L)
         for p in self.players:
-            lights.append((p.x - cx + ox, p.y - 16 - cy, 210, (200, 215, 255), 0.55 if not p.downed else 0.3, v.vid))
+            lights.append((p.x - cx + ox, p.y - 16 - cy, 210, (200, 215, 255), 0.55 if not p.downed else 0.3, v.side))
+            if not p.downed and p.has('drone'):
+                dpx, dpy = _drone_pos(self, p)
+                lights.append((dpx - cx + ox, dpy - cy, 64, p.color, 0.5, v.side))
         for f in self.flashes[:8]:
-            lights.append((f[0] - cx + ox, f[1] - cy, f[2], f[3], f[6] * f[4] / f[5], v.vid))
+            lights.append((f[0] - cx + ox, f[1] - cy, f[2], f[3], min(1.0, f[6] * 0.55) * f[4] / f[5], v.side))      # calmer: flashes never white-out snow
         nb = 0
         for b in self.bullets:
             if nb >= 6:
                 break
             if b.dtype in ('energy', 'fire', 'explosive') and 0 < b.x - cx < vw and 0 < b.y - cy < vh:
                 nb += 1
-                lights.append((b.x - cx + ox, b.y + 14 - cy, 80, b.color, 0.7, v.vid))
+                lights.append((b.x - cx + ox, b.y + 14 - cy, 80, b.color, 0.7, v.side))
         for z in self.zones:
             if z[5] == 'fire':
-                lights.append((z[0] - cx + ox, z[1] - cy, 230, (255, 140, 50), 1.1, v.vid))
+                lights.append((z[0] - cx + ox, z[1] - cy, 230, (255, 140, 50), 1.1, v.side))
         for hook in self.draw_hooks['top']:
             try:
                 hook(self, v)
@@ -2317,27 +2721,30 @@ class Game:
         # --- world-space ui: floats, prompts, markers
         for f in self.floats:
             s = text_surf(f[2], f[5], f[3])
-            ui.blit(s, (f[0] - cx + ox - s.get_width() // 2, f[1] - cy))
+            ui.blit(s, ((f[0] - cx) * zm + sox - s.get_width() // 2, (f[1] - cy) * zm))
         for p in self.players:
             if p.prompt and (not self.split or p.idx == v.vid or v.vid == -1):
                 label, px, py, prog, desc = p.prompt
                 btn = 'E' if p.dev == 'kb' else 'A'
                 s = text_surf('[%s] %s' % (btn, label), 14, (255, 255, 255))
-                bx, by = px - cx + ox - s.get_width() // 2, py - cy - 18
-                bx = max(ox + 4, min(ox + vw - s.get_width() - 4, bx))
+                bx, by = int((px - cx) * zm) + sox - s.get_width() // 2, int((py - cy) * zm) - 18
+                bx = max(sox + 4, min(sox + svw - s.get_width() - 4, bx))
+                by = max(40, by)
                 ui.fill((8, 12, 24, 190), (bx - 4, by - 2, s.get_width() + 8, s.get_height() + 4))
                 ui.blit(s, (bx, by))
                 if prog > 0:
                     ui.fill((90, 255, 170), (bx - 4, by + s.get_height() + 2, int((s.get_width() + 8) * prog), 4))
                 if desc:
                     s2 = text_surf(desc, 12, (190, 215, 235))
-                    bx2 = max(ox + 4, min(ox + vw - s2.get_width() - 4, px - cx + ox - s2.get_width() // 2))
+                    bx2 = max(sox + 4, min(sox + svw - s2.get_width() - 4, int((px - cx) * zm) + sox - s2.get_width() // 2))
                     ui.fill((8, 12, 24, 190), (bx2 - 4, by - 20, s2.get_width() + 8, s2.get_height() + 3))
                     ui.blit(s2, (bx2, by - 19))
         self.draw_markers(v, ui)
 
     def draw_markers(self, v, ui):
-        cx, cy, vw, vh, ox = v.camx, v.camy, v.vw, v.vh, v.ox
+        cx, cy = v.camx, v.camy
+        z, ox = v.z, v.sox                      # everything here is on the ui layer: screen px
+        vw, vh = int(v.vw * z + 0.5), int(v.vh * z + 0.5)
         targets = [(o.x, o.y - 50, 'objective') for o in self.objectives if not getattr(o, 'dead', False)]
         if self.exit_open:
             targets = [(self.exit[0], self.exit[1] - 30, 'exit')]
@@ -2353,14 +2760,21 @@ class Game:
                     if n.dead or n.st['flee'] or n.faction in ('civil', 'ally'):
                         continue
                     if abs(n.x - p.x) < 520 and abs(n.y - p.y) < 420 and not self.world.los(p.x, p.y, n.x, n.y):
-                        pygame.draw.rect(ui, (255, 70, 110), (n.x - cx + ox - 7, n.y - cy - 34, 14, 30), 1)
+                        pygame.draw.rect(ui, (255, 70, 110), ((n.x - cx - 7) * z + ox, (n.y - cy - 34) * z, 14 * z, 30 * z), 1)
         bob = math.sin(self.time * 5) * 3
         for tx, ty, name in targets:
-            sx, sy = tx - cx, ty - cy
+            sx, sy = (tx - cx) * z, (ty - cy) * z
             m = gfx.marker(name)
             if 20 <= sx <= vw - 20 and 60 <= sy <= vh - 120:
                 if name != 'p1' and name != 'p2':
                     ui.blit(m, (sx + ox - 12, sy - 24 + bob))
+                if name == 'exit':                 # the open lift must be impossible to miss
+                    pr = (self.time * 1.2) % 1.0
+                    ey0 = sy + 30 * z
+                    pygame.draw.circle(ui, (90, 255, 120), (sx + ox, ey0), int((22 + 44 * pr) * z), 2)
+                    pygame.draw.circle(ui, (40, 150, 70), (sx + ox, ey0), int((22 + 44 * ((pr + 0.5) % 1.0)) * z), 1)
+                    s = text_surf('AUFZUG', 13, (120, 255, 150))
+                    ui.blit(s, (sx + ox - s.get_width() // 2, sy - 42 + bob))
             else:
                 # edge arrow
                 ccx, ccy = vw / 2, vh / 2
@@ -2373,8 +2787,8 @@ class Game:
                 tip = (ex + ox + math.cos(a) * 20, ey + math.sin(a) * 20)
                 pygame.draw.polygon(ui, col, [tip, (ex + ox + math.cos(a + 2.5) * 9 + math.cos(a) * 10, ey + math.sin(a + 2.5) * 9 + math.sin(a) * 10),
                                               (ex + ox + math.cos(a - 2.5) * 9 + math.cos(a) * 10, ey + math.sin(a - 2.5) * 9 + math.sin(a) * 10)])
-                d = int(math.hypot(dx, dy) / T)
-                s = text_surf('%dm' % d, 11, col)
+                d = int(math.hypot(dx, dy) / z / T)
+                s = text_surf(('Aufzug %dm' if name == 'exit' else '%dm') % d, 11, col)
                 ui.blit(s, (ex + ox - s.get_width() // 2, ey + 12))
 
     def draw_prop(self, v, p):
@@ -2537,8 +2951,17 @@ class Game:
                 hs = gfx.hat_santa()
                 fr.blit(hs, (bx + ht[0] - hs.get_width() // 2, by + ht[1] - hs.get_height() + 5))
         # ---- ui bits above the head
-        ux, uy = x + ox, by - 6
+        z, sox = v.z, v.sox
+        ux, uy = int(x * z) + sox, int((by - 6) * z)
         if isp:
+            if a.has('drone'):
+                ds, dg = _drone_sprite(a.color)
+                dpx, dpy = _drone_pos(self, a)
+                hov = 44 + math.sin(self.time * 5.0 + a.idx * 1.7) * 3
+                dsh = gfx.shadow(14, 6)
+                fr.blit(dsh, (dpx - cx - 7, dpy - cy - 3))
+                fr.blit(ds, (dpx - cx - 11, dpy - cy - hov - 7))
+                gl.blit(dg, (dpx - cx - 11, dpy - cy - hov - 7))
             m = gfx.marker('p%d' % (a.idx + 1))
             ui.blit(m, (ux - 12, uy - 22 + math.sin(self.time * 4 + a.idx) * 2))
             if a.acd <= 0 and a.acd > -0.3:
@@ -2564,7 +2987,7 @@ class Game:
                 ui.blit(s, (ux - s.get_width() // 2, uy - 14 - (16 if a.alert_mark > 0 else 0)))
             if a.bark:
                 s = text_surf(a.bark[0], 12, (235, 240, 255))
-                bx2 = max(ox + 4, min(ox + v.vw - s.get_width() - 4, ux - s.get_width() // 2))
+                bx2 = max(sox + 4, min(sox + int(v.vw * z) - s.get_width() - 4, ux - s.get_width() // 2))
                 ui.fill((8, 12, 24, 170), (bx2 - 3, uy - 36, s.get_width() + 6, s.get_height() + 2))
                 ui.blit(s, (bx2, uy - 35))
             if a.windup > 0 and a.weapon and not D.WEAPONS[a.weapon]['melee']:
@@ -2579,7 +3002,8 @@ class Game:
             if inp.mouse is not None:
                 mx, my = inp.mouse
             else:
-                mx, my = p.sx + math.cos(p.ang) * 110, p.sy - 22 + math.sin(p.ang) * 110
+                zz = self.views[0].z if self.views else 1.0
+                mx, my = p.sx + math.cos(p.ang) * 110 * zz, p.sy - 22 + math.sin(p.ang) * 110 * zz
             col = p.color
             pygame.draw.circle(ui, col, (mx, my), 7, 1)
             pygame.draw.line(ui, col, (mx - 11, my), (mx - 4, my))
@@ -2589,33 +3013,101 @@ class Game:
         big = any(self.mgr.get(p.dev).map_p for p in self.players)
         if big:
             self.show_map = not getattr(self, 'show_map', False)
+        cs = self.__dict__.get('_cs') or {}
+        # --- short note after a zoom change
+        nt = (pygame.time.get_ticks() - cs.get('note', -9999)) / 1000.0
+        if 0 <= nt < 1.6:
+            s = text_surf('Zoom %.2f×' % self.zoom, 15, (160, 230, 255))
+            bx, by = W // 2 - s.get_width() // 2, 52
+            ui.fill((8, 12, 24, 200), (bx - 10, by - 4, s.get_width() + 20, s.get_height() + 8))
+            pygame.draw.rect(ui, (60, 180, 220), (bx - 10, by - 4, s.get_width() + 20, s.get_height() + 8), 1)
+            ui.blit(s, (bx, by))
+        # --- 'Nie geteilt': a small arrow where a brother is held back at the edge of the shared picture
+        for p in self.players:
+            if self.total_time - cs.get('edge', {}).get(p.idx, -9) < 0.4 and self.views:
+                o = self.other(p) if len(self.players) == 2 else None
+                if o is not None:
+                    a = math.atan2(o.sy - p.sy, o.sx - p.sx)
+                    ex, ey = p.sx + math.cos(a) * 46, p.sy - 22 + math.sin(a) * 46
+                    pygame.draw.polygon(ui, p.color, [(ex + math.cos(a) * 12, ey + math.sin(a) * 12),
+                                                      (ex + math.cos(a + 2.4) * 9, ey + math.sin(a + 2.4) * 9),
+                                                      (ex + math.cos(a - 2.4) * 9, ey + math.sin(a - 2.4) * 9)])
         mini = self.world.minimap()
-        if getattr(self, 'show_map', False):
-            sc = min(5, int(min(1000 / mini.get_width(), 560 / mini.get_height()) * 2) / 2) or 1
+        blink = int(self.time * 3) % 2
+        showbig = getattr(self, 'show_map', False)
+        if showbig:
+            sc = min(5, int(min(1000 / mini.get_width(), 520 / mini.get_height()) * 2) / 2) or 1
             mw, mh = int(mini.get_width() * sc), int(mini.get_height() * sc)
-            mx, my = (W - mw) // 2, (H - mh) // 2
-            ui.fill((6, 8, 16, 220), (mx - 8, my - 30, mw + 16, mh + 38))
+            mx, my = (W - mw) // 2, (H - mh) // 2 - 14
+            ui.fill((6, 8, 16, 228), (mx - 8, my - 30, mw + 16, mh + 86))
+            pygame.draw.rect(ui, (60, 180, 220), (mx - 8, my - 30, mw + 16, mh + 86), 1)
             ui.blit(pygame.transform.scale(mini, (mw, mh)), (mx, my))
             s = text_surf(self.level_name + '   [M / Back: schließen]', 14, (160, 220, 255))
             ui.blit(s, (mx, my - 24))
             k = sc * 2 / T
+            # places with icons + legend
+            seen = []
+            for r in self.world.rooms:
+                kind = r.get('place') or r.get('kind')
+                if not kind or kind in ('home', 'secret'):
+                    continue
+                ic = _MAP_ICONS.get(kind)
+                if ic is None:
+                    ic = (str(kind)[:1].upper(), (170, 180, 205), str(kind).capitalize())
+                if kind not in seen:
+                    seen.append(kind)
+                rx, ry, rw, rh = r['rect']
+                _map_icon(ui, mx + (rx + rw / 2) * T * k, my + (ry + rh / 2) * T * k, ic[0], ic[1])
+            vend = False
+            for p in self.props:
+                if p.kind in ('vending', 'atm') and not p.dead:
+                    vend = True
+                    ui.fill((255, 150, 60), (mx + p.x * k - 2, my + p.y * k - 2, 4, 4))
+            _map_icon(ui, mx + self.exit[0] * k, my + self.exit[1] * k, '↑' if self.exit_open or blink else ' ',
+                      (90, 255, 120) if self.exit_open else (60, 150, 80), 9)
+            lx, ly = mx, my + mh + 10
+            leg = [('↑', (90, 255, 120), 'Aufzug' if self.exit_open else 'Aufzug (noch zu)'), ('!', (255, 220, 60), 'Auftrag')]
+            leg += [_MAP_ICONS.get(kd) or (str(kd)[:1].upper(), (170, 180, 205), str(kd).capitalize()) for kd in seen]
+            if vend:
+                leg.append(('·', (255, 150, 60), 'Automat'))
+            for ch, col, name in leg:
+                s = text_surf(name, 12, (200, 210, 230))
+                if lx + 20 + s.get_width() > mx + mw + 4:
+                    if ly > my + mh + 20:
+                        break
+                    lx, ly = mx, ly + 20
+                _map_icon(ui, lx + 7, ly + 8, ch, col)
+                ui.blit(s, (lx + 18, ly))
+                lx += 30 + s.get_width()
         else:
             mw, mh = mini.get_width(), mini.get_height()
             mx, my = W - mw - 12, 64
             if self.split:
                 mx = W // 2 + 10
                 my = 8
-            ms = mini.copy()
+            ms = cs.get('mini_s')
+            if ms is None or ms.get_size() != mini.get_size():
+                ms = cs['mini_s'] = mini.copy() if not cs else pygame.Surface(mini.get_size())
+            if cs:
+                ms.blit(mini, (0, 0))
             ms.set_alpha(190)
             ui.blit(ms, (mx, my))
             pygame.draw.rect(ui, (60, 180, 220), (mx - 1, my - 1, mw + 2, mh + 2), 1)
             k = 2 / T
-        blink = int(self.time * 3) % 2
+            ex, ey = mx + self.exit[0] * k, my + self.exit[1] * k
+            if self.exit_open:
+                pygame.draw.rect(ui, (10, 40, 20), (ex - 5, ey - 5, 11, 11))
+                pygame.draw.rect(ui, (90, 255, 120), (ex - 4, ey - 4, 9, 9), 0 if blink else 2)
+            else:
+                pygame.draw.rect(ui, (60, 150, 80), (ex - 3, ey - 3, 7, 7), 1)
         for o in self.objectives:
             if not getattr(o, 'dead', False):
-                pygame.draw.rect(ui, (255, 220, 60), (mx + o.x * k - 2, my + o.y * k - 2, 5, 5), 0 if blink else 1)
-        if self.exit_open:
-            pygame.draw.rect(ui, (90, 255, 120), (mx + self.exit[0] * k - 3, my + self.exit[1] * k - 3, 7, 7), 0 if blink else 2)
+                ox_, oy_ = mx + o.x * k, my + o.y * k
+                if showbig:
+                    _map_icon(ui, ox_, oy_, '!', (255, 220, 60) if blink else (190, 150, 30), 8)
+                else:
+                    pygame.draw.rect(ui, (40, 30, 0), (ox_ - 4, oy_ - 4, 8, 8))
+                    pygame.draw.rect(ui, (255, 220, 60), (ox_ - 3, oy_ - 3, 6, 6), 0 if blink else 1)
         if self.secret_shown and not self.secret_found:
             for r in self.world.rooms:
                 if r.get('kind') == 'secret':
@@ -2625,7 +3117,8 @@ class Game:
             if n.psycho or (n.state == 'combat' and n.faction != 'ally'):
                 ui.fill((255, 60, 60), (mx + n.x * k - 1, my + n.y * k - 1, 2, 2))
         for p in self.players:
-            pygame.draw.circle(ui, p.color, (mx + p.x * k, my + p.y * k), 3)
+            pygame.draw.circle(ui, (0, 0, 0), (mx + p.x * k, my + p.y * k), 5 if showbig else 4)
+            pygame.draw.circle(ui, p.color, (mx + p.x * k, my + p.y * k), 4 if showbig else 3)
 
     def hud(self):
         ps = []
@@ -2641,6 +3134,8 @@ class Game:
                 buffs.append('Getarnt')
             ps.append({'name': p.name, 'brother': p.brother, 'cls': p.cls, 'color': gfx.class_color(p.cls), 'hp': p.hp, 'maxhp': p.maxhp,
                        'shield': p.shield, 'gun': gun['key'] if gun else None, 'ammo': gun['ammo'] if gun else None, 'gun2': g2,
+                       'mag': gun.get('mag') if gun else None, 'magsize': D.WEAPONS[gun['key']].get('mag') if gun else None,
+                       'reload': (p.reload_t / max(0.01, p.reload_max)) if getattr(p, 'reload_t', 0) > 0 else 0.0,
                        'melee': p.melee, 'item': p.item_sel, 'item_count': p.items.get(p.item_sel, 0) if p.item_sel else 0,
                        'ability': 1.0 if p.acd <= 0 else max(0.0, 1 - p.acd / p.cdef['cd']), 'ability_name': p.cdef['aname'],
                        'mods': p.mods, 'downed': p.downed, 'bleed': 1.0, 'buffs': buffs})

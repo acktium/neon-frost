@@ -102,12 +102,16 @@ ITEMS = ('medkit', 'grenade', 'emp', 'molotov', 'keycard', 'cookie', 'gluehwein'
 
 DISTRICTS = (
     # name, ambient light rgb (0..1), fog/accent color
-    ('Unterstadt',      (0.30, 0.32, 0.46), (60, 220, 255)),
-    ('Neon-Basar',      (0.34, 0.26, 0.44), (255, 60, 200)),
-    ('Frosthafen',      (0.24, 0.34, 0.42), (80, 255, 180)),
-    ('Konzernviertel',  (0.28, 0.28, 0.40), (255, 180, 60)),
-    ('Nordpol-Tower',   (0.36, 0.24, 0.28), (255, 70, 70)),
+    ('Unterstadt',      (0.25, 0.27, 0.44), (60, 220, 255)),      # cold and dark, small warm lights
+    ('Neon-Basar',      (0.40, 0.25, 0.46), (255, 60, 200)),      # magenta haze
+    ('Frosthafen',      (0.22, 0.33, 0.40), (255, 170, 70)),      # teal night, sodium floodlights
+    ('Konzernviertel',  (0.31, 0.35, 0.47), (150, 215, 255)),     # clean white-blue
+    ('Nordpol-Tower',   (0.46, 0.31, 0.25), (255, 70, 70)),       # warm indoor light
 )
 FLOORS_PER_DISTRICT = 2
 TOTAL_FLOORS = 10       # floor 6 = boss krampus, floor 10 = boss nikolaus
 BOSS_FLOORS = {6: 'krampus', 10: 'nikolaus'}
+
+# --- round 2, area C (living world): extra NPC kinds (sprites in sprites_chars.SPECS, stats in data.NPCS)
+NPC_KINDS = NPC_KINDS + ('zombie', 'swat', 'sani', 'fireman', 'barkeeper', 'bouncer', 'dj', 'fixer', 'merc', 'streetdoc',
+                         'dealer', 'drunk_santa')

@@ -53,6 +53,7 @@ class Actor:
         self.state = 'calm'
         self.weapon = None
         self.st = {'flee': False}
+        self.hitstun = 0.0      # B: flinch after a hit
 
     def knock(self, kx, ky):
         self.kvx += kx
@@ -132,6 +133,12 @@ class Player(Actor):
         self.drone_cd = 0.0
         self.kills = 0
         self.max_shield = 0.0
+        self.reload_t = self.reload_max = 0.0      # B: magazine reload
+        self.reload_gun = None
+        self.shot_t = 9.0
+        self.dash_win = 0.0         # B: window for the dash-strike after a dodge roll
+        self.lunge = False
+        self.last_crit = False
 
     @staticmethod
     def new_gun(key):
@@ -176,8 +183,10 @@ class Player(Actor):
                 m *= 1.2
         if melee and self.has('melee'):
             m *= 1.4
+        self.last_crit = False
         if self.has('crit') and random.random() < 0.2:
             m *= 2.0
+            self.last_crit = True
         if self.ambush:
             m *= 3.0
         return m
@@ -194,13 +203,15 @@ class Player(Actor):
             s *= 0.6
         if self.spin > 0.3:
             s *= 0.6
+        if self.cloak > 0:
+            s *= 1.3
         return s * g.weather.move_mult
 
     # ------------------------------------------------------------------ update
     def update(self, g, inp, dt):
         self.tick_status(g, dt)
         self.prompt = None
-        for k in ('fire_cd', 'melee_cd', 'dodge_cd', 'invuln', 'hurt_t', 'buff_wine', 'buff_stim', 'empty_t', 'cloak'):
+        for k in ('fire_cd', 'melee_cd', 'dodge_cd', 'invuln', 'hurt_t', 'buff_wine', 'buff_stim', 'empty_t', 'cloak', 'dash_win'):
             v = getattr(self, k)
             if v > 0:
                 setattr(self, k, v - dt)
@@ -265,6 +276,7 @@ class Player(Actor):
                 ln = math.hypot(dx, dy) or 1
                 self.dvx, self.dvy = dx / ln * 560, dy / ln * 560
                 self.dodge_t = 0.26
+                self.dash_win = 0.5
                 self.invuln = max(self.invuln, 0.3)
                 cd = 0.9
                 if self.cls == 'runner':
@@ -300,8 +312,32 @@ class Player(Actor):
         gun = self.gun
         if gun and self.charge_t <= 0:
             w = D.WEAPONS[gun['key']]
+            msz = w.get('mag') or 0
+            if msz:                                 # B: magazine + automatic reload
+                if 'mag' not in gun:
+                    gun['mag'] = msz if gun['ammo'] is None else max(0, min(msz, gun['ammo']))
+                if self.reload_gun is not gun:
+                    self.reload_t = 0.0
+                    self.reload_gun = gun
+                if gun['ammo'] is not None and gun['mag'] > gun['ammo']:
+                    gun['mag'] = max(0, gun['ammo'])
+                self.shot_t += dt
+                left = None if gun['ammo'] is None else gun['ammo'] - gun['mag']
+                if self.reload_t > 0:
+                    self.reload_t -= dt
+                    if self.reload_t <= 0:
+                        self.reload_t = 0.0
+                        gun['mag'] = msz if gun['ammo'] is None else max(0, min(msz, gun['ammo']))
+                        g.sfx('reload_done', self.x, self.y, 0.5)
+                elif gun['mag'] < msz and (left is None or left > 0) and (gun['mag'] <= 0 or self.shot_t > 2.2):
+                    self.reload_max = self.reload_t = w.get('reload', 1.2) * (0.6 if gun['mag'] > 0 else 1.0)
+                    g.sfx('reload', self.x, self.y, 0.5)
+            else:
+                self.reload_t = 0.0
             if inp.fire:
-                if w['special'] == 'spinup' and self.spin < 0.55:
+                if self.reload_t > 0:
+                    pass
+                elif w['special'] == 'spinup' and self.spin < 0.55:
                     self.spin += dt
                 elif self.fire_cd <= 0:
                     if gun['ammo'] is not None and gun['ammo'] <= 0:
@@ -314,8 +350,12 @@ class Player(Actor):
                                     break
                     else:
                         g.fire_weapon(self, gun['key'], self.ang, self.dmg_mult(g))
-                        if gun['ammo'] is not None and not (self.has('ammo') and random.random() < 0.2):
-                            gun['ammo'] -= 1
+                        if not (self.has('ammo') and random.random() < 0.2):
+                            if gun['ammo'] is not None:
+                                gun['ammo'] -= 1
+                            if 'mag' in gun:
+                                gun['mag'] -= 1
+                        self.shot_t = 0.0
                         self.fire_cd = 1.0 / w['rate']
                         self.break_cloak()
             else:
@@ -323,7 +363,23 @@ class Player(Actor):
         mw = D.WEAPONS[self.melee]
         if inp.melee and self.melee_cd <= 0 and self.charge_t <= 0:
             self.melee_cd = 1.0 / mw['rate']
-            g.melee_attack(self, self.melee, self.ang, self.dmg_mult(g, True))
+            mm = self.dmg_mult(g, True)
+            if self.ambush:
+                g.float_text(self.x, self.y - 66, 'MEUCHELN!', (190, 150, 255), 16)
+            if self.dash_win > 0:                   # B: dash-strike - melee during / right after the roll is a lunging blow
+                self.dash_win = 0.0
+                self.lunge = True
+                mm *= 1.8
+                self.dodge_t = 0.0
+                self.knock(math.cos(self.ang) * 520, math.sin(self.ang) * 520)
+                self.invuln = max(self.invuln, 0.2)
+                g.float_text(self.x, self.y - 66, 'SPRUNGHIEB!', (255, 220, 120), 15)
+                g.ring(self.x + math.cos(self.ang) * 30, self.y + math.sin(self.ang) * 30, 46, (255, 220, 140))
+                g.sfx('ability_dash', self.x, self.y, 0.5)
+            try:
+                g.melee_attack(self, self.melee, self.ang, mm)
+            finally:
+                self.lunge = False
             self.break_cloak()
         # ---- ability
         if inp.ability_p:
@@ -377,11 +433,18 @@ class NPC(Actor):
         self.name = st['name']
         self.r = st['radius']
         scale = 1 + 0.08 * (g.floor - 1)
+        boss_ = kind in ('krampus', 'nikolaus')
+        if not boss_:                   # B: tougher regular enemies that keep up with the brothers' cyber-mods
+            pl_ = getattr(g, 'players', None) or []
+            mods_ = sum(len(p.mods) for p in pl_) / max(1, len(pl_))
+            scale = (D.CALM['hp_base'] + D.CALM['hp_floor'] * (g.floor - 1)) * (1 + 0.02 * min(14, mods_))
         if g.n_players == 1:
             scale *= 0.85
         self.maxhp = self.hp = st['hp'] * (scale if kind in COMBAT_KINDS or kind in ('krampus', 'nikolaus') else 1)
-        self.dmg = st['dmg'] * (1 + 0.05 * (g.floor - 1))
+        self.dmg = st['dmg'] * ((1 + 0.05 * (g.floor - 1)) if boss_ else (D.CALM['dmg_base'] + D.CALM['dmg_floor'] * (g.floor - 1)))
         self.spd = st['speed']
+        if not boss_ and st['weapon']:      # calm pass: enemies walk slower (ranged -15 %, melee rushers -10 %)
+            self.spd *= 0.9 if D.WEAPONS[st['weapon']]['melee'] else 0.85
         self.body = st['body']
         self.faction = st['faction']
         self.weapon = st['weapon']
@@ -431,6 +494,16 @@ class NPC(Actor):
         self.b_ang = 0.0
         self.b_summons = 0
         self.b_marks = []
+        self.b_rest = 0.0            # calm pass: recovery window after every boss attack (stands still, no contact damage)
+        self.b_n = 0
+        self.windup_max = 0.0        # calm pass: length of the running tell (for the aim line / swing arc in combat_fx)
+        self.aim_lock = None
+        self.stepped = False
+        self.tok_kind = None         # attack token: 'r' while this npc is one of the few shooting at a brother
+        self.tok_until = -9.0
+        self.press = False           # melee token: one of the (at most 2) enemies pressing a brother
+        self.press_seen = 0.0
+        self.react_t = 0.0           # first-sight reaction: stands and stares before the first attack
         if self.boss:
             self.aggro = False
             self.sight = st['sight']
@@ -441,7 +514,7 @@ class NPC(Actor):
             return
         self.affixes.append(a)
         if a == 'schnell':
-            self.spd *= 1.45
+            self.spd *= 1.25
         elif a == 'panzer':
             self.maxhp *= 1.8
             self.hp = self.maxhp
@@ -453,9 +526,9 @@ class NPC(Actor):
         self.psycho = True
         self.faction = 'psycho'
         self.name = 'CYBERPSYCHO'
-        self.maxhp = self.hp = (260 + 60 * g.floor) * (0.8 if g.n_players == 1 else 1)
-        self.spd *= 1.5
-        self.dmg *= 1.3
+        self.maxhp = self.hp = (320 + 75 * g.floor) * (0.8 if g.n_players == 1 else 1)
+        self.spd *= 1.3
+        self.dmg *= 1.45
         self.sight = 520
         self.behavior = 'wander'
         self.aggro = True
@@ -471,9 +544,14 @@ class NPC(Actor):
     def hostile_to_players(self, g):
         if self.faction == 'ally':
             return False
-        if self.psycho or self.provoked:
-            return True
         f = self.faction
+        if f == 'law' and not self.psycho:      # police forget: hostile only while the brothers are wanted
+            if g.wanted > 0:
+                return True
+            self.provoked = self.alerted = False
+            return False
+        if self.psycho or self.provoked or f == 'psycho':
+            return True
         if f == 'gang':
             return True
         if f == 'corp':
@@ -498,7 +576,7 @@ class NPC(Actor):
             self.alert_mark = 0.9
             for o in g.npcs:
                 if o is not self and not o.dead and o.faction == self.faction and not o.alerted \
-                        and abs(o.x - self.x) < 300 and abs(o.y - self.y) < 300:
+                        and abs(o.x - self.x) < 380 and abs(o.y - self.y) < 380:
                     o.alert(g, pos, spread=False)
 
     def on_hit(self, g, src):
@@ -520,6 +598,9 @@ class NPC(Actor):
             self.provoked = True
             self.alert(g, (src.x, src.y))
         if isinstance(src, Actor) and not self.st['flee'] and self.target is None and not src.dead:
+            if self.state != 'combat':
+                self.react_t = max(self.react_t, 0.35)
+                self.atk_cd = max(self.atk_cd, 0.5)
             self.target = src
             self.state = 'combat'
 
@@ -539,6 +620,10 @@ class NPC(Actor):
             self.moving = False
             self.windup = 0
             return
+        if self.hitstun > 0:            # B: flinch - no movement, no attack progress for a moment
+            self.hitstun -= dt
+            self.moving = False
+            return
         if self.boss:
             self.boss_update(g, dt)
             return
@@ -548,6 +633,8 @@ class NPC(Actor):
             self.think(g)
         self.atk_cd -= dt
         self.leap_cd -= dt
+        if self.react_t > 0:
+            self.react_t -= dt
         mvx = mvy = 0.0
         sp = self.spd * g.weather.move_mult * (0.55 if (self.slow > 0 or self.chill > 0) else 1)
         st = self.state
@@ -560,44 +647,75 @@ class NPC(Actor):
             if see:
                 self.ang = math.atan2(dy, dx)
                 self.goal = (t.x, t.y)
+            if see and d < 420:
+                self.press_seen = g.time
             if self.windup > 0:
+                # the tell: stands still; the aim is locked for the last moment so a side step or a roll gets out of it
                 self.windup -= dt
+                mel = bool(w and w['melee'])
+                if self.aim_lock is None and (mel or self.windup <= 0.2):
+                    self.aim_lock = self.ang
+                if self.aim_lock is not None:
+                    self.ang = self.aim_lock
+                if mel and not self.stepped and self.windup <= 0.13:      # step into the blow
+                    self.stepped = True
+                    self.knock(math.cos(self.ang) * 260, math.sin(self.ang) * 260)
                 if self.windup <= 0:
                     self.do_attack(g, w, d)
+            elif self.react_t > 0:
+                pass                    # '!' - noticed the brothers, has not decided yet
             elif w is None:
                 if d > 70:
                     mvx, mvy = self.steer(g, t.x, t.y, see and d < 260, dt)
             elif w['melee']:
                 reach = w['reach'] + self.r
-                if d > reach * 0.8 or not see:
+                if t.is_player and not self.press:
+                    # no melee token: hold a spot at medium distance and circle slowly until one of the two pressers falls
+                    if not see or d > 235:
+                        mvx, mvy = self.steer(g, t.x, t.y, see and d < 300, dt)
+                        sp *= 0.8
+                    elif d < 150:
+                        mvx, mvy = -dx / d, -dy / d
+                        sp *= 0.55
+                    else:
+                        mvx, mvy = -dy / d * self.strafe, dx / d * self.strafe
+                        sp *= 0.3
+                elif d > reach * 0.8 or not see:
                     mvx, mvy = self.steer(g, t.x, t.y, see and d < 220, dt)
-                    if 'sprung' in self.affixes and see and 110 < d < 300 and self.leap_cd <= 0:
-                        self.leap_cd = 3.0
-                        self.knock(dx / d * 900, dy / d * 900)
+                    if 'sprung' in self.affixes and see and 130 < d < 300 and self.leap_cd <= 0:
+                        self.leap_cd = 4.5
+                        self.knock(dx / d * 700, dy / d * 700)
+                        self.atk_cd = max(self.atk_cd, 0.3)
                         g.sfx('ability_dash', self.x, self.y, 0.5)
-                    if self.psycho and random.random() < dt * 1.2:
-                        a = random.random() * TAU
-                        self.knock(math.cos(a) * 600, math.sin(a) * 600)
                 elif self.atk_cd <= 0:
-                    self.windup = 0.28 if self.kind != 'ninja' else 0.18
+                    self.windup = self.windup_max = 0.36 if (self.kind == 'ninja' or self.psycho) else 0.42
                     self.swing_key = self.weapon
+                    self.aim_lock = self.ang
+                    self.stepped = False
             else:
                 pref = 250 if self.kind != 'heavy' else 170
                 if not see or d > pref * 1.35:
                     mvx, mvy = self.steer(g, t.x, t.y, False, dt)
                 else:
                     # strafe / keep distance
+                    # hold the distance; whoever has an attack token stands and aims, the others drift slowly to one side
                     px, py = -dy / d * self.strafe, dx / d * self.strafe
-                    back = -0.7 if d < pref * 0.55 else (0.5 if d > pref else 0)
-                    mvx, mvy = px * 0.6 + dx / d * back, py * 0.6 + dy / d * back
-                    if random.random() < dt * 0.6:
-                        self.strafe *= -1
+                    back = -0.6 if d < pref * 0.55 else (0.5 if d > pref else 0)
+                    k = 0.0 if self.tok_until > g.time else 0.3
+                    mvx, mvy = px * k + dx / d * back, py * k + dy / d * back
+                    if 'sprung' in self.affixes and self.leap_cd <= 0 and d < 170:      # ranged elites leap aside
+                        self.leap_cd = 4.5
+                        self.knock((-dx / d * 0.5 + px * 0.85) * 600, (-dy / d * 0.5 + py * 0.85) * 600)
+                        g.sfx('ability_dash', self.x, self.y, 0.5)
                     if self.atk_cd <= 0:
-                        self.windup = 0.38
-                        self.burst = 3 if self.weapon == 'smg' else 1
-                    if self.psycho and random.random() < dt * 1.0:
-                        a = random.random() * TAU
-                        self.knock(math.cos(a) * 600, math.sin(a) * 600)
+                        if self.token_free(g, 'r'):
+                            self.windup = self.windup_max = 0.5
+                            self.burst = 3 if self.weapon == 'smg' else 1
+                            self.aim_lock = None
+                            self.tok_kind = 'r'
+                            self.tok_until = g.time + 0.5 + 0.16 * (self.burst - 1) + 1.0
+                        else:
+                            self.atk_cd = 0.25 + random.random() * 0.25      # no token: wait for a free slot
         elif st == 'search':
             self.search_t -= dt
             if self.goal is None or self.search_t <= 0:
@@ -633,6 +751,8 @@ class NPC(Actor):
             if (hx or hy) and not self.moving:
                 self.path = None
                 self.path_t = 0
+                if self.state == 'combat':
+                    self.strafe *= -1       # blocked: circle the other way (the only reason to change direction)
             if self.state != 'combat' or self.target is None:
                 self.ang = math.atan2(mvy, mvx)
             self.anim += dt * 9
@@ -643,6 +763,13 @@ class NPC(Actor):
 
     def calm_move(self, g, dt, sp):
         b = self.behavior
+        eg = getattr(self, 'ev_goal', None)      # area C: the event director sends this npc somewhere
+        if eg is not None and self.follow is None:
+            d = abs(eg[0] - self.x) + abs(eg[1] - self.y)
+            if d < 26:
+                return 0, 0, sp
+            mv = self.steer(g, eg[0], eg[1], d < 90 and g.world.los(self.x, self.y, eg[0], eg[1]), dt)
+            return mv[0], mv[1], sp * getattr(self, 'ev_speed', 0.8)
         if self.follow is not None:
             f = self.follow
             if f.dead:
@@ -788,11 +915,14 @@ class NPC(Actor):
                     if self.psycho:
                         g.psycho_seen(self)
                     self.alert(g, (best.x, best.y))
+                    self.react_t = 0.45 if self.psycho else 0.6 + random.random() * 0.3
+                    self.atk_cd = max(self.atk_cd, self.react_t)
             elif best.is_player:
                 g.combat_t = 4.0
             self.state = 'combat'
             self.target = best
             self.search_t = 5.0
+            self.update_press(g)
         elif self.state == 'combat':
             t = self.target
             if t is None or t.dead or getattr(t, 'downed', False) or (t.is_player and t.cloak > 0) \
@@ -807,22 +937,61 @@ class NPC(Actor):
                     self.state = 'calm'
                     self.path = None
 
+    def token_free(self, g, kind):
+        """calm pass: at most 2 enemies (3 from floor 7) shoot at one brother at the same time"""
+        t = self.target
+        if t is None:
+            return True
+        cap = 2 if g.floor < 7 else 3       # also holds for fights between factions: no bullet storms off to the side
+        c = 0
+        for o in g.active:
+            if o is not self and not o.dead and o.target is t and getattr(o, 'tok_kind', None) == kind \
+                    and getattr(o, 'tok_until', -9.0) > g.time:
+                c += 1
+                if c >= cap:
+                    return False
+        return True
+
+    def update_press(self, g):
+        """calm pass: at most 2 melee enemies press one brother; the rest wait at medium distance (see update)"""
+        t = self.target
+        w = D.WEAPONS.get(self.weapon) if self.weapon else None
+        if t is None or not t.is_player or w is None or not w['melee']:
+            self.press = False
+            return
+        if self.press and g.time - self.press_seen > 4.0 and not self.psycho:
+            self.press = False          # lost contact: hand the slot on
+            self.press_seen = g.time
+            return
+        if self.press:
+            return
+        c = 0
+        for o in g.active:
+            if o is not self and not o.dead and getattr(o, 'press', False) and o.target is t and o.state == 'combat' \
+                    and o.freeze <= 0 and o.sleep <= 0:
+                c += 1
+        if c < 2 or self.psycho:
+            self.press = True
+            self.press_seen = g.time
+
     def do_attack(self, g, w, d):
         t = self.target
         if t is None or w is None:
             return
         fire = 'feuer' in self.affixes
-        rate_mult = 0.7 if 'schnell' in self.affixes else 1.0
+        rate_mult = 0.8 if 'schnell' in self.affixes else 1.0
         if w['melee']:
-            self.atk_cd = max(0.5, 1.15 / w['rate']) * rate_mult
+            self.atk_cd = max(0.85, 1.6 / w['rate']) * rate_mult
+            self.aim_lock = None
             g.melee_attack(self, self.weapon, self.ang, self.dmg, dtype='fire' if fire else None)
         else:
             g.fire_weapon(self, self.weapon, self.ang, self.dmg, dtype='fire' if fire else None)
             self.burst -= 1
             if self.burst > 0:
-                self.windup = 0.11
+                self.windup = 0.16      # short burst along the locked line ...
             else:
-                self.atk_cd = (0.9 + random.random() * 0.7) * rate_mult * (1.6 if self.weapon == 'shotgun' else 1)
+                self.aim_lock = None    # ... then a clear pause
+                self.atk_cd = (1.5 + random.random() * 0.8) * rate_mult * (1.4 if self.weapon == 'shotgun' else 1)
 
     # ------------------------------------------------------------------ bosses
     def boss_update(self, g, dt):
@@ -846,27 +1015,38 @@ class NPC(Actor):
         dx, dy = tgt.x - self.x, tgt.y - self.y
         d = bd or 1
         frac = self.hp / self.maxhp
-        rage = 0.65 if frac < 0.4 else 1.0
-        # summons at thresholds
-        need = 2 if self.kind == 'krampus' else 3
-        if self.b_summons < need and frac < 1 - (self.b_summons + 1) / (need + 1):
-            self.b_summons += 1
-            g.boss_summon(self, 3 if self.kind == 'krampus' else 4)
-        # contact damage
-        for p in g.players:
-            if not p.downed and math.hypot(p.x - self.x, p.y - self.y) < self.r + p.r + 4 and g.time - getattr(p, 'boss_touch_t', -9.0) > 0.6:
-                p.boss_touch_t = g.time
-                g.hurt(p, 22, 'blunt', self, (p.x - self.x) * 12, (p.y - self.y) * 12)
+        # calm pass: every attack is  announce (tell >= 0.8 s) -> execute -> recovery (1.2-2 s: stands still, harmless).
+        # Rage (< 40 % health) means harder hits and one more ring / mark - never shorter pauses.
+        rage = frac < 0.4
+        dm = 1.2 if rage else 1.0
+        kr = self.kind == 'krampus'
+        # summons: rare, announced, never while more than 3 adds are alive, never in the middle of an attack
+        need = 1 if kr else 2
+        if self.b_summons < need and frac < 1 - (self.b_summons + 1) / (need + 1) and self.b_mode is None:
+            adds = sum(1 for o in g.active if not o.dead and not o.boss and o.state == 'combat' and o.faction != 'ally')
+            if adds <= 3:
+                self.b_summons += 1
+                g.boss_summon(self, 2 if kr else 3)
+                self.b_rest = max(self.b_rest, 1.5)
+        # contact damage (not while he recovers: that is the window to get close)
+        if self.b_rest <= 0:
+            for p in g.players:
+                if not p.downed and math.hypot(p.x - self.x, p.y - self.y) < self.r + p.r + 4 and g.time - getattr(p, 'boss_touch_t', -9.0) > 0.8:
+                    p.boss_touch_t = g.time
+                    g.hurt(p, 24 * dm, 'blunt', self, (p.x - self.x) * 12, (p.y - self.y) * 12)
         # explosive marks (nikolaus mortar)
         for m in self.b_marks[:]:
             m[2] -= dt
             if m[2] <= 0:
                 self.b_marks.remove(m)
-                g.explode(m[0], m[1], 85, 34, self, hurt_tiles=True)
+                g.explode(m[0], m[1], 85, 42 * dm, self, hurt_tiles=True)
         mode = self.b_mode
         self.moving = False
         if mode is None:
             self.ang = math.atan2(dy, dx)
+            if self.b_rest > 0:
+                self.b_rest -= dt           # recovery window: vulnerable, does nothing
+                return
             if d > 150:
                 ox, oy = self.x, self.y
                 self.x, self.y, _, _ = g.world.move(self.x, self.y, dx / d * self.spd * dt, dy / d * self.spd * dt, self.r * 0.7, True)
@@ -875,98 +1055,114 @@ class NPC(Actor):
                 g.boss_crush(self)
             self.b_t -= dt
             if self.b_t <= 0:
-                if self.kind == 'krampus':
+                if kr:
                     opts = ['charge', 'charge', 'volley']
                     if d < 190:
                         opts += ['sweep', 'sweep', 'sweep']
                 else:
                     opts = ['spiral', 'mortar', 'laser', 'volley']
-                self.b_mode = random.choice(opts)
+                last = getattr(self, 'b_last', None)
+                if not kr or last == 'volley':                      # N.: never the same attack twice; K.: never two volleys in a row
+                    opts = [o for o in opts if o != last] or opts
+                self.b_mode = self.b_last = random.choice(opts)
                 self.b_timer = 0.0
+                self.b_n = 0
                 self.b_ang = self.ang
-                if self.b_mode in ('charge', 'sweep'):
-                    g.sfx('boss_roar', self.x, self.y, 0.8)
+                g.sfx('boss_roar', self.x, self.y, 0.8 if self.b_mode in ('charge', 'sweep') else 0.45)
         elif mode == 'charge':
             self.b_timer += dt
-            if self.b_timer < 0.75:
+            if self.b_timer < 0.65:
                 self.b_ang = math.atan2(dy, dx)
                 self.ang = self.b_ang
-            elif self.b_timer < 1.45:
-                sp = 640
+            elif self.b_timer < 0.95:
+                pass                        # line is locked: now it can be side-stepped
+            elif self.b_timer < 1.65:
+                sp = 580
                 self.x, self.y, hx, hy = g.world.move(self.x, self.y, math.cos(self.b_ang) * sp * dt, math.sin(self.b_ang) * sp * dt, self.r * 0.7, True)
                 g.boss_crush(self)
                 self.anim += dt * 14
                 self.moving = True
                 for p in g.players:
-                    if not p.downed and math.hypot(p.x - self.x, p.y - self.y) < self.r + 22 and g.time - getattr(p, 'boss_touch_t', -9.0) > 0.6:
+                    if not p.downed and math.hypot(p.x - self.x, p.y - self.y) < self.r + 22 and g.time - getattr(p, 'boss_touch_t', -9.0) > 0.8:
                         p.boss_touch_t = g.time
-                        g.hurt(p, 32, 'blunt', self, math.cos(self.b_ang) * 700, math.sin(self.b_ang) * 700)
+                        g.hurt(p, (46 if kr else 40) * dm, 'blunt', self, math.cos(self.b_ang) * 700, math.sin(self.b_ang) * 700)
                 if hx or hy:
-                    g.shake(10)
+                    g.shake(8)
                     g.sfx('boss_stomp', self.x, self.y, 1.0)
                     self.stun = 0.9
-                    self.end_mode(1.4 * rage)
+                    self.end_mode(1.4)
             else:
-                self.end_mode(1.5 * rage)
+                self.end_mode(1.6)
         elif mode == 'sweep':
             self.b_timer += dt
-            if self.b_timer >= 0.6:
+            if self.b_timer >= 0.85:
                 g.sfx('boss_stomp', self.x, self.y, 1.0)
-                g.shake(9)
+                g.shake(7)
                 g.ring(self.x, self.y, 150, (255, 120, 60))
                 for p in g.players:
                     pd = math.hypot(p.x - self.x, p.y - self.y)
                     if not p.downed and pd < 155:
-                        g.hurt(p, 28, 'blunt', self, (p.x - self.x) / (pd or 1) * 650, (p.y - self.y) / (pd or 1) * 650)
-                self.end_mode(1.3 * rage)
+                        g.hurt(p, 42 * dm, 'blunt', self, (p.x - self.x) / (pd or 1) * 650, (p.y - self.y) / (pd or 1) * 650)
+                self.end_mode(1.5)
         elif mode == 'volley':
+            # two rings (three in rage) of slow, big orbs with walkable gaps
             self.b_timer += dt
-            n = int(self.b_timer / 0.5)
-            if n != int((self.b_timer - dt) / 0.5) and n <= 3:
-                cnt = 14 if self.kind == 'krampus' else 18
-                off = n * 0.2
+            rings = 3 if rage else 2
+            if self.b_n < rings and self.b_timer >= 0.9 + 0.75 * self.b_n:
+                cnt = 10 if kr else 12
+                off = self.b_ang + self.b_n * math.pi / cnt
                 for i in range(cnt):
                     a = off + i / cnt * TAU
-                    g.spawn_bullet(self, self.x, self.y - 10, a, 250, 11, 'fire' if self.kind == 'krampus' else 'energy', self.faction,
-                                   color=(255, 120, 50) if self.kind == 'krampus' else (255, 80, 80), life=3.2, r=6)
+                    g.spawn_bullet(self, self.x, self.y - 10, a, 170, 18 * dm, 'fire' if kr else 'energy', self.faction,
+                                   color=(255, 120, 50) if kr else (255, 80, 80), life=3.2, r=7)
                 g.sfx('enemy_shot', self.x, self.y, 0.8)
-            if self.b_timer > 1.8:
-                self.end_mode(1.6 * rage)
+                self.b_n += 1
+            if self.b_timer > 0.9 + 0.75 * (rings - 1) + 0.3:
+                self.end_mode(1.7)
         elif mode == 'spiral':
+            # a slow two-armed spiral (three arms in rage): walk with the gap
             self.b_timer += dt
-            self.b_ang += dt * 2.6
-            if int(self.b_timer / 0.07) != int((self.b_timer - dt) / 0.07):
-                for k in range(3):
-                    g.spawn_bullet(self, self.x, self.y - 10, self.b_ang + k * TAU / 3, 240, 10, 'energy', self.faction,
-                                   color=(255, 70, 90), life=3.5, r=6)
-                g.sfx('turret_shot', self.x, self.y, 0.3)
-            if self.b_timer > 3.0:
-                self.end_mode(1.6 * rage)
+            if self.b_timer >= 0.8:
+                self.b_ang += dt * 1.5
+                arms = 3 if rage else 2
+                if self.b_n < 15 and self.b_timer >= 0.8 + 0.16 * self.b_n:
+                    self.b_n += 1
+                    for k in range(arms):
+                        g.spawn_bullet(self, self.x, self.y - 10, self.b_ang + k * TAU / arms, 170, 14 * dm, 'energy', self.faction,
+                                       color=(255, 70, 90), life=3.2, r=7)
+                    g.sfx('turret_shot', self.x, self.y, 0.3)
+            if self.b_timer > 0.8 + 0.16 * 15 + 0.2:
+                self.end_mode(1.8)
         elif mode == 'mortar':
             self.b_timer += dt
-            if self.b_timer > 0.3 and not self.b_marks:
+            if self.b_timer > 0.5 and not self.b_marks:
                 g.sfx('shoot_rocket', self.x, self.y, 0.8)
                 for p in g.players:
                     if p.downed:
                         continue
-                    for i in range(3):
+                    for i in range(3 if rage else 2):
                         a = random.random() * TAU
-                        rr = random.random() * 110 if i else 0
-                        self.b_marks.append([p.x + math.cos(a) * rr, p.y + math.sin(a) * rr, 1.1 + i * 0.25])
-                self.end_mode(2.2 * rage)
+                        rr = (60 + random.random() * 70) if i else 0
+                        self.b_marks.append([p.x + math.cos(a) * rr, p.y + math.sin(a) * rr, 1.6 + i * 0.5])
+                self.end_mode(2.0)
         elif mode == 'laser':
+            # the line shows where the sweep starts; then a slow sweep to one side
             self.b_timer += dt
-            if self.b_timer < 0.7:
-                self.b_ang = math.atan2(dy, dx) - 0.9
+            if self.b_timer < 0.65:
+                self.b_ang = math.atan2(dy, dx) - 0.8
+            elif self.b_timer < 0.9:
+                pass
             else:
-                self.b_ang += dt * 0.9
-                if int(self.b_timer / 0.035) != int((self.b_timer - dt) / 0.035):
-                    g.spawn_bullet(self, self.x, self.y - 10, self.b_ang, 620, 9, 'energy', self.faction, color=(120, 255, 255), life=1.6, r=5)
-                if int(self.b_timer / 0.12) != int((self.b_timer - dt) / 0.12):
-                    g.sfx('shoot_rifle', self.x, self.y, 0.3)
-            if self.b_timer > 2.7:
-                self.end_mode(1.5 * rage)
+                self.b_ang += dt * 0.75
+                if self.b_n < 32 and self.b_timer >= 0.9 + 0.07 * self.b_n:
+                    self.b_n += 1
+                    g.spawn_bullet(self, self.x, self.y - 10, self.b_ang, 420, 13 * dm, 'energy', self.faction, color=(120, 255, 255), life=1.9, r=5)
+                    if self.b_n % 2:
+                        g.sfx('shoot_rifle', self.x, self.y, 0.3)
+            if self.b_timer > 0.9 + 0.07 * 32 + 0.1:
+                self.end_mode(1.6)
 
     def end_mode(self, pause):
         self.b_mode = None
-        self.b_t = pause
+        self.b_rest = max(1.2, min(2.0, pause))     # recovery: stands still, no contact damage
+        self.b_t = 0.6                              # then a short approach before the next announcement

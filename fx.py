@@ -42,7 +42,8 @@ _FS_LIGHT = """
 in vec2 v_uv;
 out vec4 f_col;
 uniform sampler2D u_occ;
-uniform vec2 u_res;            // internal resolution (1280,720)
+uniform vec2 u_res;            // size the occluder texture stands for, in logical px (1280,720)
+uniform vec2 u_view;           // logical view size (1280,720)/zoom: the part of the layers that is shown
 uniform int u_nl;
 uniform vec4 u_lpos[MAXL];     // x, y, radius, view
 uniform vec4 u_lcol[MAXL];     // rgb * intensity
@@ -51,10 +52,10 @@ uniform float u_split;         // < 0 : no split
 float ign(vec2 fc) { return fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715)))); }
 
 void main() {
-    vec2 p = v_uv * u_res;
+    vec2 p = v_uv * u_view;
     vec2 inv = 1.0 / u_res;
     float jit = ign(gl_FragCoord.xy);
-    float selfocc = step(0.5, texture(u_occ, v_uv).r);
+    float selfocc = step(0.5, texture(u_occ, p * inv).r);
     float pside = (u_split >= 0.0 && p.x >= u_split) ? 1.0 : 0.0;
     vec3 acc = vec3(0.0);
     for (int i = 0; i < MAXL; i++) {
@@ -80,7 +81,7 @@ void main() {
             float t = (float(s) + jit) / float(STEPS);
             if (t > tmax) break;
             vec2 q = p + d * t;
-            if (q.x < 0.0 || q.y < 0.0 || q.x > u_res.x || q.y > u_res.y) break;
+            if (q.x < 0.0 || q.y < 0.0 || q.x > u_view.x || q.y > u_view.y) break;
             if (u_split >= 0.0 && ((q.x >= u_split) != (pside > 0.5))) break;
             float o = texture(u_occ, q * inv).r;
             if (inside > 0.5) {
@@ -104,10 +105,17 @@ uniform sampler2D u_light;
 uniform vec3 u_ambient;
 uniform float u_lighting;
 uniform vec2 u_res;
+uniform vec2 u_view;      // logical view size: frame / glow only use their top-left u_view px
 
 vec3 softL(vec3 L) {
     vec3 hi = 1.0 + (1.0 - exp(-(max(L, 1.0) - 1.0) / 0.7)) * 0.7;
     return mix(L, hi, step(1.0, L));
+}
+// bright surfaces under strong light (snow next to a lamp) roll off softly instead of clipping to flat white
+vec3 shoulder(vec3 c) {
+    float m = max(c.r, max(c.g, c.b));
+    if (m <= 0.66) return c;
+    return c * ((0.66 + (m - 0.66) / (1.0 + (m - 0.66) * 2.4)) / m);
 }
 vec3 lightAt(vec2 uv) {
     vec2 px = 1.0 / vec2(400.0, 225.0);
@@ -127,10 +135,11 @@ in vec2 v_uv;
 out vec4 f_col;
 """ + _LIT_COMMON + """
 void main() {
-    vec3 alb = texture(u_frame, v_uv).rgb;
-    vec3 g = texture(u_glow, v_uv).rgb;
+    vec2 fuv = v_uv * u_view / u_res;
+    vec3 alb = texture(u_frame, fuv).rgb;
+    vec3 g = texture(u_glow, fuv).rgb;
     vec3 L = (u_lighting < 0.5) ? vec3(1.0) : softL(u_ambient + texture(u_light, v_uv).rgb);
-    vec3 lit = alb * L;
+    vec3 lit = shoulder(alb * L);
     float thr = (u_lighting < 0.5) ? 0.92 : 0.78;
     vec3 b = max(lit - thr, 0.0) * 1.6 + g;
     f_col = vec4(b, 1.0);
@@ -185,6 +194,7 @@ uniform float u_snow;
 uniform float u_aberr;
 uniform float u_desat;
 uniform float u_split;
+uniform float u_split_a;   // 0..1 strength of the divider (grows in softly)
 uniform float u_rain;
 uniform float u_storm;
 uniform float u_fog;
@@ -210,6 +220,19 @@ float vnoise(vec2 p) {
                mix(hash1(i + vec2(0.0, 1.0)), hash1(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 float fbm(vec2 p) { return vnoise(p) * 0.64 + vnoise(p * 2.17 + 7.3) * 0.36; }
+
+// zoomed world layers: sharp-bilinear lookup (crisp pixels, smooth edges) into the used part of frame / glow
+vec2 layerUV(vec2 wuv) {
+    vec2 t = clamp(wuv, 0.0, 1.0) * u_view;
+    float z = u_res.x / u_view.x;
+    if (z > 1.001) {
+        vec2 ti = floor(t);
+        vec2 ce = fract(t) - 0.5;
+        float region = 0.5 - 0.5 / z;
+        t = ti + (ce - clamp(ce, -region, region)) * z + 0.5;
+    }
+    return clamp(t, vec2(0.5), u_view - 0.5) / u_res;
+}
 
 float snowLayer(vec2 p, float cell, float speed, float size, float seed, float dens) {
     vec2 q = p / cell;
@@ -251,20 +274,23 @@ void main() {
 
     // --- albedo + glow with chromatic aberration
     vec2 ca = c * r2 * 0.007 * u_aberr;
+    vec2 fuv = layerUV(wuv);
+    vec2 fca = ca * u_view / u_res;
+    vec2 fmax = (u_view - 0.5) / u_res;
     vec3 alb, g;
-    alb.r = texture(u_frame, wuv + ca).r;
-    alb.g = texture(u_frame, wuv).g;
-    alb.b = texture(u_frame, wuv - ca).b;
-    g.r = texture(u_glow, wuv + ca).r;
-    g.g = texture(u_glow, wuv).g;
-    g.b = texture(u_glow, wuv - ca).b;
+    alb.r = texture(u_frame, min(fuv + fca, fmax)).r;
+    alb.g = texture(u_frame, fuv).g;
+    alb.b = texture(u_frame, min(fuv - fca, fmax)).b;
+    g.r = texture(u_glow, min(fuv + fca, fmax)).r;
+    g.g = texture(u_glow, fuv).g;
+    g.b = texture(u_glow, min(fuv - fca, fmax)).b;
 
     vec3 Ld = vec3(0.0);
     vec3 L = vec3(1.0);
     if (u_lighting > 0.5) { Ld = lightAt(wuv); L = softL(u_ambient + Ld); }
     float lum = dot(L, vec3(0.3, 0.5, 0.2));
     float albl = dot(alb, vec3(0.299, 0.587, 0.114));
-    vec3 world = alb * L;
+    vec3 world = shoulder(alb * L);
 
     // --- cloud shadows
     float gap = 1.0;
@@ -374,8 +400,8 @@ void main() {
     if (u_split >= 0.0) {
         float dx = abs(p.x - u_split);
         vec3 neon = mix(vec3(0.1, 0.9, 1.0), vec3(1.0, 0.2, 0.8), v_uv.y);
-        col += neon * exp(-dx * 0.55) * 0.35;
-        col *= smoothstep(0.6, 1.6, dx);
+        col += neon * exp(-dx * 0.55) * 0.35 * u_split_a;
+        col *= mix(1.0, smoothstep(0.6, 1.6, dx), u_split_a);
     }
 
     // --- hurt vignette
@@ -548,7 +574,11 @@ class GLRenderer(_Base):
         # static uniforms / sampler units: 0 frame, 1 glow, 2 ui, 3 occ, 4 light, 5.. bloom/scene
         self._set(self.p_light, "u_occ", 3)
         self._set(self.p_light, "u_res", (float(W), float(H)))
+        self._set(self.p_light, "u_view", (float(W), float(H)))
+        self._set(self.p_comp, "u_split_a", 1.0)
+        self._view = (W, H)
         for p in (self.p_bright, self.p_comp):
+            self._set(p, "u_view", (float(W), float(H)))
             self._set(p, "u_frame", 0)
             self._set(p, "u_glow", 1)
             self._set(p, "u_light", 4)
@@ -613,7 +643,7 @@ class GLRenderer(_Base):
         tex.use(unit)
         return tex
 
-    def _pack_lights(self, lights):
+    def _pack_lights(self, lights, W=W, H=H):
         lp, lc = self._lpos, self._lcol
         cand = []
         for l in lights:
@@ -668,9 +698,17 @@ class GLRenderer(_Base):
     def render(self, frame, glow, ui, occ, lights, *, ambient=(0.3, 0.32, 0.46), split_x=None,
                time=0.0, shake=(0.0, 0.0), flash=0.0, flash_color=(1, 1, 1), hurt=0.0, snow=1.0,
                wind=0.3, aberration=1.0, desaturate=0.0, lighting=True,
-               rain=0.0, storm=0.0, fog=0.0, clouds=0.0, sun=0.0, **kwargs):
+               rain=0.0, storm=0.0, fog=0.0, clouds=0.0, sun=0.0, view=None, split_a=1.0, **kwargs):
+        # view = (lw, lh): logical size of the world view. The game draws the world into the top-left lw x lh px of
+        # frame / glow (occ: lw/4 x lh/4) and it is scaled up to the whole picture here (camera zoom = W / lw).
+        # lights and split_x are in logical px; ui stays 1:1.
         setu = self._set
         TRI = self._mgl.TRIANGLES
+        lw, lh = (W, H) if not view else (max(64, min(W, int(view[0]))), max(36, min(H, int(view[1]))))
+        if (lw, lh) != self._view:
+            self._view = (lw, lh)
+            for p in (self.p_light, self.p_bright, self.p_comp):
+                setu(p, "u_view", (float(lw), float(lh)))
         self._upload("frame", frame, 0)
         self._upload("glow", glow, 1)
         self._upload("ui", ui, 2)
@@ -695,7 +733,7 @@ class GLRenderer(_Base):
 
         # 1) light accumulation
         if lighting:
-            n = self._pack_lights(lights)
+            n = self._pack_lights(lights, lw, lh)
             self.f_light.use()
             if n:
                 self._u_lpos.write(self._lpos)
@@ -734,7 +772,8 @@ class GLRenderer(_Base):
         setu(p, "u_snow", min(max(float(snow), 0.0), 1.0))
         setu(p, "u_aberr", float(aberration))
         setu(p, "u_desat", float(desaturate))
-        setu(p, "u_split", split)
+        setu(p, "u_split", split * W / lw if split >= 0.0 else -1.0)
+        setu(p, "u_split_a", min(max(float(split_a), 0.0), 1.0))
         setu(p, "u_rain", min(max(float(rain), 0.0), 1.0))
         setu(p, "u_storm", storm)
         setu(p, "u_fog", min(max(float(fog), 0.0), 1.0))
@@ -862,8 +901,22 @@ class SoftRenderer(_Base):
     def render(self, frame, glow, ui, occ, lights, *, ambient=(0.3, 0.32, 0.46), split_x=None,
                time=0.0, shake=(0.0, 0.0), flash=0.0, flash_color=(1, 1, 1), hurt=0.0, snow=1.0,
                wind=0.3, aberration=1.0, desaturate=0.0, lighting=True,
-               rain=0.0, storm=0.0, fog=0.0, clouds=0.0, sun=0.0, **kwargs):
+               rain=0.0, storm=0.0, fog=0.0, clouds=0.0, sun=0.0, view=None, split_a=1.0, **kwargs):
         scr = self.screen
+        if view and int(view[0]) < W:            # camera zoom: scale the used part of the world layers up
+            try:
+                lw, lh = max(64, int(view[0])), max(36, int(view[1]))
+                z = W / lw
+                if not hasattr(self, '_zf'):
+                    self._zf = pygame.Surface((W, H))
+                    self._zg = pygame.Surface((W, H))
+                frame = pygame.transform.scale(frame.subsurface((0, 0, lw, lh)), (W, H), self._zf)
+                glow = pygame.transform.scale(glow.subsurface((0, 0, lw, lh)), (W, H), self._zg)
+                lights = [(l[0] * z, l[1] * z, l[2] * z) + tuple(l[3:]) for l in lights]
+                if split_x is not None:
+                    split_x = split_x * z
+            except Exception:
+                pass
         off = (int(shake[0]), int(shake[1]))
         if off != (0, 0):
             scr.fill((0, 0, 0))
