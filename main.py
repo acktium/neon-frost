@@ -112,6 +112,11 @@ def main():
                         pass
                 elif e.key == pygame.K_F3:
                     fps_show = not fps_show
+                elif e.key == pygame.K_F12:
+                    try:
+                        renderer.screenshot('screenshot_%d.png' % int(t * 10))
+                    except Exception:
+                        pass
                 elif state == 'play' and game is not None and pause is None:
                     zd = 0
                     if e.key in (pygame.K_PLUS, pygame.K_KP_PLUS, pygame.K_PAGEUP, pygame.K_EQUALS) or e.unicode == '+':
@@ -124,11 +129,6 @@ def main():
                             settings.set('zoom', game.zoom)
                         except Exception:
                             pass
-                elif e.key == pygame.K_F12:
-                    try:
-                        renderer.screenshot('screenshot_%d.png' % int(t * 10))
-                    except Exception:
-                        pass
             elif e.type in (pygame.VIDEORESIZE, getattr(pygame, 'WINDOWRESIZED', -1), getattr(pygame, 'WINDOWSIZECHANGED', -1)):
                 try:
                     renderer.handle_resize(e)

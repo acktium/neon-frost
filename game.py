@@ -257,17 +257,19 @@ def _default_zoom():
 
 def _keep_in_view(game, dt):
     """screen mode 'Nie geteilt': nobody can walk out of the shared picture - he is stopped softly at its edge"""
-    if len(game.players) != 2 or len(game.views) != 1 or _screen_mode() != 'never':
-        return
+    if len(game.players) != 2 or len(game.views) != 1 or _screen_mode() != 'never' or game._cs.get('world') is not game.world:
+        return                      # (the view still belongs to the previous floor until the first frame is drawn)
     v = game.views[0]
     x0, x1, y0, y1 = v.camx + 26, v.camx + v.vw - 26, v.camy + 64, v.camy + v.vh - 30
     for p in game.players:
         nx, ny = min(max(p.x, x0), x1), min(max(p.y, y0), y1)
         if nx != p.x or ny != p.y:
             game._cs['edge'][p.idx] = game.total_time
-            nx, ny = p.x + (nx - p.x) * 0.5, p.y + (ny - p.y) * 0.5
-            if game.world.box_free(nx, ny, p.r):
-                p.x, p.y = nx, ny
+            mx, my = (nx - p.x) * 0.5, (ny - p.y) * 0.5
+            m = max(abs(mx), abs(my))
+            if m > 12.0:                                  # soft stop only: never a jump, never through a wall
+                mx, my = mx * 12.0 / m, my * 12.0 / m
+            p.x, p.y = game.world.move(p.x, p.y, mx, my, p.r * 0.8)[:2]
 
 
 _DRONE = {}
@@ -649,6 +651,8 @@ class Game:
             return af not in ('player', 'ally')
         if f == 'psycho':
             return True
+        if f == 'civil':                # armed neutrals (bouncer, unhired merc, bribed guard) never hit the brothers by accident
+            return af == 'psycho' or (af in ('player', 'ally') and bool(getattr(b.owner, 'provoked', False)))
         if af in ('player', 'ally', 'psycho'):
             return True
         return (f == 'gang' and af in ('corp', 'law')) or (f in ('corp', 'law') and af == 'gang')
@@ -840,7 +844,7 @@ class Game:
                 if not n.dead and n.faction != 'ally':
                     out.append(n)
         else:
-            for p in self.players:
+            for p in (self.players if (owner.faction != 'civil' or getattr(owner, 'provoked', False)) else ()):
                 if not p.downed:
                     out.append(p)
             for n in self.active:
@@ -1071,9 +1075,14 @@ class Game:
         cr = random.randint(lo, hi) if hi else 0
         if n.psycho:
             cr += 60
-            self._mod_ok = 1
-            self.add_pickup('mod', n.x, n.y)
-            self.toast('Cyberpsycho ausgeschaltet! Er hinterlässt ein Implantat.', (255, 220, 90))
+            if random.random() < 0.4:           # implants stay special: about 2 of 5 psychos carry a usable one
+                self._mod_ok = 1
+                self.add_pickup('mod', n.x, n.y)
+                self.toast('Cyberpsycho ausgeschaltet! Er hinterlässt ein Implantat.', (255, 220, 90))
+            else:
+                cr += 60 + 15 * self.floor
+                self.add_pickup(self.random_weapon(2), n.x, n.y)
+                self.toast('Cyberpsycho ausgeschaltet! Sein Implantat ist durchgebrannt - Waffe und Credits bleiben.', (255, 220, 90))
             self.sfx('mission_done', None, None, 0.7)
         if cr:
             self.drop_credits(n.x, n.y, cr)
@@ -1089,7 +1098,7 @@ class Game:
                 self.add_pickup(n.weapon, n.x, n.y + 8)
             elif n.affixes and r < 0.5:
                 self.add_pickup(self.random_weapon(1), n.x, n.y + 8)
-            elif n.affixes and r > 0.93:        # elites rarely carry an implant
+            elif n.affixes and r > 0.975:       # elites very rarely carry an implant
                 self._mod_ok = 1
                 self.add_pickup('mod', n.x, n.y + 8)
         if 'feuer' in n.affixes:
@@ -1295,6 +1304,7 @@ class Game:
                     break
             q = NPC(self, {'kind': 'elfbot' if (b.kind == 'nikolaus' or i % 2) else 'thug', 'x': x / T, 'y': y / T, 'behavior': 'wander'})
             q.alerted = q.provoked = True
+            q.faction = b.faction           # adds fight for their boss, not against him (thugs are 'gang' by default)
             q.stun = 1.6 + 0.3 * i
             q.summoned = True
             self.npcs.append(q)
@@ -1406,6 +1416,7 @@ class Game:
                     src_.chained = True
                 if n.boss:
                     n.stun = 1.5
+                    cnt += 1                # a stunned boss is a successful hack: full cooldown, correct message
                 elif n.kind != 'reindeer':
                     n.faction = 'ally'          # robots, drones and Wichtel-bots switch sides
                     n.follow = p
@@ -2456,7 +2467,7 @@ class Game:
             return cx, cy
         f = 1.0 - 0.82 ** (dt * 60.0)
         f2 = 1.0 - 0.80 ** (dt * 60.0)
-        if jump:
+        if jump or fresh:
             f = f2 = 1.0
         cx = sum(p.x for p in alive) / len(alive)
         cy = sum(p.y for p in alive) / len(alive) - 20

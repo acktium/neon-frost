@@ -453,7 +453,7 @@ class Events:
             else:
                 g.sfx('deny', p.x, p.y)
             return True
-        grp = k if k in D.BARKS else ('guest' if role == 'guest' else None)
+        grp = k if (k in D.BARKS and k not in ('hobo', 'hostage', 'reindeer')) else ('guest' if role == 'guest' else None)
         if grp:
             n.bark = None
             n.say(grp, 1, True)
@@ -471,7 +471,7 @@ class Events:
                 g.wanted = max(g.wanted, 45.0)
             return
         self.crime_cd[key] = g.time
-        pts = 2.0 if dead else 1.0 if victim is None else 0.5      # stray hit 0.5, theft 1, kill 2
+        pts = 2.0 if dead else 1.0 if victim is None else 0.3      # stray hit 0.3 (four in a row = a star), theft 1, kill 2
         if victim is not None and victim.faction == 'law':
             pts += 1.0
         self.heat += pts
@@ -615,7 +615,7 @@ class Events:
             want = top
             if v['state'] == 'in' and v['stop'] is not None:
                 rem = (v['stop'] - v['s']) * v['d']
-                if rem <= 4:
+                if rem <= 4 or (rem < 400 and v['spd'] < 5 and v.get('blk', 0.0) > 1.5):
                     v['state'] = 'stopped'
                     v['spd'] = 0
                     v['wait'] = 6.0
@@ -638,6 +638,7 @@ class Events:
                 lat = abs((p.x - v['x']) * dy - (p.y - v['y']) * dx)
                 if -64 < ax < 170 and lat < 46:        # never drive into, over or through a brother
                     want = 0
+            v['blk'] = v.get('blk', 0.0) + dt if want == 0 else 0.0      # held up by a brother for 1.5 s: the crew gets out right here
             v['spd'] += max(-520 * dt, min(VEH_ACCEL * dt, want - v['spd']))
             v['s'] += v['d'] * v['spd'] * dt
             self.place(v)
@@ -869,9 +870,9 @@ class Events:
         g = self.g
         zombies = [n for n in g.npcs if n.kind == 'zombie' and not n.dead]
         for n in g.npcs:
-            if not n.dead or id(n) in self.seen_dead:
+            if not n.dead or getattr(n, '_ev_seen', False):
                 continue
-            self.seen_dead.add(id(n))
+            n._ev_seen = True
             if getattr(n, 'ev_goal', None) is not None and n.hp > 0:
                 continue                      # crew that left with its vehicle
             if n.faction == 'gang' and self.job and not self.job['paid']:
@@ -882,11 +883,8 @@ class Events:
                     g.total_credits += self.job['reward']
                     g.sfx('mission_done', None, None, 0.7)
                     g.toast('Nebenauftrag erledigt: die Fixerin überweist %d Credits.' % self.job['reward'], (255, 220, 120))
-            if n.faction == 'law' and self.stars > 0 and g.near_player(n.x, n.y, 600):
-                self.heat += 2
-                self.stars = 3 if self.heat >= 8 else 2 if self.heat >= 4 else 1
-                g.wanted = 45.0
-                g.wanted_stars = self.stars
+            # a patrol cop shot in self-defence does NOT raise or renew the manhunt: only crimes against bystanders do,
+            # otherwise every patrol the brothers beat brings a bigger one and the hunt never ends (seen in play)
             if n.body != 'flesh' or n.kind == 'zombie':
                 continue
             if zombies and len(zombies) + len(self.hatching) < MAX_ZOMBIES and self.infections < MAX_INFECTIONS \
@@ -908,7 +906,7 @@ class Events:
             elif n.state == 'calm' and not g.near_player(n.x, n.y, 780):
                 n.ev_goal = (n.x, n.y)
                 n.dead = True
-                self.seen_dead.add(id(n))
+                n._ev_seen = True
                 self.leavers.remove(n)
 
     def update_ambulance(self, dt):
@@ -917,7 +915,7 @@ class Events:
         amb = self.amb
         if amb is None:
             if self.bodies and self.amb_cd <= 0 and self.quiet_t >= QUIET_AFTER_FIGHT and self.lanes and not self.outbreak \
-                    and not self.incidents and not self.vehicles and self.stars <= 0:
+                    and not self.incidents and not self.vehicles and self.stars <= 0 and not getattr(g, 'indoor', False):
                 b = self.bodies[0]
                 amb = self.amb = {'state': 0, 'crew': [], 'x': b[0], 'y': b[1], 't': 0.0, 'v': None}
 

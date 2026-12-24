@@ -638,6 +638,10 @@ class NPC(Actor):
         mvx = mvy = 0.0
         sp = self.spd * g.weather.move_mult * (0.55 if (self.slow > 0 or self.chill > 0) else 1)
         st = self.state
+        if self.windup > 0 and (st != 'combat' or self.target is None):
+            self.windup = 0.0           # target lost in the middle of a tell: drop it instead of freezing it
+            self.burst = 0
+            self.aim_lock = None
         if st == 'combat' and self.target is not None:
             t = self.target
             dx, dy = t.x - self.x, t.y - self.y

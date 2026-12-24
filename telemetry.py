@@ -205,7 +205,7 @@ def attach(Game, Player=None):
                     host = sum(1 for n in self.npcs if getattr(n, 'state', '') == 'combat' and not getattr(n, 'dead', False))
                     log('snap', floor=self.floor, at=round(self.time, 1), players=_pl(self), fighting=host, npcs=len(self.npcs),
                         weather=getattr(self.weather, 'state', None), split=bool(getattr(self, 'split', False)), alarm=round(getattr(self, 'alarm', 0), 1),
-                        wanted=round(getattr(self, 'wanted', 0), 1), credits=getattr(self, 'credits', None), abil=st.get('abil', 0),
+                        wanted=round(getattr(self, 'wanted', 0), 1), stars=getattr(self, 'wanted_stars', 0), credits=getattr(self, 'credits', None), abil=st.get('abil', 0),
                         fps=round(st['n'] / 10.0, 1), worst_ms=int(st.get('gmax', 0)), missions=[bool(m.get('done')) for m in self.missions])
                     st['n'] = 0; st['gmax'] = 0
                 if r in ('level_done', 'victory', 'gameover'):

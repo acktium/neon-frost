@@ -336,8 +336,8 @@ CALM = dict(
     proj_range=430,                     # enemy bullets die after this distance (was 560): fewer strays crossing the screen
     proj_mult=0.34, proj_cap=285,       # enemy bullets: about 60 % of the old 470 px/s (brothers' guns: 420-1500, unchanged)
     turret_speed=270, turret_cd=0.55,   # sentry guns: slower single shots instead of a stream
-    hp_base=1.6, hp_floor=0.06,         # enemy health = base + per floor (was 1.35 + 0.035)
-    dmg_base=1.45, dmg_floor=0.07,      # enemy damage per landed hit (was 1.15 + 0.04)
+    hp_base=1.6, hp_floor=0.09,         # enemy health = base + per floor (was 1.35 + 0.035; 0.06 was too soft on floors 7-9 in play)
+    dmg_base=1.45, dmg_floor=0.09,      # enemy damage per landed hit (was 1.15 + 0.04)
     armor_chance=0.25, armor_floor=0.02,    # share of thugs / gunners wearing plates, on every floor
     elite_late=0.06,                    # extra elite chance on floors 6+
 )

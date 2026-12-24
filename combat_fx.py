@@ -317,6 +317,8 @@ def _floor(g):
     g._loud = 0.0
     g._lock_msg = {}
     g.hitstop = 0.0
+    g._hitstop_at = -9.0            # g.time restarts at 0 on every floor
+    g._hitsnd_at = -9.0
     g._reinf_wait = None
     # calm pass: the challenge comes from armour and damage types, on every floor - some gang members wear plates,
     # and on the late floors a few more enemies carry an elite implant (never the speed one)
