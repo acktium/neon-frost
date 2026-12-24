@@ -1,0 +1,242 @@
+"""NEON FROST - entry point and state machine. Start with start.bat (or: .venv\\Scripts\\python main.py [--window])"""
+import os
+import sys
+import traceback
+
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+import pygame
+
+try:
+    import audio
+except Exception as e:  # pragma: no cover
+    print('audio unavailable:', e)
+    audio = None
+
+import const as C
+import data as D
+
+
+def snd(fn, *a):
+    if audio is not None:
+        try:
+            getattr(audio, fn)(*a)
+        except Exception:
+            pass
+
+
+def hush(game=None, wind=False):
+    """Leaving the running game: fade out the district soundscape and the weather loops (wind may stay for snowy screens)."""
+    try:
+        ss = getattr(game, 'soundscape', None)
+        if ss is not None:
+            ss.stop()
+    except Exception:
+        pass
+    for a in ('amb_rain', 'amb_storm') + (() if wind else ('amb_wind',)):
+        snd('ambience', a, 0)
+
+
+def main():
+    windowed = '--window' in sys.argv
+    snd('pre_init')
+    pygame.init()
+    pygame.font.init()
+    import fx
+    renderer = fx.create(fullscreen=not windowed, vsync="--vsync" in sys.argv)
+    pygame.mouse.set_visible(False)
+    import gfx
+    gfx.init()
+    snd('init')
+    import music
+    import inputs
+    import ui
+    import music
+    import present
+    from game import Game
+    try:                               # session log (logs/session_*.jsonl), can never break the game
+        import telemetry, actors as _actors
+        telemetry.attach(Game, _actors.Player)
+    except Exception as _e:
+        print('telemetry off:', _e)
+
+    try:
+        ui.preload()
+    except Exception:
+        pass
+    mgr = inputs.InputManager(renderer.to_internal)
+    frame = pygame.Surface((C.W, C.H))
+    glow = pygame.Surface((C.W, C.H))
+    uis = pygame.Surface((C.W, C.H), pygame.SRCALPHA)
+    occ = pygame.Surface((C.W // 4, C.H // 4))
+    clock = pygame.time.Clock()
+
+    state = 'title'
+    screen = ui.TitleScreen()
+    game = None
+    pause = None
+    cfg = None
+    t = 0.0
+    music.play('menu')
+    menu_fx = dict(lighting=False, snow=0.7, wind=0.25, fog=0.1)
+    fps_show = False
+    running = True
+    demo = '--demo' in sys.argv
+    if demo:
+        cfg = [{'dev': 'kb', 'brother': 'big', 'cls': 'tank'}, {'dev': 'pad9', 'brother': 'small', 'cls': 'hacker'}]
+        game = Game(cfg, mgr, 5)
+        state = 'play'
+        fps_show = True
+        acc = []
+    while running:
+        dt = min(0.05, clock.tick(C.FPS) / 1000.0)
+        t += dt
+        if demo:
+            acc.append(clock.get_rawtime())
+            if 4.0 < t < 4.0 + dt * 1.5:
+                renderer.screenshot('_preview_run.png')
+            if t > 5.5:
+                acc.sort()
+                print('frame ms median %.1f  p95 %.1f' % (acc[len(acc) // 2], acc[int(len(acc) * 0.95)]))
+                running = False
+        events = pygame.event.get()
+        for e in events:
+            if e.type == pygame.QUIT:
+                running = False
+            elif e.type == pygame.KEYDOWN:
+                if e.key == pygame.K_F11 or (e.key == pygame.K_RETURN and e.mod & pygame.KMOD_ALT):
+                    try:
+                        renderer.toggle_fullscreen()
+                    except Exception:
+                        pass
+                elif e.key == pygame.K_F3:
+                    fps_show = not fps_show
+                elif e.key == pygame.K_F12:
+                    try:
+                        renderer.screenshot('screenshot_%d.png' % int(t * 10))
+                    except Exception:
+                        pass
+            elif e.type in (pygame.VIDEORESIZE, getattr(pygame, 'WINDOWRESIZED', -1), getattr(pygame, 'WINDOWSIZECHANGED', -1)):
+                try:
+                    renderer.handle_resize(e)
+                except Exception:
+                    pass
+        mgr.update(events, dt)
+        snd('update', dt)
+        frame.fill((0, 0, 0))
+        glow.fill((0, 0, 0))
+        uis.fill((0, 0, 0, 0))
+        kw = menu_fx
+        lights = []
+
+        if state == 'play':
+            if pause is not None:
+                r = pause.update(dt, mgr)
+                if r == 'resume':
+                    pause = None
+                elif r == 'restart':
+                    pause = None
+                    game.load_floor(game.floor)
+                elif r == 'menu':
+                    pause = None
+                    hush(game)
+                    game = None
+                    state, screen = 'title', ui.TitleScreen()
+                    music.play('menu')
+                    continue
+            else:
+                res = game.update(dt)
+                if res is None and (any(mgr.get(p.dev).pause_p for p in game.players) or mgr.get('kb').pause_p):
+                    pause = ui.PauseMenu()
+                if res == 'level_done':
+                    done = game.floor
+                    dlg = D.CAMPFIRE[(done - 1) % len(D.CAMPFIRE)]
+                    pl = [{'dev': p.dev, 'brother': p.brother, 'cls': p.cls, 'name': p.name, 'hp': p.hp, 'maxhp': p.maxhp, 'mods': list(p.mods)}
+                          for p in game.players]
+                    lst = game.stats()
+                    lst['Ebene'] = '%d / %d' % (done, C.TOTAL_FLOORS)
+                    state, screen = 'rest', ui.RestScreen(done, pl, dlg, game.offers(), lst)
+                    music.play('campfire')
+                    hush(game, wind=True)
+                    snd('ambience', 'amb_fire', 0.6)
+                elif res == 'gameover':
+                    state, screen = 'gameover', ui.GameOverScreen(game.stats())
+                    music.play('gameover')
+                    hush(game, wind=True)
+                elif res == 'victory':
+                    state, screen = 'victory', ui.VictoryScreen(game.stats(), D.OUTRO)
+                    music.play('xmas')
+                    hush(game)
+            if state == 'play' and game is not None:
+                lights, kw = present.draw_game(game, frame, glow, uis, occ, t, True, pause is not None)
+                if pause is not None:
+                    pause.draw(frame, glow, uis, t)
+        if state != 'play':
+            r = screen.update(dt, mgr)
+            screen.draw(frame, glow, uis, t)
+            if state == 'rest':
+                kw = dict(lighting=False, snow=0.6, wind=0.15)
+            elif state == 'victory':
+                kw = dict(lighting=False, snow=0.3, wind=0.1, sun=min(1.0, getattr(screen, 't', t) / 20.0) if hasattr(screen, 't') else 0.6)
+            elif state == 'gameover':
+                kw = dict(lighting=False, snow=0.8, wind=0.3, desaturate=0.6)
+            if r is not None:
+                if state == 'title':
+                    if r == 'play':
+                        state, screen = 'intro', ui.IntroScreen(D.INTRO)
+                    elif r == 'quit':
+                        running = False
+                elif state == 'intro':
+                    state, screen = 'select', ui.SelectScreen(mgr)
+                elif state == 'select':
+                    if r == 'back':
+                        state, screen = 'title', ui.TitleScreen()
+                    elif isinstance(r, dict) and r.get('players'):
+                        cfg = r['players']
+                        game = Game(cfg, mgr)
+                        state = 'play'
+                        music.play('explore')
+                elif state == 'rest':
+                    for i, m in enumerate((r or {}).get('choices', []) if isinstance(r, dict) else []):
+                        game.apply_choice(i, m)
+                    snd('ambience', 'amb_fire', 0)
+                    game.load_floor(game.floor + 1)
+                    state = 'play'
+                    game.music_cur = None
+                elif state == 'gameover':
+                    hush(game)
+                    if r == 'retry' and cfg:
+                        game = Game(cfg, mgr)
+                        state = 'play'
+                        game.music_cur = None
+                    else:
+                        game = None
+                        state, screen = 'title', ui.TitleScreen()
+                        music.play('menu')
+                elif state == 'victory':
+                    hush(game)
+                    game = None
+                    state, screen = 'title', ui.TitleScreen()
+                    music.play('menu')
+        if fps_show:
+            try:
+                ui.text(uis, '%d fps' % clock.get_fps(), (C.W - 8, C.H - 6), 14, (120, 255, 160), anchor='bottomright')
+            except Exception:
+                pass
+        kw = dict(kw)
+        kw.setdefault('time', t)
+        renderer.render(frame, glow, uis, occ, lights, **kw)
+    pygame.quit()
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception:
+        traceback.print_exc()
+        with open('crash.log', 'w', encoding='utf-8') as f:
+            traceback.print_exc(file=f)
+        try:
+            pygame.quit()
+        except Exception:
+            pass
+        input('Fehler - siehe crash.log. Enter zum Beenden.')

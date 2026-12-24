@@ -1,0 +1,258 @@
+"""NEON FROST - game data: classes, weapons, items, cyber-mods, npc stats, texts (German)."""
+import const as C
+
+# ---------------------------------------------------------------- damage types
+# multipliers [flesh, armor, robot]
+DTYPES = {
+    'kinetic':   (1.0, 0.6, 0.8),
+    'energy':    (1.0, 1.5, 1.0),
+    'shock':     (0.8, 0.9, 2.2),
+    'fire':      (1.5, 0.8, 0.4),
+    'cryo':      (1.0, 1.0, 1.0),
+    'explosive': (1.0, 1.0, 1.2),
+    'blade':     (1.4, 0.6, 0.7),
+    'blunt':     (1.0, 1.0, 1.3),
+    'tranq':     (1.0, 0.3, 0.0),
+}
+DTYPE_COLOR = {
+    'kinetic': (255, 230, 150), 'energy': (120, 255, 255), 'shock': (200, 140, 255),
+    'fire': (255, 140, 40), 'cryo': (170, 220, 255), 'explosive': (255, 200, 80),
+    'blade': (140, 255, 230), 'blunt': (230, 230, 230), 'tranq': (140, 255, 140),
+}
+DTYPE_NAME = {'kinetic': 'Kinetisch', 'energy': 'Energie', 'shock': 'Schock', 'fire': 'Feuer',
+              'cryo': 'Kryo', 'explosive': 'Explosiv', 'blade': 'Klinge', 'blunt': 'Wucht', 'tranq': 'Betäubung'}
+BODY = {'flesh': 0, 'armor': 1, 'robot': 2}
+
+# ---------------------------------------------------------------- weapons
+# dmg per projectile, rate = shots per second, spread in degrees, speed px/s, ammo = max ammo (None = infinite)
+# special: handled in game code. tier 0 = starter, 1..3 = loot quality
+def _w(name, dtype, dmg, rate, spread=3, speed=900, pellets=1, ammo=None, rng=620, noise=420,
+       special=None, tier=1, auto=True, desc='', color=None, melee=False, arc=90, reach=58, kb=140):
+    return dict(name=name, dtype=dtype, dmg=dmg, rate=rate, spread=spread, speed=speed, pellets=pellets,
+                ammo=ammo, range=rng, noise=noise, special=special, tier=tier, auto=auto, desc=desc,
+                color=color or DTYPE_COLOR[dtype], melee=melee, arc=arc, reach=reach, kb=kb)
+
+WEAPONS = {
+    # ---- guns
+    'pistol':   _w('Neun-Volt', 'kinetic', 14, 3.6, 3, 950, tier=0, auto=False, noise=380,
+                   desc='Treue Dienstpistole. Munition geht nie aus.'),
+    'smg':      _w('Summer', 'kinetic', 8, 11, 7, 950, ammo=180, tier=1,
+                   desc='Spuckt Blei. Schwach gegen Panzerung.'),
+    'shotgun':  _w('Türöffner', 'kinetic', 9, 1.25, 16, 850, pellets=7, ammo=28, rng=330, noise=520, tier=1, auto=False, kb=320,
+                   special='breach', desc='7 Schrote, wirft Gegner zurück, zerlegt Türen und Fenster.'),
+    'rifle':    _w('Laserkarabiner', 'energy', 22, 4.2, 1, 1500, ammo=60, rng=800, tier=2, special='pierce',
+                   desc='Durchschlägt Gegner. Stark gegen Panzerung.'),
+    'railgun':  _w('Polarstern', 'energy', 95, 0.75, 0, 0, ammo=12, rng=900, noise=600, tier=3, auto=False, special='rail',
+                   desc='Schießt DURCH Wände. Ein Schuss, eine Linie aus Licht.'),
+    'rocket':   _w('Knallfrosch', 'explosive', 70, 0.8, 2, 520, ammo=8, rng=900, noise=800, tier=3, auto=False, special='rocket',
+                   desc='Rakete. Macht aus Wänden Türen.'),
+    'launcher': _w('Kartoffelwerfer', 'explosive', 55, 1.3, 4, 460, ammo=14, rng=520, noise=700, tier=2, auto=False, special='bounce_nade',
+                   desc='Granaten, die um Ecken hüpfen.'),
+    'minigun':  _w('Schneefräse', 'kinetic', 9, 20, 9, 1000, ammo=400, tier=3, special='spinup', kb=60,
+                   desc='Braucht Anlauf, macht langsam, hört nicht auf.'),
+    'tranq':    _w('Sandmännchen', 'tranq', 1, 1.6, 1, 800, ammo=14, noise=40, tier=1, auto=False, special='sleep',
+                   desc='Lautlos. Schläfert Menschen ein, Roboter lachen nur.'),
+    'snowgun':  _w('Schneekanone', 'cryo', 6, 5, 6, 620, ammo=90, rng=420, noise=160, tier=2, special='freeze',
+                   desc='Friert Gegner ein. Gefrorene zersplittern im Nahkampf (x3).'),
+    'flamer':   _w('Glühweinkocher', 'fire', 4, 30, 12, 420, ammo=300, rng=230, noise=260, tier=2, special='flame',
+                   desc='Setzt alles in Brand. Fleisch brennt gut, Stahl weniger.'),
+    'tesla':    _w('Lichterkette', 'shock', 20, 2.4, 0, 0, ammo=45, rng=340, noise=300, tier=2, special='chain',
+                   desc='Blitz springt auf bis zu 4 Ziele. Roboter-Killer, betäubt.'),
+    'ricochet': _w('Querschläger', 'blade', 26, 2.2, 2, 700, ammo=36, rng=1400, noise=200, tier=2, auto=False, special='ricochet',
+                   desc='Sägeblätter prallen 4x von Wänden ab.'),
+    'giftgun':  _w('Bescherung', 'explosive', 30, 1.5, 5, 500, ammo=24, rng=600, noise=500, tier=3, auto=False, special='gift',
+                   desc='Verschießt Geschenke. Inhalt: Überraschung.'),
+    # ---- melee (rate = swings per second)
+    'fist':     _w('Fäuste', 'blunt', 12, 2.6, tier=0, melee=True, arc=80, reach=46, noise=60, kb=160,
+                   desc='Immer dabei.'),
+    'bat':      _w('Nagelkeule', 'blunt', 24, 1.9, tier=1, melee=True, arc=110, reach=60, noise=90, kb=380, special='stun',
+                   desc='Schleudert Gegner weg und betäubt kurz.'),
+    'katana':   _w('Neon-Katana', 'blade', 30, 2.8, tier=2, melee=True, arc=130, reach=66, noise=40, kb=90, special='deflect',
+                   desc='Schnell. Wehrt Kugeln im Schwung ab. Hinterhalt = x3.'),
+    'hammer':   _w('Abrissbirne', 'blunt', 55, 0.9, tier=2, melee=True, arc=150, reach=70, noise=300, kb=520, special='demolish',
+                   desc='Langsam. Reißt Wände ein. Schockwelle.'),
+    'baton':    _w('Schockstab', 'shock', 18, 2.4, tier=1, melee=True, arc=90, reach=58, noise=70, kb=120, special='stun',
+                   desc='Betäubt. Brät Roboter.'),
+    'iceblade': _w('Eiszapfen', 'cryo', 22, 2.3, tier=2, melee=True, arc=110, reach=64, noise=40, kb=100, special='freeze',
+                   desc='Friert bei Treffer ein.'),
+    'candycane': _w('Zuckerstange', 'blunt', 26, 2.2, tier=3, melee=True, arc=120, reach=66, noise=60, kb=260, special='lifesteal',
+                    desc='Süß. Jeder Kill heilt dich.'),
+    'chainsaw': _w('Tannenfäller', 'blade', 7, 14, tier=3, melee=True, arc=50, reach=58, noise=420, kb=20, special='saw',
+                   desc='Gedrückt halten. Sägt sich durch alles - auch Türen.'),
+}
+GUNS = [k for k, v in WEAPONS.items() if not v['melee']]
+MELEES = [k for k, v in WEAPONS.items() if v['melee']]
+
+# ---------------------------------------------------------------- consumable items
+ITEMS = {
+    'medkit':    dict(name='Medkit', desc='Heilt 60 LP.', price=40),
+    'grenade':   dict(name='Splittergranate', desc='Werfen. Bumm. Wände weg.', price=35),
+    'emp':       dict(name='EMP-Granate', desc='Legt Roboter, Geschütze, Kameras lahm, öffnet Türen.', price=35),
+    'molotov':   dict(name='Molotow', desc='Feuerteppich.', price=30),
+    'keycard':   dict(name='Schlüsselkarte', desc='Öffnet eine verschlossene Tür oder einen Safe.', price=45),
+    'cookie':    dict(name='Lebkuchen', desc='Heilt 20 LP. Rentiere lieben ihn.', price=10),
+    'gluehwein': dict(name='Glühwein', desc='Heilt 35 LP, 20s +40% Schaden, leicht wackelig.', price=25),
+    'stim':      dict(name='Stim', desc='15s: schneller, Fähigkeit lädt doppelt so schnell.', price=30),
+    'shield':    dict(name='Schildzelle', desc='+50 Schild.', price=45),
+}
+USABLE = tuple(ITEMS.keys())
+
+# ---------------------------------------------------------------- player classes (= loadouts of the brothers)
+CLASSES = {
+    'runner': dict(name='Kurier', hp=100, speed=265, gun='smg', melee='fist', items=['medkit'],
+                   ability='dash', cd=3.0, aname='Blitzschritt',
+                   adesc='Teleport-Sprint durch Gegner und Kugeln, hinterlässt Schockspur.',
+                   passive='Schnell. Ausweichrolle lädt 40% schneller.'),
+    'hacker': dict(name='Netzläufer', hp=85, speed=235, gun='pistol', melee='baton', items=['emp'],
+                   ability='hack', cd=9.0, aname='Fernhack',
+                   adesc='Hackt alles in der Nähe: Geschütze + Drohnen wechseln die Seite, Türen + Safes öffnen.',
+                   passive='Terminals, Safes und Türen sofort. Sieht Gegner durch Wände.'),
+    'tank':   dict(name='Brecher', hp=150, speed=210, gun='shotgun', melee='hammer', items=[],
+                   ability='charge', cd=6.0, aname='Rammbock',
+                   adesc='Stürmt los - durch Wände, Türen und Leute.',
+                   passive='Viel Leben, 25% weniger Schaden. Langsam.'),
+    'medic':  dict(name='Straßendoc', hp=100, speed=235, gun='tranq', melee='fist', items=['medkit', 'medkit'],
+                   ability='heal', cd=14.0, aname='Nanowolke',
+                   adesc='Heilfeld: heilt beide Brüder, belebt Bruder sofort wieder.',
+                   passive='Wiederbeleben doppelt so schnell. Regeneriert langsam. Startet mit Pistole + Sandmännchen.'),
+    'ghost':  dict(name='Schatten', hp=85, speed=250, gun='pistol', melee='katana', items=[],
+                   ability='cloak', cd=11.0, aname='Tarnfeld',
+                   adesc='5s unsichtbar. Erster Treffer aus der Tarnung: x3 Schaden.',
+                   passive='Leise Schritte. Hinterhalt-Schaden auf ahnungslose Gegner.'),
+    'pyro':   dict(name='Feuerwerker', hp=110, speed=230, gun='launcher', melee='fist', items=['grenade', 'molotov'],
+                   ability='nade', cd=5.0, aname='Böllerwurf',
+                   adesc='Wirft eine Sprengladung. Wände? Welche Wände?',
+                   passive='Immun gegen eigenes Feuer, 50% weniger Explosionsschaden.'),
+    'santa':  dict(name='Der Alte in Rot', hp=120, speed=235, gun='giftgun', melee='candycane', items=['cookie', 'gluehwein'],
+                   ability='gifts', cd=10.0, aname='Bescherung',
+                   adesc='Lässt Geschenke regnen: Heilung, Munition ... oder Sprengstoff für die Unartigen.',
+                   passive='Ho. Ho. Ho. (Geheim-Klasse)'),
+}
+CLASS_ORDER = ['runner', 'hacker', 'tank', 'medic', 'ghost', 'pyro']
+BROTHERS = {
+    'big':   dict(name='Kai', nick='der Große'),
+    'small': dict(name='Milo', nick='der Kleine'),
+}
+
+# ---------------------------------------------------------------- cyber mods (passive upgrades; pickups + rest-stop choices)
+MODS = {
+    'hp':        dict(name='Titanknochen', desc='+35 max. Leben, volle Heilung.', color=(255, 90, 90)),
+    'speed':     dict(name='Sehnen-Booster', desc='+12% Tempo.', color=(90, 255, 220)),
+    'crit':      dict(name='Zielauge Mk.II', desc='20% Chance auf doppelten Schaden.', color=(255, 220, 90)),
+    'vamp':      dict(name='Blutfilter', desc='Nahkampf-Kills heilen 10 LP.', color=(220, 60, 90)),
+    'armor':     dict(name='Subdermal-Panzer', desc='-20% erlittener Schaden.', color=(160, 170, 200)),
+    'ammo':      dict(name='Mag-Schmied', desc='+50% Munition aus allen Quellen, Schuss kostet manchmal nichts.', color=(240, 200, 120)),
+    'cool':      dict(name='Kryo-Kühler', desc='Fähigkeit lädt 30% schneller.', color=(120, 200, 255)),
+    'ricochet':  dict(name='Smart-Munition', desc='Kugeln prallen einmal von Wänden ab.', color=(200, 255, 120)),
+    'regen':     dict(name='Nanoschwarm', desc='Regeneriert 1.5 LP/s außerhalb des Kampfes.', color=(120, 255, 160)),
+    'boom':      dict(name='Schwarzpulver-Drüse', desc='Explosionen 35% größer, Kills explodieren manchmal.', color=(255, 150, 60)),
+    'frost':     dict(name='Frostkern', desc='Treffer verlangsamen Gegner, 10% Einfrier-Chance.', color=(170, 230, 255)),
+    'second':    dict(name='Zweites Herz', desc='1x pro Ebene: statt zu Boden zu gehen, 40% Leben.', color=(255, 120, 180)),
+    'magnet':    dict(name='Geldmagnet', desc='Credits fliegen zu dir, +25% Credits.', color=(255, 230, 100)),
+    'berserk':   dict(name='Adrenalinpumpe', desc='Unter 35% Leben: +50% Schaden, +20% Tempo.', color=(255, 70, 40)),
+    'drone':     dict(name='Begleitdrohne "Wichtel"', desc='Kleine Drohne schießt auf Gegner in der Nähe.', color=(150, 255, 255)),
+    'thorns':    dict(name='Tesla-Haut', desc='Nahkampf-Angreifer bekommen einen Schlag (Schock).', color=(200, 150, 255)),
+    'dodge':     dict(name='Reflex-Prozessor', desc='Ausweichrolle lädt 35% schneller, Rolle wehrt Kugeln ab.', color=(140, 255, 200)),
+    'melee':     dict(name='Gorilla-Arme', desc='+40% Nahkampfschaden und Reichweite.', color=(255, 170, 110)),
+    'shield':    dict(name='Schildemitter', desc='25 Schild, lädt sich außerhalb des Kampfes auf.', color=(110, 170, 255)),
+    'brother':   dict(name='Bruderherz', desc='In der Nähe deines Bruders: +20% Schaden, -15% erlittener Schaden.', color=(255, 200, 220)),
+}
+
+# ---------------------------------------------------------------- npc stats
+# body: flesh/armor/robot. faction: civil/gang/law/corp. weapon: key of WEAPONS or None
+def _n(name, hp, speed, body, faction, weapon=None, dmg=1.0, sight=380, radius=14, credits=(0, 6), flying=False, flee=False, scale=1.0):
+    return dict(name=name, hp=hp, speed=speed, body=body, faction=faction, weapon=weapon, dmg=dmg, sight=sight,
+                radius=radius, credits=credits, flying=flying, flee=flee, scale=scale)
+
+NPCS = {
+    'civilian':  _n('Passant', 30, 120, 'flesh', 'civil', flee=True),
+    'hobo':      _n('Obdachloser', 35, 100, 'flesh', 'civil', flee=True),
+    'merchant':  _n('Händlerin', 60, 110, 'flesh', 'civil', flee=True),
+    'scientist': _n('Forscher', 30, 125, 'flesh', 'corp', flee=True, credits=(4, 12)),
+    'hostage':   _n('Gefangener', 40, 150, 'flesh', 'civil', flee=True),
+    'thug':      _n('Schläger', 42, 165, 'flesh', 'gang', 'bat', 0.6, 330, credits=(3, 10)),
+    'gunner':    _n('Schütze', 36, 150, 'flesh', 'gang', 'pistol', 0.55, 420, credits=(4, 12)),
+    'cop':       _n('Bulle', 60, 155, 'armor', 'law', 'pistol', 0.6, 420, credits=(5, 12)),
+    'guard':     _n('Wachmann', 55, 150, 'armor', 'corp', 'smg', 0.5, 420, credits=(6, 14)),
+    'heavy':     _n('Schwerer', 150, 105, 'armor', 'corp', 'shotgun', 0.7, 400, radius=17, credits=(12, 25)),
+    'ninja':     _n('Klinge', 60, 250, 'flesh', 'corp', 'katana', 0.6, 440, credits=(10, 20)),
+    'drone':     _n('Wachdrohne', 34, 170, 'robot', 'corp', 'rifle', 0.35, 460, radius=13, credits=(3, 8), flying=True),
+    'elfbot':    _n('Wichtel-Bot', 26, 215, 'robot', 'corp', 'baton', 0.5, 400, radius=10, credits=(2, 6), scale=0.7),
+    'reindeer':  _n('Rudi', 220, 230, 'robot', 'civil', None, 1.0, 380, radius=16),
+    'krampus':   _n('K.R.A.M.P.U.S.', 1500, 150, 'armor', 'corp', None, 1.0, 900, radius=34, credits=(120, 160)),
+    'nikolaus':  _n('N.I.K.O.L.A.U.S.', 2600, 120, 'robot', 'corp', None, 1.0, 1000, radius=42, credits=(0, 0)),
+}
+
+# enemy cyber-mods (elite affixes)
+AFFIXES = {
+    'schnell':   dict(name='Reflexbooster', color=(90, 255, 220)),     # +45% speed, +30% fire rate
+    'panzer':    dict(name='Panzerhaut', color=(170, 180, 210)),       # +80% hp, body -> armor
+    'schild':    dict(name='Schildgenerator', color=(110, 170, 255)),  # regenerating shield
+    'tarn':      dict(name='Tarnhaut', color=(160, 120, 255)),         # mostly invisible until close
+    'sprung':    dict(name='Sprungbeine', color=(255, 220, 90)),       # leaps at the target
+    'feuer':     dict(name='Brandsatz', color=(255, 130, 40)),         # fire damage, explodes on death
+    'frost':     dict(name='Kryo-Adern', color=(170, 230, 255)),       # attacks slow, freezing nova on death
+    'vampir':    dict(name='Blutpumpe', color=(230, 60, 100)),         # heals when hitting
+}
+
+# ---------------------------------------------------------------- texts
+BARKS = {
+    'civil_idle': ['Kalt heute.', 'Seit der Abschaltung friert sogar das WLAN.', 'Früher gab es hier Lichterketten.',
+                   'POLARIS sieht alles.', 'Hast du Strom? Nein? Niemand hat Strom.', 'Meine Tochter fragt, ob der Baum wieder leuchtet.',
+                   'Schnee ist das Einzige, was hier noch gratis ist.', 'Frohes Fest. Oder so.'],
+    'civil_hope': ['Das Licht ist wieder da!', 'Ihr seid die zwei Brüder, oder? Danke.', 'Es ist warm. Zum ersten Mal seit Wochen.',
+                   'Frohe Weihnachten, ihr zwei.', 'Seht nur, der Baum!', 'Meine Kinder werden das nie vergessen.'],
+    'civil_flee': ['Nicht schießen!', 'Hilfe!', 'Weg hier!', 'Ich hab nichts gesehen!'],
+    'hobo': ['Setz dich ans Feuer, Junge.', 'Ein Lebkuchen für einen alten Mann?', 'Hinter mancher Wand liegt mehr als Dämmwolle.',
+             'Die im Tower feiern. Wir frieren.', 'Ich hab mal ein Rentier mit roter Nase gesehen. Ich schwör.'],
+    'gang': ['Falsches Viertel!', 'Her mit den Credits!', 'Die Brüder! Schnappt sie!', 'Das wird teuer für euch!'],
+    'corp': ['Eindringling!', 'Sektor sichern!', 'POLARIS-Eigentum! Stehenbleiben!', 'Ziel erfasst.'],
+    'law': ['Keine Bewegung!', 'Waffe fallen lassen!', 'Verstärkung anfordern!'],
+    'psycho': ['ES JUCKT UNTER DEM CHROM!', 'ICH HÖRE DIE GLOCKEN!!', 'ZU VIEL METALL, ZU WENIG ICH!', 'HAHAHAHA!', 'ALLE LICHTER AUS!'],
+    'robot': ['BZZT.', 'FROHE. FEINDTAGE.', 'UNARTIG.', 'ARTIGKEIT: 0%.'],
+    'merchant': ['Schau dich um. Anfassen kostet.', 'Heute alles zum Normalpreis. Ist ja Weihnachten.', 'Gute Ware, kalte Finger.'],
+    'hostage': ['Danke! Ich dachte, das war\'s.', 'Ihr schickt der Himmel!', 'Ich erzähle allen von euch.'],
+    'rudi': ['*schnaub*', '*Nase blinkt fröhlich*'],
+}
+
+# rest-stop dialogues between the brothers (big = older, small = younger). One per completed floor.
+CAMPFIRE = [
+    [('small', 'Weißt du noch, wie Mama den Baum immer schief aufgestellt hat?'), ('big', 'Absichtlich. Sie sagte, gerade Bäume haben keine Seele.'), ('small', 'Wir holen das Licht zurück. Für sie.')],
+    [('big', 'Du hast gut gekämpft da draußen.'), ('small', 'Hab vom Besten gelernt.'), ('big', '...vom Zweitbesten. Der Beste sitzt neben mir.')],
+    [('small', 'Die Leute im Basar haben uns zugewinkt.'), ('big', 'Erstes Mal seit Jahren, dass uns jemand nicht anzeigt.'), ('small', 'Fühlt sich gut an, oder?')],
+    [('big', 'Vierzehn Jahre Vorsprung und du rennst mir trotzdem davon.'), ('small', 'Einer muss ja auf dich aufpassen, alter Mann.')],
+    [('small', 'Glaubst du, da oben im Tower schneit es auch?'), ('big', 'Da oben machen sie den Schnee. Und verkaufen ihn uns.'), ('small', 'Dann schalten wir die Maschine ab.')],
+    [('big', 'Krampus ist Schrott. Die halbe Stadt hat wieder Strom.'), ('small', 'Hast du die Fenster gesehen? Überall Kerzen.'), ('big', 'Das ist kein Sieg. Das ist ein Anfang.')],
+    [('small', 'Wenn das vorbei ist, will ich einfach nur schlafen. Im Warmen.'), ('big', 'Und ich koch uns was. Echtes Essen. Kein Paste-Zeug.'), ('small', 'Versprochen?'), ('big', 'Versprochen.')],
+    [('big', 'Hör mal. Egal was da oben passiert -'), ('small', 'Sag es nicht. Wir gehen zusammen rein, wir gehen zusammen raus.'), ('big', '...Zusammen.')],
+    [('small', 'Morgen ist Weihnachten.'), ('big', 'Heute Nacht bringen wir die Geschenke. Auf unsere Art.'), ('small', 'Frohe Weihnachten, Bruder.'), ('big', 'Frohe Weihnachten, Kleiner.')],
+]
+
+INTRO = [
+    'Neu-Nordheim, 24. Dezember 2099.',
+    'Der Konzern POLARIS hat der Unterstadt den Strom abgedreht.',
+    'Kein Licht. Keine Heizung. Kein Weihnachten.',
+    'Oben im Nordpol-Tower rechnet die KI N.I.K.O.L.A.U.S. aus, wer "artig" genug für Wärme ist.',
+    'Zwei Brüder haben genug vom Frieren.',
+    'Heute Nacht holen sie das Licht zurück.',
+]
+OUTRO = [
+    'N.I.K.O.L.A.U.S. ist verstummt.',
+    'Ebene für Ebene springt das Netz wieder an.',
+    'In der Unterstadt gehen die Lichter an - erst eines, dann tausende.',
+    'Irgendwo stellt jemand einen schiefen Baum auf.',
+    'Die Sonne geht auf über Neu-Nordheim.',
+    'Frohe Weihnachten.',
+]
+TIPS = [
+    'Wände aus Beton lassen sich sprengen, rammen oder einreißen.',
+    'Schock-Waffen zerlegen Roboter. Energie durchschlägt Panzerung. Feuer liebt Fleisch.',
+    'Gefrorene Gegner zersplittern im Nahkampf.',
+    'Liegt dein Bruder am Boden: hingehen und Interagieren halten.',
+    'Schlüsselkarten öffnen Türen und Safes. Wachen tragen welche.',
+    'Der Weihnachtsbaum auf dem Platz hat jedes Mal etwas für euch.',
+    'Cyberpsychos greifen ALLE an. Lasst sie für euch arbeiten.',
+    'Explosive Fässer sind Freunde. Aus der Ferne.',
+    'Zivilisten nicht verletzen - sonst kommt die Polizei.',
+    'Lebkuchen heilt. Rentiere mögen ihn auch.',
+]
