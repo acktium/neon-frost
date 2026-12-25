@@ -33,7 +33,7 @@ screenshot_*.png
 music/*.wav
 
 # Archiv (alte Sammeldateien, Rohchats): privat, nie einchecken.
-# PLAN.md ist die alte Sammeldatei; sie enthält wörtliche Äußerungen von den Spielabenden und wird Archiv.
+# PLAN.md ist die alte Sammeldatei und bleibt nur lokal.
 /archiv/
 /PLAN.md
 
