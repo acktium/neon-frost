@@ -2,6 +2,11 @@
 never takes focus, no sound, and saves PNG stills. A bot plays both brothers (invulnerable).
 usage:  python tools_look.py OUT.png [floor=1] [seed=1] [weather=schnee] [secs=3] [mode=walk|fight|apart|tree|still]
                              [hud=1] [cls=tank,hacker] [guns=flamer,tesla] [n=1] [gap=0.5] [zoom=1.3] [enemies=6]
+                             [seat=big|small] [screen=dyn|split|never] [blend=fast|normal|soft] [splitzoom=0|1|2]
+                             [cross=normal|big] [every=1] [mouse=x,y] [bro=big,small] [at=0.5]
+  seat .. cross = the options of Pause > Optionen, only for this run (settings.json is never written);
+  every=1 draws every frame (needed to see the split blend); mouse = mouse position of the keyboard player (crosshair);
+  bro = which brother player 1 / player 2 is; at = second at which mode=apart separates the brothers (default: at once)
   mode: walk = bot walks to the objectives, fight = start next to an enemy group (or the boss) with reinforcements,
         apart = brothers at two different places (split-screen), tree = at the Christmas tree, still = nobody moves
   n > 1 writes OUT_0.png, OUT_1.png ... 'gap' seconds apart.   Look at the PNGs with the Read tool."""
@@ -15,9 +20,21 @@ import const as C
 
 def main():
     out = sys.argv[1]
-    a = dict(floor='1', seed='1', weather='', secs='3', mode='walk', hud='1', cls='tank,hacker', guns='', n='1', gap='0.5', zoom='', enemies='6')
+    a = dict(floor='1', seed='1', weather='', secs='3', mode='walk', hud='1', cls='tank,hacker', guns='', n='1', gap='0.5', zoom='', enemies='6',
+             seat='', screen='', blend='', splitzoom='', cross='', every='0', mouse='', bro='big,small', at='')
     a.update(x.split('=', 1) for x in sys.argv[2:])
     pygame.init()
+    try:                                            # options only for this run: never write the players' settings.json
+        import settings
+        settings.get('zoom')                        # load the real file first, then detach from it
+        settings.PATH =os.path.join(os.environ.get('TEMP', '.'), 'neonfrost_look_settings.json')
+        for k in ('seat', 'screen', 'blend', 'cross'):
+            if a[k]:
+                settings.set(k, a[k], save=False)
+        if a['splitzoom']:
+            settings.set('splitzoom', int(a['splitzoom']), save=False)
+    except Exception as e:
+        print('settings:', e)
     import fx
     R = fx.create(fullscreen=False, vsync=False)
     import gfx
@@ -34,7 +51,8 @@ def main():
     random.seed(seed * 7 + floor)
     mgr = B.FakeMgr()
     cls = a['cls'].split(',')
-    g = G.Game([{'dev': 'kb', 'brother': 'big', 'cls': cls[0]}, {'dev': 'pad0', 'brother': 'small', 'cls': cls[-1]}], mgr, seed)
+    bro = a['bro'].split(',')
+    g = G.Game([{'dev': 'kb', 'brother': bro[0], 'cls': cls[0]}, {'dev': 'pad0', 'brother': bro[-1], 'cls': cls[-1]}], mgr, seed)
     if floor != 1:
         g.load_floor(floor)
     try:
@@ -73,8 +91,8 @@ def main():
             put(kai, tgt.x - 150, tgt.y + 60); put(milo, tgt.x - 110, tgt.y + 110)
             if g.boss is not None:
                 g.boss.aggro = True
-        if mode == 'apart' and cl:
-            far = max(cl, key=lambda n: math.hypot(n.x - kai.x, n.y - kai.y))
+        far = max(cl, key=lambda n: math.hypot(n.x - kai.x, n.y - kai.y)) if (mode == 'apart' and cl) else None
+        if far is not None and not a['at']:
             put(milo, far.x - 120, far.y + 70)
         kinds = [k for k in ('thug', 'gunner', 'guard') if k in D.NPCS]
         for _ in range(int(a['enemies']) if g.boss is None else 0):
@@ -94,8 +112,13 @@ def main():
     marks = [int((float(a['secs']) + i * gap) * 60) for i in range(n)]
     goal = ('none', None, None)
     shot = 0
+    every = a['every'] == '1'
+    at_i = int(float(a['at']) * 60) if a['at'] else -1
+    mouse = tuple(int(q) for q in a['mouse'].split(',')) if a['mouse'] else None
     for i in range(marks[-1] + 1):
         pygame.event.pump()
+        if i == at_i and mode == 'apart' and far is not None:
+            put(milo, far.x - 120, far.y + 70)
         if mode != 'still' and mode != 'tree':
             alive = [p for p in g.players if not p.downed]
             leader = alive[0] if alive else g.players[0]
@@ -109,10 +132,15 @@ def main():
                     mgr.st[b.p.dev] = b.step(g, goal, leader if mode != 'apart' else b.p)
                 except Exception:
                     pass
+        if mouse is not None:
+            try:
+                mgr.st['kb'].mouse = mouse
+            except Exception:
+                pass
         r = g.update(1 / 60)
         for p in g.players:
             p.hp = p.maxhp
-        draw = i in marks or i + 1 in marks or i % 20 == 0       # keep draw-side state (camera easing, p.sx) warm
+        draw = every or i in marks or i + 1 in marks or i % 20 == 0       # keep draw-side state (camera easing, p.sx) warm
         if draw:
             frame.fill((0, 0, 0)); glow.fill((0, 0, 0)); uis.fill((0, 0, 0, 0))
             lights, kw = present.draw_game(g, frame, glow, uis, occ, g.total_time, a['hud'] == '1', False)

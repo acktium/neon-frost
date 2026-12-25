@@ -195,6 +195,8 @@ uniform float u_aberr;
 uniform float u_desat;
 uniform float u_split;
 uniform float u_split_a;   // 0..1 strength of the divider (grows in softly)
+uniform float u_split_o;   // 0..1 height (y down) the divider grows out from
+uniform float u_split_w;   // 0..1 progress of that wipe (1 = the whole line is there)
 uniform float u_rain;
 uniform float u_storm;
 uniform float u_fog;
@@ -400,8 +402,10 @@ void main() {
     if (u_split >= 0.0) {
         float dx = abs(p.x - u_split);
         vec3 neon = mix(vec3(0.1, 0.9, 1.0), vec3(1.0, 0.2, 0.8), v_uv.y);
-        col += neon * exp(-dx * 0.55) * 0.35 * u_split_a;
-        col *= mix(1.0, smoothstep(0.6, 1.6, dx), u_split_a);
+        float reach = u_split_w * 1.18;                       // the line wipes in from the height u_split_o
+        float sa = u_split_a * (1.0 - smoothstep(reach - 0.16, reach, abs(p.y / u_res.y - u_split_o)));
+        col += neon * exp(-dx * 0.55) * 0.35 * sa;
+        col *= mix(1.0, smoothstep(0.6, 1.6, dx), sa);
     }
 
     // --- hurt vignette
@@ -576,6 +580,8 @@ class GLRenderer(_Base):
         self._set(self.p_light, "u_res", (float(W), float(H)))
         self._set(self.p_light, "u_view", (float(W), float(H)))
         self._set(self.p_comp, "u_split_a", 1.0)
+        self._set(self.p_comp, "u_split_o", 0.5)
+        self._set(self.p_comp, "u_split_w", 1.0)
         self._view = (W, H)
         for p in (self.p_bright, self.p_comp):
             self._set(p, "u_view", (float(W), float(H)))
@@ -698,7 +704,8 @@ class GLRenderer(_Base):
     def render(self, frame, glow, ui, occ, lights, *, ambient=(0.3, 0.32, 0.46), split_x=None,
                time=0.0, shake=(0.0, 0.0), flash=0.0, flash_color=(1, 1, 1), hurt=0.0, snow=1.0,
                wind=0.3, aberration=1.0, desaturate=0.0, lighting=True,
-               rain=0.0, storm=0.0, fog=0.0, clouds=0.0, sun=0.0, view=None, split_a=1.0, **kwargs):
+               rain=0.0, storm=0.0, fog=0.0, clouds=0.0, sun=0.0, view=None, split_a=1.0, split_o=0.5, split_w=1.0,
+               **kwargs):
         # view = (lw, lh): logical size of the world view. The game draws the world into the top-left lw x lh px of
         # frame / glow (occ: lw/4 x lh/4) and it is scaled up to the whole picture here (camera zoom = W / lw).
         # lights and split_x are in logical px; ui stays 1:1.
@@ -774,6 +781,8 @@ class GLRenderer(_Base):
         setu(p, "u_desat", float(desaturate))
         setu(p, "u_split", split * W / lw if split >= 0.0 else -1.0)
         setu(p, "u_split_a", min(max(float(split_a), 0.0), 1.0))
+        setu(p, "u_split_o", min(max(float(split_o), 0.0), 1.0))
+        setu(p, "u_split_w", min(max(float(split_w), 0.0), 1.0))
         setu(p, "u_rain", min(max(float(rain), 0.0), 1.0))
         setu(p, "u_storm", storm)
         setu(p, "u_fog", min(max(float(fog), 0.0), 1.0))

@@ -881,14 +881,190 @@ class _Typewriter:
         return y
 
 
+# ================================================================ C: profile / statistics / end-of-run summary
+_STAR_PTS = {}
+
+
+def _star(surf, cx, cy, r, col):
+    pts = _STAR_PTS.get(r)
+    if pts is None:
+        pts = _STAR_PTS[r] = [(math.sin(i * math.pi / 5) * (r if i % 2 == 0 else r * 0.45), -math.cos(i * math.pi / 5) * (r if i % 2 == 0 else r * 0.45))
+                              for i in range(10)]
+    pygame.draw.polygon(surf, col, [(cx + x, cy + y) for x, y in pts])
+
+
+def _draw_profile(ui, glow, t):
+    """statistics page (title screen): lifetime numbers from profile.json, two columns"""
+    text(ui, 'STATISTIK', (W // 2, 58), 48, WHITE, 'center', bold=True)
+    try:
+        prof = _lazy('meta')
+        pages = prof.pages()
+        nwin = prof.wins()
+    except Exception:
+        pages, nwin = [], 0
+    for i in range(min(nwin, 12)):
+        _star(ui, W // 2 - (min(nwin, 12) - 1) * 13 + i * 26, 98, 9, (255, 214, 110))
+    for k, (title, rows) in enumerate(pages[:2]):
+        col = (CYAN, MAGENTA)[k]
+        x, w, y0 = 50 + k * 600, 580, 122
+        panel(ui, (x, y0, w, 62 + 13 * 34), PANEL, 225, col)
+        text(ui, title, (x + w // 2, y0 + 10), 26, col, 'midtop', bold=True)
+        ui.fill(col + (120,), (x + 20, y0 + 46, w - 40, 1))
+        for i, (a, b) in enumerate(rows[:13]):
+            yy = y0 + 58 + i * 34
+            text(ui, a, (x + 24, yy), 19, DIM)
+            text(ui, str(b), (x + w - 24, yy), 19 if len(str(b)) < 34 else 16, WHITE, 'topright', bold=True)
+    panel(ui, (W // 2 - 110, 638, 220, 34), PANEL, 215, None)
+    text(ui, 'Esc / B: Zurück', (W // 2, 644), 18, (200, 208, 230), 'midtop')
+
+
+def _draw_summary(ui, glow, summary, cx, y, col=CYAN, w=470, t=0.0):
+    """end-of-run rows [(label, value, record)] with 'Neuer Rekord!' markers; returns the y below the panel"""
+    rows = list((summary or {}).get('rows') or [])
+    if not rows:
+        return y
+    panel(ui, (cx - w // 2, y, w, 14 + 28 * len(rows)), PANEL, 205, col)
+    for i, row in enumerate(rows):
+        k, v, rec = (tuple(row) + (False, False))[:3]
+        yy = y + 9 + i * 28
+        text(ui, str(k), (cx - w // 2 + 20, yy), 19, DIM)
+        text(ui, str(v), (cx + w // 2 - 20, yy), 19, (255, 226, 150) if rec else WHITE, 'topright', bold=True)
+        if rec:
+            a = 0.75 + 0.25 * math.sin(t * 5)
+            _star(ui, cx + w // 2 + 18, yy + 11, 8, _mul((255, 214, 110), a))
+            text(ui, 'Neuer Rekord!', (cx + w // 2 + 32, yy + 1), 17, _mul((255, 214, 110), a), bold=True)
+    return y + 14 + 28 * len(rows)
+
+
+class ContinueScreen:
+    """continue a saved run: every saved brother is taken by whoever presses Enter / A (keyboard or controller)"""
+
+    def __init__(self, mgr=None, info=None):
+        self.sky = _shared_sky()
+        self.info = dict(info or {})
+        self.players = list(self.info.get('players') or [])
+        self.devs = [None] * len(self.players)
+        self.count = 0.0
+        self.age = 0.0
+
+    def update(self, dt, mgr):
+        self.age += dt
+        if self.age < 0.15:
+            return None
+        if not self.players:
+            return 'back'
+        devs = list(mgr.devices)
+        for i, d in enumerate(self.devs):
+            if d is not None and d not in devs:
+                self.devs[i] = None
+        for dev in devs:
+            inp = mgr.get(dev)
+            if dev in self.devs:
+                i = self.devs.index(dev)
+                if inp.back_p:
+                    self.devs[i] = None
+                    _sfx('ui_back')
+                elif (inp.left_p or inp.right_p) and len(self.devs) > 1:
+                    self.devs[0], self.devs[1] = self.devs[1], self.devs[0]      # take the other brother
+                    self.count = 0.0                                             # countdown restarts: nobody is swapped unnoticed
+                    _sfx('ui_move')
+            elif inp.confirm_p and None in self.devs:
+                self.devs[self.devs.index(None)] = dev
+                _sfx('powerup')
+            elif inp.back_p and not any(self.devs):
+                _sfx('ui_back')
+                return 'back'
+        if all(d is not None for d in self.devs):
+            self.count += dt
+            if self.count >= 1.5:
+                return {'devices': list(self.devs)}
+        else:
+            self.count = 0.0
+        return None
+
+    def draw(self, frame, glow, ui, t):
+        self.sky.draw(frame, glow, t)
+        text(ui, 'WEITER GEHT\'S', (W // 2, 44), 38, WHITE, 'center', bold=True)
+        ui.fill(CYAN + (160,), (W // 2 - 250, 72, 250, 2))
+        ui.fill(MAGENTA + (160,), (W // 2, 72, 250, 2))
+        text(ui, 'Ebene %s   ·   Spielzeit %s' % (self.info.get('floor', '?'), self.info.get('label', '').split(', ')[-1]),
+             (W // 2, 104), 22, AMBER, 'center', bold=True)
+        n = len(self.players)
+        for i, q in enumerate(self.players[:2]):
+            w, h = 480, 330
+            x = W // 2 - w // 2 if n == 1 else (130 + i * 540)
+            y = 150
+            cls, bro = q.get('cls'), q.get('brother')
+            c = data.CLASSES.get(cls, {})
+            col = _class_color(cls)
+            _backdrop(frame, glow, (x, y, w, h), PANEL, 232, col)
+            pygame.draw.rect(glow, _mul(col, 0.4), (x, y, w, h), 2)
+            ui.blit(_scaled(_portrait(bro, cls), (128, 128)), (x + 18, y + 20))
+            pygame.draw.rect(ui, col, (x + 17, y + 19, 130, 130), 1)
+            text(ui, data.BROTHERS.get(bro, {}).get('name', str(bro)), (x + 166, y + 18), 40, WHITE, bold=True)
+            text(ui, c.get('name', str(cls)), (x + 166, y + 68), 26, col, bold=True)
+            text(ui, 'LP %d / %d' % (q.get('hp', 0), q.get('maxhp', 0)), (x + 166, y + 104), 18, (255, 150, 150))
+            text(ui, '%d Implantate' % len(q.get('mods') or []), (x + 166, y + 128), 18, (200, 208, 230))
+            gx = x + 18
+            for gun in (q.get('guns') or [])[:2]:
+                wk = gun.get('key')
+                if wk in data.WEAPONS:
+                    ui.blit(_icon(wk), (gx, y + 166))
+                    r = text(ui, data.WEAPONS[wk]['name'], (gx + 34, y + 170), 17, WHITE)
+                    gx = r.right + 22
+            if q.get('melee') in data.WEAPONS:
+                ui.blit(_icon(q['melee']), (x + 18, y + 198))
+                text(ui, data.WEAPONS[q['melee']]['name'], (x + 52, y + 202), 17, (210, 218, 240))
+            d = self.devs[i] if i < len(self.devs) else None
+            if d is None:
+                a = int(150 + 105 * math.sin(t * 3.2))
+                sf = _render('Enter / A drücken: %s übernehmen' % data.BROTHERS.get(bro, {}).get('name', ''), 22, (CYAN, MAGENTA)[i], True)
+                _blit_a(ui, sf, (x + w // 2 - sf.get_width() // 2, y + 252), a)
+                text(ui, 'Tastatur + Maus oder Controller', (x + w // 2, y + 296), 16, DIM, 'center')
+            else:
+                try:
+                    lab = self._label(d)
+                except Exception:
+                    lab = str(d)
+                panel(ui, (x + 18, y + 244, w - 36, 36), (14, 60, 34), 235, GREEN)
+                text(ui, lab, (x + w // 2, y + 262), 20, GREEN, 'center', bold=True)
+                if n > 1:
+                    text(ui, 'Links / Rechts: Bruder tauschen    Esc / B: Abgeben', (x + w // 2, y + 302), 15, DIM, 'center')
+        if self.devs and all(d is not None for d in self.devs):
+            k = min(1.0, self.count / 1.5)
+            panel(ui, (W // 2 - 260, 522, 520, 26), PANEL, 220, AMBER)
+            ui.fill(AMBER, (W // 2 - 256, 526, int(512 * k), 18))
+            text(ui, 'Es geht weiter ...', (W // 2, 568), 20, AMBER, 'center', bold=True)
+        else:
+            panel(ui, (W // 2 - 330, 522, 660, 36), PANEL, 170, None)
+            text(ui, 'Jeder nimmt sich einen Bruder - die Geräte dürfen andere sein als beim letzten Mal.', (W // 2, 540), 16, (190, 200, 225), 'center')
+            text(ui, 'Esc / B: Zurück zum Hauptmenü', (W // 2, 590), 16, DIM, 'center')
+
+    def _label(self, dev):
+        return 'Tastatur + Maus' if dev == 'kb' else 'Controller %d' % (int(str(dev)[3:]) + 1)
+
+
 # ================================================================ title
 class TitleScreen:
     KONAMI = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right']
 
-    def __init__(self):
+    def __init__(self, note=None):
         self.sky = _shared_sky()
         self.snow = _Snow(70)
-        self.menu = _Menu(['Spielen', 'Steuerung', 'Beenden'])
+        self.save = None                # C: savegame of a running game (profile.save_info())
+        self.wins = 0
+        try:
+            prof = _lazy('meta')
+            self.save = prof.save_info()
+            self.wins = prof.wins()
+        except Exception:
+            pass
+        self.acts = (['continue'] if self.save else []) + ['play', 'stats', 'controls', 'quit']
+        names = {'continue': 'Fortsetzen (%s)' % (self.save or {}).get('label', ''), 'play': 'Neues Spiel' if self.save else 'Spielen',
+                 'stats': 'Statistik', 'controls': 'Steuerung', 'quit': 'Beenden'}
+        self.menu = _Menu([names[a] for a in self.acts])
+        self.ask = _Menu(['Nein, zurück', 'Ja, neues Spiel beginnen'])
+        self.note = str(note) if note else None
         self.state = 'menu'
         self.seq = []
         self.secret_t = 0.0
@@ -903,10 +1079,21 @@ class TitleScreen:
         m = mgr.menu()
         if self.age < 0.15:
             return None
-        if self.state == 'controls':
+        if self.state in ('controls', 'stats'):
             if m.back_p or m.confirm_p or m.pause_p:
                 self.state = 'menu'
                 _sfx('ui_back')
+            return None
+        if self.state == 'confirm':             # a running savegame would be lost
+            if m.back_p or m.pause_p:
+                self.state = 'menu'
+                _sfx('ui_back')
+                return None
+            r = self.ask.update(m)
+            if r == 0:
+                self.state = 'menu'
+            elif r == 1:
+                return 'play'
             return None
         for k in ('up', 'down', 'left', 'right'):
             if getattr(m, k + '_p'):
@@ -919,11 +1106,18 @@ class TitleScreen:
             _sfx('jingle')
             self.secret_t = 6.0
         r = self.menu.update(m)
-        if r == 0:
+        act = self.acts[r] if r is not None else None
+        if act == 'continue':
+            return 'continue'
+        if act == 'play':
+            if self.save:
+                self.state = 'confirm'
+                self.ask.sel = 0
+                return None
             return 'play'
-        if r == 1:
-            self.state = 'controls'
-        elif r == 2:
+        if act in ('controls', 'stats'):
+            self.state = act
+        elif act == 'quit':
             return 'quit'
         return None
 
@@ -933,6 +1127,16 @@ class TitleScreen:
         if self.state == 'controls':
             text(ui, 'STEUERUNG', (W // 2, 70), 52, WHITE, 'center', bold=True)
             _draw_controls(ui, t, 130)
+            return
+        if self.state == 'stats':
+            _draw_profile(ui, glow, t)
+            return
+        if self.state == 'confirm':
+            panel(ui, (W // 2 - 330, 210, 660, 300), PANEL, 235, AMBER)
+            text(ui, 'Laufenden Spielstand überschreiben?', (W // 2, 258), 32, AMBER, 'center', bold=True)
+            text(ui, (self.save or {}).get('label', ''), (W // 2, 304), 22, WHITE, 'center')
+            text(ui, 'Er wird gelöscht, sobald das neue Spiel beginnt.', (W // 2, 336), 17, DIM, 'center')
+            self.ask.draw(ui, glow, W // 2, 396, t, 24, 50, AMBER, 460)
             return
         logo = _logo()
         lg = _logo_glow()
@@ -945,17 +1149,30 @@ class TitleScreen:
         ui.blit(logo, logo.get_rect(center=(W // 2, cy)))
         text(ui, 'Ein Weihnachts-Koop für zwei Brüder', (W // 2, 262), 26, (205, 220, 245), 'center')
         if self.xmas:
-            text(ui, 'Frohe Weihnachten!', (W // 2, 298), 22, AMBER, 'center', bold=True)
-            _glow_text(glow, 'Frohe Weihnachten!', (W // 2 - 1, 297), 22, AMBER, 0.6)
-        _backdrop(frame, glow, (W // 2 - 210, 346, 420, 190), (6, 8, 18), 185, (50, 70, 110))
-        self.menu.draw(ui, glow, W // 2, 384, t, 30, 56)
-        if self.secret_t > 0:
-            a = int(255 * min(1.0, self.secret_t))
-            s = _render('Geheimklasse freigeschaltet: Der Alte in Rot', 24, (255, 215, 130), True)
-            bg = _panel_surf(s.get_width() + 50, 46, (40, 10, 14), 225, (255, 90, 90))
-            _blit_a(ui, bg, (W // 2 - bg.get_width() // 2, 548), a)
-            _blit_a(ui, s, (W // 2 - s.get_width() // 2, 558), a)
-            pygame.draw.rect(glow, (int(150 * a / 255), int(50 * a / 255), 40), (W // 2 - bg.get_width() // 2, 548, bg.get_width(), 46), 2)
+            text(ui, 'Frohe Weihnachten!', (W // 2 - (150 if self.wins else 0), 298), 22, AMBER, 'center', bold=True)
+            _glow_text(glow, 'Frohe Weihnachten!', (W // 2 - 1 - (150 if self.wins else 0), 297), 22, AMBER, 0.6)
+        if self.wins:                           # C: Sieg-Stern next to the brothers' names
+            wx = W // 2 + (150 if self.xmas else 0)
+            lab = 'Kai + Milo: %d× geschafft' % self.wins
+            sw = _render(lab, 20, (255, 225, 150), True).get_width()
+            _star(ui, wx - sw // 2 - 16, 298, 10, (255, 214, 110))
+            _star(glow, wx - sw // 2 - 16, 298, 12, (120, 90, 30))
+            text(ui, lab, (wx + 8, 298), 20, (255, 225, 150), 'center', bold=True)
+        n = len(self.menu.entries)
+        step = 56 if n <= 3 else 46
+        wide = 600 if self.save else 420
+        _backdrop(frame, glow, (W // 2 - wide // 2, 330, wide, 26 + n * step), (6, 8, 18), 185, (50, 70, 110))
+        self.menu.draw(ui, glow, W // 2, 343 + step // 2, t, 30 if n <= 3 else 25, step, CYAN, wide - 60)
+        if self.secret_t > 0 or (self.note and self.age < 7.0):
+            a = int(255 * min(1.0, self.secret_t if self.secret_t > 0 else 7.0 - self.age))
+            secret = self.secret_t > 0
+            s = _render('Geheimklasse freigeschaltet: Der Alte in Rot' if secret else self.note, 24 if secret else 21,
+                        (255, 215, 130) if secret else (170, 255, 195), True)
+            bg = _panel_surf(s.get_width() + 50, 46, (40, 10, 14) if secret else (10, 34, 24), 225, (255, 90, 90) if secret else GREEN)
+            _blit_a(ui, bg, (W // 2 - bg.get_width() // 2, 598), a)
+            _blit_a(ui, s, (W // 2 - s.get_width() // 2, 609), a)
+            if secret:
+                pygame.draw.rect(glow, (int(150 * a / 255), int(50 * a / 255), 40), (W // 2 - bg.get_width() // 2, 598, bg.get_width(), 46), 2)
         elif SECRETS.get('santa'):
             text(ui, 'Geheimklasse aktiv: Der Alte in Rot', (W - 16, 14), 15, (255, 150, 150), 'topright')
         if data.TIPS:
@@ -999,6 +1216,34 @@ class SelectScreen:
         self.seq = 0
         self.count = 0.0
         self.age = 0.0
+        self.heat_max = 0               # C: Heiligabend-Modus, one level more with every win (profile.json)
+        self.heat = 0
+        self.gold = True
+        self.cwins = {}
+        try:
+            prof = _lazy('meta')
+            self.heat_max = prof.heat_unlocked()
+            self.heat = prof.get_opt('heat', 0) or 0
+            self.gold = bool(prof.get_opt('gold', True))
+            self.cwins = dict(prof.get().get('wins_by_class') or {})
+        except Exception:
+            pass
+
+    def _extras(self, inp):
+        """Q / Y: Heiligabend-Modus, M / Back: Goldspur - only after the first win"""
+        if self.heat_max <= 0:
+            return
+        try:
+            if inp.switch_p:
+                self.heat = (self.heat + 1) % (self.heat_max + 1)
+                _lazy('meta').set_opt('heat', self.heat)
+                _sfx('ui_move')
+            if inp.map_p:
+                self.gold = not self.gold
+                _lazy('meta').set_opt('gold', self.gold)
+                _sfx('ui_move')
+        except Exception:
+            pass
 
     def _classes(self):
         return list(data.CLASS_ORDER) + (['santa'] if SECRETS.get('santa') and 'santa' in data.CLASSES else [])
@@ -1039,6 +1284,7 @@ class SelectScreen:
                     s['ready'] = False
                     _sfx('ui_back')
                 continue
+            self._extras(inp)
             if inp.left_p:
                 s['cls_i'] = (s['cls_i'] - 1) % ncls
                 _sfx('ui_move')
@@ -1105,6 +1351,11 @@ class SelectScreen:
         pygame.draw.polygon(ui, col, [(bx + 10 - k, y + 96), (bx - k, y + 106), (bx + 10 - k, y + 116)])
         r = text(ui, c['name'], (bx + 22, y + 88), 30, col, bold=True)
         pygame.draw.polygon(ui, col, [(r.right + 10 + k, y + 96), (r.right + 20 + k, y + 106), (r.right + 10 + k, y + 116)])
+        nw = int(self.cwins.get(cls, 0) or 0)       # C: medals = wins with this class
+        for j in range(min(nw, 5)):
+            _star(ui, r.right + 44 + j * 20, y + 106, 8, (255, 214, 110))
+        if nw > 5:
+            text(ui, '×%d' % nw, (r.right + 44 + 5 * 20, y + 96), 16, (255, 214, 110), bold=True)
         for j, (lab, val, frac, bc) in enumerate((('LP', c['hp'], c['hp'] / 150.0, (255, 95, 100)),
                                                    ('Tempo', c['speed'], (c['speed'] - 170) / 100.0, (90, 235, 215)))):
             yy = y + 132 + j * 22
@@ -1179,6 +1430,12 @@ class SelectScreen:
         else:
             panel(ui, (W // 2 - 200, 622, 400, 36), PANEL, 170, None)
             text(ui, 'Esc / B: Zurück zum Hauptmenü', (W // 2, 640), 18, (190, 200, 225), 'center')
+        if self.heat_max > 0:
+            lab = 'Q / Y:  Heiligabend-Modus %s' % ('+%d  (Gegner +%d %% Leben)' % (self.heat, self.heat * 15) if self.heat else 'aus')
+            r = text(ui, lab, (60, 700), 16, (255, 214, 110) if self.heat else DIM, 'midleft', bold=bool(self.heat))
+            for j in range(self.heat):
+                _star(ui, r.right + 16 + j * 18, 700, 7, (255, 214, 110))
+            text(ui, 'M / Back:  Goldspur %s' % ('an' if self.gold else 'aus'), (W - 60, 700), 16, (255, 214, 110) if self.gold else DIM, 'midright')
 
 
 # ================================================================ rest stop (campfire)
@@ -1432,18 +1689,26 @@ class RestScreen:
 class PauseMenu:
     def __init__(self):
         self.menu = _Menu(['Weiter', 'Optionen', 'Steuerung', 'Ebene neu starten', 'Zum Hauptmenü'])
-        self.opt = _Menu(['', '', 'Zurück'])
+        self.opt = _Menu(['', '', '', '', '', '', 'Zurück'])
+        self.n_opt = len(self.opt.entries) - 1          # rows that change a setting; the last row is 'Zurück'
         self.state = 'menu'
         self.first = True
         self._opt_labels()
 
     def _opt_labels(self):
+        e = self.opt.entries
         try:
             import settings
-            self.opt.entries[0] = 'Zoom:  %.2f×' % settings.get('zoom')
-            self.opt.entries[1] = 'Bildschirm:  %s' % settings.screen_name()
+            B = data.BROTHERS
+            big, small = B['big']['name'], B['small']['name']
+            e[0] = 'Zoom:  %.2f×' % settings.get('zoom')
+            e[1] = 'Bildschirm:  %s' % settings.screen_name()
+            e[2] = 'Sitzplatz:  %s links · %s rechts' % ((small, big) if settings.get('seat') == 'small' else (big, small))
+            e[3] = 'Übergang:  %s' % {k: n for k, n, _ in settings.BLENDS}.get(settings.get('blend'), 'Normal')
+            e[4] = 'Zoom im Split:  %s' % dict(settings.SPLITZOOMS).get(settings.get('splitzoom'), 'Eine Stufe weiter')
+            e[5] = 'Fadenkreuz:  %s' % dict(settings.CROSSES).get(settings.get('cross'), 'Normal')
         except Exception:
-            self.opt.entries[0], self.opt.entries[1] = 'Zoom', 'Bildschirm'
+            e[0:6] = ['Zoom', 'Bildschirm', 'Sitzplatz', 'Übergang', 'Zoom im Split', 'Fadenkreuz']
 
     def _opt_change(self, row, d):
         try:
@@ -1452,9 +1717,15 @@ class PauseMenu:
                 z = settings.get('zoom')
                 settings.set('zoom', settings.zoom_step(z, d if d else 0))
             elif row == 1:
-                keys = [k for k, _ in settings.SCREENS]
-                i = keys.index(settings.get('screen')) if settings.get('screen') in keys else 0
-                settings.set('screen', keys[(i + (d or 1)) % len(keys)])
+                settings.cycle('screen', [k for k, _ in settings.SCREENS], d)
+            elif row == 2:
+                settings.cycle('seat', settings.SEATS, d)
+            elif row == 3:
+                settings.cycle('blend', [k for k, _, _ in settings.BLENDS], d)
+            elif row == 4:
+                settings.cycle('splitzoom', [k for k, _ in settings.SPLITZOOMS], d)
+            elif row == 5:
+                settings.cycle('cross', [k for k, _ in settings.CROSSES], d)
             _sfx('ui_move')
         except Exception:
             pass
@@ -1475,10 +1746,10 @@ class PauseMenu:
                 self.state = 'menu'
                 _sfx('ui_back')
                 return None
-            if self.opt.sel < 2 and (m.left_p or m.right_p):
+            if self.opt.sel < self.n_opt and (m.left_p or m.right_p):
                 self._opt_change(self.opt.sel, 1 if m.right_p else -1)
             r = self.opt.update(m)
-            if r == 2:
+            if r == self.n_opt:
                 self.state = 'menu'
             elif r is not None:
                 self._opt_change(r, 0)
@@ -1504,11 +1775,13 @@ class PauseMenu:
     def draw(self, frame, glow, ui, t):
         if self.state == 'options':               # lighter veil: the players see zoom / split change behind the menu
             ui.blit(_panel_surf(W, H, (4, 6, 14), 70, None), (0, 0))
-            panel(ui, (W // 2 - 250, 400, 500, 290), PANEL, 225, CYAN)
-            text(ui, 'OPTIONEN', (W // 2, 436), 38, CYAN, 'center', bold=True)
-            ui.fill(MAGENTA + (200,), (W // 2 - 120, 462, 240, 2))
-            self.opt.draw(ui, None, W // 2, 506, t, 24, 52, CYAN, 440)
-            text(ui, '← → ändern   ·   im Spiel: + / −  bzw. R-Stick drücken', (W // 2, 664), 15, DIM, 'center')
+            panel(ui, (W // 2 - 270, 262, 540, 436), PANEL, 215, CYAN)
+            text(ui, 'OPTIONEN', (W // 2, 292), 34, CYAN, 'center', bold=True)
+            ui.fill(MAGENTA + (200,), (W // 2 - 120, 315, 240, 2))
+            self.opt.draw(ui, None, W // 2, 350, t, 21, 43, CYAN, 500)
+            text(ui, '← → ändern   ·   Zoom im Spiel: + / -  bzw. R-Stick drücken', (W // 2, 664), 15, DIM, 'center')
+            text(ui, 'Sitzplatz = wer links sitzt: seine Anzeige unten links, bei geteiltem Bild seine Hälfte links',
+                 (W // 2, 683), 13, DIM, 'center')
             return
         ui.blit(_panel_surf(W, H, (4, 6, 14), 175, None), (0, 0))
         if self.state == 'controls':
@@ -1523,8 +1796,9 @@ class PauseMenu:
 
 # ================================================================ game over
 class GameOverScreen:
-    def __init__(self, stats):
+    def __init__(self, stats, summary=None):
         self.stats = dict(stats or {})
+        self.summary = summary if isinstance(summary, dict) and summary.get('rows') else None
         self.sky = _shared_sky('dark', 5, 0.03)
         self.snow = _Snow(70, 13)
         self.menu = _Menu(['Nochmal versuchen', 'Hauptmenü'])
@@ -1552,15 +1826,22 @@ class GameOverScreen:
         text(ui, 'ERLOSCHEN', (W // 2 + 4 + j, 112), 100, (60, 200, 230), 'center', shadow=False, bold=True)
         text(ui, 'ERLOSCHEN', (W // 2, 110), 100, (255, 60, 70), 'center', bold=True)
         _glow_text(glow, 'ERLOSCHEN', (W // 2 - 1, 109), 100, (255, 60, 70), 0.4)
-        y = _draw_stats(ui, self.stats, W // 2, 190, (255, 90, 100))
+        if self.summary:
+            y = _draw_summary(ui, glow, self.summary, W // 2, 184, (255, 90, 100), t=t)
+            if self.summary.get('profile'):
+                text(ui, self.summary['profile'], (W // 2, y + 20), 17, (200, 208, 230), 'center')
+                y += 26
+        else:
+            y = _draw_stats(ui, self.stats, W // 2, 190, (255, 90, 100))
         text(ui, 'Solange einer aufsteht, brennt das Licht weiter.', (W // 2, max(y + 34, 400)), 24, AMBER, 'center', bold=True)
         self.menu.draw(ui, glow, W // 2, max(y + 100, 480), t, 28, 56, AMBER, 400)
 
 
 # ================================================================ victory
 class VictoryScreen:
-    def __init__(self, stats, lines):
+    def __init__(self, stats, lines, summary=None):
         self.stats = dict(stats or {})
+        self.summary = summary if isinstance(summary, dict) and summary.get('rows') else None
         self.sky = Skyline(seed=7, lit=0.22, warm=0.3)
         self.snow = _Snow(60, 17)
         self.tw = _Typewriter(list(lines or []), 28, 900, hold=1.9, end_hold=2.6)
@@ -1600,7 +1881,18 @@ class VictoryScreen:
             _blit_a(ui, s, (W // 2 - s.get_width() // 2, 70), a)
             if a >= 255:
                 _glow_text(glow, 'Frohe Weihnachten!', (W // 2 - 1, 70 + s.get_height() // 2 - 1), 84, (255, 214, 130), 0.4)
-            y = _draw_stats(ui, self.stats, W // 2, 200, AMBER)
+            if self.summary:
+                y = _draw_summary(ui, glow, self.summary, W // 2, 176, AMBER, t=t)
+                if self.summary.get('profile'):
+                    _star(ui, W // 2 - 250, y + 22, 9, (255, 214, 110))
+                    _star(ui, W // 2 + 250, y + 22, 9, (255, 214, 110))
+                    text(ui, self.summary['profile'], (W // 2, y + 22), 18, (255, 236, 190), 'center', bold=True)
+                    y += 30
+                for ln in (self.summary.get('unlocks') or [])[:2]:
+                    text(ui, ln, (W // 2, y + 22), 18, GREEN, 'center', bold=True)
+                    y += 26
+            else:
+                y = _draw_stats(ui, self.stats, W // 2, 200, AMBER)
             _backdrop(frame, glow, (W // 2 - 330, y + 20, 660, 92), (6, 8, 18), 190, AMBER)
             text(ui, 'Ein Spiel für zwei Brüder - gebaut an Heiligabend', (W // 2, y + 46), 22, WHITE, 'center')
             if self.end_t > 0.8 and int(t * 1.5) % 2 == 0:
@@ -1623,10 +1915,19 @@ def _chip(brother, cls, col):
     return _derived(src, 'chip', col, make)
 
 
-def _hud_player(ui, p, i, t):
+_HUD_SCRATCH = []
+
+
+def _hud_scratch():
+    if not _HUD_SCRATCH:
+        _HUD_SCRATCH.append(pygame.Surface((PW, PH + 4), SRCA))
+    return _HUD_SCRATCH[0]
+
+
+def _hud_player(ui, p, i, t, dx=0, dy=0):
     mirror = i == 1
-    x0 = W - 12 - PW if mirror else 12
-    y0 = H - 12 - PH
+    x0 = (W - 12 - PW if mirror else 12) + dx
+    y0 = H - 12 - PH + dy
     col = p.get('color') or (CYAN, MAGENTA)[i]
     if type(col) is not tuple or len(col) != 3:
         col = tuple(col)[:3]
@@ -1757,8 +2058,26 @@ def draw_hud(ui, hud, t):
     fill = ui.fill
     split = bool(hud.get('split'))
     players = hud.get('players') or ()
-    for i in range(min(2, len(players))):
-        _hud_player(ui, players[i], i, t)
+    seat = hud.get('seat') or (0, 1)                  # option 'Sitzplatz': seat[0] = index of the brother sitting left
+    fade = hud.get('fade') or {}
+    pcols = hud.get('pcolors') or ()
+    for slot in range(min(2, len(players))):
+        i = seat[slot] if (len(players) == 2 and len(seat) == 2 and 0 <= seat[slot] < 2) else slot
+        fa = fade.get('p%d' % i, 1.0)
+        x0 = W - 12 - PW if slot == 1 else 12
+        y0 = H - 12 - PH
+        if fa < 0.97:                                 # a brother / target is under the panel: draw it see-through
+            sc = _hud_scratch()
+            sc.fill((0, 0, 0, 0))
+            _hud_player(sc, players[i], slot, t, -x0, -(y0 - 4))
+            if i < len(pcols):
+                sc.fill(tuple(pcols[i])[:3] + (235,), (0, 0, PW, 3))
+            sc.set_alpha(int(255 * fa))
+            blit(sc, (x0, y0 - 4))
+        else:
+            _hud_player(ui, players[i], slot, t)
+            if i < len(pcols):                        # strip in the brother's marker colour (same as his split half)
+                fill(tuple(pcols[i])[:3] + (235,), (x0, y0 - 4, PW, 3))
     # ---- missions (top-left)
     ms = hud.get('missions') or ()
     exit_open = hud.get('exit_open')
@@ -1776,7 +2095,11 @@ def draw_hud(ui, hud, t):
                     dlines = _wrap(m['desc'], 13, 252)[:2]      # the hint of the next open mission, never cut off
                     break
         h = 12 + 22 * len(ms) + ((2 + 16 * len(dlines)) if dlines else 0) + (28 if all_done and exit_open else 0)
-        blit(_panel_surf(300, h, PANEL, 150, (70, 90, 130)), (12, 12))
+        mfa = fade.get('missions', 1.0)
+        if mfa < 0.97:
+            _blit_a(ui, _panel_surf(300, h, PANEL, 150, (70, 90, 130)), (12, 12), int(255 * mfa))
+        else:
+            blit(_panel_surf(300, h, PANEL, 150, (70, 90, 130)), (12, 12))
         y = 18
         shown = False
         for m in ms:
@@ -1848,10 +2171,13 @@ def draw_hud(ui, hud, t):
             if type(col) is not tuple:
                 col = tuple(col)[:3]
             s = _render(txt, 18, col, True)
-            if not split and s.get_width() > 540:
-                s = _render(txt, 14, col, True)
+            lim = 600 if split else 548
+            for fs in (16, 14, 13, 12):         # long toasts shrink until they fit instead of being cut off
+                if s.get_width() <= lim:
+                    break
+                s = _render(txt, fs, col, True)
             w, h = s.get_size()
-            cw = min(w, 600 if split else 548)
+            cw = min(w, lim)
             x = 22 if split else 640 - cw // 2
             y -= h + 6
             a = 255 if age < 3.0 else int(255 * (4.0 - age))

@@ -58,6 +58,30 @@ def main():
         telemetry.attach(Game, _actors.Player)
     except Exception as _e:
         print('telemetry off:', _e)
+    prof = None
+    try:                               # profile.json (statistics, unlocks) + savegame.json; can never break the game
+        import meta as prof, actors as _actors2
+        prof.attach(Game, _actors2.Player, _actors2.NPC)
+    except Exception as _e:
+        print('profile off:', _e)
+        prof = None
+
+    def start_run(cfg_):
+        """a new run; a savegame of an older run is deleted here (the title screen has asked)"""
+        if prof is not None:
+            try:
+                return prof.new_game(Game, cfg_, mgr)
+            except Exception:
+                traceback.print_exc()
+        return Game(cfg_, mgr)
+
+    def end_summary(g_, res_):
+        if prof is not None:
+            try:
+                return prof.end_run(g_, res_)
+            except Exception:
+                traceback.print_exc()
+        return None
 
     try:
         ui.preload()
@@ -164,12 +188,24 @@ def main():
                     pause = None
                 elif r == 'restart':
                     pause = None
-                    game.load_floor(game.floor)
+                    if not all(p.downed for p in game.players):     # nobody standing: no free way out - the chip / setback rule in Game.update decides
+                        game.load_floor(game.floor)
+                    else:
+                        try:
+                            game.toast('Kein Neustart, solange niemand mehr steht.', (255, 200, 120))
+                        except Exception:
+                            pass
                 elif r == 'menu':
                     pause = None
                     hush(game)
+                    note = None
+                    if prof is not None:
+                        try:
+                            note = prof.quit_run(game)       # 'Stand von Ebene N bleibt gespeichert'
+                        except Exception:
+                            pass
                     game = None
-                    state, screen = 'title', ui.TitleScreen()
+                    state, screen = 'title', ui.TitleScreen(note)
                     music.play('menu')
                     continue
             else:
@@ -188,17 +224,23 @@ def main():
                     hush(game, wind=True)
                     snd('ambience', 'amb_fire', 0.6)
                 elif res == 'gameover':
-                    state, screen = 'gameover', ui.GameOverScreen(game.stats())
+                    state, screen = 'gameover', ui.GameOverScreen(game.stats(), end_summary(game, 'gameover'))
                     music.play('gameover')
                     hush(game, wind=True)
                 elif res == 'victory':
-                    state, screen = 'victory', ui.VictoryScreen(game.stats(), D.OUTRO)
+                    state, screen = 'victory', ui.VictoryScreen(game.stats(), D.OUTRO, end_summary(game, 'victory'))
                     music.play('xmas')
                     hush(game)
             if state == 'play' and game is not None:
                 lights, kw = present.draw_game(game, frame, glow, uis, occ, t, True, pause is not None)
                 if pause is not None:
                     pause.draw(frame, glow, uis, t)
+                elif getattr(game, 'heat', 0):               # Heiligabend-Modus: small stars under the credits panel (top right)
+                    try:
+                        for hi in range(int(game.heat)):
+                            ui._star(uis, C.W - 24 - hi * 18, 80, 7, (255, 214, 110))
+                    except Exception:
+                        pass
         if state != 'play':
             r = screen.update(dt, mgr)
             screen.draw(frame, glow, uis, t)
@@ -212,8 +254,30 @@ def main():
                 if state == 'title':
                     if r == 'play':
                         state, screen = 'intro', ui.IntroScreen(D.INTRO)
+                    elif r == 'continue':
+                        info = prof.save_info() if prof is not None else None
+                        if info:
+                            state, screen = 'continue', ui.ContinueScreen(mgr, info)
+                        else:
+                            screen = ui.TitleScreen('Der Spielstand ist nicht lesbar')
                     elif r == 'quit':
                         running = False
+                elif state == 'continue':
+                    if isinstance(r, dict) and r.get('devices'):
+                        game = None
+                        try:
+                            game = prof.continue_game(Game, mgr, r['devices'])
+                        except Exception:
+                            traceback.print_exc()
+                        if game is not None:
+                            cfg = [{'dev': p.dev, 'brother': p.brother, 'cls': p.cls} for p in game.players]
+                            state = 'play'
+                            game.music_cur = None
+                            music.play('explore')
+                        else:
+                            state, screen = 'title', ui.TitleScreen('Der Spielstand ist nicht lesbar')
+                    else:
+                        state, screen = 'title', ui.TitleScreen()
                 elif state == 'intro':
                     state, screen = 'select', ui.SelectScreen(mgr)
                 elif state == 'select':
@@ -221,7 +285,7 @@ def main():
                         state, screen = 'title', ui.TitleScreen()
                     elif isinstance(r, dict) and r.get('players'):
                         cfg = r['players']
-                        game = Game(cfg, mgr)
+                        game = start_run(cfg)
                         state = 'play'
                         music.play('explore')
                 elif state == 'rest':
@@ -234,7 +298,7 @@ def main():
                 elif state == 'gameover':
                     hush(game)
                     if r == 'retry' and cfg:
-                        game = Game(cfg, mgr)
+                        game = start_run(cfg)
                         state = 'play'
                         game.music_cur = None
                     else:
@@ -254,6 +318,11 @@ def main():
         kw = dict(kw)
         kw.setdefault('time', t)
         renderer.render(frame, glow, uis, occ, lights, **kw)
+    if prof is not None and game is not None:     # window closed in the middle of a run: keep the lifetime statistics
+        try:
+            prof.commit(game)
+        except Exception:
+            pass
     try:
         pygame.event.set_grab(False)
     except Exception:

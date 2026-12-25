@@ -12,10 +12,60 @@ TALL = frozenset(C.TALL_TILES)
 DOORS = frozenset((C.T_DOOR, C.T_DOOR_LOCKED, C.T_DOOR_OPEN))
 OPAQUE = frozenset((C.T_VOID, C.T_WALL, C.T_WALL_STEEL, C.T_DOOR, C.T_DOOR_LOCKED))
 TILE_HP = {C.T_WALL: 70, C.T_WINDOW: 6, C.T_DOOR: 45, C.T_DOOR_LOCKED: 90}
-NONBLOCK_PROPS = frozenset(('elevator', 'gift', 'chair', 'camera', 'neon_sign', 'cell_door', 'plant'))
+NONBLOCK_PROPS = frozenset(('elevator', 'gift', 'chair', 'camera', 'neon_sign', 'cell_door', 'plant',
+                            'streetlamp', 'hydrant'))    # round 3: thin props never block walking (lamps, star columns)
 MINI_COL = {C.T_STREET: (40, 44, 58), C.T_SIDEWALK: (66, 70, 86), C.T_SNOW: (130, 140, 160), C.T_ICE: (110, 150, 180),
             C.T_WALL: (170, 170, 200), C.T_WALL_STEEL: (120, 130, 170), C.T_WINDOW: (120, 210, 240), C.T_DOOR: (90, 230, 120),
             C.T_DOOR_LOCKED: (240, 90, 90), C.T_DOOR_OPEN: (60, 150, 90), C.T_RUBBLE: (90, 80, 70), C.T_VOID: (0, 0, 0)}
+
+
+_VOID_CACHE = {}
+
+
+def _void_tile(look, x, y):
+    """one of 8 cached 48x48 tiles per look ('roof', 'water', 'sky'); dark on purpose: nobody can walk there"""
+    v = (x * 7 + y * 13 + (x * y) % 5) % 8
+    key = (look, v)
+    s = _VOID_CACHE.get(key)
+    if s is not None:
+        return s
+    rnd = random.Random(hash(key) & 0xffff)
+    s = pygame.Surface((T, T))
+    if look == 'water':
+        s.fill((7, 16, 30))
+        for _ in range(5):
+            wx, wy, wl = rnd.randrange(T), rnd.randrange(4, T - 2), rnd.randrange(5, 14)
+            pygame.draw.line(s, (16, 34, 56), (wx, wy), (wx + wl, wy))
+        if v in (2, 5):                                   # drifting ice floe
+            cx, cy = rnd.randrange(14, 34), rnd.randrange(14, 34)
+            pts = [(cx + math.cos(a) * rnd.randrange(6, 12), cy + math.sin(a) * rnd.randrange(4, 9))
+                   for a in (0.0, 1.1, 2.2, 3.3, 4.4, 5.4)]
+            pygame.draw.polygon(s, (58, 84, 108), pts)
+            pygame.draw.polygon(s, (92, 122, 146), pts, 1)
+    elif look == 'sky':
+        s.fill((3, 4, 12))
+        for _ in range(3):
+            s.set_at((rnd.randrange(T), rnd.randrange(T)), rnd.choice(((90, 100, 140), (140, 150, 190), (60, 70, 110))))
+        if v in (1, 4, 6):                                # lights of the city far below
+            for _ in range(rnd.randrange(2, 5)):
+                px, py = rnd.randrange(2, T - 4), rnd.randrange(2, T - 4)
+                pygame.draw.rect(s, rnd.choice(((70, 40, 80), (30, 60, 90), (90, 60, 30))), (px, py, 2, 1))
+    else:
+        s.fill((13, 13, 20))
+        pygame.draw.line(s, (20, 20, 30), (0, 0), (T - 1, 0))
+        pygame.draw.line(s, (8, 8, 13), (0, T - 1), (T - 1, T - 1))
+        if v in (0, 3, 6):
+            pygame.draw.line(s, (20, 20, 30), (0, 0), (0, T - 1))
+        if v in (1, 5):                                   # roof vent
+            px, py = rnd.randrange(6, 22), rnd.randrange(6, 22)
+            pygame.draw.rect(s, (24, 25, 36), (px, py, 18, 14))
+            pygame.draw.rect(s, (9, 9, 14), (px + 3, py + 3, 12, 8))
+        elif v == 2:                                      # snow patch
+            pygame.draw.ellipse(s, (30, 33, 46), (rnd.randrange(4, 14), rnd.randrange(8, 20), 26, 12))
+        elif v == 7:
+            pygame.draw.line(s, (22, 22, 32), (rnd.randrange(8, 40), 0), (rnd.randrange(8, 40), T - 1))
+    _VOID_CACHE[key] = s
+    return s
 
 
 class World:
@@ -301,8 +351,21 @@ class World:
         if t in TALL:
             # floor under walls: draw something dark (visible only at edges)
             pygame.draw.rect(self.floor_surf, (14, 14, 22), (x * T, y * T, T, T))
+        elif t == C.T_VOID and self.level.get('void_look'):
+            # round 3: what lies outside the playable outline - roofs of the city mass, harbour water, night sky
+            self.floor_surf.blit(_void_tile(self.level['void_look'], x, y), (x * T, y * T))
         else:
-            self.floor_surf.blit(gfx.floor(t, x, y), (x * T, y * T))
+            img = None
+            rects = self.level.get('indoor_rects')
+            if rects and t in C.OUTDOOR_TILES and not any(rx <= x < rx + rw and ry <= y < ry + rh
+                                                          for (rx, ry, rw, rh) in rects):
+                try:                  # round 3, floor 9: the forecourt in front of the tower is real snowy outdoors
+                    gfx.set_district(self.level.get('out_theme', 3))
+                    img = gfx.floor(t, x, y)
+                except Exception:
+                    img = None
+                gfx.set_district(self.level.get('district', 0))
+            self.floor_surf.blit(img or gfx.floor(t, x, y), (x * T, y * T))
             # contact shadow below walls (wall to the north casts onto this tile)
             if self.tile(x, y - 1) in TALL:
                 sh = pygame.Surface((T, 14), pygame.SRCALPHA)

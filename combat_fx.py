@@ -242,6 +242,16 @@ def on_fire(g, owner, key, ox, oy, ang, col):
 
 
 @_safe
+def on_swing(g, owner, ang, reach, half, col):
+    """a short bright arc of sparks along the edge of every melee swing of a brother"""
+    n = 5
+    for i in range(n):
+        a = ang - half + 2 * half * (i + 0.5) / n
+        r = reach * 0.8
+        _part(g, owner.x + math.cos(a) * r, owner.y - 14 + math.sin(a) * r * 0.9, math.cos(a) * 90, math.sin(a) * 90, 0.16, col, 3, True)
+
+
+@_safe
 def reinforce(g, p):
     from actors import NPC
     n = 2 + (1 if g.floor >= 6 else 0)
@@ -323,6 +333,8 @@ def _floor(g):
     # calm pass: the challenge comes from armour and damage types, on every floor - some gang members wear plates,
     # and on the late floors a few more enemies carry an elite implant (never the speed one)
     cl = D.CALM
+    pl = getattr(g, 'players', None) or []
+    elite_plus = D.BAL['elite_mods'] * min(D.BAL['mod_max'], sum(len(p.mods) for p in pl) / max(1, len(pl)))
     for n in g.npcs:
         if n.dead or n.psycho or n.boss or getattr(n, 'target_mark', False):
             continue
@@ -332,8 +344,38 @@ def _floor(g):
             n.maxhp = n.hp = n.maxhp * 1.2
             n.name = 'Gepanzerter ' + n.name
         elif g.floor >= 6 and not n.affixes and n.kind in ('guard', 'heavy', 'ninja', 'thug', 'gunner', 'drone', 'elfbot') \
-                and random.random() < cl['elite_late']:
+                and random.random() < cl['elite_late'] + elite_plus:
             n.add_affix(random.choice(['panzer', 'schild', 'feuer', 'frost', 'vampir']))
+    _early_weapon(g)
+
+
+@_safe
+def _early_weapon(g):
+    """B7: floors 1-3 always have one free gun close to the start (the brothers found too few weapons early)"""
+    if g.floor > D.BAL['early_floors']:
+        return
+    have = set()
+    for p in g.players:
+        have.update(q['key'] for q in p.guns)
+    pool = [k for k in (['smg', 'shotgun'] if g.floor == 1 else ['smg', 'shotgun', 'rifle', 'snowgun', 'tesla', 'ricochet']) if k not in have]
+    if not pool:
+        return
+    sx, sy = g.level['start'][0] * T, g.level['start'][1] * T
+    w = g.world
+    best = None
+    a0 = random.random() * TAU
+    for i in range(12):
+        a = a0 + i * TAU / 12
+        for d in (230, 170, 300):
+            x, y = sx + math.cos(a) * d, sy + math.sin(a) * d
+            if w.box_free(x, y, 12) and w.los(sx, sy, x, y):
+                best = (x, y)
+                break
+        if best:
+            break
+    if best is None:
+        best = w.free_spot_near(sx + 120, sy + 40, 12)
+    g.add_pickup(random.choice(pool), best[0], best[1])
 
 
 def _update(g, dt):
@@ -373,6 +415,28 @@ def _draw_top(g, v):
         v.frame.fill((10, 12, 20), (x - w // 2 - 1, y - 1, w + 2, 6))
         v.frame.fill((255, 205, 95), (x - w // 2, y, fw, 4))
         v.glow.fill((110, 80, 25), (x - w // 2, y, fw, 4))
+    # B2: charge of the Polarstern (cyan) and heat of the chainsaw (orange, red while it is locked)
+    for p in g.players:
+        if p.downed:
+            continue
+        gun = p.gun
+        f = None
+        if gun and gun['key'] == 'railgun' and p.spin > 0 and getattr(p, 'reload_t', 0.0) <= 0:
+            f = min(1.0, p.spin / max(0.05, D.BAL['rail_charge']))
+            col, gc = ((120, 255, 255), (30, 100, 100)) if f < 1.0 else ((255, 255, 255), (90, 160, 160))
+        elif getattr(p, 'saw_heat', 0.0) > 0.05 and D.WEAPONS[p.melee]['special'] == 'saw':
+            f = min(1.0, p.saw_heat) if p.saw_lock <= 0 else max(0.0, min(1.0, p.saw_lock / max(0.1, D.BAL['saw_lock_s'])))
+            col, gc = ((255, 70, 50), (120, 25, 15)) if p.saw_lock > 0 else ((255, 190, 80), (100, 65, 20))
+        if f is None:
+            continue
+        x, y = int(p.x - v.camx), int(p.y - v.camy) - 71
+        if not (-40 < x < v.vw + 40 and -40 < y < v.vh + 40):
+            continue
+        w = 36
+        fw = int(w * f)
+        v.frame.fill((10, 12, 20), (x - w // 2 - 1, y - 1, w + 2, 6))
+        v.frame.fill(col, (x - w // 2, y, fw, 4))
+        v.glow.fill(gc, (x - w // 2, y, fw, 4))
 
 
 # --------------------------------------------------------------------------------------------- tells (calm pass)
@@ -437,8 +501,30 @@ def _draw_tells(g, v):
                          (x + math.cos(b.b_ang) * 720, y - 10 + math.sin(b.b_ang) * 720), 3 + int(3 * f))
         a2 = b.b_ang + 0.5                                   # short second line: the direction the beam will sweep
         pygame.draw.line(gl, (25, 70, 70), (x, y - 10), (x + math.cos(a2) * 300, y - 10 + math.sin(a2) * 300), 2)
+    elif m == 'chain' and t < 1.05:                          # B5: chain throw - links along the line, bright once it is locked
+        lock = t >= 0.7
+        col = (235, 235, 250) if lock else (120, 125, 150)
+        ca, sa = math.cos(b.b_ang), math.sin(b.b_ang)
+        pygame.draw.line(gl, (150, 60, 50) if lock else (70, 50, 60), (x, y), (x + ca * 470, y + sa * 470), 6 if lock else 3)
+        for i in range(1, 17):
+            pygame.draw.circle(gl, col, (x + ca * i * 28, y + sa * i * 28), 5, 2)
     elif m is None and b.b_rest > 0:
         pygame.draw.circle(gl, (40, 120, 70), (x, y), int(b.r + 14), 3)      # green ring: he recovers - go in
     for mk in b.b_marks:                                     # mortar: the fuse closes in as a shrinking ring
         k = max(0.0, min(1.0, mk[2] / 2.6))
-        pygame.draw.circle(gl, (230, 90, 40), (mk[0] - cx, mk[1] - cy), int(85 + 110 * k), 2)
+        mx_, my_ = mk[0] - cx, mk[1] - cy
+        if -200 < mx_ < vw + 200 and -200 < my_ < vh + 200:
+            if len(mk) > 4:                                  # present bomb: calm marker - blast circle, fuse grows from the parcel
+                f = 1.0 - max(0.0, min(1.0, mk[2] / max(0.1, mk[4])))
+                pygame.draw.circle(gl, (130, 40, 30) if mk[2] > 0.6 else (255, 120, 60), (mx_, my_), 85, 3)
+                pygame.draw.circle(gl, (200, 70, 40), (mx_, my_), max(9, int(85 * f)), 1)
+                pygame.draw.rect(gl, (200, 50, 50), (mx_ - 7, my_ - 7, 14, 14))
+                pygame.draw.line(gl, (240, 220, 120), (mx_, my_ - 7), (mx_, my_ + 6), 2)
+            else:
+                pygame.draw.circle(gl, (230, 90, 40), (mx_, my_), int(85 + 110 * k), 2)
+    for q in getattr(b, 'b_guard', ()):                      # B5: shield elves - a link to the boss shows who protects him
+        if not q.dead:
+            pygame.draw.line(gl, (60, 110, 210), (x, y - 20), (q.x - cx, q.y - cy - 12), 2)
+            pygame.draw.circle(gl, (110, 170, 255), (q.x - cx, q.y - cy - 6), int(q.r + 8), 2)
+    if getattr(b, 'b_guard', None):
+        pygame.draw.circle(gl, (70, 120, 220), (x, y - 6), int(b.r + 10), 3)

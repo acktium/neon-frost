@@ -343,3 +343,92 @@ CALM = dict(
 )
 NPCS['krampus'].update(hp=2100, speed=128)      # was 1500 / 150
 NPCS['nikolaus'].update(hp=3100, speed=104)     # was 2600 / 120
+
+# ---------------------------------------------------------------- RUNDE 3, Bereich B: Balance nach Partie 2
+# Condensed feedback after play session 2: Polarstern too strong, healing too plentiful, reindeer ally too strong,
+# Nikolaus too easy, too many clone chips.
+# Harder, never more hectic: nothing in here makes an enemy faster or adds bullets.
+CHIPS_MAX = 2            # clone chips per run: start value and cap
+SETBACKS_MAX = 2         # both down without a chip: thrown back one floor - at most this often per run, then game over
+CHIP_PRICE = 600         # suggested price for game.buy_chip(price) (works once per run)
+BAL = dict(
+    # ---- sustain of the brothers
+    shield_pool=20, shield_delay=8.0, shield_rate=2.5,      # Schildemitter: was 25, after 5 s, 6 per second
+    regen_delay=8.0, regen_rate=0.8, regen_cap=0.6,         # Nanoschwarm: was 1.5/s up to full health
+    medic_rate=0.5, medic_cap=0.5,                          # Straßendoc passive: was 0.8/s up to full health
+    vamp_heal=5, lifesteal_heal=4, killheal_cd=2.0,         # Blutfilter 10 -> 5, Zuckerstange 8 -> 4, one kill-heal per 2 s
+    heal_medkit=45, heal_cookie=12, heal_wine=20, heal_ability=30, shield_cell=35, shield_cell_cap=60,
+    heal_loot_keep=0.45,     # share of the free healing pickups that really appear (the rest turns into ammo / credits)
+    hp_mod=25,               # Titanknochen: +25 max health and 25 healed (was +35 and a full heal)
+    dr_cap=0.42,             # class armour + Subdermal-Panzer + Bruderherz together never take off more than this
+    dmg_cap=2.6,             # all damage bonuses of a brother multiplied (without the ambush / cloak bonus)
+    # ---- enemies keep up with the implants (average mods of both brothers): health and damage per hit, never speed
+    mod_hp=0.03, mod_max=16, mod_dmg=0.012, boss_mod_hp=0.035, boss_dmg=1.12, boss_mod_dmg=0.02,
+    elite_mods=0.006,        # extra elite chance per average mod on floors 6+
+    # ---- allies help, they do not carry
+    ally_dmg=0.55, ally_stun=0.3, ally_leash=340, hack_life=25.0, rudi_fight=30.0, rudi_rest=40.0,
+    # ---- outlier weapons
+    rail_charge=0.45, rail_falloff=0.6, rail_max=3, rail_wall=0.6,
+    saw_heat_s=3.2, saw_lock_s=2.2, saw_cool=0.45,
+    # ---- bosses
+    boss_stun_max=0.5, boss_stun_cd=9.0, boss_guard_dr=0.3, boss_p3=0.35,
+    # ---- early floors: a little more ammo from kills, one free weapon near the start
+    early_floors=3, early_ammo=0.27,
+)
+CALM.update(elite_late=0.10)
+NPCS['krampus'].update(hp=2500)                  # was 2100: the fight was over in half a minute against a late build
+# Polarstern: still one line of light through everything - but it has to charge, holds two shots and reloads slowly;
+# every further body and every wall on the line takes power out of the beam.
+WEAPONS['railgun'].update(dmg=110, rate=1.1, ammo=12, mag=2, reload=2.2,
+                          desc='Lädt kurz auf, 2 Schuss, lädt lange nach. Strahl durch Wände und bis zu 3 Gegner - jeder weitere bekommt weniger ab.')
+WEAPONS['chainsaw']['desc'] = 'Gedrückt halten. Sägt sich durch alles - überhitzt aber nach 3 s und braucht dann 2 s Pause.'
+WEAPONS['candycane']['desc'] = 'Süß. Kills heilen dich ein wenig.'
+WEAPONS['giftgun'].update(dmg=36)                                  # was the weakest tier-3 gun by far
+WEAPONS['minigun'].update(dmg=8)
+WEAPONS['rifle'].update(dmg=19)                                    # was 22: 1.3 s per floor-8 guard, far ahead of every other gun
+ITEMS['medkit']['desc'] = 'Heilt 45 LP. Selten - gut überlegen, wann.'
+ITEMS['cookie']['desc'] = 'Heilt 12 LP. Rentiere lieben ihn.'
+ITEMS['gluehwein']['desc'] = 'Heilt 20 LP, 20s +40% Schaden, leicht wackelig.'
+ITEMS['shield']['desc'] = '+35 Schild (höchstens 60).'
+MODS['hp']['desc'] = '+25 max. Leben, heilt 25 LP.'
+MODS['vamp']['desc'] = 'Nahkampf-Kills heilen 5 LP (höchstens alle 2 s).'
+MODS['regen']['desc'] = 'Nach 8 s ohne Treffer: regeneriert langsam bis 60% Leben.'
+MODS['shield']['desc'] = '20 Schild. Lädt sich erst nach 8 s ohne Treffer langsam wieder auf.'
+MODS['armor']['desc'] = '-20% erlittener Schaden (alle Panzerungen zusammen höchstens -42%).'
+MODS['drone']['desc'] = 'Kleine Drohne schießt auf Gegner in der Nähe. Hilft, trägt aber keinen Kampf.'
+# class abilities: one plain sentence that says what the ability is FOR (the courier's was understood after 35 minutes)
+CLASSES['runner'].update(adesc='Blitzschritt: springt ein Stück in Blickrichtung - DURCH Gegner und Kugeln hindurch. Alle auf der Linie '
+                               'bekommen einen Schock. Zum Entkommen oder um hinter Gegner zu kommen. Bosse lassen dich abprallen.')
+CLASSES['hacker'].update(adesc='Fernhack: alles Elektronische im Umkreis gehorcht dir - Türen und Safes gehen auf, Kameras aus, Geschütze '
+                               'und Roboter kämpfen 25 s für euch. Vor einem Gebäude zünden, dann reingehen.')
+CLASSES['tank'].update(adesc='Rammbock: stürmt geradeaus durch Wände, Türen und Gegner. Macht eigene Eingänge und wirft alles um.')
+CLASSES['medic'].update(cd=17.0, adesc='Nanowolke: heilt beide Brüder im Kreis um 30 LP und stellt einen Bruder am Boden sofort wieder auf.',
+                        passive='Wiederbeleben doppelt so schnell. Regeneriert langsam bis 50% Leben. Startet mit Pistole + Sandmännchen.')
+CLASSES['ghost'].update(adesc='Tarnfeld: 6 s unsichtbar und schneller - Gegner verlieren dich. Der erste Treffer aus der Tarnung macht x3 Schaden.')
+CLASSES['pyro'].update(adesc='Böllerwurf: wirft eine Sprengladung, die Wände, Türen und Gruppen wegräumt. Abstand halten!')
+CLASSES['santa'].update(adesc='Bescherung: wirft Sprenggeschenke nach vorn und legt drei Päckchen (Heilung, Munition ...) hinter dich.')
+# first-use hint per class (toast the first time a brother presses the ability in a run; split-screen shows ~60 characters)
+ABILITY_HINT = {
+    'runner': 'Blitzschritt: Sprung DURCH Gegner und Kugeln, schockt.',
+    'hacker': 'Fernhack: Türen, Kameras, Roboter im Kreis gehorchen.',
+    'tank': 'Rammbock: geradeaus durch Wände, Türen und Gegner.',
+    'medic': 'Nanowolke: heilt beide im Kreis, stellt den Bruder auf.',
+    'ghost': 'Tarnfeld: 6 s unsichtbar - erster Treffer dreifach.',
+    'pyro': 'Böllerwurf: prallt ab, sprengt Wände. Abstand halten!',
+    'santa': 'Bescherung: Sprenggeschenke nach vorn, Päckchen hinter dir.',
+}
+TIPS += [
+    'Klon-Chips: höchstens zwei. Sind beide Brüder am Boden und kein Chip mehr da, werdet ihr eine Ebene zurückgeworfen.',
+    'Heilung ist knapp: ein Medkit ist eine Entscheidung. Schild und Regeneration brauchen 8 s Ruhe.',
+    'Bosse lassen sich nicht einfrieren und kaum betäuben. Grüner Ring = er erholt sich, jetzt ran.',
+    'Verbündete helfen nur kurz: gehackte Roboter brennen nach 25 s durch, Rudi braucht Pausen.',
+]
+
+# ---------------------------------------------------------------- round 3, area E: people who sell things, gangs
+NPCS.update({
+    'armorer':     _n('Panzerschmiedin', 90, 115, 'flesh', 'civil', flee=True),
+})
+BARKS.update({
+    'armorer': ['Platten halten, was Haut nicht hält.', 'Kevlar ist auch nur Stoff mit Abitur.', 'Einmal festschnallen - hält bis zum nächsten Treffer.'],
+    'cop_leave': ['Einsatz beendet. Abrücken.', 'Zurück zum Wagen.', 'Hier ist nichts mehr.'],
+})

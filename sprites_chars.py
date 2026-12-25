@@ -2797,3 +2797,25 @@ try:
     })
 except Exception as _e:      # never let art definitions break the import
     print('extra npc specs failed:', _e)
+
+
+# ---------------------------------------------------------------- round 3, area E: new kinds as tinted copies of existing sprites
+_ALIASES_E = {'armorer': ('dealer', (150, 195, 255))}
+_init_before_e = init
+
+
+def init():
+    _init_before_e()
+    try:
+        for new, (src, tint) in _ALIASES_E.items():
+            for (name, facing, frame), surf in list(_chars.items()):
+                if name == src and (new, facing, frame) not in _chars:
+                    t = surf.copy()
+                    t.fill((tint[0], tint[1], tint[2], 255), special_flags=pygame.BLEND_RGBA_MULT)
+                    _chars[(new, facing, frame)] = t
+            if src in _corpses:
+                _corpses.setdefault(new, _corpses[src])
+            if src in HEAD_TOP:
+                HEAD_TOP.setdefault(new, HEAD_TOP[src])
+    except Exception as _e2:
+        print('alias sprites failed:', _e2)

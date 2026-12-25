@@ -139,6 +139,10 @@ class Player(Actor):
         self.dash_win = 0.0         # B: window for the dash-strike after a dodge roll
         self.lunge = False
         self.last_crit = False
+        self.saw_heat = self.saw_lock = 0.0        # B3: chainsaw overheats (0..1) / seconds it is locked
+        self.melee_buf = 0.0        # a melee press shortly before the cooldown ends is not lost
+        self.killheal_t = -99.0     # total_time of the last heal-on-kill (Blutfilter / Zuckerstange)
+        self.ab_hint = False        # first-use hint of the class ability shown
 
     @staticmethod
     def new_gun(key):
@@ -149,12 +153,13 @@ class Player(Actor):
 
     def add_mod(self, g, mod):
         self.mods.append(mod)
+        bal = D.BAL
         if mod == 'hp':
-            self.maxhp += 35
-            self.hp = self.maxhp
+            self.maxhp += bal['hp_mod']
+            self.hp = min(self.maxhp, self.hp + bal['hp_mod'])
         if mod == 'shield':
-            self.max_shield = 25
-            self.shield = max(self.shield, 25)
+            self.max_shield = bal['shield_pool']
+            self.shield = max(self.shield, bal['shield_pool'])
 
     def add_item(self, key, n=1):
         self.items[key] = self.items.get(key, 0) + n
@@ -187,6 +192,7 @@ class Player(Actor):
         if self.has('crit') and random.random() < 0.2:
             m *= 2.0
             self.last_crit = True
+        m = min(m, D.BAL['dmg_cap'])        # B3: stacked bonuses have a ceiling (the ambush bonus comes on top)
         if self.ambush:
             m *= 3.0
         return m
@@ -228,14 +234,16 @@ class Player(Actor):
             self.moving = False
             return
         # regen / shield recharge out of combat
-        calm = g.time - self.last_hit > 5.0
-        if calm:
-            if self.has('regen') and self.hp < self.maxhp:
-                self.hp = min(self.maxhp, self.hp + 1.5 * dt)
-            if self.cls == 'medic' and self.hp < self.maxhp:
-                self.hp = min(self.maxhp, self.hp + 0.8 * dt)
-            if self.max_shield and self.shield < self.max_shield:
-                self.shield = min(self.max_shield, self.shield + 6 * dt)
+        # B3: sustain is slow and capped - regeneration never fills the bar, the shield needs a real break
+        bal = D.BAL
+        quiet = g.time - self.last_hit
+        if quiet > bal['regen_delay']:
+            if self.has('regen') and self.hp < self.maxhp * bal['regen_cap']:
+                self.hp = min(self.maxhp * bal['regen_cap'], self.hp + bal['regen_rate'] * dt)
+            if self.cls == 'medic' and self.hp < self.maxhp * bal['medic_cap']:
+                self.hp = min(self.maxhp * bal['medic_cap'], self.hp + bal['medic_rate'] * dt)
+        if quiet > bal['shield_delay'] and self.max_shield and self.shield < self.max_shield:
+            self.shield = min(self.max_shield, self.shield + bal['shield_rate'] * dt)
         # ---- aim
         if inp.mouse is not None:
             dx, dy = inp.mouse[0] - self.sx, inp.mouse[1] - (self.sy - 22)
@@ -339,6 +347,11 @@ class Player(Actor):
                     pass
                 elif w['special'] == 'spinup' and self.spin < 0.55:
                     self.spin += dt
+                elif w['special'] == 'rail' and self.spin < D.BAL['rail_charge'] and (gun['ammo'] is None or gun['ammo'] > 0):
+                    if self.fire_cd <= 0:               # B2: Polarstern charges before every shot (bar above the brother)
+                        if self.spin <= 0:
+                            g.sfx('reload', self.x, self.y, 0.35)
+                        self.spin += dt
                 elif self.fire_cd <= 0:
                     if gun['ammo'] is not None and gun['ammo'] <= 0:
                         if self.empty_t <= 0:
@@ -357,12 +370,39 @@ class Player(Actor):
                                 gun['mag'] -= 1
                         self.shot_t = 0.0
                         self.fire_cd = 1.0 / w['rate']
+                        if w['special'] == 'rail':
+                            self.spin = 0.0
                         self.break_cloak()
             else:
                 self.spin = max(0.0, self.spin - dt * 2)
-        mw = D.WEAPONS[self.melee]
-        if inp.melee and self.melee_cd <= 0 and self.charge_t <= 0:
+        mkey = self.melee
+        mw = D.WEAPONS[mkey]
+        saw = mw['special'] == 'saw'
+        bal = D.BAL
+        if self.saw_lock > 0:                       # B2: the chainsaw cools down - meanwhile a press is a shove with the housing
+            self.saw_lock -= dt
+            if self.saw_lock <= 0:
+                self.saw_heat = 0.0
+                if saw:
+                    g.float_text(self.x, self.y - 66, 'Säge bereit', (140, 255, 230), 12)
+            elif saw:
+                mkey = 'fist'
+                mw = D.WEAPONS[mkey]
+        if getattr(inp, 'melee_p', False):          # B7: a press is remembered for a moment, so it always becomes a blow
+            self.melee_buf = max(0.3, self.melee_cd + 0.05)      # also a tap in the middle of the cooldown
+        elif self.melee_buf > 0:
+            self.melee_buf -= dt
+        if (inp.melee or self.melee_buf > 0) and self.melee_cd <= 0 and self.charge_t <= 0:
+            self.melee_buf = 0.0
             self.melee_cd = 1.0 / mw['rate']
+            if saw and mkey == self.melee:
+                self.saw_heat += self.melee_cd / max(0.5, bal['saw_heat_s'])
+                if self.saw_heat >= 1.0:
+                    self.saw_heat = 1.0
+                    self.saw_lock = bal['saw_lock_s']
+                    g.float_text(self.x, self.y - 66, 'ÜBERHITZT!', (255, 120, 60), 16)
+                    g.sfx('deny', self.x, self.y, 0.6)
+                    g.puff(self.x, self.y - 24, (200, 200, 200), 8, up=True)
             mm = self.dmg_mult(g, True)
             if self.ambush:
                 g.float_text(self.x, self.y - 66, 'MEUCHELN!', (190, 150, 255), 16)
@@ -377,10 +417,12 @@ class Player(Actor):
                 g.ring(self.x + math.cos(self.ang) * 30, self.y + math.sin(self.ang) * 30, 46, (255, 220, 140))
                 g.sfx('ability_dash', self.x, self.y, 0.5)
             try:
-                g.melee_attack(self, self.melee, self.ang, mm)
+                g.melee_attack(self, mkey, self.ang, mm)
             finally:
                 self.lunge = False
             self.break_cloak()
+        elif saw and self.saw_lock <= 0 and self.saw_heat > 0 and not inp.melee:
+            self.saw_heat = max(0.0, self.saw_heat - dt * bal['saw_cool'])
         # ---- ability
         if inp.ability_p:
             if self.acd <= 0:
@@ -434,14 +476,21 @@ class NPC(Actor):
         self.r = st['radius']
         scale = 1 + 0.08 * (g.floor - 1)
         boss_ = kind in ('krampus', 'nikolaus')
+        bal_ = D.BAL
+        pl_ = getattr(g, 'players', None) or []
+        mods_ = min(bal_['mod_max'], sum(len(p.mods) for p in pl_) / max(1, len(pl_)))
         if not boss_:                   # B: tougher regular enemies that keep up with the brothers' cyber-mods
-            pl_ = getattr(g, 'players', None) or []
-            mods_ = sum(len(p.mods) for p in pl_) / max(1, len(pl_))
-            scale = (D.CALM['hp_base'] + D.CALM['hp_floor'] * (g.floor - 1)) * (1 + 0.02 * min(14, mods_))
+            scale = (D.CALM['hp_base'] + D.CALM['hp_floor'] * (g.floor - 1)) * (1 + bal_['mod_hp'] * mods_)
+        else:                           # B5: a boss stays a climax for a duo full of implants
+            scale *= 1 + bal_['boss_mod_hp'] * mods_
         if g.n_players == 1:
             scale *= 0.85
         self.maxhp = self.hp = st['hp'] * (scale if kind in COMBAT_KINDS or kind in ('krampus', 'nikolaus') else 1)
         self.dmg = st['dmg'] * ((1 + 0.05 * (g.floor - 1)) if boss_ else (D.CALM['dmg_base'] + D.CALM['dmg_floor'] * (g.floor - 1)))
+        if not boss_:
+            self.dmg *= 1 + bal_['mod_dmg'] * mods_
+        else:                           # B5: boss hits (all hard-coded in boss_update) scale with the implants of the brothers
+            self.b_dmg = bal_['boss_dmg'] * (1 + bal_['boss_mod_dmg'] * mods_)
         self.spd = st['speed']
         if not boss_ and st['weapon']:      # calm pass: enemies walk slower (ranged -15 %, melee rushers -10 %)
             self.spd *= 0.9 if D.WEAPONS[st['weapon']]['melee'] else 0.85
@@ -504,6 +553,14 @@ class NPC(Actor):
         self.press = False           # melee token: one of the (at most 2) enemies pressing a brother
         self.press_seen = 0.0
         self.react_t = 0.0           # first-sight reaction: stands and stares before the first attack
+        self.ally_life = 0.0         # B4: > 0 = hacked robot that burns out when this runs down
+        self.ally_fight = 0.0        # B4: Rudi's stamina (seconds of fighting left) / rest timer
+        self.ally_rest = 0.0
+        self.stun_free = -9.0        # B5: boss - time until which he shrugs off stuns
+        self.b_punish = False        # B5: a brother tried to dash through him - answer with a telegraphed stomp
+        self.b_guard = []            # B5: Nikolaus phase 3 - shield elves; while one lives he takes little damage
+        self.b_p3 = False
+        self.b_chain = None          # B5: Krampus chain - locked end point
         if self.boss:
             self.aggro = False
             self.sight = st['sight']
@@ -545,6 +602,12 @@ class NPC(Actor):
         if self.faction == 'ally':
             return False
         f = self.faction
+        gang = getattr(self, 'gang', None)      # E: named gangs warn first; a toll or a job makes them friends for the floor
+        if gang is not None and not self.psycho:
+            try:
+                return g.events.gangs.hostile(self)
+            except Exception:
+                pass
         if f == 'law' and not self.psycho:      # police forget: hostile only while the brothers are wanted
             if g.wanted > 0:
                 return True
@@ -616,6 +679,52 @@ class NPC(Actor):
         if self.shield_max and self.shield < self.shield_max and g.time - self.last_hit > 3:
             self.shield = min(self.shield_max, self.shield + 20 * dt)
         self.apply_knock(g, dt)
+        bal = D.BAL
+        if self.boss:                   # B5: a boss cannot be frozen or put to sleep; a stun is short and then he is immune for a while
+            self.freeze = self.sleep = 0.0
+            if self.stun > 0:
+                if g.time >= self.stun_free:
+                    self.stun = min(self.stun, bal['boss_stun_max'])
+                    self.stun_end = g.time + self.stun
+                    self.stun_free = self.stun_end + bal['boss_stun_cd']
+                    g.float_text(self.x, self.y - 84, 'KURZ BETÄUBT', (200, 150, 255), 13)
+                else:
+                    left = getattr(self, 'stun_end', -9.0) - g.time
+                    if left <= 0 and self.stun > 0.25 and g.time - getattr(self, 'immune_msg', -9.0) > 2.5:
+                        self.immune_msg = g.time
+                        g.float_text(self.x, self.y - 84, 'IMMUN', (170, 170, 185), 13)
+                    self.stun = max(0.0, min(self.stun, left))
+        elif self.faction == 'ally':    # B4: allies help for a while, they do not carry the fight
+            if self.ally_life > 0:
+                self.ally_life -= dt
+                if self.ally_life <= 0:         # hacked robot: the override burns out
+                    self.dead = True
+                    g.puff(self.x, self.y - 16, (220, 90, 255), 12, glow=True, speed=150)
+                    g.float_text(self.x, self.y - 50, 'DURCHGEBRANNT', (220, 90, 255), 12)
+                    g.sfx('robot_death', self.x, self.y, 0.5)
+                    return
+            if self.kind == 'reindeer':
+                if self.ally_rest > 0:
+                    self.ally_rest -= dt
+                    if self.ally_rest <= 0:
+                        self.weapon = 'bat'
+                        self.ally_fight = bal['rudi_fight']
+                        self.say('rudi', 1, True)
+                elif self.weapon:
+                    if self.ally_fight <= 0:        # just befriended
+                        self.ally_fight = bal['rudi_fight']
+                        self.dmg = min(self.dmg, 1.6)
+                    if self.state == 'combat':
+                        self.ally_fight -= dt
+                        if self.ally_fight <= 0:
+                            self.ally_fight = 0.0
+                            self.ally_rest = bal['rudi_rest']
+                            self.weapon = None
+                            self.target = None
+                            self.state = 'calm'
+                            self.windup = 0.0
+                            self.bark = ['*schnauft* (Pause)', 3.0]
+                            g.float_text(self.x, self.y - 56, 'Rudi braucht eine Pause', (255, 170, 150), 13)
         if self.freeze > 0 or self.stun > 0 or self.sleep > 0:
             self.moving = False
             self.windup = 0
@@ -903,8 +1012,12 @@ class NPC(Actor):
                 if d < bd:
                     best, bd = p, d
         # npc enemies (faction wars, allies, psychos) - only nearby
+        lead = self.follow if (self.faction == 'ally' and self.follow is not None and not getattr(self.follow, 'dead', False)) else None
+        leash = D.BAL['ally_leash']     # B4: allies stay with their brother instead of clearing the floor on their own
         for o in g.active:
             if o is self or o.dead or not g.npc_enemies(self, o):
+                continue
+            if lead is not None and math.hypot(o.x - lead.x, o.y - lead.y) > leash:
                 continue
             d = math.hypot(o.x - self.x, o.y - self.y)
             if d < min(sight, 340) and d < bd and g.world.los(self.x, self.y, o.x, o.y):
@@ -930,7 +1043,8 @@ class NPC(Actor):
         elif self.state == 'combat':
             t = self.target
             if t is None or t.dead or getattr(t, 'downed', False) or (t.is_player and t.cloak > 0) \
-                    or (t.is_player and not self.hostile_to_players(g)) or (not t.is_player and not g.npc_enemies(self, t)):
+                    or (t.is_player and not self.hostile_to_players(g)) or (not t.is_player and not g.npc_enemies(self, t)) \
+                    or (lead is not None and math.hypot(t.x - lead.x, t.y - lead.y) > leash * 1.3):
                 self.target = None
                 self.state = 'search' if self.goal else 'calm'
                 self.search_t = 3.0
@@ -1022,8 +1136,55 @@ class NPC(Actor):
         # calm pass: every attack is  announce (tell >= 0.8 s) -> execute -> recovery (1.2-2 s: stands still, harmless).
         # Rage (< 40 % health) means harder hits and one more ring / mark - never shorter pauses.
         rage = frac < 0.4
-        dm = 1.2 if rage else 1.0
+        dm = (1.2 if rage else 1.0) * getattr(self, 'b_dmg', 1.0)
         kr = self.kind == 'krampus'
+        bal = D.BAL
+        # B5: nobody walks, rolls or dashes through a boss - the body pushes the brothers out; a roll into him is answered
+        for p in g.players:
+            if p.downed:
+                continue
+            qx, qy = p.x - self.x, p.y - self.y
+            qd = math.hypot(qx, qy)
+            lim = self.r + p.r - 4
+            if qd < lim:
+                if qd < 1:
+                    qx, qy, qd = math.cos(self.ang), math.sin(self.ang), 1.0
+                p.x, p.y, _, _ = g.world.move(p.x, p.y, qx / qd * (lim - qd), qy / qd * (lim - qd), p.r * 0.8)
+                if p.dodge_t > 0:
+                    p.dodge_t = 0.0
+                    self.b_punish = True
+        if self.b_punish and self.b_mode is None and self.stun <= 0:
+            self.b_punish = False           # the answer is a stomp with the usual tell (ring grows for 0.85 s): get out
+            self.b_rest = 0.0
+            self.b_mode = self.b_last = 'sweep'
+            self.b_timer = 0.0
+            self.b_n = 0
+            g.sfx('boss_roar', self.x, self.y, 0.7)
+            g.float_text(self.x, self.y - 90, 'KEIN DURCHKOMMEN!', (255, 150, 90), 15)
+        # B5: N.I.K.O.L.A.U.S. phase 3 - shield elves (he takes little damage while one of them lives) and the present carpet
+        if self.b_guard:
+            self.b_guard = [q for q in self.b_guard if not q.dead and q.faction == self.faction]
+            if not self.b_guard:
+                g.toast('Schild-Wichtel erledigt - N.I.K.O.L.A.U.S. ist wieder verwundbar!', (160, 255, 190))
+                g.sfx('glass', self.x, self.y, 0.8)
+        if not kr and not self.b_p3 and frac < bal['boss_p3'] and self.b_mode is None:
+            self.b_p3 = True
+            self.b_rest = max(self.b_rest, 2.0)
+            g.sfx('alarm', None, None, 0.6)
+            g.toast('Phase 3: erst die Schild-Wichtel, dann N.I.K.O.L.A.U.S.!', (255, 160, 90))
+            for i in range(3 if g.n_players > 1 else 2):
+                a = math.atan2(-dy, -dx) + (i - 1) * 1.2
+                x, y = g.world.free_spot_near(self.x + math.cos(a) * 190, self.y + math.sin(a) * 190, 10)
+                q = NPC(g, {'kind': 'elfbot', 'x': x / T, 'y': y / T, 'behavior': 'idle'})
+                q.alerted = q.provoked = True
+                q.faction = self.faction
+                q.stun = 2.0 + 0.3 * i
+                q.summoned = True
+                q.name = 'Schild-Wichtel'
+                q.maxhp = q.hp = q.maxhp * 1.5
+                g.npcs.append(q)
+                self.b_guard.append(q)
+                g.ring(x, y, 44, (110, 170, 255))
         # summons: rare, announced, never while more than 3 adds are alive, never in the middle of an attack
         need = 1 if kr else 2
         if self.b_summons < need and frac < 1 - (self.b_summons + 1) / (need + 1) and self.b_mode is None:
@@ -1043,7 +1204,7 @@ class NPC(Actor):
             m[2] -= dt
             if m[2] <= 0:
                 self.b_marks.remove(m)
-                g.explode(m[0], m[1], 85, 42 * dm, self, hurt_tiles=True)
+                g.explode(m[0], m[1], 85, 42 * dm, self, hurt_tiles=len(m) < 4)      # carpet presents leave the walls alone
         mode = self.b_mode
         self.moving = False
         if mode is None:
@@ -1063,10 +1224,14 @@ class NPC(Actor):
                     opts = ['charge', 'charge', 'volley']
                     if d < 190:
                         opts += ['sweep', 'sweep', 'sweep']
+                    elif d < 450:
+                        opts += ['chain', 'chain']                  # B5: punishes standing still at range
+                elif self.b_p3:
+                    opts = ['carpet', 'carpet', 'mortar', 'laser', 'volley', 'spiral']
                 else:
                     opts = ['spiral', 'mortar', 'laser', 'volley']
                 last = getattr(self, 'b_last', None)
-                if not kr or last == 'volley':                      # N.: never the same attack twice; K.: never two volleys in a row
+                if not kr or last in ('volley', 'chain'):           # N.: never the same attack twice; K.: never two volleys / chains in a row
                     opts = [o for o in opts if o != last] or opts
                 self.b_mode = self.b_last = random.choice(opts)
                 self.b_timer = 0.0
@@ -1093,10 +1258,59 @@ class NPC(Actor):
                 if hx or hy:
                     g.shake(8)
                     g.sfx('boss_stomp', self.x, self.y, 1.0)
-                    self.stun = 0.9
-                    self.end_mode(1.4)
+                    self.end_mode(2.0)          # rammed a wall: the longest recovery window (was a self-stun)
             else:
                 self.end_mode(1.6)
+        elif mode == 'chain':
+            # B5: K.R.A.M.P.U.S. throws his chain along a line that locks after 0.7 s; whoever still stands on it at 1.05 s is
+            # dragged in front of him and gets the stomp (again with its own 0.85 s tell). A step to the side is enough.
+            self.b_timer += dt
+            if self.b_timer < 0.7:
+                self.b_ang = math.atan2(dy, dx)
+                self.ang = self.b_ang
+            elif self.b_timer >= 1.05:
+                ca, sa = math.cos(self.b_ang), math.sin(self.b_ang)
+                L = 470.0
+                ex, ey, _, _ = g.world.raycast(self.x, self.y, self.b_ang, L)
+                g.beams.append([self.x, self.y - 20, ex, ey - 20, (200, 205, 225), 0.3, 0.3, 5])
+                g.sfx('boss_stomp', self.x, self.y, 0.7)
+                caught = False
+                for p in g.players:
+                    if p.downed or p.dodge_t > 0:
+                        continue
+                    qx, qy = p.x - self.x, p.y - self.y
+                    t_ = qx * ca + qy * sa
+                    if 0 < t_ < L and abs(-qx * sa + qy * ca) < 28 and g.world.los(self.x, self.y, p.x, p.y):
+                        caught = True
+                        g.hurt(p, 14 * dm, 'blade', self)
+                        if not p.downed:
+                            pull = max(0.0, t_ - (self.r + 40))
+                            for _ in range(8):
+                                p.x, p.y, _, _ = g.world.move(p.x, p.y, -ca * pull / 8, -sa * pull / 8, p.r * 0.8)
+                            p.vx = p.vy = 0.0
+                            g.float_text(p.x, p.y - 62, 'HERANGEZOGEN!', (220, 225, 240), 15)
+                if caught:
+                    self.b_mode = 'sweep'
+                    self.b_timer = 0.0
+                else:
+                    self.end_mode(1.6)
+        elif mode == 'carpet':
+            # B5: N.I.K.O.L.A.U.S. phase 3 - three rows of marked present bombs roll through the arena one after the other
+            # (2.0 / 2.7 / 3.4 s fuse, circles show the exact blast, rows are offset): stand in a gap or step back out of it
+            self.b_timer += dt
+            if self.b_timer > 0.6 and self.b_n == 0:
+                self.b_n = 1
+                g.sfx('shoot_rocket', self.x, self.y, 0.8)
+                ca, sa = math.cos(self.b_ang), math.sin(self.b_ang)
+                for row in range(3):
+                    fwd = 170 + row * 180
+                    for k_ in range(3):
+                        lat = (k_ - 1) * 270 + (row % 2) * 135 - 67
+                        x, y = self.x + ca * fwd - sa * lat, self.y + sa * fwd + ca * lat
+                        if not g.world.solid_px(x, y):
+                            self.b_marks.append([x, y, 2.0 + row * 0.7, 'gift', 2.0 + row * 0.7])
+            if self.b_timer > 1.0:
+                self.end_mode(2.0)
         elif mode == 'sweep':
             self.b_timer += dt
             if self.b_timer >= 0.85:
@@ -1170,3 +1384,71 @@ class NPC(Actor):
         self.b_mode = None
         self.b_rest = max(1.2, min(2.0, pause))     # recovery: stands still, no contact damage
         self.b_t = 0.6                              # then a short approach before the next announcement
+
+
+# ===================================================================================================== C: savegame
+# Everything a brother carries through a run. Unknown simple attributes that other modules add later are saved too
+# ('extra'), except the per-frame / per-floor ones listed here.
+_SAVE_SKIP = frozenset((
+    'acd', 'ambush', 'ang', 'anim', 'body', 'boss', 'boss_touch_t', 'brother', 'buff_stim', 'buff_wine', 'burn', 'burn_src',
+    'charge_t', 'chill', 'cloak', 'cls', 'dash_win', 'dead', 'dev', 'dodge_cd', 'dodge_t', 'downed', 'drone_cd', 'dvx', 'dvy',
+    'empty_t', 'faction', 'fire_cd', 'flash', 'flying', 'freeze', 'gi', 'hitstun', 'hold_need', 'hold_t', 'hold_target', 'hp',
+    'hurt_t', 'idx', 'invuln', 'item_sel', 'kills', 'kvx', 'kvy', 'last_crit', 'last_hit', 'lunge', 'max_shield', 'maxhp',
+    'melee', 'melee_cd', 'moving', 'name', 'prompt', 'psycho', 'r', 'reload_gun', 'reload_max', 'reload_t', 'revive',
+    'second_used', 'shield', 'shot_t', 'sleep', 'slow', 'spin', 'state', 'step_t', 'stun', 'swing', 'swing_key', 'sx', 'sy',
+    'target_mark', 'vx', 'vy', 'weapon', 'windup', 'x', 'y'))
+
+
+def _player_export(self):
+    d = {'dev': self.dev, 'brother': self.brother, 'cls': self.cls, 'hp': round(float(self.hp), 1), 'maxhp': round(float(self.maxhp), 1),
+         'shield': round(float(self.shield), 1), 'max_shield': float(self.max_shield),
+         'guns': [{k: v for k, v in gun.items() if k in ('key', 'ammo', 'mag')} for gun in self.guns], 'gi': int(self.gi),
+         'melee': self.melee, 'items': dict(self.items), 'item_sel': self.item_sel, 'mods': list(self.mods), 'kills': int(self.kills)}
+    extra = {}
+    for k, v in self.__dict__.items():
+        if k in _SAVE_SKIP or k.startswith('_') or k.endswith(('_t', '_cd')):
+            continue
+        if isinstance(v, (bool, int, float, str)):
+            extra[k] = v
+    d['extra'] = extra
+    return d
+
+
+def _player_restore(self, d):
+    """apply a saved brother (same brother / class as the one this Player was created with); bad values are skipped"""
+    def num(key, default):
+        v = d.get(key, default)
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else float(default)
+    self.mods = [m for m in (d.get('mods') or []) if m in D.MODS]      # no add_mod(): maxhp / shield come from the save
+    self.maxhp = max(1.0, num('maxhp', self.maxhp))
+    self.hp = max(1.0, min(self.maxhp, num('hp', self.maxhp)))
+    self.max_shield = max(0.0, num('max_shield', 25.0 if 'shield' in self.mods else 0.0))
+    self.shield = max(0.0, min(max(self.max_shield, 0.0) or 999.0, num('shield', 0.0)))
+    guns = []
+    for q in (d.get('guns') or [])[:2]:
+        if not isinstance(q, dict) or q.get('key') not in D.WEAPONS or D.WEAPONS[q['key']].get('melee'):
+            continue
+        am = q.get('ammo')
+        gun = {'key': q['key'], 'ammo': None if am is None else max(0, int(am))}
+        if isinstance(q.get('mag'), (int, float)):
+            gun['mag'] = max(0, int(q['mag']))
+        guns.append(gun)
+    if guns or 'guns' in d:
+        self.guns = guns
+    self.gi = max(0, min(len(self.guns) - 1, int(num('gi', 0))))
+    if d.get('melee') in D.WEAPONS and D.WEAPONS[d['melee']].get('melee'):
+        self.melee = d['melee']
+    if isinstance(d.get('items'), dict):
+        self.items = {k: int(v) for k, v in d['items'].items() if k in D.ITEMS and isinstance(v, (int, float)) and v > 0}
+    self.item_sel = d.get('item_sel') if d.get('item_sel') in self.items else next(iter(self.items), None)
+    self.kills = int(num('kills', 0))
+    for k, v in (d.get('extra') or {}).items():
+        if isinstance(k, str) and k not in _SAVE_SKIP and not k.startswith('_') and isinstance(v, (bool, int, float, str)):
+            setattr(self, k, v)
+    self.downed = False
+    self.reload_t = self.reload_max = 0.0
+    self.reload_gun = None
+
+
+Player.export_state = _player_export
+Player.restore_state = _player_restore

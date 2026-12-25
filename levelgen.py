@@ -9,7 +9,7 @@ import random
 import const as C
 
 HOSTILE = ('thug', 'gunner', 'guard', 'heavy', 'ninja', 'drone', 'elfbot', 'krampus', 'nikolaus')
-WALKABLE_PROPS = ('elevator', 'gift', 'chair', 'camera', 'neon_sign', 'cell_door', 'plant')
+WALKABLE_PROPS = ('elevator', 'gift', 'chair', 'camera', 'neon_sign', 'cell_door', 'plant', 'streetlamp', 'hydrant')
 WIDE2 = ('car', 'mainframe')
 PASSABLE = frozenset(C.FLOOR_TILES) | {C.T_DOOR, C.T_DOOR_LOCKED, C.T_DOOR_OPEN}
 FLOORSET = frozenset(C.FLOOR_TILES)
@@ -59,6 +59,36 @@ class _Fail(Exception):
     pass
 
 
+# ---------------------------------------------------------------- round 3: one layout archetype per floor
+# masks: one string per block row. '#' block, '.' solid city mass, '~' water, 'S' start block (needs a free W/E side),
+# 'A' boss arena, 'M' plaza/market, 'F' forecourt (start, open snow); equal neighbours of A/M/F merge into one block.
+# cw/rh = block size range in tiles, gap/vgaps/hgaps = lane width (5 = street, 3-4 = pedestrian lane),
+# mirror/flip = random mirroring allowed. USE_ARCH = False gives the classic grid generator on every floor.
+USE_ARCH = True
+ARCH = {
+    1: dict(name='Die Gasse', gap=3, cw=(10, 12), rh=(8, 9), flip=True,
+            masks=(('S##.', '..#.', '.###'), ('S#..', '.##.', '..##'), ('S###', '...#', '.###'))),
+    2: dict(name='Der Block', gap=3, hgaps=(5, 3), cw=(10, 11), rh=(8, 8), plaza_h=9, flip=True,
+            masks=(('####', '#MM#', '####'), ('####', '#MM#', '###.'))),
+    3: dict(name='Der Markt', gap=3, hgaps=(3, 5), cw=(10, 12), rh=(8, 9), plaza_h=13, stalls=True, flip=True,
+            masks=(('####', '#MM#', '###.'), ('.###', '#MM#', '####'), ('###.', '#MM#', '.###'))),
+    4: dict(name='Die Arkaden', vgaps=(3, 3, 3, 3), hgaps=(4, 4), cw=(10, 11), rh=(8, 9), flip=True,
+            masks=(('####.', '#####', '.####'), ('#####', '#####', '..###'))),
+    5: dict(name='Die Kais', gap=5, cw=(11, 12), rh=(9, 10), void='water',
+            masks=(('####', '#~#~', '#~#~'), ('#####', '#~#~#', '..#.#'), ('####', '~#~#', '~#~#'))),
+    6: dict(name='Das Trockendock', gap=5, cw=(12, 13), rh=(9, 10), void='water',
+            masks=(('S###', '~#~~', '~AA~'), ('S###', '~~#~', '~AA~'))),
+    7: dict(name='Die Plaza', gap=5, cw=(12, 13), rh=(9, 10), plaza_h=12,
+            masks=(('S##.', '#MM#', '.###'), ('S###', '#MM#', '.##.'))),
+    8: dict(name='Der Campus', gap=3, hgaps=(3, 5), cw=(13, 15), rh=(10, 11), flip=True,
+            masks=(('#.##', '#M##', '###.'), ('##.#', '#M##', '.###'))),
+    9: dict(name='Der Eingang', gap=3, cw=(13, 14), rh=(9, 10), fore_h=15, mirror=True,
+            masks=(('##', '##', '##', '##', 'FF'), ('##.', '###', '.##', '.##', '.FF'))),
+    10: dict(name='Die Spitze', gap=5, cw=(13, 14), rh=(9, 10), arena_h=17, arena_w=28, void='sky', panorama=True,
+             masks=(('.AA.', '####', 'S##.'), ('.AA.', '####', 'S###'))),
+}
+
+
 def _flood(tiles, w, h, blocked, start):
     sx, sy = start
     seen = {(sx, sy)}
@@ -85,7 +115,7 @@ def _prop_cells(p):
 
 
 class _Gen:
-    def __init__(self, floor, seed, n_players):
+    def __init__(self, floor, seed, n_players, arch=False):
         self.floor = floor
         self.d = (floor - 1) // 2
         self.rng = random.Random(seed)
@@ -99,6 +129,10 @@ class _Gen:
         self.buildings, self.alleys, self.yards, self.doors = [], [], [], []
         self.secret_int = set()
         self.boss = C.BOSS_FLOORS.get(floor)
+        self.arch = ARCH.get(floor) if arch else None      # round 3: layout archetype (None = classic 3x3 grid)
+        self.sg = {}                    # ('v', sx) / ('h', sy) -> lane width (5 = street with two pavements)
+        self.forced_plaza = self.forecourt = None
+        self.indoor_rects = []
 
     # ------------------------------------------------------------ helpers
     def inb(self, x, y):
@@ -328,6 +362,251 @@ class _Gen:
         for dx in range(-1, 3):
             for dy in range(-1, 3):
                 self.reserved.add((ex + dx, ey + dy))
+
+    # ------------------------------------------------------------ round 3: every floor its own outline
+    def grid_arch(self):
+        """Block grid from the floor's archetype (ARCH): own map size, block sizes, lane widths and an outline mask.
+        Everything outside the outline becomes solid city mass / water (T_VOID). Fills the same fields as grid()."""
+        A, rng = self.arch, self.rng
+        mask = list(rng.choice(A['masks']))
+        vg_spec, hg_spec = A.get('vgaps'), A.get('hgaps')
+        nrows, ncols = len(mask), len(mask[0])
+        g = A.get('gap', 5)
+        vg = list(vg_spec or [g] * (ncols - 1))
+        hg = list(hg_spec or [g] * (nrows - 1))
+        if A.get('mirror', True) and rng.random() < 0.5:
+            mask = [r[::-1] for r in mask]
+            vg.reverse()
+        if A.get('flip', False) and rng.random() < 0.5:
+            mask = mask[::-1]
+            hg.reverse()
+        lo, hi = A.get('cw', (10, 12))
+        cw = [rng.randint(lo, hi) for _ in range(ncols)]
+        lo, hi = A.get('rh', (8, 9))
+        rh = [rng.randint(lo, hi) for _ in range(nrows)]
+        for r, row in enumerate(mask):
+            if 'A' in row:
+                rh[r] = A.get('arena_h', 14)
+            elif 'M' in row:
+                rh[r] = max(rh[r], A.get('plaza_h', rh[r]))
+            elif 'F' in row:
+                rh[r] = A.get('fore_h', 14)
+                if r > 0:
+                    hg[r - 1] = 5           # lobby hall + facade + pavement
+        w = self.w = 6 + sum(cw) + sum(vg)
+        h = self.h = 6 + sum(rh) + sum(hg)
+        t = self.t = [[C.T_VOID] * w for _ in range(h)]
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                t[y][x] = C.T_SIDEWALK
+        xs, x = [], 3
+        for i in range(ncols):
+            xs.append(x)
+            x += cw[i] + (vg[i] if i < ncols - 1 else 0)
+        ys, y = [], 3
+        for i in range(nrows):
+            ys.append(y)
+            y += rh[i] + (hg[i] if i < nrows - 1 else 0)
+        self.vstreets = [xs[i] + cw[i] for i in range(ncols - 1)]
+        self.hstreets = [ys[i] + rh[i] for i in range(nrows - 1)]
+        for i, sx in enumerate(self.vstreets):
+            self.sg[('v', sx)] = vg[i]
+            if vg[i] >= 5:
+                for x in range(sx + 1, sx + vg[i] - 1):
+                    for y in range(1, h - 1):
+                        t[y][x] = C.T_STREET
+        for i, sy in enumerate(self.hstreets):
+            self.sg[('h', sy)] = hg[i]
+            if hg[i] >= 5:
+                for y in range(sy + 1, sy + hg[i] - 1):
+                    for x in range(1, w - 1):
+                        t[y][x] = C.T_STREET
+
+        def live(c, r):
+            return 0 <= c < ncols and 0 <= r < nrows and mask[r][c] not in '.~'
+
+        self.blocks, self.arena_block, self.forced_plaza, self.forecourt = [], None, None, None
+        sblock = None
+        region = [[False] * w for _ in range(h)]
+        for r in range(nrows):
+            c = 0
+            while c < ncols:
+                ch = mask[r][c]
+                if ch in '.~':
+                    c += 1
+                    continue
+                c1 = c
+                if ch in 'AMF':
+                    while c1 + 1 < ncols and mask[r][c1 + 1] == ch:
+                        c1 += 1
+                rect = (xs[c], ys[r], xs[c1] + cw[c1] - xs[c], rh[r])
+                b = {'rect': rect, 'c': c, 'r': r, 'cols': tuple(range(c, c1 + 1))}
+                span = range(c, c1 + 1)
+                el = vg[c - 1] if live(c - 1, r) else 2
+                er = vg[c1] if live(c1 + 1, r) else 2
+                eu = hg[r - 1] if any(live(k, r - 1) for k in span) else 2
+                ed = hg[r] if any(live(k, r + 1) for k in span) else 2
+                b['dead'] = (not live(c - 1, r), not live(c1 + 1, r),
+                             not any(live(k, r - 1) for k in span), not any(live(k, r + 1) for k in span))
+                x0, y0, bw, bh = rect
+                for yy in range(max(1, y0 - eu), min(h - 1, y0 + bh + ed)):
+                    row = region[yy]
+                    for xx in range(max(1, x0 - el), min(w - 1, x0 + bw + er)):
+                        row[xx] = True
+                if ch == 'A':
+                    self.arena_block = b
+                elif ch == 'M':
+                    self.forced_plaza = b
+                elif ch == 'S':
+                    sblock = b
+                elif ch == 'F':
+                    self.forecourt = b
+                self.blocks.append(b)
+                c = c1 + 1
+        for b in self.blocks:               # an outer side is a plain two-tile pavement, no half street
+            x0, y0, bw, bh = b['rect']
+            dl, dr, du, dd = b['dead']
+            ya, yb = y0 - 2, y0 + bh + 2
+            xa, xb = x0 - 2, x0 + bw + 2
+            strips = []
+            if dl:
+                strips.append((x0 - 2, ya, 2, yb - ya))
+            if dr:
+                strips.append((x0 + bw, ya, 2, yb - ya))
+            if du:
+                strips.append((xa, y0 - 2, xb - xa, 2))
+            if dd:
+                strips.append((xa, y0 + bh, xb - xa, 2))
+            for (qx, qy, qw, qh) in strips:
+                for y in range(max(1, qy), min(h - 1, qy + qh)):
+                    for x in range(max(1, qx), min(w - 1, qx + qw)):
+                        if t[y][x] == C.T_STREET:
+                            t[y][x] = C.T_SIDEWALK
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                if not region[y][x]:
+                    t[y][x] = C.T_VOID
+        for b in self.blocks:
+            x0, y0, bw, bh = b['rect']
+            for y in range(y0, y0 + bh):
+                for x in range(x0, x0 + bw):
+                    t[y][x] = C.T_SNOW
+        if A.get('panorama') and self.arena_block and self.arena_block['dead'][2]:
+            x0, y0, bw, bh = self.arena_block['rect']      # nothing but sky behind the hall's window front
+            for y in range(1, y0):
+                for x in range(x0, x0 + bw):
+                    t[y][x] = C.T_VOID
+        # start
+        if self.forecourt:
+            sb = self.forecourt
+            x0, y0, bw, bh = sb['rect']
+            stx, sty = x0 + bw // 2, y0 + bh - 2
+        else:
+            if sblock is None:
+                cands = [b for b in self.blocks if b is not self.arena_block and b is not self.forced_plaza
+                         and len(b['cols']) == 1 and (b['dead'][0] or b['dead'][1])]
+                corner = [b for b in cands if b['dead'][2] or b['dead'][3]]
+                cands = corner or cands
+                if not cands:
+                    raise _Fail('no start block')
+                if self.arena_block:
+                    ax, ay, aw, ah = self.arena_block['rect']
+                    cands.sort(key=lambda b: -math.hypot(b['rect'][0] - ax - aw / 2, b['rect'][1] - ay - ah / 2))
+                    sblock = cands[0]
+                else:
+                    sblock = rng.choice(cands)
+            sb = sblock
+            x0, y0, bw, bh = sb['rect']
+            if sb['dead'][0]:
+                stx = x0 - 2
+            elif sb['dead'][1]:
+                stx = x0 + bw + 1
+            else:
+                raise _Fail('start block without outer side')
+            sty = y0 + bh // 2
+        if t[sty][stx] not in (C.T_SIDEWALK, C.T_SNOW):
+            raise _Fail('start tile')
+        self.start_block = sb
+        self.start_tile = (stx, sty)
+        self.start = (stx + 0.5, sty + 0.5)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                self.reserved.add((stx + dx, sty + dy))
+        # the tower facade between the forecourt and the lobby (floor 9): glass front with a gate
+        self.indoor_rects = []
+        if self.forecourt:
+            x0, y0, bw, bh = self.forecourt['rect']
+            fy = y0 - 2
+            gx = x0 + bw // 2
+            for x in range(1, w - 1):
+                if t[fy][x] != C.T_VOID:
+                    t[fy][x] = C.T_WALL_STEEL if (x - gx) % 4 in (2, 3) else C.T_WINDOW
+            for x in (gx - 1, gx):
+                self.set_door(x, fy, C.T_DOOR)
+            for x in (gx - 2, gx + 1):
+                t[fy][x] = C.T_WALL_STEEL
+            self.gate = (gx, fy)
+            self.indoor_rects = [(1, 1, w - 2, fy)]
+        # exit elevator: the outline corner farthest from the start
+        best, bd = None, -1.0
+        for y in range(1, h - 2):
+            for x in range(1, w - 2):
+                if t[y][x] != C.T_SIDEWALK or t[y][x + 1] != C.T_SIDEWALK or t[y + 1][x] != C.T_SIDEWALK \
+                        or t[y + 1][x + 1] != C.T_SIDEWALK:
+                    continue
+                nv = sum(1 for cx, cy in ((x - 1, y), (x - 1, y + 1), (x + 2, y), (x + 2, y + 1),
+                                          (x, y - 1), (x + 1, y - 1), (x, y + 2), (x + 1, y + 2))
+                         if t[cy][cx] == C.T_VOID)
+                if nv < 4:
+                    continue
+                d = math.hypot(x - stx, y - sty)
+                if d > bd:
+                    best, bd = (x, y), d
+        if best is None or bd < 16:
+            raise _Fail('no exit corner')
+        ex, ey = best
+        if not self.put('elevator', ex, ey):
+            raise _Fail('exit blocked')
+        self.exit = (ex + 1.0, ey + 1.0)
+        for dx in range(-1, 3):
+            for dy in range(-1, 3):
+                self.reserved.add((ex + dx, ey + dy))
+
+    def do_forecourt(self):
+        """Floor 9: the snowy square in front of the tower - a paved way to the gate, lamps, parked cars, cover."""
+        x0, y0, bw, bh = self.forecourt['rect']
+        gx, fy = self.gate
+        t, rng = self.t, self.rng
+        for y in range(fy + 1, y0 + bh):
+            for x in (gx - 1, gx):
+                if t[y][x] == C.T_SNOW:
+                    t[y][x] = C.T_SIDEWALK
+        for k, y in enumerate(range(y0 + 1, y0 + bh - 3, 4)):     # alternating sides: snow under two lamps burns out
+            self.put('streetlamp', gx - 3 if k % 2 else gx + 2, y)
+        for side in (-1, 1):
+            self.put('neon_sign', gx + (-3 if side < 0 else 2), fy + 1)
+            cx = gx + side * rng.randint(5, max(5, bw // 2 - 3))
+            self.put('car', cx - (1 if side < 0 else 0), y0 + rng.randint(2, max(2, bh - 6)))
+            for _ in range(2):
+                self.put(rng.choice(('crate', 'crate', 'barrel')),
+                         gx + side * rng.randint(3, max(3, bw // 2 - 2)), y0 + rng.randint(1, max(1, bh - 5)))
+        self.yards.append((x0, y0, bw, bh))
+
+    def market_stalls(self):
+        """Floor 3: the plaza is a market - paved, rows of stalls (table + goods) with neon signs."""
+        x, y, w, h = self.plaza['rect']
+        t, rng = self.t, self.rng
+        for j in range(y, y + h):
+            for i in range(x, x + w):
+                if t[j][i] == C.T_SNOW and (i + j) % 7 and (i, j) not in self.occ:
+                    t[j][i] = C.T_SIDEWALK
+        for j in range(y + 2, y + h - 2, 3):
+            for i in range(x + 2, x + w - 3, 4):
+                if rng.random() < 0.75 and self.free(i, j) and self.free(i + 1, j) and t[j][i] != C.T_ICE:
+                    a = self.put('table', i, j)
+                    b = self.put(rng.choice(('crate', 'shelf', 'vending', 'crate')), i + 1, j)
+                    if (a or b) and rng.random() < 0.6:
+                        self.put('neon_sign', i, j - 1)
 
     # ------------------------------------------------------------ buildings
     def subdivide(self, lot, specs):
@@ -671,7 +950,11 @@ class _Gen:
         cx, cy = self.w / 2, self.h / 2
         others.sort(key=lambda b: math.hypot(b['rect'][0] + b['rect'][2] / 2 - cx,
                                              b['rect'][1] + b['rect'][3] / 2 - cy) + rng.random() * 3)
-        self.plaza = others.pop(0)
+        if self.forced_plaza is not None and self.forced_plaza in others:
+            others.remove(self.forced_plaza)
+            self.plaza = self.forced_plaza
+        else:
+            self.plaza = others.pop(0)
         weights = ({'steal': 2, 'kill': 3, 'destroy': 1, 'rescue': 3, 'hack': 1},
                    {'steal': 3, 'kill': 2, 'destroy': 1, 'rescue': 2, 'hack': 2},
                    {'steal': 2, 'kill': 2, 'destroy': 4, 'rescue': 2, 'hack': 1},
@@ -714,6 +997,8 @@ class _Gen:
                       'restricted': False, 'type': 'bar'})
         plans += [self.home_plan(s) for s in side]
         budget = 1 + self.floor // 4 + (1 if d >= 3 else 0)
+        if self.forecourt is not None:      # no start block with flats here: keep one block for staff quarters
+            budget = min(budget, max(0, len(rest) - 1))
         rng.shuffle(rest)
         for b in rest:
             if budget > 0 and self.rect_dist(b['rect']) > 13.5:
@@ -729,7 +1014,7 @@ class _Gen:
                                       'restricted': False, 'type': 'bar'})
                     else:
                         plans.append(self.home_plan(s))
-        slots = self.lots_homes(self.start_block['rect'])
+        slots = [] if self.forecourt is not None else self.lots_homes(self.start_block['rect'])
         for s in slots:
             hp = self.home_plan(s)
             if len(slots) == 1:
@@ -749,6 +1034,8 @@ class _Gen:
         if self.arena_block:
             x, y, w, h = self.arena_block['rect']
             aw = min(w, rng.randint(21, 25))
+            if self.arch and self.arch.get('arena_w'):
+                aw = min(w, self.arch['arena_w'])
             ax = x + (w - aw) // 2
             if w - aw >= 3:
                 self.yards.append((x, y, ax - x, h))
@@ -764,6 +1051,14 @@ class _Gen:
             self.entrances(b)
         for b in self.buildings:
             self.windows(b)
+        if self.arch and self.arch.get('panorama'):
+            for b in self.buildings:
+                if b['type'] != 'arena':
+                    continue
+                x, y, w, h = b['lot']
+                for i in range(x + 1, x + w - 1):
+                    if self.t[y][i] == C.T_WALL and self.t[y - 1][i] == C.T_VOID:
+                        self.t[y][i] = C.T_WALL_STEEL if (i - x) % 5 == 0 else C.T_WINDOW
 
     # ------------------------------------------------------------ plaza
     def do_plaza(self):
@@ -1072,14 +1367,16 @@ class _Gen:
             for y in range(4, h - 3, 6):
                 if t[y][sx] == C.T_SIDEWALK:
                     self.put('streetlamp', sx, y)
-                if y + 3 < h - 1 and t[y + 3][sx + 4] == C.T_SIDEWALK:
-                    self.put('streetlamp', sx + 4, y + 3)
+                gp = self.sg.get(('v', sx), 5) - 1
+                if gp >= 4 and y + 3 < h - 1 and t[y + 3][sx + gp] == C.T_SIDEWALK:     # narrow lane: one side only
+                    self.put('streetlamp', sx + gp, y + 3)
         for sy in self.hstreets:
             for x in range(5, w - 3, 7):
                 if t[sy][x] == C.T_SIDEWALK:
                     self.put('streetlamp', x, sy)
-                if x + 3 < w - 1 and t[sy + 4][x + 3] == C.T_SIDEWALK:
-                    self.put('streetlamp', x + 3, sy + 4)
+                gp = self.sg.get(('h', sy), 5) - 1
+                if gp >= 4 and x + 3 < w - 1 and t[sy + gp][x + 3] == C.T_SIDEWALK:
+                    self.put('streetlamp', x + 3, sy + gp)
         for x in range(6, w - 4, 9):
             for y in (1, h - 2):
                 if t[y][x] == C.T_SIDEWALK:
@@ -1109,6 +1406,8 @@ class _Gen:
         # cars on horizontal streets
         ncar = 0
         for sy in self.hstreets:
+            if self.sg.get(('h', sy), 5) != 5:
+                continue
             for lane in (sy + 1, sy + 3):
                 x = 4 + rng.randint(0, 4)
                 while x < w - 6:
@@ -1122,10 +1421,10 @@ class _Gen:
                             x += 3
                     x += rng.randint(3, 6)
         # sidewalk furniture
-        side = [(x, y) for sx in self.vstreets for x in (sx, sx + 4) for y in range(3, h - 3)
-                if t[y][x] == C.T_SIDEWALK]
-        side += [(x, y) for sy in self.hstreets for y in (sy, sy + 4) for x in range(3, w - 3)
-                 if t[y][x] == C.T_SIDEWALK]
+        side = [(x, y) for sx in self.vstreets for x in (sx, sx + self.sg.get(('v', sx), 5) - 1)
+                for y in range(3, h - 3) if t[y][x] == C.T_SIDEWALK]
+        side += [(x, y) for sy in self.hstreets for y in (sy, sy + self.sg.get(('h', sy), 5) - 1)
+                 for x in range(3, w - 3) if t[y][x] == C.T_SIDEWALK]
         rng.shuffle(side)
         wall_side = [c for c in side if any(t[c[1] + dy][c[0] + dx] in (C.T_WALL, C.T_WINDOW)
                                             for dx, dy in N4)]
@@ -1422,9 +1721,16 @@ class _Gen:
 
     # ------------------------------------------------------------ main
     def build(self):
-        self.grid()
+        if self.arch:
+            self.grid_arch()
+        else:
+            self.grid()
         self.plan()
         self.do_plaza()
+        if self.arch and self.arch.get('stalls'):
+            self.market_stalls()
+        if self.forecourt is not None:
+            self.do_forecourt()
         self.do_missions()
         for r in self.rooms:
             self.furnish(r)
@@ -1432,6 +1738,17 @@ class _Gen:
         self.populate()
         self.loot()
         self.fix()
+        # round 3 safety net: a keycard must be obtainable without passing a locked door - else the shop sells one
+        tl = [[C.T_WALL if v == C.T_DOOR_LOCKED else v for v in row] for row in self.t]
+        opn = _flood(tl, self.w, self.h, self.block, self.start_tile)
+        if not any(n.get('drops') == 'keycard' and (int(n['x']), int(n['y'])) in opn for n in self.npcs) \
+                and not any(it['kind'] == 'keycard' and (int(it['x']), int(it['y'])) in opn for it in self.items):
+            priced = [it for it in self.items if it['price'] > 0 and it['kind'] != 'medkit'
+                      and (int(it['x']), int(it['y'])) in opn]
+            if not priced:
+                raise _Fail('no keycard source')
+            priced[-1]['kind'] = 'keycard'
+            priced[-1]['price'] = max(20, min(150, int(round(PRICES['keycard'] * (1 + 0.05 * (self.floor - 1)) / 5.0)) * 5))
         nshop = sum(1 for r in self.rooms if r['kind'] == 'shop')
         if nshop != 1 or sum(1 for n in self.npcs if n['kind'] == 'merchant') != 1:
             raise _Fail('shop count')
@@ -1452,10 +1769,21 @@ class _Gen:
         rooms = [{k: v for k, v in r.items() if not k.startswith('_')} for r in self.rooms]
         dname = C.DISTRICTS[self.d][0]
         name = '%s - Sektor %d / %s' % (dname, self.rng.randint(2, 99), self.rng.choice(STREETS))
-        return {'w': self.w, 'h': self.h, 'tiles': self.t, 'floor': self.floor, 'district': self.d,
-                'rooms': rooms, 'props': self.props, 'npcs': self.npcs, 'items': self.items,
-                'missions': self.missions, 'start': self.start, 'exit': self.exit, 'name': name,
-                'indoor': self.d == 4}      # Nordpol-Tower: the whole floor is inside the tower
+        lvl = {'w': self.w, 'h': self.h, 'tiles': self.t, 'floor': self.floor, 'district': self.d,
+               'rooms': rooms, 'props': self.props, 'npcs': self.npcs, 'items': self.items,
+               'missions': self.missions, 'start': self.start, 'exit': self.exit, 'name': name,
+               'indoor': self.d == 4}      # Nordpol-Tower: the whole floor is inside the tower
+        if self.arch:
+            A = self.arch
+            lvl['name'] = '%s - %s' % (dname, A['name'])
+            lvl['arch'] = A['name']
+            lvl['void_look'] = A.get('void', 'roof')
+            lvl['streets'] = any(v >= 5 for v in self.sg.values())
+            if self.indoor_rects:           # floor 9: forecourt outside, tower inside (districts.py switches game.indoor)
+                lvl['indoor'] = False
+                lvl['indoor_rects'] = list(self.indoor_rects)
+                lvl['out_theme'] = 3        # tile look of the forecourt (Konzernviertel snow and paving)
+        return lvl
 
 
 # ---------------------------------------------------------------- validation
@@ -1531,6 +1859,42 @@ def validate(level):
         for cx, cy in _prop_cells(p):
             if not (0 <= cx < w and 0 <= cy < h) or t[cy][cx] not in FLOORSET:
                 errs.append('prop on bad tile %s' % p['kind'])
+    # round 3: outline levels
+    for r in level['rooms']:
+        if r['kind'] == 'arena':
+            x, y, rw, rh = r['rect']
+            if rw < 19 or rh < 12:
+                errs.append('arena too small')
+            if any(t[j][i] not in FLOORSET for j in range(y, y + rh) for i in range(x, x + rw)):
+                errs.append('arena not open')
+            if sum(1 for c in blocked if x + 2 <= c[0] < x + rw - 2 and y + 2 <= c[1] < y + rh - 2) > 0:
+                errs.append('arena lanes blocked')
+    if level.get('arch'):
+        if len(reach) < 500:
+            errs.append('playable area too small')
+        if level.get('streets'):
+            run = best = 0
+            for row in t:
+                run = 0
+                for v in row:
+                    run = run + 1 if v == C.T_STREET else 0
+                    best = max(best, run)
+            if best < 14:
+                errs.append('no street lane')
+        for (x, y, rw, rh) in level.get('indoor_rects', ()):
+            if not (0 <= x and 0 <= y and x + rw <= w and y + rh <= h):
+                errs.append('indoor rect outside map')
+            if x <= st[0] < x + rw and y <= st[1] < y + rh:
+                errs.append('start inside the tower')
+        # a locked door must never be the only way: every mission object is reachable with locked doors as walls
+        # or at least one keycard carrier / shop keycard is reachable without passing a locked door
+        tl = [[C.T_WALL if v == C.T_DOOR_LOCKED else v for v in row] for row in t]
+        open_reach = _flood(tl, w, h, blocked, st)
+        key = any(n.get('drops') == 'keycard' and (int(n['x']), int(n['y'])) in open_reach for n in level['npcs']) \
+            or any(it['kind'] == 'keycard' and (int(it['x']), int(it['y'])) in open_reach for it in level['items'])
+        level['keycard_free'] = bool(key)
+        if not key and any(C.T_DOOR_LOCKED in row for row in t):
+            errs.append('no keycard source in front of the locked doors')
     return errs
 
 
@@ -1540,15 +1904,23 @@ def generate(floor, seed, n_players=2):
     base = int(seed) * 1000 + floor
     last = None
     for attempt in range(60):
+        # round 3: the floor's own layout first; any failure or invalid result falls back to the classic generator
+        use_arch = USE_ARCH and floor in ARCH and attempt < 30
         try:
-            lvl = _Gen(floor, base + attempt * 7919, n_players).build()
+            lvl = _Gen(floor, base + attempt * 7919, n_players, use_arch).build()
         except _Fail:
+            continue
+        except Exception:
+            if not use_arch:
+                raise
             continue
         errs = validate(lvl)
         if not errs:
             return lvl
+        if use_arch:
+            continue
         last = lvl
-        if attempt >= 19:
+        if attempt >= 49:
             break
     if last is None:
         raise RuntimeError('levelgen: could not build a level for floor %d seed %d' % (floor, seed))

@@ -255,6 +255,97 @@ def _default_zoom():
         return 1.35
 
 
+def _opt(key, default=None):
+    """one value from settings.json; never raises (A)"""
+    try:
+        import settings
+        return settings.get(key, default)
+    except Exception:
+        return default
+
+
+def _seat_order(players):
+    """(index of the brother seated LEFT, index of the one seated RIGHT) from the option 'Sitzplatz' (A)"""
+    if len(players) == 2 and getattr(players[1], 'brother', None) == _opt('seat', 'big'):
+        return (1, 0)
+    return (0, 1)
+
+
+_CUE = {}
+
+
+def _cue_frame(w, h, col):
+    """soft inner edge glow in a brother's colour for one half of the picture: four thin strips [(surface, (x, y))]
+    (cached; A)"""
+    key = ('f', w, h, col)
+    s = _CUE.get(key)
+    if s is None:
+        full = pygame.Surface((w, h), pygame.SRCALPHA)
+        n = 24
+        for i in range(n):
+            a = int(150 * (1.0 - i / float(n)) ** 2.0)
+            if a > 0:
+                pygame.draw.rect(full, (col[0], col[1], col[2], a), (i, i, w - 2 * i, h - 2 * i), 1)
+        s = _CUE[key] = [(full.subsurface(r).copy(), (r[0], r[1])) for r in
+                         ((0, 0, w, n), (0, h - n, w, n), (0, n, n, h - 2 * n), (w - n, n, n, h - 2 * n))]
+    return s
+
+
+def _cue_tag(name, col):
+    """big name tag for the moment the picture splits (cached; A)"""
+    key = ('t', name, col)
+    s = _CUE.get(key)
+    if s is None:
+        t = font(44).render(name.upper(), True, col)
+        sh = font(44).render(name.upper(), True, (4, 6, 14))
+        w, h = t.get_width() + 56, t.get_height() + 12
+        s = pygame.Surface((w, h), pygame.SRCALPHA)
+        pygame.draw.rect(s, (6, 8, 18, 205), (0, 0, w, h), 0, 10)
+        pygame.draw.rect(s, (col[0], col[1], col[2], 230), (0, 0, w, h), 2, 10)
+        s.blit(sh, (30, 8))
+        s.blit(t, (28, 6))
+        _CUE[key] = s
+    return s
+
+
+def _cross_sprite(col, big, pad):
+    """crosshair / aim marker with a dark outline and a centre dot (cached; A). pad = gamepad variant (open ring)"""
+    key = ('x', col, bool(big), bool(pad))
+    s = _CUE.get(key)
+    if s is None:
+        k = 1.45 if big else 1.0
+        R = int(round((9 if pad else 8) * k))            # ring radius
+        g0, g1 = int(round(5 * k)), int(round(15 * k))   # tick from .. to
+        th = 3 if not big else 4                         # line thickness
+        c = g1 + 4
+        s = pygame.Surface((2 * c + 1, 2 * c + 1), pygame.SRCALPHA)
+        dark = (4, 6, 14, 235)
+        ticks = (((c - g1, c), (c - g0, c)), ((c + g0, c), (c + g1, c)), ((c, c - g1), (c, c - g0)), ((c, c + g0), (c, c + g1)))
+        if pad:                                          # diagonal ticks: reads differently from the mouse crosshair
+            d0, d1 = int(g0 * 0.75), int(g1 * 0.75)
+            ticks = tuple(((c + sx * d0, c + sy * d0), (c + sx * d1, c + sy * d1)) for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)))
+        pygame.draw.circle(s, dark, (c, c), R + 2, th + 3)
+        for a, b in ticks:
+            pygame.draw.line(s, dark, a, b, th + 3)
+        pygame.draw.circle(s, dark, (c, c), 4 if not big else 5)
+        pygame.draw.circle(s, col, (c, c), R + 1, th - 1)
+        for a, b in ticks:
+            pygame.draw.line(s, col, a, b, th - 1)
+        pygame.draw.circle(s, (255, 255, 255), (c, c), 2 if not big else 3)
+        _CUE[key] = s
+    return s
+
+
+def _gang_calm(n):
+    """a member of a named gang (events_gangs.py) that is no target for auto-aim, drone or ally turret: the gang is
+    neutral / warning and he is not fighting, or it is friendly (toll paid, or the brothers' side in the gang war)"""
+    gg = getattr(n, 'gang', None)
+    if not isinstance(gg, dict) or n.psycho or getattr(n, 'provoked', False):
+        return False
+    st = gg.get('state')
+    return st != 'hostile' and (n.state != 'combat' or st == 'friendly')
+
+
 def _keep_in_view(game, dt):
     """screen mode 'Nie geteilt': nobody can walk out of the shared picture - he is stopped softly at its edge"""
     if len(game.players) != 2 or len(game.views) != 1 or _screen_mode() != 'never' or game._cs.get('world') is not game.world:
@@ -317,7 +408,10 @@ class Game:
         self.n_players = len(cfg_players)
         self.players = [Player(self, i, c) for i, c in enumerate(cfg_players)]
         self.credits = 30
-        self.continues = 3
+        self.continues = getattr(D, 'CHIPS_MAX', 2)     # B6: two clone chips per run, see buy_chip / the setback in update()
+        self.setbacks = 0                 # B6: how often the run was thrown back one floor
+        self.chip_bought = False          # B6: the one purchasable chip of this run is gone
+        self.no_offer = set()             # B6: floors replayed after a setback (their campfire gives no second mod)
         self.floor = 0
         self.time = 0.0
         self.total_time = 0.0
@@ -472,7 +566,7 @@ class Game:
             p.last_hit = -99.0        # g.time restarts at 0 on every floor
             p.boss_touch_t = -9.0
         self.weather.forced = None
-        if self.weather.t > 1000:
+        if self.weather.t > 900:          # forced weather (9999); 900 also catches a clock pinned high by an older indoor rule
             self.weather.state = 'schnee'
             self.weather.t = 20
         self.banner_t = 0.0
@@ -503,7 +597,15 @@ class Game:
         p.light = [p.x + L[0], p.base - 20 + L[1], L[2], col, L[4], p]
         self.lights_static.append(p.light)
 
-    def add_pickup(self, kind, x, y, price=0, ammo=None, mod=None):
+    def add_pickup(self, kind, x, y, price=0, ammo=None, mod=None, sure=False):
+        thin_val = 0
+        if not price and not sure and kind in ('medkit', 'cookie', 'gluehwein', 'shield') \
+                and random.random() > D.BAL['heal_loot_keep']:
+            # B3: free healing is scarce - most of it turns into ammo or a few credits (shops still sell it)
+            if random.random() < 0.5:
+                kind = 'ammo'
+            else:
+                kind, thin_val = 'credits', 8 + 3 * getattr(self, 'floor', 1)
         if kind == 'mod' and not price:       # B: cyber-mods are rare and special (psychos, bosses, rarely elites)
             if getattr(self, '_mod_ok', 0) > 0:
                 self._mod_ok -= 1
@@ -513,7 +615,7 @@ class Game:
             mod = random.choice(list(D.MODS))
         if kind in D.WEAPONS and not D.WEAPONS[kind]['melee'] and ammo is None:
             ammo = D.WEAPONS[kind]['ammo']
-        val = 0
+        val = thin_val
         if kind == 'datachip':            # vault loot: stolen data, sold on the spot
             kind, val = 'credits', 60 + 12 * getattr(self, 'floor', 1)
         pk = {'kind': kind, 'x': x, 'y': y, 'price': price, 'ammo': ammo, 'mod': mod, 't': random.random() * 6, 'val': val}
@@ -630,6 +732,13 @@ class Game:
 
     def npc_enemies(self, a, b):
         fa, fb = a.faction, b.faction
+        if getattr(a, 'gang', None) is not None or getattr(b, 'gang', None) is not None or getattr(a, 'war', False):      # E: gang wars
+            try:
+                r = self.events.gangs.enemies(a, b)
+                if r is not None:
+                    return r
+            except Exception:
+                pass
         if fa == fb:
             return False
         if fa == 'psycho' or fb == 'psycho':
@@ -662,6 +771,8 @@ class Game:
         for n in self.active:
             if n.dead or n.faction in ('civil', 'ally') or n.st['flee']:
                 continue
+            if _gang_calm(n):               # E: named gangs are no targets while neutral, paid or on the brothers' war side
+                continue
             if not (n.state == 'combat' or n.faction in ('gang', 'psycho') or n.boss):
                 continue
             d = math.hypot(n.x - p.x, n.y - p.y)
@@ -673,6 +784,8 @@ class Game:
         best, bs = None, cone
         for n in self.active:
             if n.dead or n.faction in ('civil', 'ally') or (n.st['flee'] and not n.target_mark):
+                continue
+            if _gang_calm(n):
                 continue
             if not (n.state == 'combat' or n.faction in ('gang', 'psycho') or n.boss or n.alerted):
                 continue
@@ -745,6 +858,7 @@ class Game:
                     t = px * math.cos(ang) + py * math.sin(ang)
                     if 0 < t < w['range'] and abs(-px * math.sin(ang) + py * math.cos(ang)) < 22:
                         self.hurt_prop(pr, w['dmg'] * mult, owner)
+            on_line = []
             for a in self.targets_for(owner):
                 if isp and a.faction == 'civil' and not a.psycho:
                     continue            # spares bystanders
@@ -752,7 +866,18 @@ class Game:
                 px, py = a.x - ox, a.y - 14 - oy
                 t = px * math.cos(ang) + py * math.sin(ang)
                 if 0 < t < w['range'] and abs(-px * math.sin(ang) + py * math.cos(ang)) < a.r + 8:
-                    self.hurt(a, w['dmg'] * mult, dt_, owner, math.cos(ang) * 300, math.sin(ang) * 300)
+                    on_line.append((t, id(a), a))
+            # B2: the beam loses power with every body and behind a wall, and stops after a few targets
+            on_line.sort()
+            bal = D.BAL
+            power = 1.0
+            for i, (t, _, a) in enumerate(on_line[:bal['rail_max'] if isp else 99]):
+                k = power
+                if isp and not self.world.los(owner.x, owner.y, a.x, a.y):
+                    k *= bal['rail_wall']
+                self.hurt(a, w['dmg'] * mult * k, dt_, owner, math.cos(ang) * 300, math.sin(ang) * 300)
+                if isp:
+                    power *= bal['rail_falloff']
             return
         if sp == 'chain':
             hit = set()
@@ -865,6 +990,8 @@ class Game:
         owner.swing = 0.16
         owner.swing_key = key
         half = math.radians(w['arc']) / 2
+        if isp and getattr(self, 'cfx', None):      # B7: every swing of a brother is visible, also into thin air
+            self.cfx.on_swing(self, owner, ang, reach, half, w['color'])
         self.sfx('katana' if dt_ == 'blade' else 'melee_swing', owner.x, owner.y, 0.5)
         if isp and w['noise'] > 100:
             self.noise(owner.x, owner.y, w['noise'], owner)
@@ -930,16 +1057,18 @@ class Game:
                 return 0
             if t is src and dtype == 'fire' and t.cls == 'pyro':
                 return 0
+            dmg0 = dmg
             if t.cls == 'tank':
                 dmg *= 0.75
             if t.has('armor'):
                 dmg *= 0.8
-            if dtype == 'explosive':
-                dmg *= 0.5 if t.cls == 'pyro' else 1.0
             if t.has('brother'):
                 o = self.other(t)
                 if o and not o.downed and math.hypot(o.x - t.x, o.y - t.y) < 260:
                     dmg *= 0.85
+            dmg = max(dmg, dmg0 * (1.0 - D.BAL['dr_cap']))      # B3: stacked armour has diminishing returns
+            if dtype == 'explosive':
+                dmg *= 0.5 if t.cls == 'pyro' else 1.0
             if src is not None and getattr(src, 'is_player', False) and src is not t:
                 if melee or dot or dtype in ('fire', 'tranq', 'cryo'):
                     return 0        # friendly fire: only bullets and explosions, at 25%
@@ -986,6 +1115,18 @@ class Game:
         n = t
         mult = D.DTYPES[dtype][D.BODY[n.body]]
         srcp = src is not None and getattr(src, 'is_player', False)
+        ally_src = src is not None and not srcp and getattr(src, 'faction', None) == 'ally'
+        if ally_src:
+            # B4: allies never start a war with neutrals (police that is not hunting the brothers, calm guards, bystanders) ...
+            if not n.psycho and (n.faction == 'civil' or n.st['flee'] or (n.faction in ('law', 'corp') and not n.hostile_to_players(self))):
+                return 0
+            dmg *= D.BAL['ally_dmg']        # ... and they help, they do not carry the fight
+        if n.boss and not dot and getattr(n, 'b_guard', None):
+            dmg *= D.BAL['boss_guard_dr']   # B5: shield elves alive - most of the damage is absorbed
+            if self.time - getattr(n, 'guard_msg', -9.0) > 1.2:
+                n.guard_msg = self.time
+                self.float_text(n.x, n.y - 70, 'ABGESCHIRMT - erst die Wichtel!', (110, 170, 255), 14)
+                self.puff(n.x, n.y - 24, (110, 170, 255), 6, glow=True)
         if n.freeze > 0 and (melee or dtype in ('blunt', 'blade', 'explosive')) and not n.boss:
             mult *= 3.0
             n.freeze = 0
@@ -1044,11 +1185,11 @@ class Game:
                         n.chill = 0
                         self.sfx('freeze', n.x, n.y, 0.6)
             elif dtype == 'shock':
-                n.stun = max(n.stun, (1.1 if n.body == 'robot' else 0.45) * (0.3 if n.boss else 1))
+                n.stun = max(n.stun, (1.1 if n.body == 'robot' else 0.45) * (0.3 if n.boss else 1) * (0.4 if ally_src else 1))
             if srcp and src.has('frost'):
                 n.slow = 1.5
             if special == 'stun' and not n.boss:
-                n.stun = max(n.stun, 0.7)
+                n.stun = max(n.stun, D.BAL['ally_stun'] if ally_src else 0.7)
             n.on_hit(self, src)
         if n.hp <= 0:
             self.kill(n, src, melee)
@@ -1090,11 +1231,13 @@ class Game:
             self.add_pickup(n.drops, n.x + 10, n.y + 6)
         elif n.kind in COMBAT_KINDS:
             r = random.random()
-            if r < 0.16:
+            early = self.floor <= D.BAL['early_floors']         # B7: the first floors give a little more ammo and enemy guns
+            am = D.BAL['early_ammo'] if early else 0.16
+            if r < am:
                 self.add_pickup('ammo', n.x, n.y + 8)
-            elif r < 0.22:
+            elif r < am + 0.06:
                 self.add_pickup(random.choice(LOOT_ITEMS), n.x, n.y + 8)
-            elif r < 0.27 and n.weapon and n.weapon not in ('fist', 'pistol'):
+            elif r < am + (0.15 if early else 0.11) and n.weapon and n.weapon not in ('fist', 'pistol'):
                 self.add_pickup(n.weapon, n.x, n.y + 8)
             elif n.affixes and r < 0.5:
                 self.add_pickup(self.random_weapon(1), n.x, n.y + 8)
@@ -1110,10 +1253,16 @@ class Game:
                     p.chill = 3.0
         if srcp:
             src.kills += 1
-            if melee and src.has('vamp'):
-                src.hp = min(src.maxhp, src.hp + 10)
-            if melee and D.WEAPONS[src.melee]['special'] == 'lifesteal':
-                src.hp = min(src.maxhp, src.hp + 8)
+            if melee and not src.downed and self.total_time - getattr(src, 'killheal_t', -99.0) >= D.BAL['killheal_cd']:
+                heal_ = 0                   # B3: heal-on-kill is small and at most once every 2 s (no saw-through-a-crowd refill)
+                if src.has('vamp'):
+                    heal_ += D.BAL['vamp_heal']
+                if D.WEAPONS[src.melee]['special'] == 'lifesteal':
+                    heal_ += D.BAL['lifesteal_heal']
+                if heal_ and src.hp < src.maxhp:
+                    src.killheal_t = self.total_time
+                    src.hp = min(src.maxhp, src.hp + heal_)
+                    self.float_text(src.x, src.y - 56, '+%d' % heal_, (220, 60, 90), 12)
             if src.has('boom') and random.random() < 0.2:
                 self.explode(n.x, n.y, 70, 30, src)
         if n.boss:
@@ -1320,11 +1469,69 @@ class Game:
         self.add_pickup('mod', b.x - 30, b.y + 20)
         self.add_pickup('mod', b.x + 30, b.y + 20)
         self.add_pickup(self.random_weapon(3), b.x, b.y + 40)
-        self.continues += 1
-        self.toast('%s ist Schrott! +1 Klon-Chip' % b.name, (255, 220, 90))
+        cmax = getattr(D, 'CHIPS_MAX', 2)
+        if self.continues < cmax:           # B6: a boss repairs ONE used chip - never more than the two of a run
+            self.continues += 1
+            self.toast('%s ist Schrott! Ein Klon-Chip ist repariert (%d/%d).' % (b.name, self.continues, cmax), (255, 220, 90))
+        else:
+            self.toast('%s ist Schrott!' % b.name, (255, 220, 90))
         for n in self.npcs:
             if not n.dead and n.kind == 'elfbot' and n.provoked:
                 n.stun = 99
+
+    def buy_chip(self, price):
+        """B6: the one clone chip a run can buy back (street doc). True = bought; False = nothing happened (a float text says why)."""
+        cmax = getattr(D, 'CHIPS_MAX', 2)
+        p = next((q for q in self.players if not q.downed), self.players[0])
+        why = None
+        if getattr(self, 'chip_bought', False):
+            why = 'Nur ein Chip pro Lauf'
+        elif self.continues >= cmax:
+            why = 'Chips sind voll (%d)' % cmax
+        elif self.credits < price:
+            why = 'Zu teuer! (%d Cr)' % price
+        if why:
+            self.sfx('deny', p.x, p.y)
+            self.float_text(p.x, p.y - 60, why, (255, 150, 120))
+            return False
+        self.credits -= price
+        self.continues += 1
+        self.chip_bought = True
+        self.sfx('buy', p.x, p.y)
+        self.toast('Klon-Chip gekauft (%d/%d) - mehr gibt es in diesem Lauf nicht.' % (self.continues, cmax), (255, 220, 120))
+        return True
+
+    def can_buy_chip(self):
+        return (not getattr(self, 'chip_bought', False)) and self.continues < getattr(D, 'CHIPS_MAX', 2)
+
+    def setback(self):
+        """B6: both brothers down, no chip left - the run is thrown back ONE floor (new layout, 60 % health, half the credits).
+        Returns True if it happened; False = no setback left (or floor 1): game over."""
+        if getattr(self, 'setbacks', 0) >= getattr(D, 'SETBACKS_MAX', 2) or self.floor <= 1:
+            return False
+        self.setbacks = getattr(self, 'setbacks', 0) + 1
+        target = self.floor - 1
+        lost = self.credits - self.credits // 2
+        self.credits //= 2
+        self.seed += 100003 * self.setbacks         # the floor comes back with a new layout
+        if not hasattr(self, 'no_offer'):
+            self.no_offer = set()
+        self.no_offer.add(target)
+        self.load_floor(target)                     # resets boss, missions, alarm ...; telemetry wraps it and logs the new floor
+        for p in self.players:
+            p.downed = False
+            p.revive = 0
+            p.hp = p.maxhp * 0.6
+            p.shield = 0.0
+            p.invuln = 3.0
+            p.acd = 0.0
+        left = getattr(D, 'SETBACKS_MAX', 2) - self.setbacks
+        self.flash(1.0)
+        self.sfx('revive', None, None, 0.8)
+        self.toast('Zurückgeworfen auf Ebene %d' % target, (255, 120, 120))
+        self.toast('Kein Klon-Chip mehr: %d Credits verloren. %s' % (
+            lost, ('Das geht noch %d mal gut.' % left) if left else 'Beim nächsten Mal ist Schluss.'), (255, 200, 150))
+        return True
 
     def psycho_seen(self, n):
         if not self.psycho_announced:
@@ -1338,11 +1545,24 @@ class Game:
         ab = p.cdef['ability']
         p.acd = p.cdef['cd']
         a = p.ang
+        if not getattr(p, 'ab_hint', True):         # B7: the first use explains what the ability is for
+            p.ab_hint = True
+            hint = getattr(D, 'ABILITY_HINT', {}).get(p.cls)
+            if hint:
+                self.toast('%s - %s' % (p.name, hint), (160, 255, 190))
         if ab == 'dash':
             self.sfx('ability_dash', p.x, p.y)
             x0, y0 = p.x, p.y
+            bosses = [n for n in self.active if n.boss and not n.dead]
             for _ in range(11):
                 nx, ny = p.x + math.cos(a) * 17, p.y + math.sin(a) * 17
+                hitb = next((n for n in bosses if math.hypot(n.x - nx, n.y - ny) < n.r + p.r), None)
+                if hitb is not None:                # B5: no free pass through a boss - the courier bounces off and he answers
+                    hitb.b_punish = True
+                    p.knock(-math.cos(a) * 260, -math.sin(a) * 260)
+                    self.float_text(p.x, p.y - 62, 'ABGEPRALLT!', (255, 170, 110), 15)
+                    self.ring(nx, ny, 40, (255, 170, 110))
+                    break
                 if self.world.box_free(nx, ny, p.r * 0.8):
                     p.x, p.y = nx, ny
                 else:
@@ -1425,6 +1645,7 @@ class Game:
                     n.provoked = n.alerted = False
                     n.stun = 0.6
                     n.name = 'Gehackt: ' + n.st['name']
+                    n.ally_life = D.BAL['hack_life']        # B4: the override burns out after a while (NPC.update)
                     hacked.append(n)
                     cnt += 1
                 if src_ is None:
@@ -1444,13 +1665,14 @@ class Game:
             self.ring(p.x, p.y, 260, (90, 255, 170))
             for o in self.players:
                 if math.hypot(o.x - p.x, o.y - p.y) < 260:
+                    hv = D.BAL['heal_ability']
                     if o.downed:
-                        self.do_revive(o, 0.45)
+                        self.do_revive(o, 0.4)
                     else:
-                        o.hp = min(o.maxhp, o.hp + 45)
+                        o.hp = min(o.maxhp, o.hp + hv)
                         o.burn = 0
                     self.puff(o.x, o.y - 20, (90, 255, 170), 14, glow=True, up=True)
-                    self.float_text(o.x, o.y - 56, '+45', (90, 255, 170))
+                    self.float_text(o.x, o.y - 56, '+%d' % hv, (90, 255, 170))
         elif ab == 'cloak':
             self.sfx('ability_cloak', p.x, p.y)
             p.cloak = 6.0
@@ -1482,15 +1704,15 @@ class Game:
             if p.hp >= p.maxhp:
                 self.sfx('deny', p.x, p.y, 0.4)
                 return
-            p.hp = min(p.maxhp, p.hp + 60)
+            p.hp = min(p.maxhp, p.hp + D.BAL['heal_medkit'])
             self.sfx('heal', p.x, p.y)
-            self.float_text(p.x, p.y - 56, '+60', (90, 255, 170))
+            self.float_text(p.x, p.y - 56, '+%d' % D.BAL['heal_medkit'], (90, 255, 170))
         elif key == 'cookie':
-            p.hp = min(p.maxhp, p.hp + 20)
+            p.hp = min(p.maxhp, p.hp + D.BAL['heal_cookie'])
             self.sfx('heal', p.x, p.y, 0.6)
-            self.float_text(p.x, p.y - 56, '+20 Mmmh.', (255, 200, 140))
+            self.float_text(p.x, p.y - 56, '+%d Mmmh.' % D.BAL['heal_cookie'], (255, 200, 140))
         elif key == 'gluehwein':
-            p.hp = min(p.maxhp, p.hp + 35)
+            p.hp = min(p.maxhp, p.hp + D.BAL['heal_wine'])
             p.buff_wine = 20.0
             p.chill = p.freeze = 0
             self.sfx('powerup', p.x, p.y)
@@ -1499,7 +1721,11 @@ class Game:
             p.buff_stim = 15.0
             self.sfx('powerup', p.x, p.y)
         elif key == 'shield':
-            p.shield = min(100, p.shield + 50)
+            if p.shield >= D.BAL['shield_cell_cap']:
+                self.sfx('deny', p.x, p.y, 0.4)
+                return
+            p.shield = min(D.BAL['shield_cell_cap'], p.shield + D.BAL['shield_cell'])
+            self.float_text(p.x, p.y - 56, '+%d Schild' % D.BAL['shield_cell'], (110, 170, 255))
             self.sfx('powerup', p.x, p.y)
         elif key in ('grenade', 'emp', 'molotov'):
             col = {'grenade': (255, 200, 80), 'emp': (140, 200, 255), 'molotov': (255, 120, 40)}[key]
@@ -1541,7 +1767,15 @@ class Game:
             for pr in self.props:
                 if pr.dead or abs(pr.x - p.x) > 90 or abs(pr.y - p.y) > 90:
                     continue
-                lab = self.prop_action(pr, p)
+                lab = None
+                ev_ = getattr(self, 'events', None)     # E: gambling machine, donation box
+                if ev_ is not None:
+                    try:
+                        lab = ev_.prop_label(pr, p)
+                    except Exception as e:
+                        print('events.prop_label failed:', e)
+                if lab is None:
+                    lab = self.prop_action(pr, p)
                 if lab is None:
                     continue
                 d = math.hypot(pr.x - p.x, pr.y - p.y) - (20 if pr.kind in ('mainframe', 'xmas_tree', 'car') else 0)
@@ -1678,6 +1912,13 @@ class Game:
             self.sfx('hack_done', p.x, p.y, 0.6)
         elif kind == 'prop':
             k = obj.kind
+            ev_ = getattr(self, 'events', None)         # E: gambling machine, donation box
+            if ev_ is not None:
+                try:
+                    if ev_.prop_interact(obj, p):
+                        return
+                except Exception as e:
+                    print('events.prop_interact failed:', e)
             if k == 'safe':
                 if p.cls != 'hacker' and p.items.get('keycard'):
                     p.use_up('keycard')
@@ -1965,7 +2206,10 @@ class Game:
                 self.revive_all_t = 0
                 if self.continues > 0:
                     self.continues -= 1
-                    self.toast('Klon-Chip verbraucht - noch %d übrig. Steht auf, Brüder!' % self.continues, (255, 200, 120))
+                    can_back = self.floor > 1 and getattr(self, 'setbacks', 0) < getattr(D, 'SETBACKS_MAX', 2)
+                    self.toast(('Klon-Chip verbraucht - noch %d übrig. Steht auf, Brüder!' % self.continues) if self.continues
+                               else ('Letzter Klon-Chip verbraucht - danach geht es eine Ebene zurück!' if can_back
+                                     else 'Letzter Klon-Chip verbraucht - danach ist Schluss!'), (255, 200, 120))
                     self.flash(0.8)
                     for p in pl:
                         self.do_revive(p, 0.7)
@@ -1979,6 +2223,8 @@ class Game:
                     for b in self.bullets:
                         if b.faction not in ('player', 'ally'):
                             b.life = 0
+                elif self.setback():        # B6: no chip left - thrown back one floor instead of game over (at most twice)
+                    return None
                 else:
                     return 'gameover'
         else:
@@ -2087,7 +2333,7 @@ class Game:
                 tgt, bd = None, 330
                 if p.ally:
                     for n in self.active:
-                        if not n.dead and n.faction in ('corp', 'gang', 'psycho') and not n.st['flee']:
+                        if not n.dead and n.faction in ('corp', 'gang', 'psycho') and not n.st['flee'] and not _gang_calm(n):
                             d = math.hypot(n.x - p.x, n.y - p.y)
                             if d < bd and self.world.los(p.x, p.y, n.x, n.y):
                                 tgt, bd = n, d
@@ -2357,6 +2603,8 @@ class Game:
 
     def offers(self):
         out = []
+        if self.floor in getattr(self, 'no_offer', ()):     # B6: a floor replayed after a setback gives no second implant
+            return [[] for _ in self.players]
         for p in self.players:
             pool = [m for m in D.MODS if m not in p.mods and not (m == 'brother' and self.n_players < 2)]
             random.shuffle(pool)
@@ -2402,6 +2650,7 @@ class Game:
         mode = _screen_mode() if two else 'never'
         # ---- zoom (self.zoom = what the players chose; eased; in a boss arena it opens up before anything splits)
         zt = max(1.0, min(2.0, float(self.zoom)))
+        zuser = zt
         if self.zoom != cs['zu']:
             cs['zu'] = self.zoom
             cs['fast'] = 0.45
@@ -2419,18 +2668,18 @@ class Game:
         if abs(zt - z) < 0.004:
             z = zt
         cs['z'] = z
-        LW = max(640, min(W, int(round(W / z / 16.0)) * 16))
-        LH = LW * H // W
-        HW = LW // 2
-        zf = W / float(LW)
+        LW0 = max(640, min(W, int(round(W / z / 16.0)) * 16))      # picture width without the split zoom-out
+        LH0 = LW0 * H // W
         # ---- split decision: strong hysteresis + minimum time in each state
         want = cs['want']
-        if not two or mode == 'never':
+        if not two:
             want = False
+        elif mode == 'never':                         # switched to 'Nie geteilt' while apart: stay split until they have met
+            want = bool(want and (dx > 0.50 * LW0 or dy > 0.34 * LH0))
         elif mode == 'split':
             want = True
         else:
-            VW, VH = (W, H) if bossf else (LW, LH)
+            VW, VH = (W, H) if bossf else (LW0, LH0)
             since = now - cs['since']
             if want:
                 if since > (6.0 if bossf else 2.5) and dx < 0.50 * VW and dy < 0.34 * VH:
@@ -2442,20 +2691,54 @@ class Game:
             cs['k'] = 1.0 if want else 0.0
             cs['want'] = want
             cs['since'] = now - 99.0
+        seat = _seat_order(alive)                     # option 'Sitzplatz': (left brother, right brother)
+        pc = cs['pc']
         if want != cs['want']:
             cs['want'] = want
             cs['since'] = now
             if want and cs['k'] <= 0.0:
                 a, b = alive
-                cs['order'] = (1, 0) if (a.x - b.x > 0.10 * LW and dx > dy * 0.6) else (0, 1)
+                # the halves follow the direction in which the brothers separate; vertical / unclear: the seating order
+                if abs(a.x - b.x) > 0.10 * LW0 and dx > dy * 0.6:
+                    cs['order'] = (1, 0) if a.x > b.x else (0, 1)
+                else:
+                    cs['order'] = seat
+                # owner cue: who walked away? (the eased centre lags behind him) - the divider grows from his height
+                c0 = cs['c'] or [0.0, 0.0]
+                far = a if abs(a.x - c0[0]) + abs(a.y - c0[1]) >= abs(b.x - c0[0]) + abs(b.y - c0[1]) else b
+                cs['wipe'] = max(0.0, min(1.0, (far.y - 20 - (c0[1] - LH0 / 2.0)) / float(LH0)))
+                cs['cue'] = now
+        if two and mode == 'split' and cs['order'] != seat:      # 'Immer geteilt': the seating order, always
+            cs['order'] = seat
+            pc[0], pc[1] = pc[1], pc[0]
+            cs['cue'] = now
+        bt = 0.55
+        try:
+            import settings
+            bt = float(settings.blend_time())
+        except Exception:
+            pass
         k = cs['k']
-        k = min(1.0, k + dt / 0.55) if want else max(0.0, k - dt / 0.55)
+        k = min(1.0, k + dt / bt) if want else max(0.0, k - dt / bt)
         if jump:
             k = 1.0 if want else 0.0
         cs['k'] = k
         e = k * k * (3.0 - 2.0 * k)
         self.split = k > 0.0 and two
         self.split_a = e
+        # ---- split zoom-out: while split the world is shown some zoom steps further out, eased with the blend
+        zs = z
+        if self.split:
+            try:
+                import settings
+                zs = min(z, settings.zoom_out(zuser, int(_opt('splitzoom', 1))))
+            except Exception:
+                zs = z
+        ze = z + (zs - z) * e
+        LW = max(640, min(W, int(round(W / ze / 16.0)) * 16))
+        LH = LW * H // W
+        HW = LW // 2
+        zf = W / float(LW)
         # ---- cameras. The camera may leave the map a little so that corners and the lift are never under the HUD
         mt, mb, mxx = 100.0 / zf, 138.0 / zf, 16.0 / zf
 
@@ -2466,7 +2749,7 @@ class Game:
             cy = max(lo, min(hi, cy)) if hi > lo else (wh - vh) / 2
             return cx, cy
         f = 1.0 - 0.82 ** (dt * 60.0)
-        f2 = 1.0 - 0.80 ** (dt * 60.0)
+        f2 = 1.0 - (0.76 if bt < 0.4 else 0.80 if bt < 0.7 else 0.85) ** (dt * 60.0)      # option 'Übergang'
         if jump or fresh:
             f = f2 = 1.0
         cx = sum(p.x for p in alive) / len(alive)
@@ -2483,7 +2766,6 @@ class Game:
         sx0, sy0 = clampcam(c[0] - LW / 2, c[1] - LH / 2, LW, LH)
         self.cam = [sx0, sy0]
         views = []
-        pc = cs['pc']
         if self.split:
             order = cs['order']
             for s in (0, 1):
@@ -2554,7 +2836,9 @@ class Game:
         alld = all(p.downed for p in self.players)
         sh = self.shake_v
         lw = sum(v.vw for v in self.views)
+        csd = self.__dict__.get('_cs') or {}
         return dict(lights=lights, ambient=amb, split_x=(lw // 2 if self.split else None), split_a=getattr(self, 'split_a', 1.0),
+                    split_o=csd.get('wipe', 0.5), split_w=csd.get('k', 1.0),
                     view=(lw, self.views[0].vh), time=self.total_time,
                     shake=(random.uniform(-sh, sh), random.uniform(-sh, sh)) if sh > 0.3 else (0.0, 0.0),
                     flash=min(1.0, self.flash_v), flash_color=self.flash_col, hurt=min(1.0, hurt),
@@ -3006,25 +3290,50 @@ class Game:
 
     def draw_overlay(self, ui):
         """screen-space extras drawn by the game itself: crosshair, minimap, big map"""
+        cs = self.__dict__.get('_cs') or {}
+        # --- whose half is whose: thin strip in the brother's colour while split, frame glow + name tag when it splits
+        if self.split and len(self.views) == 2:
+            try:
+                e = max(0.0, min(1.0, getattr(self, 'split_a', 1.0)))
+                ct = self.total_time - cs.get('cue', -99.0)
+                hw = W // 2
+                for v in self.views:
+                    if not 0 <= v.vid < len(self.players):
+                        continue
+                    p = self.players[v.vid]
+                    col = p.color
+                    x0 = int(v.sox)
+                    ui.fill((col[0], col[1], col[2], int(225 * e)), (x0 + (2 if v.side == 1 else 0), 0, hw - 2, 4))
+                    ui.fill((4, 6, 14, int(150 * e)), (x0 + (2 if v.side == 1 else 0), 4, hw - 2, 1))
+                    if 0.0 <= ct < 1.6:
+                        f = min(1.0, ct / 0.15) * min(1.0, (1.6 - ct) / 0.55)
+                        al = int(255 * f)
+                        for s, (ox_, oy_) in _cue_frame(hw, H, col):
+                            s.set_alpha(al)
+                            ui.blit(s, (x0 + ox_, oy_))
+                        tg = _cue_tag(p.name, col)
+                        tg.set_alpha(al)
+                        ty = 250 if getattr(self, 'banner_t', 9.0) < 3.6 else 128      # below the floor banner
+                        ui.blit(tg, (x0 + hw // 2 - tg.get_width() // 2, ty - int(10 * (1.0 - min(1.0, ct / 0.15)))))
+            except Exception:
+                pass
+        # --- crosshair (mouse) / aim marker (gamepad): thick, dark outline, centre dot, in the brother's colour
+        bigx = _opt('cross', 'normal') == 'big'
         for p in self.players:
             if p.downed:
                 continue
             inp = self.mgr.get(p.dev)
             if inp.mouse is not None:
                 mx, my = inp.mouse
+                s = _cross_sprite(p.color, bigx, False)
             else:
                 zz = self.views[0].z if self.views else 1.0
                 mx, my = p.sx + math.cos(p.ang) * 110 * zz, p.sy - 22 + math.sin(p.ang) * 110 * zz
-            col = p.color
-            pygame.draw.circle(ui, col, (mx, my), 7, 1)
-            pygame.draw.line(ui, col, (mx - 11, my), (mx - 4, my))
-            pygame.draw.line(ui, col, (mx + 4, my), (mx + 11, my))
-            pygame.draw.line(ui, col, (mx, my - 11), (mx, my - 4))
-            pygame.draw.line(ui, col, (mx, my + 4), (mx, my + 11))
+                s = _cross_sprite(p.color, bigx, True)
+            ui.blit(s, (int(mx) - s.get_width() // 2, int(my) - s.get_height() // 2))
         big = any(self.mgr.get(p.dev).map_p for p in self.players)
         if big:
             self.show_map = not getattr(self, 'show_map', False)
-        cs = self.__dict__.get('_cs') or {}
         # --- short note after a zoom change
         nt = (pygame.time.get_ticks() - cs.get('note', -9999)) / 1000.0
         if 0 <= nt < 1.6:
@@ -3101,9 +3410,10 @@ class Game:
                 ms = cs['mini_s'] = mini.copy() if not cs else pygame.Surface(mini.get_size())
             if cs:
                 ms.blit(mini, (0, 0))
-            ms.set_alpha(190)
+            fa = self._hud_fade('mini', (mx, my, mw, mh))       # never hide a brother / the lift / a target
+            ms.set_alpha(int(190 * fa))
             ui.blit(ms, (mx, my))
-            pygame.draw.rect(ui, (60, 180, 220), (mx - 1, my - 1, mw + 2, mh + 2), 1)
+            pygame.draw.rect(ui, (60, 180, 220, int(255 * fa)), (mx - 1, my - 1, mw + 2, mh + 2), 1)
             k = 2 / T
             ex, ey = mx + self.exit[0] * k, my + self.exit[1] * k
             if self.exit_open:
@@ -3131,6 +3441,41 @@ class Game:
             pygame.draw.circle(ui, (0, 0, 0), (mx + p.x * k, my + p.y * k), 5 if showbig else 4)
             pygame.draw.circle(ui, p.color, (mx + p.x * k, my + p.y * k), 4 if showbig else 3)
 
+    def _hud_fade(self, key, rect):
+        """opacity factor (1.0 .. 0.4, eased) for the HUD panel 'key' at screen rect: fades while a brother, the open
+        lift or a mission target is underneath it (A)"""
+        cs = self.__dict__.get('_cs')
+        if cs is None or not self.views:
+            return 1.0
+        x0, y0, x1, y1 = rect[0] - 14, rect[1] - 6, rect[0] + rect[2] + 14, rect[1] + rect[3] + 46
+        hit = False
+        for p in self.players:                           # p.sx / p.sy = his feet on screen; the body is above
+            if x0 < p.sx < x1 and y0 < p.sy - 10 < y1 + 10:
+                hit = True
+                break
+        if not hit:
+            pts = [(o.x, o.y) for o in self.objectives if not getattr(o, 'dead', False)]
+            if self.exit_open:
+                pts.append((self.exit[0], self.exit[1]))
+            for v in self.views:
+                z = v.z
+                sx1 = v.sox + v.vw * z
+                for wx, wy in pts:
+                    sx, sy = (wx - v.camx) * z + v.sox, (wy - v.camy) * z
+                    if v.sox <= sx < sx1 and x0 < sx < x1 and y0 < sy - 10 < y1 + 10:
+                        hit = True
+                        break
+                if hit:
+                    break
+        fd = cs.setdefault('fade', {})
+        cur, last = fd.get(key, (1.0, -1.0))
+        now = self.total_time
+        dt = max(0.0, min(0.1, now - last))               # (paused: the picture stands still, so does the fade)
+        tgt = 0.4 if hit else 1.0
+        cur += max(-dt * 4.0, min(dt * 4.0, tgt - cur))
+        fd[key] = (cur, now)
+        return cur
+
     def hud(self):
         ps = []
         for p in self.players:
@@ -3156,8 +3501,85 @@ class Game:
         banner = None
         if self.banner_t < 4.0:
             banner = ('Ebene %d - %s' % (self.floor, C.DISTRICTS[self.district][0]), self.level_name, self.banner_t)
-        return {'players': ps, 'credits': self.credits, 'continues': self.continues, 'floor': self.floor,
+        fade = {}
+        try:
+            seat = _seat_order(self.players)
+            for slot in range(min(2, len(ps))):
+                x0 = 12 if slot == 0 else W - 12 - 344
+                fade['p%d' % seat[slot]] = self._hud_fade('p%d' % slot, (x0, H - 12 - 112, 344, 112))
+            nm = len(self.missions)
+            if nm or self.exit_open:
+                fade['missions'] = self._hud_fade('missions', (12, 12, 300, 46 + 22 * nm))
+        except Exception:
+            seat = (0, 1)
+        return {'seat': seat, 'fade': fade, 'pcolors': [p.color for p in self.players],
+                'players': ps, 'credits': self.credits, 'continues': self.continues, 'floor': self.floor,
                 'district': C.DISTRICTS[self.district][0], 'level_name': self.level_name,
                 'missions': [{'title': m['title'], 'desc': m.get('desc', ''), 'done': m['done']} for m in self.missions],
                 'exit_open': self.exit_open, 'boss': boss, 'messages': [(t[0], t[1], t[2]) for t in self.toasts],
                 'weather': self.weather.STATES[self.weather.state]['name'], 'split': self.split, 'banner': banner}
+
+
+# ===================================================================================================== C: savegame
+# export_state() / restore_state(): everything a run accumulates (meta.py writes it to savegame.json at every
+# campfire). Simple attributes that other modules add to the Game later are saved as 'extra' unless listed here;
+# restore sets them BEFORE load_floor(), so anything that is reset per floor simply gets reset again.
+_SAVE_SKIP = frozenset((
+    'alarm', 'banner_t', 'boss', 'combat_t', 'continues', 'credits', 'district', 'done_t', 'exit_open', 'exit_t', 'flash_v',
+    'floor', 'hitstop', 'indoor', 'kills', 'level_name', 'music_cur', 'n_players', 'path_budget', 'power_on',
+    'psycho_announced', 'result', 'revive_all_t', 'secret_found', 'secret_shown', 'seed', 'shake_v', 'show_map', 'split',
+    'time', 'total_credits', 'total_kills', 'total_time', 'wanted', 'wanted_stars', 'xmas', 'zoom', 'heat', 'split_a'))
+
+
+def _game_export(self):
+    """JSON-ready dict of the run (not of the floor layout: continuing builds a fresh floor)"""
+    d = {'floor': int(self.floor), 'seed': int(self.seed), 'n_players': int(self.n_players), 'credits': int(self.credits),
+         'continues': int(self.continues), 'total_time': round(float(self.total_time), 1), 'total_kills': int(self.total_kills),
+         'total_credits': int(self.total_credits), 'heat': int(getattr(self, 'heat', 0) or 0),
+         'run_stats': getattr(self, 'run_stats', None), 'players': [p.export_state() for p in self.players],
+         'no_offer': sorted(int(f) for f in getattr(self, 'no_offer', ()) if isinstance(f, int))}
+    extra = {}
+    for k, v in self.__dict__.items():
+        if k in _SAVE_SKIP or k.startswith('_') or k.endswith(('_t', '_cd')):
+            continue
+        if isinstance(v, (bool, int, float, str)):
+            extra[k] = v
+    d['extra'] = extra
+    return d
+
+
+def _game_restore(self, state):
+    """put a saved run back into this (freshly created) Game and build its floor. The players of this Game must have
+    been created with the saved brother / class (meta.continue_game does that); the devices are the new ones."""
+    def num(key, default):
+        v = state.get(key, default)
+        return v if isinstance(v, (int, float)) and not isinstance(v, bool) else default
+    self.credits = max(0, int(num('credits', self.credits)))
+    self.continues = max(0, min(int(getattr(D, 'CHIPS_MAX', 2)), int(num('continues', self.continues))))
+    try:                                  # B6: floors replayed after a setback (no second implant at their campfire)
+        self.no_offer = set(int(f) for f in (state.get('no_offer') or ()) if isinstance(f, int) and not isinstance(f, bool))
+    except Exception:
+        self.no_offer = set()
+    self.total_time = float(num('total_time', 0.0))
+    self.total_kills = int(num('total_kills', 0))
+    self.total_credits = int(num('total_credits', 0))
+    if isinstance(state.get('run_stats'), dict):
+        self.run_stats = state['run_stats']
+    for k, v in (state.get('extra') or {}).items():
+        if isinstance(k, str) and k not in _SAVE_SKIP and not k.startswith('_') and isinstance(v, (bool, int, float, str)):
+            setattr(self, k, v)
+    for p, d in zip(self.players, state.get('players') or []):
+        if isinstance(d, dict):
+            try:
+                p.restore_state(d)
+            except Exception as e:
+                print('savegame: player not fully restored: %r' % (e,))
+    floor = max(1, min(C.TOTAL_FLOORS, int(num('floor', 1))))
+    hp = [p.hp for p in self.players]
+    self.load_floor(floor)
+    for p, h in zip(self.players, hp):
+        p.hp = max(1.0, min(p.maxhp, max(h, p.hp)))
+
+
+Game.export_state = _game_export
+Game.restore_state = _game_restore

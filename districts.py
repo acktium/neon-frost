@@ -91,6 +91,11 @@ def _floor(game):
             L = getattr(p, 'light', None)
             if L:
                 col, inten, rad = LAMP[d]
+                try:            # floor 9: the tower lamps on the snowy forecourt bleached the snow (and the brothers) white
+                    if (getattr(game, 'level', None) or {}).get('indoor_rects') and not is_indoor(game, p.x, p.y):
+                        inten, rad = inten * 0.5, int(rad * 0.85)
+                except Exception:
+                    pass
                 L[2], L[3], L[4] = rad, col, inten
         elif k in ('neon_sign', 'vending', 'atm'):
             L = getattr(p, 'light', None)
@@ -132,7 +137,27 @@ def _floor(game):
                 st['wins'].append((x, y, _hash(x // 2, y) % 100))
 
 
+def is_indoor(game, x, y):
+    """round 3: is the world pixel (x, y) under a roof? Whole-floor flag (level['indoor']) or level['indoor_rects']
+    (tile rects x, y, w, h - floor 9: forecourt outside, tower inside)."""
+    lv = getattr(game, 'level', None) or {}
+    rects = lv.get('indoor_rects')
+    if not rects:
+        return bool(lv.get('indoor', False))
+    tx, ty = x / C.TILE, y / C.TILE
+    for (rx, ry, rw, rh) in rects:
+        if rx <= tx < rx + rw and ry <= ty < ry + rh:
+            return True
+    return False
+
+
 def _update(game, dt):
+    try:                                        # floor 9: weather only while somebody is still out on the forecourt
+        if (getattr(game, 'level', None) or {}).get('indoor_rects'):
+            ps = [p for p in game.players if not getattr(p, 'dead', False)]
+            game.indoor = bool(ps) and all(is_indoor(game, p.x, p.y) for p in ps)
+    except Exception:
+        pass
     if getattr(game, 'indoor', False):          # inside the tower: no sky, no weather
         wt = game.weather
         cur = wt.cur
@@ -143,7 +168,7 @@ def _update(game, dt):
         wt.announce = None
         wt.move_mult = wt.sight_mult = wt.noise_mult = 1.0
         if not wt.forced:
-            wt.t = 999.0
+            wt.t += dt          # pause the weather clock under the roof (weather.update just took dt off); a pin to 999 froze the state for 16 minutes after a setback or a step back onto the forecourt
 
 
 def _ground(game, v):
@@ -245,6 +270,7 @@ def _top(game, v):
 
 
 def attach(game):
+    game.is_indoor = lambda x, y: is_indoor(game, x, y)
     game.floor_hooks.append(_floor)
     game.update_hooks.append(_update)
     game.draw_hooks['ground'].append(_ground)

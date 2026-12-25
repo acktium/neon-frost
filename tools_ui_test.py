@@ -18,8 +18,13 @@ import ui
 from inputs import PlayerInput
 
 # never touch the real save file from the test
-ui.SAVE_PATH = os.path.join(tempfile.mkdtemp(prefix='neonfrost_ui_'), 'save.json')
+_TMP = tempfile.mkdtemp(prefix='neonfrost_ui_')
+ui.SAVE_PATH = os.path.join(_TMP, 'save.json')
 ui.SECRETS['santa'] = False
+import meta as profile              # the game's meta.py (statistics + savegame), never the real files
+profile.PROFILE_PATH = os.path.join(_TMP, 'profile.json')
+profile.SAVE_PATH = os.path.join(_TMP, 'savegame.json')
+profile.reload()
 
 W, H = 1280, 720
 DT = 1 / 60.0
@@ -128,13 +133,65 @@ def main():
     ts = ui.TitleScreen()
     seq = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right']
     script = {20 + i * 4: [(kb, b)] for i, b in enumerate(seq)}
-    script.update({80: [(kb, 'down')], 90: [(kb, 'confirm')], 150: [(kb, 'back')], 170: [(kb, 'up')], 200: [(kb, 'confirm')]})
-    r = run('title', ts, script, snaps={10: 'title', 70: 'title_secret', 120: 'title_controls'})
+    script.update({80: [(kb, 'down')], 90: [(kb, 'confirm')], 110: [(kb, 'back')], 120: [(kb, 'down')], 130: [(kb, 'confirm')],
+                   150: [(kb, 'back')], 170: [(kb, 'up')], 175: [(kb, 'up')], 200: [(kb, 'confirm')]})
+    r = run('title', ts, script, snaps={10: 'title', 70: 'title_secret', 100: 'title_stats0', 140: 'title_controls'})
     expect('title play', r, 'play')
+    expect('title no save entry', ts.acts, ['play', 'stats', 'controls', 'quit'])
     expect('title konami', ui.SECRETS['santa'], True)
     r = run('title', ui.TitleScreen(), {20: [(kb, 'up')], 30: [(kb, 'confirm')]})
     expect('title quit', r, 'quit')
     ui.SECRETS['santa'] = False
+    # ---------------- savegame on the title: continue, overwrite confirmation, statistics page, continue screen
+    SP = [{'dev': 'kb', 'brother': 'big', 'cls': 'runner', 'hp': 88.0, 'maxhp': 120.0, 'shield': 0, 'max_shield': 0, 'gi': 0,
+           'guns': [{'key': 'smg', 'ammo': 120, 'mag': 20}, {'key': 'shotgun', 'ammo': 18}], 'melee': 'katana', 'items': {'medkit': 2},
+           'item_sel': 'medkit', 'mods': ['hp', 'speed'], 'kills': 31},
+          {'dev': 'pad0', 'brother': 'small', 'cls': 'hacker', 'hp': 60.0, 'maxhp': 85.0, 'shield': 25, 'max_shield': 25, 'gi': 0,
+           'guns': [{'key': 'pistol', 'ammo': None}], 'melee': 'fist', 'items': {}, 'item_sel': None, 'mods': ['shield'], 'kills': 12}]
+    for q in SP:
+        q['cls'] = q['cls'] if q['cls'] in data.CLASSES else data.CLASS_ORDER[0]
+        q['melee'] = q['melee'] if q['melee'] in data.WEAPONS else 'fist'
+        q['guns'] = [g_ for g_ in q['guns'] if g_['key'] in data.WEAPONS]
+    profile._write(profile.SAVE_PATH, {'version': 1, 'state': {'floor': 4, 'seed': 5, 'n_players': 2, 'credits': 412, 'continues': 2,
+                                                                'total_time': 1390.0, 'total_kills': 43, 'total_credits': 800, 'heat': 0,
+                                                                'run_stats': profile.new_run_stats(), 'players': SP}})
+    profile.reload()
+    pr = profile.get()
+    pr.update(runs_started=7, wins=2, losses=4, best_time=2948.0, deepest_floor=10, kills=1234, psychos=9, downs=31, revives=22,
+              chips_used=6, credits_earned=15230, credits_spent=4100, implants=41, distance=412000.0, secrets=3, missions=58, floors=37,
+              dmg_dealt=98000.0, time=14300.0)
+    pr['bosses'] = {'krampus': 3, 'nikolaus': 2}
+    pr['weapon_kills'] = {next(iter(data.WEAPONS)): 310, 'shotgun': 120}
+    pr['wins_by_class'] = {data.CLASS_ORDER[0]: 2, data.CLASS_ORDER[1]: 1, data.CLASS_ORDER[2]: 1}
+    pr['wins_by_pair'] = {'+'.join(sorted(data.CLASS_ORDER[:2])): 1}
+    ts = ui.TitleScreen('Stand von Ebene 4 bleibt gespeichert')
+    expect('title save entry', ts.acts[0] == 'continue' and 'Ebene 4, Kai + Milo, 23:10' in ts.menu.entries[0], True)
+    print('   ->', ts.menu.entries[0])
+    r = run('title', ts, {60: [(kb, 'confirm')]}, snaps={30: 'title_save'})
+    expect('title continue', r, 'continue')
+    ts = ui.TitleScreen()
+    r = run('title', ts, {20: [(kb, 'down')], 30: [(kb, 'confirm')], 60: [(kb, 'confirm')], 80: [(kb, 'confirm')], 100: [(kb, 'down')],
+                          110: [(kb, 'confirm')]}, snaps={45: 'title_overwrite'})
+    expect('title overwrite confirm', r, 'play')
+    ts = ui.TitleScreen()
+    r = run('title', ts, {20: [(kb, 'down')], 30: [(kb, 'confirm')], 50: [(kb, 'back')], 60: [(kb, 'down')], 70: [(kb, 'confirm')],
+                          130: [(kb, 'back')]}, max_frames=160, snaps={100: 'title_stats'})
+    expect('title overwrite no + stats', (r, ts.state), (None, 'menu'))
+    mgr = FakeMgr(['kb', 'pad0'])
+    r = run('continue', ui.ContinueScreen(mgr, profile.save_info()), {20: [(p0, 'confirm')], 30: [(kb, 'confirm')], 40: [(kb, 'left')]},
+            mgr=mgr, snaps={10: 'continue_wait', 25: 'continue_one', 80: 'continue_ready'})
+    expect('continue devices swapped', r, {'devices': ['kb', 'pad0']})
+    mgr = FakeMgr(['kb', 'pad0'])
+    r = run('continue', ui.ContinueScreen(mgr, profile.save_info()), {20: [(p0, 'confirm')], 30: [(p0, 'back')], 40: [(kb, 'back')]}, mgr=mgr)
+    expect('continue back', r, 'back')
+    # select screen after two wins: medals, Heiligabend-Modus (Q / Y), Goldspur (M / Back)
+    mgr = FakeMgr(['kb', 'pad0'])
+    r = run('select', ui.SelectScreen(mgr), {20: [(kb, 'confirm')], 30: [(kb, 'switch')], 34: [(kb, 'switch')], 40: [(kb, 'map')],
+                                              60: [(kb, 'confirm')]}, mgr=mgr, snaps={50: 'select_heat'})
+    expect('select heat 2 + gold off', (profile.get_opt('heat'), profile.get_opt('gold')), (2, False))
+    profile.set_opt('heat', 0)
+    profile.set_opt('gold', True)
+    profile.delete_save()
     # ---------------- intro
     r = run('intro', ui.IntroScreen(data.INTRO), {60: [(kb, 'confirm')], 70: [(kb, 'confirm')]}, max_frames=3000, snaps={400: 'intro'})
     expect('intro auto', r, 'done')
@@ -200,6 +257,14 @@ def main():
     expect('gameover retry', r, 'retry')
     r = run('gameover', ui.GameOverScreen(gstats), {60: [(kb, 'down')], 70: [(kb, 'confirm')]})
     expect('gameover menu', r, 'menu')
+    summ = {'rows': [('Ebene', '7 / 10', True), ('Zeit', '31:40', False), ('Ausgeschaltet', '163', True), ('Credits verdient', '2.410', False),
+                     ('Am Boden / aufgeholfen', '6 / 5', False), ('Lieblingswaffe', 'Schrotflinte (58)', False)],
+            'profile': 'Siege 2   ·   Läufe 7   ·   Bestzeit 49:08', 'unlocks': ['Freigeschaltet: Heiligabend-Modus +3 (Auswahl-Bildschirm)']}
+    r = run('gameover', ui.GameOverScreen(gstats, summ), {300: [(kb, 'confirm')]}, snaps={200: 'gameover_summary'})
+    expect('gameover summary retry', r, 'retry')
+    r = run('victory', ui.VictoryScreen(gstats, data.OUTRO[:1], dict(summ, rows=summ['rows'] + [('Heiligabend-Modus', '+2', True)])),
+            {f: [(kb, 'confirm')] for f in (30, 40, 50, 60, 70, 400)}, max_frames=420, snaps={390: 'victory_summary'})
+    expect('victory summary', r, 'menu')
     # ---------------- victory
     r = run('victory', ui.VictoryScreen(gstats, data.OUTRO), {2390: [(kb, 'confirm')]}, max_frames=2400,
             snaps={300: 'victory_text', 900: 'victory_mid', 2300: 'victory_end'})
