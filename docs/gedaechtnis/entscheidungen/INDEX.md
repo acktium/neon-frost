@@ -1,6 +1,6 @@
 # Entscheidungen - Index
 
-generiert am 2026-12-25 - nicht von Hand ändern
+generiert am 2026-12-26 - nicht von Hand ändern
 
 Erzeugt von `tools_codekarte.py` aus Titel, Status und Datum der Dateien in diesem Ordner. Angenommene
 Entscheidungen werden nie geändert, sondern durch eine neue abgelöst.
@@ -38,3 +38,4 @@ Entscheidungen werden nie geändert, sondern durch eine neue abgelöst.
 | 0067 | [Kein Vektorindex, keine Datenbank: Markdown, Textsuche und Code-Karte](0067-kein-vektorindex.md) | angenommen | 2026-12-25 |
 | 0068 | [Gedächtnis auf Deutsch, Dateinamen ohne Umlaute](0068-gedaechtnis-auf-deutsch.md) | angenommen | 2026-12-25 |
 | 0069 | [Git-Tags ersetzen die Ordnerkopien; Weitergabe als ZIP des ganzen Projekts](0069-git-tags-statt-ordnerkopien.md) | angenommen | 2026-12-25 |
+| 0070 | [GitHub ist das gemeinsame Repository; erst privat, dann öffentlich](0070-github-als-gemeinsames-repository.md) | angenommen | 2026-12-26 |

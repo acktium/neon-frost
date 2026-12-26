@@ -113,13 +113,19 @@ Chat 25.12. 11:16: Öffnet der andere Bruder das Projekt bei sich, soll Claude d
 Chat 25.12. 11:16: Von der großen Menge an Agenten-Ausgaben ist nur wenig wichtig; das wird verdichtet, mindestens in Markdown-Dateien. Andere Systeme sind als Ergänzung denkbar.
 
 ### W-33 (gilt) Alles zum Weiterarbeiten liegt im Projektordner; keine Anbindung an eine Cloud
-Chat 25.12. 11:16: Alles liegt im Projekt, keine Bindung an eine Cloud, damit jederzeit weitergearbeitet werden kann.
+Chat 25.12. 11:16: Alles liegt im Projekt, keine Bindung an eine Cloud, damit jederzeit weitergearbeitet werden kann. Einzige Ausnahme seit 26.12.: GitHub (W-46); jeder Klon bleibt vollständig.
 
 ### W-34 (gilt) Git wird eingeführt
 Chat 25.12. 11:16. Das Einrichten im Projektordner haben die Brüder am 25.12. 11:45 mit freigegeben (siehe "Abgelöste und einmalige Aussagen"). Seit dem 25.12. abends ist der Projektordner ein lokales Repository (E-0062, E-0069). Aktuell: STAND.md.
 
 ### W-35 (gilt) Das Spiel wird als Datei weitergegeben und läuft auf einem anderen PC ohne Installation
 Feedback P2 (E-0047). Am 25.12. abends als ZIP weitergegeben (E-0069). Das war ein Einzelauftrag, keine Dauererlaubnis zum Hochladen.
+
+### W-46 (gilt) GitHub ist das gemeinsame Repository; schreiben dürfen nur die Brüder
+Chat 26.12.: Ein öffentliches Repository, mit mehreren Zweigen; vorher persönliche Angaben und Chat-Zitate entfernen. Es startet privat (E-0070).
+
+### W-47 (gilt, offen) Das Spiel soll auch auf anderen Geräten laufen: Android und Web
+Chat 26.12.: Ein Bruder arbeitet an einer Android-Fassung; eine Web-Fassung soll Versionen direkt spielbar und teilbar machen. Das PC-Spiel bleibt die Hauptfassung (W-03). Ob Grafikeffekte, Klang und Tempo im Browser reichen, ist ungeprüft.
 
 ## 7 Dauerhafter Geschmack aus den Spielabenden (alles Feedback, keine Zitate)
 

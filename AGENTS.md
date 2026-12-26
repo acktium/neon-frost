@@ -23,7 +23,7 @@ Ansehen, ohne zu stören: `PY tools_look.py <AUSGABE.png> floor=3 mode=fight n=3
 Wirklich starten: `start.bat` (Vollbild) oder `start.bat --window`. Das öffnet ein sichtbares Fenster mit Ton, ebenso `main.py` und einige Werkzeuge (Liste: L-13). Nur auf Wunsch der Brüder (W-25).
 
 ## Stehende Wünsche und Regeln der Brüder
-Einzeiler für die tägliche Arbeit; Herkunft, Anlass und alle übrigen (W-01 bis W-45): WUENSCHE.md.
+Einzeiler für die tägliche Arbeit; Herkunft, Anlass und alle übrigen (W-01 bis W-47): WUENSCHE.md.
 
 Das Spiel:
 - W-01 Koop für genau zwei an einem PC: einer mit Tastatur+Maus, einer mit einem Gamepad; ein Bild, das sich bei Trennung teilt.
@@ -54,7 +54,7 @@ Zusammenarbeit:
 Privatsphäre und Grenzen:
 - W-28 Die Sprach-Transkripte der Spielabende sind privat: nie zitieren, nie ablegen, nie weitergeben. Ins Projekt kommt nur verdichtetes Spiel-Feedback.
 - W-29 Keine Klarnamen, E-Mail-Adressen, absoluten Benutzerpfade oder andere persönliche Angaben im Projekt (die Besitzer heißen "die Brüder"); nichts über sie an externe Dienste. Commit, Push, Versand und schwer Umkehrbares nur auf ausdrückliche Bitte.
-- W-33 Alles zum Weiterarbeiten liegt im Projektordner; keine Cloud, kein Konto.
+- W-33 Alles zum Weiterarbeiten liegt im Projektordner; einziger Dienst ist GitHub (W-46).
 
 ## Die teuersten Fallstricke
 Symptom, Ursache und Abhilfe: LEKTIONEN.md.

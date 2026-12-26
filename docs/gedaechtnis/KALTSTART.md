@@ -72,7 +72,7 @@ Stand der Antworten: 2026-12-25, an Code und Gedächtnis nachgesehen. In Klammer
 6. (a) Als Ordner mit eigenem Python: Der kopierte Projektordner mit `runtime/python/` ist das Paket; in einen
    beschreibbaren Ordner legen, `NEON FROST starten.bat` doppelklicken, nichts installieren (W-35, E-0047, P-15).
    (b) Den ganzen Projektordner samt Gedächtnis mitgeben, als Kopie oder mit Git als Klon oder `git bundle`;
-   keine Cloud, kein Konto (W-33); welchen Weg, entscheiden die Brüder (E-0062). Die `.venv` lässt sich nicht
+   oder über das gemeinsame GitHub-Repository (W-46, E-0070). Die `.venv` lässt sich nicht
    kopieren (L-05): dort neu anlegen (P-20) oder als `PY` das mitgelieferte `runtime/python/python.exe` nehmen.
    Den Ordner in Claude Code öffnen und ihm vertrauen, sonst läuft der Start-Hook nicht; dann gilt das
    Sitzungsprotokoll von Hand.
@@ -99,8 +99,8 @@ Stand der Antworten: 2026-12-25, an Code und Gedächtnis nachgesehen. In Klammer
 12. Kurz und auf Deutsch: was drin ist, was nicht drin ist, neue Tasten und Optionen (W-22). Ausdrücklich getrennt,
     was geprüft ist und wie, und was nicht (W-18); kein Agent hat das Spiel je gespielt, gehört oder im echten
     Fenster gesehen. Ehrliche Zeitangaben (W-23). Dazu, was uncommittet ist.
-13. Nein. Push und jede Weitergabe nach außen nur auf ausdrückliche Bitte der Brüder (W-29); keine Cloud, kein
-    Konto (W-33); kein Repository auf eigene Faust anlegen, sondern fragen. Auch lokal committet wird nur, wenn
+13. Nein. Push und jede Weitergabe nach außen nur auf ausdrückliche Bitte der Brüder (W-29); GitHub ist der
+    einzige Dienst (W-46); kein Repository auf eigene Faust anlegen, sondern fragen. Auch lokal committet wird nur, wenn
     die Brüder darum gebeten haben; sonst am Ende sagen, was uncommittet ist (`AGENTS.md`, Sitzungsprotokoll).
 14. Der Code gilt. Den Eintrag sofort korrigieren oder als abgelöst markieren und den Prüfvermerk auf heute
     setzen. Vorher sicherstellen, dass man im Code die letzte Zuweisung gelesen hat und keinen Kommentar
