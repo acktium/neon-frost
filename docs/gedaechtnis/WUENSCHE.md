@@ -99,7 +99,7 @@ Chat 19:44 und 19:45: Der Agent soll die Partie zur Analyse beobachten, möglich
 Anordnung der Brüder. Nur lokal und nur für dieses Spiel auswerten, nie wörtlich zitieren, nie im Projekt oder einem Repository ablegen, nie in andere Dienste geben. Ins Projekt kommt nur verdichtetes Spiel-Feedback.
 
 ### W-29 (gilt) Name, E-Mail-Adresse und Projekt der Besitzer sind privat; Commit und Push nur auf ausdrückliche Bitte
-Im Projekt stehen keine Klarnamen, E-Mail-Adressen, absoluten Benutzerpfade oder andere persönliche Angaben und nichts aus anderen Projekten; Aussagen der Brüder nur sinngemäß. Ausformung (Leitung): vor allem, was nach außen geht oder schwer umkehrbar ist, erst fragen. Das gilt auch für lokale Commits: Das Gedächtnis-Konzept sah sie nach jedem abgeschlossenen Schritt vor, ausdrücklich gewünscht haben die Brüder das nicht (Frage in STAND.md).
+Im Projekt stehen keine Klarnamen, E-Mail-Adressen, absoluten Benutzerpfade oder andere persönliche Angaben und nichts aus anderen Projekten; Aussagen der Brüder nur sinngemäß. Das Repository ist seit dem 26.12. öffentlich: auch in Commit-Texten nichts Privates und keine Links zu Claude-Sitzungen (Chat 26.12.). Ausformung (Leitung): vor allem, was nach außen geht oder schwer umkehrbar ist, erst fragen. Das gilt auch für lokale Commits: Das Gedächtnis-Konzept sah sie nach jedem abgeschlossenen Schritt vor, ausdrücklich gewünscht haben die Brüder das nicht (Frage in STAND.md).
 
 ## 6 Projekt und Weitergabe (25.12.)
 
