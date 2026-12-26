@@ -14,7 +14,7 @@ Stand: 2026-12-25, 19:50 Uhr (Projektleitung, nach Runde 3). Zeigt der Ordner et
 
 ## Gedächtnis, Git, Weitergabe
 - Gedächtnis vollständig (E-0061), `GEDAECHTNIS OK`. Kaltstart-Test: 20 Fragen, keine falsch, 3 unsicher, Ursachen behoben; zweiter Durchlauf steht aus. Ob Claude Code den Start-Hook wirklich ausführt, ist ungeprüft (`/hooks`).
-- Git: lokales Repository, Zweig `main`, Tags `stabil_v1` bis `stabil_v4` (E-0069). Gemeinsames Repository auf GitHub, zuerst privat (E-0070); Remote prüfen mit `git remote -v`.
+- Git: lokales Repository, Zweig `main`, Tags `stabil_v1` bis `stabil_v4` (E-0069). Gemeinsames Repository auf GitHub, seit dem 26.12. öffentlich (E-0070); Commit-Texte ohne Sitzungs-Links (W-29). Web-Fassung: Zweig `web`.
 - Weitergegeben am 25.12. als ZIP des ganzen Projekts mit `runtime/` (Einzelauftrag, W-35). Im entpackten Paket geprüft (P-15).
 - Die alte Sammeldatei PLAN.md liegt nur auf dem Entwicklungsrechner unter `archiv/` (privat, reist nicht mit).
 
@@ -26,6 +26,5 @@ Stand: 2026-12-25, 19:50 Uhr (Projektleitung, nach Runde 3). Zeigt der Ordner et
 ## Offene Fragen an die Brüder
 - AGENTS.md und WUENSCHE.md einmal gegenlesen: stimmt das so?
 - Sollen Agenten nach jedem fertigen Schritt von selbst lokal committen? Bis zur Antwort nur auf Bitte (W-29).
-- GitHub-Repository gemeinsam durchsehen: Darf es öffentlich werden (E-0070)?
 - Soll die Schneesturm-Böe wieder die Sicht nehmen (W-14)? Soll der Affix `schnell` bleiben (W-10)?
 - Gilt W-25 (kein Fenster, ein Prozess) auch auf dem zweiten Rechner?
