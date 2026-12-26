@@ -2,15 +2,22 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#05060c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
 <title>NEON FROST</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon.png">
 <style>
   html, body { margin: 0; height: 100%; background: #05060c; overflow: hidden; }
-  canvas { display: block; width: 100vw; height: 100vh; outline: none; cursor: none; }
+  html, body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; outline: none; cursor: none; }
   [hidden] { display: none !important; }
   #overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-    padding: 16px; text-align: center; color: #cfe6f5; font: 16px/1.5 system-ui, sans-serif; background: radial-gradient(ellipse at 50% 35%, #14203a, #05060c 70%); }
+    padding: 16px; box-sizing: border-box; overflow: auto; z-index: 3; text-align: center; color: #cfe6f5; font: 16px/1.5 system-ui, sans-serif; background: radial-gradient(ellipse at 50% 35%, #14203a, #05060c 70%); }
   h1 { margin: 0; font-size: clamp(38px, 9vw, 84px); letter-spacing: .12em; color: #eafcff; text-shadow: 0 0 18px #22d3ee, 0 0 46px #d946a8; }
   #track { width: min(420px, 80vw); height: 4px; background: #1b2a44; border-radius: 2px; }
   #bar { width: 0; height: 100%; background: #22d3ee; border-radius: 2px; transition: width .3s; }
@@ -18,11 +25,55 @@
   button { font: inherit; padding: 12px 24px; color: #eafcff; background: #12304a; border: 1px solid #22d3ee; border-radius: 6px; cursor: pointer; }
   button:hover, button:focus-visible { background: #1b4a6e; }
   .hint { max-width: 560px; color: #8fa9bf; font-size: 14px; margin: 0; }
+  @media (max-height: 480px) { #overlay { gap: 9px; } h1 { font-size: 34px; } .hint { font-size: 12.5px; } }
+  .phone { display: none; }
+  @media (pointer: coarse) { .phone { display: block; } .desk { display: none; } }
+  /* ---- touch controls: units follow the short side of the display */
+  #touch { --u: clamp(44px, 13.5vmin, 74px); --l: max(12px, env(safe-area-inset-left)); --r: max(12px, env(safe-area-inset-right)); --b: max(12px, env(safe-area-inset-bottom));
+    position: fixed; inset: 0; z-index: 2; display: none; pointer-events: none; color: #eafcff; font: 600 calc(var(--u) * .3)/1.05 system-ui, sans-serif; }
+  .touch #touch { display: block; }
+  #touch * { touch-action: none; }
+  .t-game { display: none; }
+  .playing .t-game { display: block; }
+  .playing .t-menu { display: none; }
+  .tb { position: absolute; width: var(--u); height: var(--u); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: auto; border: 1.5px solid #22d3eeaa; border-radius: 50%; background: #0b1a2c99; }
+  .tb small { font-size: .56em; font-weight: 500; opacity: .9; }
+  .tb.down { background: #22d3ee99; }
+  .zone { position: absolute; pointer-events: auto; }
+  .ring { position: absolute; width: calc(var(--u) * 2.3); height: calc(var(--u) * 2.3); box-sizing: border-box; border: 2px solid #22d3ee77; border-radius: 50%; background: #0b1a2c55; }
+  .knob { position: absolute; inset: 29%; border-radius: 50%; background: #22d3ee88; }
+  .z-aim .ring { border-color: #e879c977; } .z-aim .knob { background: #e879c988; }
+  .z-move { left: 0; bottom: 0; width: 42%; height: min(72%, calc(var(--u) * 6)); }
+  .z-move .ring { left: calc(var(--l) + var(--u) * .2); top: calc(100% - var(--b) - var(--u) * 3.9); opacity: .5; }
+  .z-move.live .ring { opacity: 1; }
+  .z-aim { right: var(--r); bottom: var(--b); width: calc(var(--u) * 2.3); height: calc(var(--u) * 2.3); }
+  .b-b { right: calc(var(--r) + var(--u) * 2.45); bottom: var(--b); }
+  .b-x { right: calc(var(--r) + var(--u) * 2.6); bottom: calc(var(--b) + var(--u) * 1.12); }
+  .b-a { right: calc(var(--r) + var(--u) * 2.3); bottom: calc(var(--b) + var(--u) * 2.24); border-color: #ffd66e; }
+  .b-lt { right: calc(var(--r) + var(--u) * 1.18); bottom: calc(var(--b) + var(--u) * 2.5); }
+  .b-y { right: calc(var(--r) + var(--u) * .06); bottom: calc(var(--b) + var(--u) * 2.5); }
+  .b-lb { right: calc(var(--r) + var(--u) * 1.18); bottom: calc(var(--b) + var(--u) * 3.62); }
+  .b-next { right: calc(var(--r) + var(--u) * .06); bottom: calc(var(--b) + var(--u) * 3.62); }
+  .b-start, .b-map { left: var(--l); height: calc(var(--u) * .72); border-radius: 10px; font-size: calc(var(--u) * .24); top: calc(max(8px, env(safe-area-inset-top)) + var(--u) * 1.9); }
+  .b-map { top: calc(max(8px, env(safe-area-inset-top)) + var(--u) * 2.72); }
+  .m-up, .m-down { left: calc(var(--l) + var(--u) * 1.05); } .m-left { left: var(--l); } .m-right { left: calc(var(--l) + var(--u) * 2.1); }
+  .m-up { bottom: calc(var(--b) + var(--u) * 2.1); } .m-down { bottom: var(--b); } .m-left, .m-right { bottom: calc(var(--b) + var(--u) * 1.05); }
+  .m-ok, .m-back { width: calc(var(--u) * 1.35); height: calc(var(--u) * 1.35); }
+  .m-ok { right: var(--r); bottom: calc(var(--b) + var(--u) * .9); border-color: #ffd66e; } .m-back { right: calc(var(--r) + var(--u) * 1.5); bottom: var(--b); }
+  /* upright: picture on top, controls below it */
+  @media (orientation: portrait) {
+    .touch canvas { height: 56.25vw; margin-top: max(8px, env(safe-area-inset-top)); }
+    .touch .z-move { height: calc(100% - 56.25vw - 24px); }
+    .touch .b-start, .touch .b-map { top: calc(56.25vw + max(8px, env(safe-area-inset-top)) + 14px); }
+    .touch .b-map { left: calc(var(--l) + var(--u) * 1.15); }
+  }
   #error { max-width: 90vw; max-height: 30vh; overflow: auto; text-align: left; color: #ffb4b4; font-size: 12px; }
 </style>
 </head>
 <body>
 <canvas id="game" tabindex="0" aria-label="Spielbild von NEON FROST"></canvas>
+<div id="touch"></div>
 <div id="overlay">
   <h1>NEON FROST</h1>
   <div id="track"><div id="bar"></div></div>
@@ -31,7 +82,8 @@
     <button id="start">Spielen</button>
     <button id="startfull">Im Vollbild spielen</button>
   </div>
-  <p class="hint">Ein Spieler nimmt Tastatur und Maus, der andere einen Controller (einmal eine Taste drücken, damit der Browser ihn erkennt). Am besten in Chrome oder Edge am PC. Spielstand und Einstellungen bleiben in diesem Browser.</p>
+  <p class="hint phone">Handy quer halten. Links laufen, rechts zielen und bis zum Rand ziehen zum Schießen. Allein spielen geht; ein zweiter Spieler braucht einen Bluetooth-Controller. Für Vollbild am iPhone: Teilen → Zum Home-Bildschirm.</p>
+  <p class="hint desk">Ein Spieler nimmt Tastatur und Maus, der andere einen Controller (einmal eine Taste drücken, damit der Browser ihn erkennt). Am besten in Chrome oder Edge am PC. Spielstand und Einstellungen bleiben in diesem Browser.</p>
   <pre id="error" hidden></pre>
 </div>
 <script type="module" src="host.js"></script>

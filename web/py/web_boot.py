@@ -398,6 +398,7 @@ class WebRenderer:
 
 # ================================================================ start
 _coro = None
+_steps = 0
 
 
 def prepare(argv):
@@ -408,6 +409,9 @@ def prepare(argv):
     os.chdir(ROOT)
     sys.argv = ['main.py'] + list(argv)
     _restore()
+    if '--phone' in sys.argv and not os.path.exists(os.path.join(ROOT, 'settings.json')):
+        import settings
+        settings.set('zoom', settings.ZOOMS[-1])          # small display: start with the closest camera
     import fx
     fx.create = lambda fullscreen=True, vsync=True: WebRenderer()
     import inputs
@@ -420,8 +424,13 @@ def prepare(argv):
 
 def step():
     """one frame; False when the game has ended"""
+    global _steps
     try:
         _coro.send(None)
+        _steps += 1
+        if _steps % 6 == 0:                                   # touch controls: game buttons or menu buttons
+            v = _coro.cr_frame.f_locals
+            NF.mode(v['state'] == 'play' and v['pause'] is None)
         return True
     except StopIteration:
         _persist(True)

@@ -141,7 +141,7 @@ def main():
     build_pyodide()
     build_game()
     build_sounds()
-    for f in ('index.html', 'host.js', os.path.join('blit', 'blit.wasm')):
+    for f in ('index.html', 'host.js', 'touch.js', 'manifest.json', 'icon.png', os.path.join('blit', 'blit.wasm')):
         shutil.copy(os.path.join(HERE, f), DIST)
     shutil.copytree(os.path.join(HERE, 'fonts'), os.path.join(DIST, 'fonts'), ignore=shutil.ignore_patterns('*.ttf'))     # licences
     for f in tracks():

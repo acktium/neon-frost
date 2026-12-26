@@ -1,13 +1,16 @@
 // NEON FROST (web) - browser side: loading, WebGL2 passes, WebAudio, input, frame loop.
 // The game itself is the unchanged Python code, see web/py/web_boot.py.
 'use strict';
+import { touch } from './touch.js';
 const W = 1280, H = 720;
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
 const query = new URLSearchParams(location.search);
+const phone = matchMedia('(pointer: coarse)').matches || query.has('touch');
 let pyodide = null;
 
 const NF = globalThis.NF = {
+  mode: (playing) => touch.mode(playing),
   load: (k) => { try { return localStorage.getItem('neonfrost/' + k) || ''; } catch { return ''; } },
   save: (k, v) => { try { localStorage.setItem('neonfrost/' + k, v); } catch (e) { console.warn('save', e); } },
   erase: (k) => { try { localStorage.removeItem('neonfrost/' + k); } catch { /* private mode */ } },
@@ -150,7 +153,7 @@ function layout() {
 
 // ============================================================ WebAudio
 NF.audio = (() => {
-  let ctx, master, index = {}, buffers = {}, voices = [], loops = {}, el = null, elGain = null, elVol = 1, playing = false, stopTimer = 0;
+  let ctx, master, buffers = {}, voices = [], loops = {}, el = null, elGain = null, elVol = 1, playing = false, stopTimer = 0;
   const FILES = {};
   function loop(name) {
     let l = loops[name];
@@ -175,23 +178,23 @@ NF.audio = (() => {
       ctx = new AudioContext({ sampleRate: 44100 });
       master = ctx.createGain(); master.connect(ctx.destination);
       if (query.has('mute')) master.gain.value = 0;
-      const [idx, bin] = await Promise.all([fetch('sounds.json').then((r) => r.json()), fetch('sounds.bin').then((r) => r.arrayBuffer())]);
-      index = idx;
-      let done = 0;
-      await Promise.all(Object.entries(idx).map(async ([name, parts]) => {
-        buffers[name] = await Promise.all(parts.map(([o, n]) => ctx.decodeAudioData(bin.slice(o, o + n))));
-        progress(++done / Object.keys(idx).length);
-      }));
       el = new Audio(); el.loop = true; el.preload = 'auto';
       elGain = ctx.createGain(); elGain.gain.value = 0;
       ctx.createMediaElementSource(el).connect(elGain).connect(master);
+      const [idx, bin] = await Promise.all([fetch('sounds.json').then((r) => r.json()), fetch('sounds.bin').then((r) => r.arrayBuffer())]);
+      let done = 0;
+      await Promise.all(Object.entries(idx).map(async ([name, parts]) => {
+        const got = await Promise.all(parts.map(([o, n]) => ctx.decodeAudioData(bin.slice(o, o + n)).catch(() => null)));
+        if (got.some((x) => x)) buffers[name] = got.filter((x) => x);
+        progress(++done / Object.keys(idx).length);
+      }));
     },
     resume: () => ctx && ctx.resume(),
     suspend: () => ctx && ctx.suspend(),
     state: () => ({ ctx: ctx && ctx.state, sounds: Object.keys(buffers).length, track: el && el.src, trackPlaying: !!el && !el.paused,
       trackGain: elGain && elGain.gain.value, trackPos: el && el.currentTime, loops: Object.keys(loops).filter((k) => loops[k].src), played: NF.audio.played }),
     played: 0,
-    variants: () => Object.fromEntries(Object.entries(index).map(([k, v]) => [k, v.length])),
+    variants: () => Object.fromEntries(Object.entries(buffers).map(([k, v]) => [k, v.length])),
     sfx(name, i, l, r) {
       const b = buffers[name] && buffers[name][i];
       if (!b || ctx.state !== 'running') return;
@@ -245,19 +248,26 @@ NF.input = (() => {
         if (!p || !p.connected || p.buttons.length < 16 || p.axes.length < 4) continue;
         out.push([p.index, Array.from(p.axes).slice(0, 4), p.buttons.map((b) => b.value)]);
       }
+      if (touch.on) out.push([touch.index, touch.axes, touch.buttons]);
       return out.length ? JSON.stringify(out) : '';
     },
     rumble(i, low, high, ms) {
+      if (i === touch.index) { if (navigator.vibrate) navigator.vibrate(Math.min(ms, 60)); return; }
       const p = navigator.getGamepads()[i];
       if (p && p.vibrationActuator) p.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: low, weakMagnitude: high }).catch(() => {});
     },
   };
+  const padsChanged = () => q.push(['pads', 0, 0]);
+  inp.showTouch = () => touch.enable(true, padsChanged);
+  addEventListener('touchstart', () => { if (active) inp.showTouch(); }, { passive: true });
+  canvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });      // no simulated mouse clicks
   const move = (e) => {
     const b = layout(), r = canvas.getBoundingClientRect();
     inp.x = Math.min(W - 1, Math.max(0, ((e.clientX - r.left) * b.r - b.x) / b.s));
     inp.y = Math.min(H - 1, Math.max(0, ((e.clientY - r.top) * b.r - b.y) / b.s));
   };
   addEventListener('keydown', (e) => {
+    if (e.isTrusted) touch.enable(false, padsChanged);                   // a real keyboard: hide the touch controls
     if (!active || e.ctrlKey || e.metaKey || e.altKey) return;          // browser shortcuts stay browser shortcuts
     if (!/^F([124-9]|1[0-2])$/.test(e.code)) e.preventDefault();
     if (!e.repeat) q.push(['kd', e.code, e.key]);
@@ -268,7 +278,7 @@ NF.input = (() => {
   addEventListener('mouseup', (e) => { if (active) q.push(['mb', e.button, 0]); });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (active) q.push(['wh', e.deltaY < 0 ? 1 : -1, 0]); }, { passive: false });
-  const blur = () => { inp.focused = false; q.push(['blur', 0, 0]); };
+  const blur = () => { inp.focused = false; touch.release(); q.push(['blur', 0, 0]); };
   addEventListener('blur', blur);
   addEventListener('focus', () => { inp.focused = true; });
   addEventListener('gamepadconnected', () => q.push(['pads', 0, 0]));
@@ -303,7 +313,7 @@ async function boot() {
   await audio;
   status('Die Stadt wird aufgebaut …', 0.75);
   await new Promise((r) => setTimeout(r, 30));
-  const argv = query.has('demo') ? ['--demo'] : [];
+  const argv = [...(query.has('demo') ? ['--demo'] : []), ...(phone ? ['--phone'] : [])];
   pyodide.globals.set('ARGV', pyodide.toPy(argv));
   pyodide.runPython('import sys; sys.path.insert(0, "/game"); import web_boot; web_boot.prepare(ARGV)');
   const step = pyodide.runPython('web_boot.step');
@@ -334,19 +344,25 @@ function run(step) {
 boot().then((step) => {
   const go = async (full) => {
     NF.audio.resume();
+    if (touch.wanted()) NF.input.showTouch();
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
     if (full) {
-      try { await document.documentElement.requestFullscreen(); if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(['Escape']); } catch { /* window is fine too */ }
+      try { await document.documentElement.requestFullscreen(); if (phone && screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => {}); if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(['Escape']); } catch { /* window is fine too */ }
     }
     $('overlay').hidden = true;
     canvas.focus();
     NF.input.start();
     run(step);
   };
+  if (!document.documentElement.requestFullscreen) $('startfull').hidden = true;                // iPhone
   $('start').onclick = () => go(false);
   $('startfull').onclick = () => go(true);
   if (query.has('autostart')) go(false);
 }).catch(fail);
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { NF.audio.suspend(); if (pyodide && NF.ready) { try { pyodide.runPython('web_boot.flush()'); } catch { /* closing */ } } } else NF.audio.resume();
+  if (document.hidden) { NF.audio.suspend(); if (pyodide && NF.ready) { try { pyodide.runPython('web_boot.flush()'); } catch { /* closing */ } } } else {
+    NF.audio.resume();
+    if (touch.on && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+  }
 });

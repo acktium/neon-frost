@@ -9,6 +9,7 @@ Dasselbe Spiel wie am PC: Der Python-Code läuft mit Pyodide (WebAssembly) im Br
 |---|---|
 | `build.py` | baut `dist/`: lädt Pyodide (feste Version, Prüfsumme), packt die Spielmodule, erzeugt alle Klänge aus `audio.py`. Braucht numpy, pygame-ce und ffmpeg |
 | `host.js` | Laden, WebGL2, WebAudio, Eingabe, Bildtakt |
+| `touch.js` | Touch-Steuerung am Handy: meldet sich als zusätzliches Gamepad; Spiel- und Menü-Tasten wechseln automatisch. Am PC testen mit `?touch` |
 | `py/web_boot.py` | verbindet pygame mit `host.js`; `Layer` lenkt große Blits auf `blit/` um; Spielstände in localStorage |
 | `py/audio.py` | ersetzt `audio.py` (gleiche Funktionen) |
 | `blit/` | schnelles Zeichnen mit Transparenz (SIMD). Baubefehl steht oben in `blit.ts` |
