@@ -125,7 +125,7 @@ Feedback P2 (E-0047). Am 25.12. abends als ZIP weitergegeben (E-0069). Das war e
 Chat 26.12.: Ein öffentliches Repository, mit mehreren Zweigen; vorher persönliche Angaben und Chat-Zitate entfernen. Es startet privat (E-0070).
 
 ### W-47 (gilt, offen) Das Spiel soll auch auf anderen Geräten laufen: Android und Web
-Chat 26.12.: Ein Bruder arbeitet an einer Android-Fassung; eine Web-Fassung soll Versionen direkt spielbar und teilbar machen. Das PC-Spiel bleibt die Hauptfassung (W-03). Ob Grafikeffekte, Klang und Tempo im Browser reichen, ist ungeprüft.
+Chat 26.12.: Ein Bruder arbeitet an einer Android-Fassung; eine Web-Fassung soll Versionen direkt spielbar und teilbar machen. Das PC-Spiel bleibt die Hauptfassung (W-03). Web-Fassung: Zweig `web`, E-0071.
 
 ## 7 Dauerhafter Geschmack aus den Spielabenden (alles Feedback, keine Zitate)
 

@@ -43,3 +43,7 @@ CLAUDE.local.md
 .claude/*.lock
 
 /stadtgedaechtnis.json
+
+# Web-Fassung: erzeugt von web/build.py
+/web/dist/
+/web/.cache/
