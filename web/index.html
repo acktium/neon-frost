@@ -56,6 +56,8 @@
   .b-lb { right: calc(var(--r) + var(--u) * 1.18); bottom: calc(var(--b) + var(--u) * 3.62); }
   .b-next { right: calc(var(--r) + var(--u) * .06); bottom: calc(var(--b) + var(--u) * 3.62); }
   .b-start, .b-map { left: var(--l); height: calc(var(--u) * .72); border-radius: 10px; font-size: calc(var(--u) * .24); top: calc(max(8px, env(safe-area-inset-top)) + var(--u) * 1.9); }
+  #fullbtn { left: var(--l); top: calc(max(8px, env(safe-area-inset-top)) + var(--u) * 1.08); height: calc(var(--u) * .72); padding: 0; border-radius: 10px; font-size: calc(var(--u) * .42); }
+  .full #fullbtn { display: none; }
   .b-map { top: calc(max(8px, env(safe-area-inset-top)) + var(--u) * 2.72); }
   .m-up, .m-down { left: calc(var(--l) + var(--u) * 1.05); } .m-left { left: var(--l); } .m-right { left: calc(var(--l) + var(--u) * 2.1); }
   .m-up { bottom: calc(var(--b) + var(--u) * 2.1); } .m-down { bottom: var(--b); } .m-left, .m-right { bottom: calc(var(--b) + var(--u) * 1.05); }
@@ -66,6 +68,7 @@
     .touch canvas { height: 56.25vw; margin-top: max(8px, env(safe-area-inset-top)); }
     .touch .z-move { height: calc(100% - 56.25vw - 24px); }
     .touch .b-start, .touch .b-map { top: calc(56.25vw + max(8px, env(safe-area-inset-top)) + 14px); }
+    .touch #fullbtn { top: calc(56.25vw + max(8px, env(safe-area-inset-top)) + 14px); left: calc(var(--l) + var(--u) * 2.3); }
     .touch .b-map { left: calc(var(--l) + var(--u) * 1.15); }
   }
   #error { max-width: 90vw; max-height: 30vh; overflow: auto; text-align: left; color: #ffb4b4; font-size: 12px; }
@@ -73,7 +76,7 @@
 </head>
 <body>
 <canvas id="game" tabindex="0" aria-label="Spielbild von NEON FROST"></canvas>
-<div id="touch"></div>
+<div id="touch"><button id="fullbtn" class="tb" aria-label="Vollbild">⛶</button></div>
 <div id="overlay">
   <h1>NEON FROST</h1>
   <div id="track"><div id="bar"></div></div>

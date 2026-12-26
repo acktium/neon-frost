@@ -341,21 +341,30 @@ function run(step) {
   requestAnimationFrame(tick2);
 }
 
+const canFull = !!document.documentElement.requestFullscreen;             // not on the iPhone
+async function fullscreen() {
+  try {
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    if (phone && screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => {});
+    if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(['Escape']);
+  } catch { /* the window is fine too */ }
+}
+document.addEventListener('fullscreenchange', () => document.body.classList.toggle('full', !!document.fullscreenElement));
+if (canFull) $('fullbtn').onclick = fullscreen; else $('fullbtn').remove();
+
 boot().then((step) => {
   const go = async (full) => {
     NF.audio.resume();
     if (touch.wanted()) NF.input.showTouch();
     if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
-    if (full) {
-      try { await document.documentElement.requestFullscreen(); if (phone && screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => {}); if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(['Escape']); } catch { /* window is fine too */ }
-    }
+    if (full) await fullscreen();
     $('overlay').hidden = true;
     canvas.focus();
     NF.input.start();
     run(step);
   };
-  if (!document.documentElement.requestFullscreen) $('startfull').hidden = true;                // iPhone
-  $('start').onclick = () => go(false);
+  if (!canFull || phone) $('startfull').hidden = true;          // a phone always starts in full screen if it can
+  $('start').onclick = () => go(phone && canFull);
   $('startfull').onclick = () => go(true);
   if (query.has('autostart')) go(false);
 }).catch(fail);
