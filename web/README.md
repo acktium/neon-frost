@@ -19,3 +19,5 @@ Regeln:
 - Shader kommen aus `fx.py`; `host.js` übersetzt sie nach GLSL ES 3.00. Neue Uniforms in `web_boot.WebRenderer.render` und `host.js` nachziehen.
 - Ein neues Spielmodul gehört in `MODULES` in `build.py`.
 - Messen mit `?demo` (Ebene 5): `NF.stats` in der Browser-Konsole. `?mute` schaltet stumm.
+
+Veröffentlichung: Jeder Push auf den Zweig `web` baut und veröffentlicht https://acktium.github.io/neon-frost/ (`.github/workflows/web.yml`).
