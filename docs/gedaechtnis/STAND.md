@@ -18,6 +18,10 @@ Stand: 2026-12-25, 19:50 Uhr (Projektleitung, nach Runde 3). Zeigt der Ordner et
 - Weitergegeben am 25.12. als ZIP des ganzen Projekts mit `runtime/` (Einzelauftrag, W-35). Im entpackten Paket geprüft (P-15).
 - Die alte Sammeldatei PLAN.md liegt nur auf dem Entwicklungsrechner unter `archiv/` (privat, reist nicht mit).
 
+## Web-Fassung (Zweig `web`, E-0071)
+- Läuft im Browser mit vollem Bild und Ton; Start: `Web-Version starten.bat`, Aufbau: `web/README.md`.
+- Geprüft im unsichtbaren Chromium: Menü, Klassenwahl, Kampf, Pause, Spielstand über Neuladen, fünf Ebenen. Nicht geprüft: von Menschen gespielt, Klang gehört, echter Controller, andere Browser, ganzer Durchlauf.
+
 ## Nächste Schritte
 1. Die Brüder spielen Runde 3; danach Protokoll auswerten (P-13) und Balance nachstellen (W-20), zuerst Heilung und Chips.
 2. Zweiter Rechner: ZIP entpacken und spielen. Zum Weiterbauen den Ordner mit Claude Code öffnen, ihm vertrauen, Hook prüfen, Kaltstart-Test wiederholen (KALTSTART.md).

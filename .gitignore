@@ -41,3 +41,7 @@ music/*.wav
 CLAUDE.local.md
 .claude/settings.local.json
 .claude/*.lock
+
+# Web-Fassung: erzeugt von web/build.py
+/web/dist/
+/web/.cache/
