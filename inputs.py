@@ -1,12 +1,11 @@
-"""NEON FROST - input devices: keyboard+mouse and gamepads, unified into PlayerInput snapshots.
+"""NEON FROST - Eingabegeräte: Tastatur+Maus und Gamepads, als PlayerInput-Schnappschüsse.
 
-Usage:
-    mgr = InputManager(to_internal)      # to_internal: window mouse pos -> internal 1280x720 coords
-    mgr.update(events, dt)               # once per frame with the pygame event list
-    mgr.devices                          # list of device ids, e.g. ['kb', 'pad0']
-    inp = mgr.get('kb')                  # PlayerInput for that device (neutral one if disconnected)
-    menu = mgr.menu()                    # merged menu input of all devices (PlayerInput)
-    mgr.label(dev)                       # 'Tastatur + Maus' / 'Controller 1'
+    mgr = InputManager(to_internal)
+    mgr.update(events, dt)
+    mgr.devices
+    inp = mgr.get('kb')
+    menu = mgr.menu()
+    mgr.label(dev)
     mgr.rumble(dev, strength, ms)
 """
 import math
@@ -19,10 +18,9 @@ except Exception:  # pragma: no cover
 
 DEAD = 0.22
 
-
 class PlayerInput:
     __slots__ = ('mx', 'my', 'ax', 'ay', 'has_aim', 'mouse', 'fire', 'fire_p', 'melee', 'melee_p', 'dodge_p',
-                 'interact', 'interact_p', 'ability_p', 'switch_p', 'item_p', 'item_next_p', 'pause_p',
+                 'interact', 'interact_p', 'ability_p', 'switch_p', 'item_p', 'item_next_p', 'hack_next_p', 'pause_p',
                  'up_p', 'down_p', 'left_p', 'right_p', 'confirm_p', 'back_p', 'map_p', 'any_p', 'zoom_p')
 
     def __init__(self):
@@ -34,7 +32,7 @@ class PlayerInput:
         self.melee = self.melee_p = False
         self.dodge_p = False
         self.interact = self.interact_p = False
-        self.ability_p = self.switch_p = self.item_p = self.item_next_p = self.pause_p = False
+        self.ability_p = self.switch_p = self.item_p = self.item_next_p = self.hack_next_p = self.pause_p = False
         self.up_p = self.down_p = self.left_p = self.right_p = False   # menu navigation (with auto-repeat)
         self.confirm_p = self.back_p = self.map_p = False
         self.any_p = False
@@ -180,13 +178,13 @@ class InputManager:
             st = PlayerInput()
             st.mx, st.my, st.ax, st.ay, st.has_aim, st.mouse = raw['mx'], raw['my'], raw['ax'], raw['ay'], raw['has_aim'], raw.get('mouse')
             st.fire, st.melee, st.interact = raw['fire'], raw['melee'], raw['interact']
-            for k in ('fire', 'melee', 'dodge', 'interact', 'ability', 'switch', 'item', 'item_next', 'pause', 'confirm', 'back', 'map'):
+            for k in ('fire', 'melee', 'dodge', 'interact', 'ability', 'switch', 'item', 'item_next', 'hack_next', 'pause', 'confirm', 'back', 'map'):
                 setattr(st, k + '_p', bool(raw[k]) and not prev.get(k, False))
             if raw.get('item_next_pulse'):
                 st.item_next_p = True
             st.zoom_p = bool(raw.get('zoom')) and not prev.get('zoom', False)
             for k in ('up', 'down', 'left', 'right'):
-                setattr(st, k + '_p', rep.pulse(k, raw[k], dt))
+                setattr(st, k + '_p', rep.pulse(k, raw[k], dt) or bool(raw.get(k + '_pulse')))
             st.any_p = st.confirm_p or st.fire_p or st.interact_p or st.pause_p or st.dodge_p
             self.state[dev] = st
             self.prev[dev] = raw
@@ -201,7 +199,7 @@ class InputManager:
     def menu(self):
         m = PlayerInput()
         for st in self.state.values():
-            for k in ('up_p', 'down_p', 'left_p', 'right_p', 'confirm_p', 'back_p', 'pause_p', 'any_p'):
+            for k in ('up_p', 'down_p', 'left_p', 'right_p', 'confirm_p', 'back_p', 'pause_p', 'any_p', 'hack_next_p', 'item_next_p'):
                 if getattr(st, k):
                     setattr(m, k, True)
         return m
@@ -221,7 +219,7 @@ class InputManager:
         return dict(
             mx=mx, my=my, ax=0.0, ay=0.0, has_aim=False, mouse=mouse,
             fire=mb[0], melee=mb[2] or k[pygame.K_v], dodge=k[pygame.K_SPACE], interact=k[pygame.K_e],
-            ability=k[pygame.K_f] or k[pygame.K_LSHIFT], switch=k[pygame.K_q], item=k[pygame.K_r], item_next=k[pygame.K_TAB] or k[pygame.K_c],
+            ability=k[pygame.K_f] or k[pygame.K_LSHIFT], switch=k[pygame.K_q], item=k[pygame.K_r], item_next=k[pygame.K_TAB] or k[pygame.K_c], hack_next=k[pygame.K_x],
             item_next_pulse=wheel != 0,
             pause=k[pygame.K_ESCAPE], map=k[pygame.K_m],
             up=k[pygame.K_w] or k[pygame.K_UP], down=k[pygame.K_s] or k[pygame.K_DOWN],
@@ -275,7 +273,7 @@ class InputManager:
         return dict(
             mx=mx, my=my, ax=aimx, ay=aimy, has_aim=has_aim, mouse=None,
             fire=rt > 0.35, melee=RB or X, dodge=B, interact=A, ability=lt > 0.35, switch=Y,
-            item=LB, item_next=dr or dl, item_next_pulse=False, pause=start, map=back, zoom=rs,
+            item=LB, item_next=dr or dl, hack_next=du or dd, item_next_pulse=False, pause=start, map=back, zoom=rs,
             up=du or ly < -0.6, down=dd or ly > 0.6, left=dl or lx < -0.6, right=dr or lx > 0.6,
             confirm=A, back=B,
         )
@@ -283,9 +281,9 @@ class InputManager:
 
 CONTROLS_HELP = {
     'kb': [('WASD', 'Bewegen'), ('Maus', 'Zielen'), ('LMB', 'Schießen'), ('RMB / V', 'Nahkampf'), ('Leertaste', 'Ausweichrolle'),
-           ('E', 'Interagieren / Aufheben / Wiederbeleben'), ('F / Shift', 'Fähigkeit'), ('Q', 'Waffe wechseln'),
-           ('R', 'Item benutzen'), ('Tab / Mausrad', 'Item wählen'), ('M', 'Karte'), ('+ / −', 'Zoom näher / weiter'), ('Esc', 'Pause')],
+           ('E', 'Interagieren / Aufhelfen'), ('F / Shift', 'Fähigkeit'), ('Q', 'Waffe wechseln'),
+           ('R', 'Item benutzen'), ('Tab / C / Mausrad', 'Item wählen'), ('X', 'Hack-Modus wechseln'), ('M', 'Karte'), ('+ / −', 'Zoom näher / weiter'), ('Esc', 'Pause')],
     'pad': [('L-Stick', 'Bewegen'), ('R-Stick', 'Zielen'), ('RT', 'Schießen'), ('RB / X', 'Nahkampf'), ('B', 'Ausweichrolle'),
-            ('A', 'Interagieren / Aufheben / Wiederbeleben'), ('LT', 'Fähigkeit'), ('Y', 'Waffe wechseln'),
-            ('LB', 'Item benutzen'), ('Steuerkreuz ←→', 'Item wählen'), ('Back', 'Karte'), ('R-Stick drücken', 'Zoom wechseln'), ('Start', 'Pause')],
+            ('A', 'Interagieren / Aufhelfen'), ('LT', 'Fähigkeit'), ('Y', 'Waffe wechseln'),
+            ('LB', 'Item benutzen'), ('Steuerkreuz ←→', 'Item wählen'), ('Steuerkreuz ↑↓', 'Hack-Modus wechseln'), ('Back', 'Karte'), ('R-Stick drücken', 'Zoom wechseln'), ('Start', 'Pause')],
 }

@@ -505,6 +505,11 @@ def end_run(g, result):
             'classes': [q.cls for q in g.players], 'heat': heat}]
         out['rows'] = summary(g, result, rec)
         commit(g)                       # also writes the profile
+        try:
+            if getattr(g, 'stadtleben', None) is not None:
+                g.stadtleben.finish_run(won)
+        except Exception:
+            pass
         delete_save()
         if won:
             if p['wins'] == 1:

@@ -41,3 +41,5 @@ music/*.wav
 CLAUDE.local.md
 .claude/settings.local.json
 .claude/*.lock
+
+/stadtgedaechtnis.json

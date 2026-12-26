@@ -1,7 +1,8 @@
 NEON FROST
 ==========
-Couch-Koop für zwei Brüder an einem PC: einer mit Tastatur + Maus, einer mit Controller.
-Top-Down, Cyberpunk im Schnee, 10 Ebenen in 5 Vierteln, zwei Bosse. Ein Durchgang dauert etwa eine Stunde.
+Couch-Koop für zwei Brüder an einem PC oder Singleplayer allein: Tastatur + Maus und/oder Controller.
+Top-Down, düsteres Cyberpunk, 10 Ebenen in 5 Vierteln, zwei Bosse, Polizei bis 6 Sterne, Festungen und taktisches Hacking.
+Jahreszeit vor dem Start wählbar; Dynamisch lässt Jahre vergehen. Ein Durchgang dauert etwa eine Stunde.
 
 
 STARTEN
@@ -33,7 +34,8 @@ Tastatur + Maus                           Controller
   F / Shift      Fähigkeit                  LT                Fähigkeit
   Q              Waffe wechseln             Y                 Waffe wechseln
   R              Item benutzen              LB                Item benutzen
-  Tab / Mausrad  Item wählen                Steuerkreuz ←→    Item wählen
+  Tab / C / Rad  Item wählen                Steuerkreuz ←→    Item wählen
+  X              Hack-Modus wechseln        Steuerkreuz ↑↓    Hack-Modus wechseln
   M              Karte                      Back              Karte
   + / −          Zoom näher / weiter        R-Stick drücken   Zoom wechseln
   Esc            Pause                      Start             Pause
@@ -44,12 +46,15 @@ Die Steuerung steht auch im Spiel: Titelbild und Pause > Steuerung.
 
 GUT ZU WISSEN
 -------------
-- Liegt ein Bruder am Boden, hilft ihm der andere mit E / A wieder auf.
-- Liegen beide, rettet ein Klon-Chip (ihr habt zwei). Ohne Chip geht es eine Ebene zurück (höchstens zweimal),
+- Liegt jemand am Boden, hilft der andere mit E / A wieder auf. Allein rettet ein Klon-Chip.
+- Liegen alle, rettet ein Klon-Chip (Koop zwei, Singleplayer drei). Ohne Chip geht es eine Ebene zurück (höchstens zweimal),
   danach ist der Lauf vorbei.
 - An jedem Lagerfeuer zwischen den Ebenen wird gespeichert. Im Titel geht es mit "Fortsetzen" weiter.
-- Pause > Optionen: Zoom, Bildschirm (dynamisch / immer geteilt / nie geteilt), Sitzplatz (wer links sitzt),
-  Übergang, Zoom im Split, Fadenkreuz.
+- Pause > Optionen: Zoom, Bildschirm, Sitzplatz, Übergang, Fadenkreuz, Grafik-Preset Niedrig bis Ultra,
+  Licht/Schatten/Partikel/Neon/Sichtdistanz (nur Bild)/Nachbearbeitung/Atmosphäre, Render-Skalierung,
+  Jahreszeit (wirkt ab nächster Ebene), 2.5D-Tiefe und vorberechnetes Licht. Niedrig hilft schwachen PCs.
+- Hacking: X / Steuerkreuz ↑↓ wählt den Modus, an Terminals mit E / A ausführen. Kosten, Risiko und Trace zählen.
+- Polizei: Sterne steigen langsam, jede Ebene minus zwei. Bei 6 Sternen jagt MaxTac mit Terminator-Polizei.
 - Titel > Statistik zeigt eure Läufe, Medaillen und Sieg-Sterne.
 - Nach dem ersten Sieg gibt es im Auswahl-Bildschirm den Heiligabend-Modus (Q / Y, schwerer in fünf Stufen)
   und die Goldspur (M / Back).

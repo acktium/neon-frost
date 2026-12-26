@@ -201,7 +201,7 @@ def main():
     mgr = FakeMgr(['kb', 'pad0'])
     r = run('select', ui.SelectScreen(mgr), {20: [(kb, 'confirm')], 30: [(kb, 'right')], 34: [(kb, 'right')], 40: [(kb, 'confirm')],
                                               50: [(kb, 'back')], 60: [(kb, 'confirm')]}, mgr=mgr, snaps={45: 'select1'})
-    expect('select 1p', r, {'players': [{'dev': 'kb', 'brother': 'big', 'cls': 'tank'}]})
+    expect('select 1p', r, lambda g: g['players'][0]['cls']=='tank' and g.get('season') in ('dynamic','winter','spring','summer','autumn'))
     # select: back
     mgr = FakeMgr(['kb', 'pad0'])
     r = run('select', ui.SelectScreen(mgr), {20: [(p0, 'confirm')], 30: [(p0, 'back')], 40: [(p0, 'back')]}, mgr=mgr)

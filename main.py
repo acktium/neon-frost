@@ -101,7 +101,7 @@ def main():
     cfg = None
     t = 0.0
     music.play('menu')
-    menu_fx = dict(lighting=False, snow=0.7, wind=0.25, fog=0.1)
+    menu_fx = dict(lighting=False, snow=0.7, wind=0.25, fog=0.1, post=0.0)
     fps_show = False
     running = True
     grabbed = False
@@ -185,7 +185,7 @@ def main():
             if pause is not None:
                 r = pause.update(dt, mgr)
                 if r == 'resume':
-                    pause = None
+                    pause = None; game.season_mode=settings.get('season','dynamic')  # Jahreszeit wirkt ab nächster Ebene
                 elif r == 'restart':
                     pause = None
                     if not all(p.downed for p in game.players):     # nobody standing: no free way out - the chip / setback rule in Game.update decides
@@ -197,6 +197,12 @@ def main():
                             pass
                 elif r == 'menu':
                     pause = None
+                    if all(p.downed for p in game.players):     # nobody standing: no free way out via the menu either
+                        try:
+                            game.toast('Kein Ausweg, solange niemand mehr steht.', (255, 200, 120))
+                        except Exception:
+                            pass
+                        continue
                     hush(game)
                     note = None
                     if prof is not None:
@@ -219,7 +225,18 @@ def main():
                           for p in game.players]
                     lst = game.stats()
                     lst['Ebene'] = '%d / %d' % (done, C.TOTAL_FLOORS)
-                    state, screen = 'rest', ui.RestScreen(done, pl, dlg, game.offers(), lst)
+                    season_lines={'winter':[('big','Ein Winter mehr in dieser Stadt.'),('small','Und wir stehen noch.')],
+                      'spring':[('small','Riechst du das? Regen und Neuanfang.'),('big','Neuanfang mit Neon.')],
+                      'summer':[('big','Sommer. Die Stadt schwitzt und leuchtet.'),('small','Wir auch.')],
+                      'autumn':[('small','Herbst. Alles fällt, nur wir nicht.'),('big','Noch nicht.')]}
+                    dlg=list(season_lines.get(getattr(game,'season','winter'),[]))+list(dlg)
+                    if getattr(game,'solo',False):
+                        b=game.players[0].brother; other='Milo' if b=='big' else 'Kai'
+                        dlg=[(b,'%s würde jetzt sagen, ich soll langsamer machen.'%other),(b,'Er hätte recht. Aber die Stadt wartet nicht.'),(b,'Ein Feuer, ein Atemzug. Dann weiter.')]
+                    pending_rest=(done,pl,dlg,game.offers(),lst)
+                    nxt=(done)%4; seasons=('winter','spring','summer','autumn')
+                    next_season=seasons[nxt] if getattr(game,'season_mode','dynamic')=='dynamic' else getattr(game,'season','winter')
+                    state, screen = 'season', ui.SeasonCutscene(done,next_season,(done)//4+1,getattr(game,'solo',False))
                     music.play('campfire')
                     hush(game, wind=True)
                     snd('ambience', 'amb_fire', 0.6)
@@ -244,8 +261,8 @@ def main():
         if state != 'play':
             r = screen.update(dt, mgr)
             screen.draw(frame, glow, uis, t)
-            if state == 'rest':
-                kw = dict(lighting=False, snow=0.6, wind=0.15)
+            if state in ('rest','season'):
+                kw = dict(lighting=False, snow=0.6 if getattr(screen,'season','winter')=='winter' else 0.0, rain=0.5 if getattr(screen,'season','') in ('spring','autumn') else 0.0, fog=0.35 if getattr(screen,'season','')=='autumn' else 0.1, wind=0.15)
             elif state == 'victory':
                 kw = dict(lighting=False, snow=0.3, wind=0.1, sun=min(1.0, getattr(screen, 't', t) / 20.0) if hasattr(screen, 't') else 0.6)
             elif state == 'gameover':
@@ -288,6 +305,9 @@ def main():
                         game = start_run(cfg)
                         state = 'play'
                         music.play('explore')
+                elif state == 'season':
+                    done,pl,dlg,offers,lst=pending_rest
+                    state, screen = 'rest', ui.RestScreen(done, pl, dlg, offers, lst, season=getattr(screen,'season','winter'))
                 elif state == 'rest':
                     for i, m in enumerate((r or {}).get('choices', []) if isinstance(r, dict) else []):
                         game.apply_choice(i, m)

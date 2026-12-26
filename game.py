@@ -97,6 +97,7 @@ class Prop:
         self.cells = []
         self.cd = random.random()
         self.ally = False
+        self.ally_t = 0.0
         self.disabled = 0.0
         self.ang = math.pi / 2
         self.flash = 0.0
@@ -118,10 +119,14 @@ class Weather:
         'blizzard': dict(snow=1, rain=0, storm=1, fog=.5, clouds=.8, sun=0, wind=1.0, amb=.84, dur=(32, 42), name='Schneesturm', hint='Böen nehmen kurz die Sicht'),
         'sonne':    dict(snow=.08, rain=0, storm=0, fog=.04, clouds=.25, sun=1, wind=.1, amb=1.38, dur=(45, 60), name='Die Sonne bricht durch', hint='Läden 15 % billiger'),
         'klar':     dict(snow=.03, rain=0, storm=0, fog=.08, clouds=.1, sun=0, wind=.08, amb=1.12, dur=(40, 55), name='Sternklare Nacht', hint='Gegner sehen weiter'),
+        'nebel':    dict(snow=0, rain=.08, storm=0, fog=.82, clouds=.75, sun=0, wind=.12, amb=.82, dur=(45, 65), name='Neon-Nebel', hint='kurze Sicht, Neon blüht auf'),
+        'fruehling':dict(snow=0, rain=.38, storm=.05, fog=.28, clouds=.55, sun=.25, wind=.3, amb=1.02, dur=(45, 65), name='Frühlingsregen', hint='nasse Straßen spiegeln Neon'),
+        'sommer':   dict(snow=0, rain=.12, storm=.08, fog=.12, clouds=.3, sun=.75, wind=.22, amb=1.22, dur=(45, 70), name='Warme Neon-Nacht', hint='die Stadt schläft nicht'),
+        'herbst':   dict(snow=0, rain=.45, storm=.12, fog=.55, clouds=.8, sun=.05, wind=.55, amb=.86, dur=(40, 60), name='Herbststurm', hint='Blätter, Regen, Sirenen fern'),
     }
     NEXT = {'schnee': ['bewoelkt', 'bewoelkt', 'blizzard', 'klar'], 'bewoelkt': ['regen', 'schnee', 'sonne'], 'regen': ['sturm', 'sturm', 'bewoelkt'],
             'sturm': ['sonne', 'sonne', 'bewoelkt'], 'blizzard': ['schnee', 'sonne'], 'sonne': ['bewoelkt', 'schnee', 'klar'],
-            'klar': ['schnee', 'bewoelkt']}
+            'klar': ['schnee', 'bewoelkt'], 'nebel':['bewoelkt','regen','klar'], 'fruehling':['bewoelkt','regen','sonne'], 'sommer':['klar','sonne','regen'], 'herbst':['nebel','regen','bewoelkt']}
     KEYS = ('snow', 'rain', 'storm', 'fog', 'clouds', 'sun', 'wind', 'amb')
     # calm pass: gusts fade over 1.5 s, last 4 s, come every 10-15 s and never take the brothers' own surroundings
     GUST_FADE, GUST_LEN, GUST_PAUSE = 1.5, 4.0, (10.0, 15.0)
@@ -147,7 +152,20 @@ class Weather:
         self.told = set()          # weather kinds already announced in this run: one short toast per kind
         self.chain_mult = 1.0      # rain: shock chains reach further (combat code may read this)
         self.shop_mult = 1.0       # sun: shop discount (events.py applies it to priced pickups)
+        self.season='winter'; self.year=1; self.season_mode='dynamic'
 
+    SEASON_POOLS={'winter':('schnee','schnee','bewoelkt','klar','blizzard'),'spring':('fruehling','regen','bewoelkt','sonne','nebel'),
+                  'summer':('sommer','klar','sonne','regen','sturm'),'autumn':('herbst','nebel','regen','bewoelkt','sturm')}
+    SEASON_NAMES={'winter':'Winter','spring':'Frühling','summer':'Sommer','autumn':'Herbst'}
+    def set_season(self, mode, floor):
+        self.season_mode=mode if mode in ('dynamic','winter','spring','summer','autumn') else 'dynamic'
+        order=('winter','spring','summer','autumn')
+        self.season=order[(max(1,floor)-1)%4] if self.season_mode=='dynamic' else self.season_mode
+        self.year=(max(1,floor)-1)//4+1 if self.season_mode=='dynamic' else 1
+        if not self.forced:
+            self.state=self.rng.choice(self.SEASON_POOLS[self.season]); self.t=self.rng.uniform(35,60)
+            for k in self.KEYS: self.cur[k]=self.STATES[self.state][k]
+        return self.season,self.year
     def force(self, state):
         self.forced = state
         self.state = state
@@ -161,7 +179,8 @@ class Weather:
                 self.cur[k] -= dv
             self._gmod = None
         if self.t <= 0 and not self.forced:
-            opts = list(self.NEXT[self.state])
+            pool=set(self.SEASON_POOLS.get(getattr(self,'season','winter'),()))
+            opts = [o for o in self.NEXT[self.state] if o in pool] or list(pool)
             if self.since_intense < self.MIN_INTENSE_GAP:
                 opts = [o for o in opts if o not in ('sturm', 'blizzard')] or ['bewoelkt']
             self.state = self.rng.choice(opts)
@@ -224,7 +243,7 @@ class Weather:
 
 # big map: place kind -> (letter, colour, German name); unknown kinds are drawn generically by their name
 _MAP_ICONS = {'shop': ('$', (255, 200, 80), 'Laden'), 'bar': ('B', (255, 90, 200), 'Bar'), 'club': ('C', (200, 110, 255), 'Club'),
-              'clinic': ('+', (110, 255, 170), 'Klinik'), 'police': ('P', (90, 150, 255), 'Polizei'),
+              'clinic': ('+', (110, 255, 170), 'Klinik'), 'police': ('P', (90, 150, 255), 'Polizei'), 'polizeifestung': ('F', (255, 70, 70), 'Polizei-Festung'),
               'vault': ('T', (255, 230, 120), 'Tresor'), 'lab': ('L', (110, 230, 255), 'Labor'),
               'office': ('K', (150, 175, 215), 'Konzern-Büro'), 'factory': ('F', (200, 160, 120), 'Fabrik'),
               'hideout': ('G', (255, 90, 90), 'Gang-Versteck'), 'arena': ('☠', (255, 70, 70), 'Boss')}
@@ -408,7 +427,9 @@ class Game:
         self.n_players = len(cfg_players)
         self.players = [Player(self, i, c) for i, c in enumerate(cfg_players)]
         self.credits = 30
-        self.continues = getattr(D, 'CHIPS_MAX', 2)     # B6: two clone chips per run, see buy_chip / the setback in update()
+        self.solo = self.n_players == 1
+        self.chips_max = 3 if self.solo else getattr(D, 'CHIPS_MAX', 2)  # solo: one extra chip, nobody can pick you up
+        self.continues = self.chips_max
         self.setbacks = 0                 # B6: how often the run was thrown back one floor
         self.chip_bought = False          # B6: the one purchasable chip of this run is gone
         self.no_offer = set()             # B6: floors replayed after a setback (their campfire gives no second mod)
@@ -418,6 +439,12 @@ class Game:
         self.total_kills = 0
         self.total_credits = 0
         self.weather = Weather(self.rng)
+        try:
+            import settings as _settings
+            self.season_mode=(cfg_players[0].get('season') if cfg_players else None) or _settings.get('season','dynamic')
+            self.graphics=_settings.graphics()
+        except Exception:
+            self.season_mode='dynamic'; self.graphics={}
         self.split = False
         self.views = []
         self.result = None
@@ -443,7 +470,7 @@ class Game:
         except Exception as e:  # pragma: no cover
             print('soundscape missing:', e)
         # optional extension modules; each has attach(game) and registers its hooks there
-        for modname in ('combat_fx', 'events', 'districts'):
+        for modname in ('combat_fx', 'events', 'districts', 'stadtleben'):
             if not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), modname + '.py')):
                 continue
             try:
@@ -532,7 +559,7 @@ class Game:
                     n_.maxhp *= 2.2
                     n_.hp = n_.maxhp
                     n_.name = 'Ziel: ' + n_.name
-                    n_.add_affix(random.choice(['schild', 'panzer', 'schnell']))
+                    n_.add_affix(random.choice(['schild', 'panzer', 'tarn']))
             elif n_.kind in COMBAT_KINDS and n_.kind != 'cop' and random.random() < 0.05 + 0.03 * n:
                 n_.add_affix(random.choice(list(D.AFFIXES)))
             if n_.boss:
@@ -566,6 +593,7 @@ class Game:
             p.last_hit = -99.0        # g.time restarts at 0 on every floor
             p.boss_touch_t = -9.0
         self.weather.forced = None
+        self.season,self.year=self.weather.set_season(getattr(self,'season_mode','dynamic'),n)
         if self.weather.t > 900:          # forced weather (9999); 900 also catches a clock pinned high by an older indoor rule
             self.weather.state = 'schnee'
             self.weather.t = 20
@@ -579,9 +607,11 @@ class Game:
         self.update_objectives()
         if not self.missions:
             self.exit_open = True
+        self.toast('%s, Jahr %d - %s' % (Weather.SEASON_NAMES[self.season],self.year,'die Stadt hat sich verändert' if self.season_mode=='dynamic' else 'eine lange Nacht in dieser Jahreszeit'),(170,225,255))
+        if self.solo and n==1:
+            self.toast('Singleplayer: 3 Klon-Chips, kleinere Festungen, Hacking schneller und sicherer.',(160,255,190))
         if n == 1:
             self.toast('Aufträge stehen oben links - gelbe Pfeile zeigen den Weg.', (255, 230, 140))
-            self.toast('Wie ihr sie löst, ist eure Sache: schleichen, hacken, sprengen ...', (200, 230, 255))
             self.toast('Klassen-Fähigkeit: F oder Shift (Tastatur), LT (Controller).', (160, 255, 190))
         for hook in list(getattr(self, 'floor_hooks', ())):
             try:
@@ -653,6 +683,8 @@ class Game:
             pass
 
     def toast(self, text, color=(255, 255, 255)):
+        key = text.split(':',1)[0][:28]
+        self.toasts = [t for t in self.toasts if t[0].split(':',1)[0][:28] != key]
         self.toasts.append([text, color, 0.0])
         if len(self.toasts) > 5:
             self.toasts.pop(0)
@@ -805,7 +837,7 @@ class Game:
         tx, ty = int(a.x // T), int(a.y // T)
         for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
             t = w.tile(tx + dx, ty + dy)
-            if t == C.T_DOOR or t == C.T_DOOR_OPEN or (t == C.T_DOOR_LOCKED and not a.is_player and a.faction in ('corp', 'law')):
+            if t == C.T_DOOR or t == C.T_DOOR_OPEN or (t == C.T_DOOR_LOCKED and not a.is_player and a.faction in ('corp', 'law') and not getattr(getattr(self,'events',None),'door_lock_t',0)>0):
                 cx, cy = (tx + dx) * T + T / 2, (ty + dy) * T + T / 2
                 if abs(a.x - cx) < T * 0.9 and abs(a.y - cy) < T * 0.9:
                     if w.open_door(tx + dx, ty + dy, unlock=False) or (t == C.T_DOOR_LOCKED and self._npc_door(tx + dx, ty + dy)):
@@ -1114,6 +1146,16 @@ class Game:
         # ---------------- NPC
         n = t
         mult = D.DTYPES[dtype][D.BODY[n.body]]
+        if getattr(src, 'psycho', False) and (n.faction == 'civil' or n.st['flee']):
+            dmg *= 1.85       # residents are in real danger, not background decoration
+            src.psycho_rampage = True
+        if n.psycho and not dot:
+            if getattr(n, 'psycho_dodge_t', 0) > 0 and not melee:
+                dmg *= 0.35   # Sandevistan window: announced, short, melee still lands
+                if random.random() < 0.5:
+                    self.float_text(n.x, n.y - 58, 'AUSGEWICHEN', (120, 240, 255), 11)
+            elif getattr(n, 'psycho_ability', '') == 'schockwelle' and dtype not in ('explosive', 'shock'):
+                dmg *= 0.84   # plated heavy psycho: shock/explosive are the counter
         srcp = src is not None and getattr(src, 'is_player', False)
         ally_src = src is not None and not srcp and getattr(src, 'faction', None) == 'ally'
         if ally_src:
@@ -1269,8 +1311,15 @@ class Game:
             self._mod_ok = 1            # a boss always leaves exactly one implant
             self.boss_dead(n)
             self._mod_ok = 0
-        if n.faction == 'civil' and srcp and not n.psycho:
+        if n.faction in ('civil','law') and srcp and not n.psycho and not getattr(n,'crime_hostile',False):
             self.crime(n)
+        if getattr(src, 'psycho', False) and (n.faction == 'civil' or n.st['flee']):
+            src.psycho_kills = getattr(src, 'psycho_kills', 0) + 1
+            src.psycho_rampage = True
+            ev = getattr(self, 'events', None)
+            if ev is not None and hasattr(ev, 'on_psycho_kill'):
+                try: ev.on_psycho_kill(src, n)
+                except Exception as e: print('events.on_psycho_kill failed:', e)
         self.check_missions()
 
     def random_weapon(self, bonus=0):
@@ -1469,7 +1518,7 @@ class Game:
         self.add_pickup('mod', b.x - 30, b.y + 20)
         self.add_pickup('mod', b.x + 30, b.y + 20)
         self.add_pickup(self.random_weapon(3), b.x, b.y + 40)
-        cmax = getattr(D, 'CHIPS_MAX', 2)
+        cmax = getattr(self,'chips_max',getattr(D, 'CHIPS_MAX', 2))
         if self.continues < cmax:           # B6: a boss repairs ONE used chip - never more than the two of a run
             self.continues += 1
             self.toast('%s ist Schrott! Ein Klon-Chip ist repariert (%d/%d).' % (b.name, self.continues, cmax), (255, 220, 90))
@@ -1481,7 +1530,7 @@ class Game:
 
     def buy_chip(self, price):
         """B6: the one clone chip a run can buy back (street doc). True = bought; False = nothing happened (a float text says why)."""
-        cmax = getattr(D, 'CHIPS_MAX', 2)
+        cmax = getattr(self,'chips_max',getattr(D, 'CHIPS_MAX', 2))
         p = next((q for q in self.players if not q.downed), self.players[0])
         why = None
         if getattr(self, 'chip_bought', False):
@@ -1502,7 +1551,7 @@ class Game:
         return True
 
     def can_buy_chip(self):
-        return (not getattr(self, 'chip_bought', False)) and self.continues < getattr(D, 'CHIPS_MAX', 2)
+        return (not getattr(self, 'chip_bought', False)) and self.continues < getattr(self,'chips_max',getattr(D, 'CHIPS_MAX', 2))
 
     def setback(self):
         """B6: both brothers down, no chip left - the run is thrown back ONE floor (new layout, 60 % health, half the credits).
@@ -1879,8 +1928,13 @@ class Game:
             return ('Safe knacken (laut!)', 5.0)
         if k == 'mainframe' and not pr.used and pr.tag:
             return ('Mainframe hacken', 1.2 if p.cls == 'hacker' else 5.0)
-        if k == 'terminal' and not pr.used:
-            return ('Terminal anzapfen', 0.4 if p.cls == 'hacker' else 2.5)
+        if k == 'terminal':
+            ev=getattr(self,'events',None)
+            if ev is not None and hasattr(ev,'terminal_action'):
+                a=ev.terminal_action(pr,p)
+                if a: return a
+            if not pr.used:
+                return ('Terminal anzapfen', 0.4 if p.cls == 'hacker' else 2.5)
         if k == 'xmas_tree' and not pr.used:
             return ('Unter den Baum schauen', 0)
         if k == 'vending' and not pr.used:
@@ -1933,6 +1987,9 @@ class Game:
                         self.complete(m)
                 self.alarm_on(obj.x, obj.y, 'Hack entdeckt - Sicherheitskräfte unterwegs!')
             elif k == 'terminal':
+                ev=getattr(self,'events',None)
+                if ev is not None and hasattr(ev,'terminal_hack') and ev.terminal_hack(obj,p):
+                    return
                 obj.used = True
                 self.sfx('hack_done', p.x, p.y)
                 self.drop_credits(obj.x, obj.y + 30, random.randint(12, 30))
@@ -2165,6 +2222,7 @@ class Game:
         w = self.world
         self.path_budget = 5
         self.weather.update(dt, self)
+        # Sichtdistanz ist reine Grafik und darf die Gegner-Sicht nicht verändern.
         if self.soundscape is not None:
             self.soundscape.update(dt)
         if self.weather.announce:
@@ -2193,6 +2251,16 @@ class Game:
                 if abs(n.x - p.x) < 980 and abs(n.y - p.y) < 720:
                     act.append(n)
                     break
+        # Rampaging psychos stay simulated with nearby residents/law, even far from the brothers:
+        # escaped psychos really endanger the city instead of freezing off-screen.
+        _ramp = [n for n in self.npcs if getattr(n, 'psycho', False) and not n.dead
+                 and (getattr(n, 'psycho_rampage', False) or getattr(n, 'ev_freed', False))]
+        for n in _ramp:
+            if n not in act:
+                act.append(n)
+            for o in self.npcs:
+                if o is not n and not o.dead and o not in act and abs(o.x - n.x) < 760 and abs(o.y - n.y) < 620:
+                    act.append(o)
         self.active = act
         if self.time % 10 < dt:
             self.npcs = [n for n in self.npcs if not n.dead]
@@ -2207,7 +2275,7 @@ class Game:
                 if self.continues > 0:
                     self.continues -= 1
                     can_back = self.floor > 1 and getattr(self, 'setbacks', 0) < getattr(D, 'SETBACKS_MAX', 2)
-                    self.toast(('Klon-Chip verbraucht - noch %d übrig. Steht auf, Brüder!' % self.continues) if self.continues
+                    self.toast(('Klon-Chip verbraucht - noch %d übrig. %s' % (self.continues,'Steh auf!' if self.solo else 'Steht auf, Brüder!')) if self.continues
                                else ('Letzter Klon-Chip verbraucht - danach geht es eine Ebene zurück!' if can_back
                                      else 'Letzter Klon-Chip verbraucht - danach ist Schluss!'), (255, 200, 120))
                     self.flash(0.8)
@@ -2359,7 +2427,7 @@ class Game:
                     for q in self.players:
                         if not q.downed and q.cloak <= 0 and math.hypot(q.x - p.x, q.y - p.y) < 190 and self.world.los(p.x, p.y, q.x, q.y) \
                                 and (self.world.restricted_px(q.x, q.y) or self.wanted > 0):
-                            p.cd -= dt * 2
+                            p.cd -= dt * (0.45 if getattr(self.events,'sensor_blind_t',0)>0 else 2) if hasattr(self,'events') else dt*2
                             if p.cd <= -1.2:
                                 p.cd = 1
                                 self.alarm_on(p.x, p.y, 'Kamera hat euch erfasst - ALARM!')
@@ -2650,13 +2718,15 @@ class Game:
         mode = _screen_mode() if two else 'never'
         # ---- zoom (self.zoom = what the players chose; eased; in a boss arena it opens up before anything splits)
         zt = max(1.0, min(2.0, float(self.zoom)))
+        if getattr(self, 'horror_zoom', 0):
+            zt = max(zt, min(2.0, float(self.horror_zoom)))   # horror room: camera close, eased below
         zuser = zt
         if self.zoom != cs['zu']:
             cs['zu'] = self.zoom
             cs['fast'] = 0.45
             cs['note'] = rt
         cs['fast'] = max(0.0, cs['fast'] - dt)
-        rate = 14.0
+        rate = 2.6 if getattr(self, 'horror_zoom', 0) else 14.0
         if two and mode != 'split' and (bossf or mode == 'never'):
             if not cs['want']:
                 zfit = min(W * 0.60 / max(1.0, dx), H * 0.48 / max(1.0, dy))
@@ -2731,7 +2801,7 @@ class Game:
         if self.split:
             try:
                 import settings
-                zs = min(z, settings.zoom_out(zuser, int(_opt('splitzoom', 1))))
+                zs = z if getattr(self, 'horror_zoom', 0) else min(z, settings.zoom_out(zuser, int(_opt('splitzoom', 1))))
             except Exception:
                 zs = z
         ze = z + (zs - z) * e
@@ -2819,10 +2889,13 @@ class Game:
             v.glow = glow.subsurface(rect)
             ui.set_clip((v.sox, 0, int(v.vw * v.z + 0.5), H))
             self.draw_view(v, ui, lights)
-            self.world.draw_occ(occ, v.camx, v.camy, v.ox, v.vw, v.vh)
+            self.world.draw_occ(occ, v.camx, v.camy, v.ox, v.vw, v.vh) if getattr(self,'graphics',{}).get('shadow',2)>0 else None
         ui.set_clip(None)
         self.draw_overlay(ui)
         wc = self.weather.cur
+        try:
+            import settings as _settings; gfx=_settings.graphics(); self.graphics=gfx
+        except Exception: gfx={}
         amb = C.DISTRICTS[self.district][1]
         k = wc['amb'] * (0.95 if self.power_on else 0.74)
         sun = wc['sun']
@@ -2831,7 +2904,13 @@ class Game:
             snow = rain = storm = clouds = sun = 0.0
             fog = min(fog, 0.10)
             wind = 0.0
-        amb = (min(1.0, amb[0] * k + sun * 0.12), min(1.0, amb[1] * k + sun * 0.08), min(1.0, amb[2] * k))
+        season_tint={'winter':(0.92,1.0,1.12),'spring':(0.95,1.08,1.0),'summer':(1.12,1.02,0.88),'autumn':(1.08,0.92,0.82)}.get(getattr(self,'season','winter'),(1,1,1))
+        atmo=gfx.get('atmosphere_mult',0.8)
+        amb = tuple(min(1.0, amb[i] * k * (1+(season_tint[i]-1)*atmo) + (sun * (0.12 if i==0 else 0.08 if i==1 else 0))) for i in range(3))
+        if getattr(self,'horror_dark',0): amb=tuple(a*0.62 for a in amb)
+        pm=gfx.get('particle_mult',0.7); snow*=pm; rain*=pm; storm*=pm; fog=min(1.0,fog*(0.55+0.45*atmo)); clouds*=pm
+        lights=sorted(lights,key=lambda l:-(l[4]*l[2]))[:(8,18,32,44)[gfx.get('light',2)]]
+        lights=[(l[0],l[1],l[2],l[3],l[4]*gfx.get('neon_mult',1.0))+tuple(l[5:]) for l in lights]
         hurt = max((p.hurt_t * 1.4 + (0.5 if p.hp < p.maxhp * 0.3 and not p.downed else 0)) for p in self.players)
         alld = all(p.downed for p in self.players)
         sh = self.shake_v
@@ -2843,7 +2922,7 @@ class Game:
                     shake=(random.uniform(-sh, sh), random.uniform(-sh, sh)) if sh > 0.3 else (0.0, 0.0),
                     flash=min(1.0, self.flash_v), flash_color=self.flash_col, hurt=min(1.0, hurt),
                     snow=snow, wind=wind, rain=rain, storm=storm, fog=fog, clouds=clouds, sun=sun,
-                    aberration=1.0 + (1.5 if self.psycho_near() else 0), desaturate=0.85 if alld else 0.0, lighting=True)
+                    aberration=(1.0 + (1.5 if self.psycho_near() else 0))*gfx.get('post_mult',0.8), desaturate=(0.85 if alld else 0.0)*max(0.35,gfx.get('post_mult',0.8)), lighting=gfx.get('light',2)>0, render_scale=gfx.get('scale',1.0), shadow=gfx.get('shadow_mult',0.8), post=gfx.get('post_mult',0.8), neon=gfx.get('neon_mult',1.0), depth=gfx.get('depth_mult',0.8), prebaked=gfx.get('prebaked_mult',0.85))
 
     def _hook_err(self, hook, e):
         """a broken extension must never crash the game: report once, then drop it"""
@@ -2874,6 +2953,50 @@ class Game:
             pygame.draw.rect(fr, (30, 44, 70), (-cx - 3, -cy - 3, w.pw + 6, w.ph + 6), 3)
         w.draw_floor(fr, cx, cy)
         tm = self.time
+        # 2.5D depth layer (pre-baked look, option-scaled): wall drop shadows, warm/cool light pools,
+        # vertical neon reflection streaks on wet ground. Gameplay stays flat and readable.
+        try:
+            import settings as _st; _gfx = _st.graphics()
+        except Exception:
+            _gfx = {}
+        _depth = _gfx.get('depth_mult', 0.8); _pre = _gfx.get('prebaked_mult', 0.85)
+        if _depth > 0:
+            _cache=getattr(self,'_prebake_cache',None)
+            if _cache is None: _cache=self._prebake_cache={}
+            _sh=_cache.get(('shadow',vw,vh))
+            if _sh is None: _sh=_cache[('shadow',vw,vh)]=pygame.Surface((vw, vh), pygame.SRCALPHA)
+            _sh.fill((0,0,0,0))
+            _a = int(78 * _depth)
+            for _ty in range(max(0, int(cy // T) - 1), min(w.h, int((cy + vh) // T) + 2)):
+                for _tx in range(max(0, int(cx // T) - 1), min(w.w, int((cx + vw) // T) + 2)):
+                    if w.tile(_tx, _ty) in C.TALL_TILES and w.tile(_tx, _ty + 1) not in C.TALL_TILES:
+                        pygame.draw.ellipse(_sh, (3, 5, 18, _a), (_tx * T - cx + 4, _ty * T - cy + T - 8, T + 18, 26))
+            fr.blit(_sh, (0, 0))
+        if _pre > 0:
+            for L in self.lights_static:
+                lx, ly, lr, col, inten = L[0], L[1], L[2], L[3], L[4]
+                if inten <= 0 or lx < cx - lr or lx > cx + vw + lr or ly < cy - lr or ly > cy + vh + lr:
+                    continue
+                px, py = lx - cx, ly - cy
+                pw_, ph_ = int(lr * 1.15), int(lr * 0.46)
+                _cache=getattr(self,'_prebake_cache',None)
+                if _cache is None: _cache=self._prebake_cache={}
+                _key=('pool',pw_,ph_,tuple(col),round(_pre,2),round(min(1.0,inten),2))
+                pool=_cache.get(_key)
+                if pool is None:
+                    if len(_cache)>500: _cache.clear()
+                    pool=pygame.Surface((pw_, ph_), pygame.SRCALPHA)
+                    for _i in range(7, 0, -1):
+                        _f = _i / 7
+                        pygame.draw.ellipse(pool, (col[0], col[1], col[2], int(13 * _pre * min(1.0, inten) * (1.15 - _f))),
+                                            (pw_ * (1 - _f) / 2, ph_ * (1 - _f) / 2, pw_ * _f, ph_ * _f))
+                    _cache[_key]=pool
+                gl.blit(pool, (px - pw_ // 2, py - ph_ // 2 + 18))
+                if L[5].kind in ('neon_sign', 'streetlamp', 'xmas_tree'):
+                    for i in range(5):
+                        yy = py + 16 + i * 13
+                        ww = max(3, int((26 - i * 4) * _pre))
+                        pygame.draw.line(gl, tuple(int(c * 0.42 * _pre) for c in col), (px - ww, yy), (px + ww, yy), 2)
         for hook in self.draw_hooks['ground']:
             try:
                 hook(self, v)
@@ -2988,11 +3111,11 @@ class Game:
                 inten *= 0.72 + (0.2 * (math.sin(tm * 17 + lx) > 0.6) if int(lx) % 5 == 0 else 0)
             cand.append((abs(lx - cxm) + abs(ly - cym), (lx - cx + ox, ly - cy, lr, L[3], inten, v.side)))
         cand.sort(key=lambda c: c[0])
-        budget = 11 if self.split else 20
+        budget = (4,7,10,12)[_gfx.get('light',2)] if self.split else (6,11,16,20)[_gfx.get('light',2)]
         for _, L in cand[:budget]:
             lights.append(L)
         for p in self.players:
-            lights.append((p.x - cx + ox, p.y - 16 - cy, 210, (200, 215, 255), 0.55 if not p.downed else 0.3, v.side))
+            lights.append((p.x - cx + ox, p.y - 16 - cy, 145 if p.idx in getattr(self,'horror_players',set()) else 210, (190, 210, 255), 0.62 if not p.downed else 0.3, v.side))
             if not p.downed and p.has('drone'):
                 dpx, dpy = _drone_pos(self, p)
                 lights.append((dpx - cx + ox, dpy - cy, 64, p.color, 0.5, v.side))
@@ -3181,8 +3304,11 @@ class Game:
         if a.flying:
             hover = 14 + math.sin(self.time * 4 + a.x) * 3
         # shadow / elite ring
-        shd = gfx.shadow(int(a.r * 2.4), int(a.r * 0.9) + 2)
-        fr.blit(shd, (x - shd.get_width() // 2, y - shd.get_height() // 2))
+        shd = gfx.shadow(int(a.r * 3.1), int(a.r * 1.05) + 2)
+        fr.blit(shd, (x - shd.get_width() // 2 + 7, y - shd.get_height() // 2 + 3))
+        if isp or a.psycho:
+            _rc = a.color if isp else (255, 60, 80)
+            pygame.draw.ellipse(gl, tuple(int(c * 0.16) for c in _rc), (x - 18, y + 5, 36, 10))
         if isp:
             pygame.draw.ellipse(gl, tuple(c // 3 for c in a.color), (x - 15, y - 6, 30, 13), 2)
         elif a.psycho:
@@ -3356,11 +3482,11 @@ class Game:
         blink = int(self.time * 3) % 2
         showbig = getattr(self, 'show_map', False)
         if showbig:
-            sc = min(5, int(min(1000 / mini.get_width(), 520 / mini.get_height()) * 2) / 2) or 1
+            sc = min(5, int(min(1000 / mini.get_width(), 470 / mini.get_height()) * 2) / 2) or 1
             mw, mh = int(mini.get_width() * sc), int(mini.get_height() * sc)
             mx, my = (W - mw) // 2, (H - mh) // 2 - 14
-            ui.fill((6, 8, 16, 228), (mx - 8, my - 30, mw + 16, mh + 86))
-            pygame.draw.rect(ui, (60, 180, 220), (mx - 8, my - 30, mw + 16, mh + 86), 1)
+            ui.fill((6, 8, 16, 238), (mx - 8, my - 30, mw + 16, mh + 104))
+            pygame.draw.rect(ui, (60, 180, 220), (mx - 8, my - 30, mw + 16, mh + 104), 1)
             ui.blit(pygame.transform.scale(mini, (mw, mh)), (mx, my))
             s = text_surf(self.level_name + '   [M / Back: schließen]', 14, (160, 220, 255))
             ui.blit(s, (mx, my - 24))
@@ -3393,7 +3519,7 @@ class Game:
             for ch, col, name in leg:
                 s = text_surf(name, 12, (200, 210, 230))
                 if lx + 20 + s.get_width() > mx + mw + 4:
-                    if ly > my + mh + 20:
+                    if ly > my + mh + 50:
                         break
                     lx, ly = mx, ly + 20
                 _map_icon(ui, lx + 7, ly + 8, ch, col)
@@ -3477,6 +3603,7 @@ class Game:
         return cur
 
     def hud(self):
+        _bigmap = getattr(self,'show_map',False)
         ps = []
         for p in self.players:
             gun = p.gun
@@ -3515,9 +3642,9 @@ class Game:
         return {'seat': seat, 'fade': fade, 'pcolors': [p.color for p in self.players],
                 'players': ps, 'credits': self.credits, 'continues': self.continues, 'floor': self.floor,
                 'district': C.DISTRICTS[self.district][0], 'level_name': self.level_name,
-                'missions': [{'title': m['title'], 'desc': m.get('desc', ''), 'done': m['done']} for m in self.missions],
-                'exit_open': self.exit_open, 'boss': boss, 'messages': [(t[0], t[1], t[2]) for t in self.toasts],
-                'weather': self.weather.STATES[self.weather.state]['name'], 'split': self.split, 'banner': banner}
+                'missions': [] if _bigmap else [{'title': m['title'], 'desc': m.get('desc', ''), 'done': m['done']} for m in self.missions],
+                'exit_open': self.exit_open and not _bigmap, 'boss': boss, 'messages': [] if _bigmap else [(t[0], t[1], t[2]) for t in self.toasts],
+                'weather': self.weather.STATES[self.weather.state]['name'], 'split': self.split, 'banner': None if _bigmap else banner}
 
 
 # ===================================================================================================== C: savegame
@@ -3535,7 +3662,7 @@ def _game_export(self):
     """JSON-ready dict of the run (not of the floor layout: continuing builds a fresh floor)"""
     d = {'floor': int(self.floor), 'seed': int(self.seed), 'n_players': int(self.n_players), 'credits': int(self.credits),
          'continues': int(self.continues), 'total_time': round(float(self.total_time), 1), 'total_kills': int(self.total_kills),
-         'total_credits': int(self.total_credits), 'heat': int(getattr(self, 'heat', 0) or 0),
+         'total_credits': int(self.total_credits), 'heat': int(getattr(self, 'heat', 0) or 0), 'wanted_state': getattr(getattr(self,'events',None),'export_wanted',lambda: None)(),
          'run_stats': getattr(self, 'run_stats', None), 'players': [p.export_state() for p in self.players],
          'no_offer': sorted(int(f) for f in getattr(self, 'no_offer', ()) if isinstance(f, int))}
     extra = {}
@@ -3555,7 +3682,7 @@ def _game_restore(self, state):
         v = state.get(key, default)
         return v if isinstance(v, (int, float)) and not isinstance(v, bool) else default
     self.credits = max(0, int(num('credits', self.credits)))
-    self.continues = max(0, min(int(getattr(D, 'CHIPS_MAX', 2)), int(num('continues', self.continues))))
+    self.continues = max(0, min(int(getattr(self,'chips_max',getattr(D, 'CHIPS_MAX', 2))), int(num('continues', self.continues))))
     try:                                  # B6: floors replayed after a setback (no second implant at their campfire)
         self.no_offer = set(int(f) for f in (state.get('no_offer') or ()) if isinstance(f, int) and not isinstance(f, bool))
     except Exception:
@@ -3574,6 +3701,8 @@ def _game_restore(self, state):
                 p.restore_state(d)
             except Exception as e:
                 print('savegame: player not fully restored: %r' % (e,))
+    if isinstance(state.get('wanted_state'), dict):
+        self._restore_wanted = state['wanted_state']
     floor = max(1, min(C.TOTAL_FLOORS, int(num('floor', 1))))
     hp = [p.hp for p in self.players]
     self.load_floor(floor)

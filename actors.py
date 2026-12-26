@@ -462,7 +462,7 @@ class Player(Actor):
 
 
 # =====================================================================================================
-COMBAT_KINDS = ('thug', 'gunner', 'cop', 'guard', 'heavy', 'ninja', 'drone', 'elfbot')
+COMBAT_KINDS = ('thug', 'gunner', 'cop', 'swat', 'maxtac', 'terminator', 'guard', 'heavy', 'ninja', 'drone', 'elfbot')
 
 
 class NPC(Actor):
@@ -525,6 +525,15 @@ class NPC(Actor):
         self.strafe = random.choice((-1, 1))
         self.affixes = []
         self.psycho = False
+        self.psycho_ability = ''      # mantis / sandevistan / schockwelle / hackkonter
+        self.psycho_cd = 3.0
+        self.psycho_tell = 0.0        # telegraphed special: standing still, interruptible (W-10)
+        self.psycho_pending = ''
+        self.psycho_dodge_t = 0.0
+        self.psycho_berserk = False
+        self.psycho_kills = 0         # residents killed while rampaging
+        self.psycho_rampage = False   # escaped / openly hunting residents
+        self.psycho_player_t = -99.0  # last time a brother really hurt him (1v1 focus)
         self.variant = random.randrange(6)
         self.boss = kind in ('krampus', 'nikolaus')
         self.leap_cd = 2.0
@@ -567,12 +576,10 @@ class NPC(Actor):
 
     # ------------------------------------------------------------------ helpers
     def add_affix(self, a):
-        if a in self.affixes:
+        if a in self.affixes or a == 'schnell':    # W-10: kein Tempo-Affix mehr, auch nicht aus alten Aufrufen
             return
         self.affixes.append(a)
-        if a == 'schnell':
-            self.spd *= 1.25
-        elif a == 'panzer':
+        if a == 'panzer':
             self.maxhp *= 1.8
             self.hp = self.maxhp
             self.body = 'armor'
@@ -583,13 +590,28 @@ class NPC(Actor):
         self.psycho = True
         self.faction = 'psycho'
         self.name = 'CYBERPSYCHO'
-        self.maxhp = self.hp = (320 + 75 * g.floor) * (0.8 if g.n_players == 1 else 1)
-        self.spd *= 1.3
+        # A bit stronger in a duel, still calm: more body/armour and announced specials, no speed affix (W-10).
+        self.maxhp = self.hp = (355 + 82 * g.floor) * (0.78 if g.n_players == 1 else 1)
+        self.spd *= 1.05      # W-10: Gefahr über Leben/Schaden, nicht Tempo
         self.dmg *= 1.45
-        self.sight = 520
+        self.sight = 620
         self.behavior = 'wander'
         self.aggro = True
-        for a in random.sample(['schnell', 'sprung', 'vampir', 'feuer', 'schild'], 2):
+        w = D.WEAPONS.get(self.weapon) if self.weapon else None
+        if self.kind == 'heavy' or self.weapon == 'shotgun':
+            self.psycho_ability = 'schockwelle'
+            self.body = 'armor'
+        elif w and w['melee']:
+            self.psycho_ability = 'mantis'
+        elif self.kind in ('guard', 'gunner') and random.random() < 0.45:
+            self.psycho_ability = 'hackkonter'
+        else:
+            self.psycho_ability = 'sandevistan'
+        self.psycho_cd = random.uniform(2.5, 4.5)
+        pool = ['vampir', 'feuer', 'schild', 'frost']
+        if self.psycho_ability != 'mantis':
+            pool.append('sprung')
+        for a in random.sample(pool, 2):
             self.add_affix(a)
 
     def say(self, group, chance=1.0, force=False):
@@ -646,6 +668,13 @@ class NPC(Actor):
         self.sleep = 0
         if src is None or src is self:
             return
+        if self.psycho and getattr(src, 'is_player', False):
+            self.psycho_player_t = g.time
+            if self.psycho_tell > 0:      # counterplay: a solid hit breaks the announced special
+                self.psycho_tell = 0.0
+                self.psycho_pending = ''
+                self.psycho_cd = max(self.psycho_cd, 3.5)
+                g.float_text(self.x, self.y - 62, 'FÄHIGKEIT GEBROCHEN', (170, 240, 255), 12)
         if getattr(src, 'is_player', False):
             if self.faction == 'ally':
                 return
@@ -656,8 +685,10 @@ class NPC(Actor):
                 self.goal = None
                 self.say('civil_flee', 1.0, True)
                 return
-            if self.faction == 'law' and not self.hostile_to_players(g):
-                g.crime(self)
+            if self.faction == 'law':
+                self.crime_hostile = self.hostile_to_players(g)
+                if not self.crime_hostile:
+                    g.crime(self)
             self.provoked = True
             self.alert(g, (src.x, src.y))
         if isinstance(src, Actor) and not self.st['flee'] and self.target is None and not src.dead:
@@ -742,6 +773,24 @@ class NPC(Actor):
             self.think(g)
         self.atk_cd -= dt
         self.leap_cd -= dt
+        if self.psycho:
+            self.psycho_cd -= dt
+            self.psycho_dodge_t = max(0.0, self.psycho_dodge_t - dt)
+            if not self.psycho_berserk and self.hp <= self.maxhp * 0.35:
+                self.psycho_berserk = True
+                self.shield = max(self.shield, 35.0)
+                self.shield_max = max(self.shield_max, 35.0)
+                self.dmg *= 1.15
+                self.atk_cd = max(self.atk_cd, 0.8)   # announced phase change, then harder hits - never faster
+                g.float_text(self.x, self.y - 68, 'BERSERKER-PHASE', (255, 70, 70), 14)
+                g.ring(self.x, self.y, 95, (255, 70, 70))
+                g.sfx('alarm', self.x, self.y, 0.45)
+            if self.psycho_tell > 0:
+                self.psycho_tell -= dt
+                self.moving = False
+                if self.psycho_tell <= 0 and self.psycho_pending:
+                    self.psycho_special(g)
+                return
         if self.react_t > 0:
             self.react_t -= dt
         mvx = mvy = 0.0
@@ -762,6 +811,9 @@ class NPC(Actor):
                 self.goal = (t.x, t.y)
             if see and d < 420:
                 self.press_seen = g.time
+            if self.psycho and self.windup <= 0 and self.react_t <= 0 and self.psycho_try_special(g, t, d, see):
+                self.moving = False
+                return
             if self.windup > 0:
                 # the tell: stands still; the aim is locked for the last moment so a side step or a roll gets out of it
                 self.windup -= dt
@@ -874,6 +926,68 @@ class NPC(Actor):
             self.moving = False
             self.anim = 0
 
+    def psycho_special(self, g):
+        kind = self.psycho_pending
+        self.psycho_pending = ''
+        t = self.target
+        self.psycho_cd = {'mantis': 6.0, 'sandevistan': 7.0, 'schockwelle': 8.0, 'hackkonter': 9.0}.get(kind, 7.0)
+        if kind == 'mantis' and t is not None and not t.dead:
+            dx, dy = t.x - self.x, t.y - self.y
+            d = math.hypot(dx, dy) or 1
+            self.knock(dx / d * 720, dy / d * 720)   # one announced lunge, then a clear pause
+            self.atk_cd = max(self.atk_cd, 0.55)
+            g.sfx('ability_dash', self.x, self.y, 0.6)
+            g.puff(self.x, self.y - 18, (255, 80, 120), 10, glow=True, speed=170)
+        elif kind == 'sandevistan':
+            side = self.strafe
+            if t is not None:
+                dx, dy = t.x - self.x, t.y - self.y
+                d = math.hypot(dx, dy) or 1
+                self.knock(-dy / d * side * 560, dx / d * side * 560)
+            self.psycho_dodge_t = 0.85
+            self.strafe *= -1
+            g.float_text(self.x, self.y - 62, 'SANDEVISTAN', (120, 240, 255), 12)
+            g.puff(self.x, self.y - 18, (120, 240, 255), 12, glow=True, speed=190)
+            g.sfx('ability_dash', self.x, self.y, 0.5)
+        elif kind == 'schockwelle':
+            g.ring(self.x, self.y, 145, (255, 170, 70))
+            g.puff(self.x, self.y - 14, (255, 170, 70), 18, glow=True, speed=230)
+            g.sfx('explosion', self.x, self.y, 0.45)
+            for a in list(g.players) + list(g.active):
+                if a is self or getattr(a, 'dead', False) or getattr(a, 'downed', False):
+                    continue
+                if not a.is_player and not g.npc_enemies(self, a):
+                    continue
+                dx, dy = a.x - self.x, a.y - self.y
+                d = math.hypot(dx, dy)
+                if d < 145 and g.world.los(self.x, self.y, a.x, a.y):
+                    g.hurt(a, 18 * self.dmg, 'shock', self, dx / (d or 1) * 360, dy / (d or 1) * 360)
+            self.atk_cd = max(self.atk_cd, 0.9)
+        elif kind == 'hackkonter' and t is not None and getattr(t, 'is_player', False):
+            t.acd = max(t.acd, 2.2)          # jams the class ability, no damage: break line of sight or interrupt the tell
+            t.fire_cd = max(t.fire_cd, 0.45)
+            g.float_text(t.x, t.y - 66, 'HACK-KONTER: FÄHIGKEIT GESTÖRT', (220, 120, 255), 12)
+            g.puff(t.x, t.y - 24, (220, 120, 255), 12, glow=True, speed=150)
+            g.sfx('hack_done', t.x, t.y, 0.5)
+
+    def psycho_try_special(self, g, t, d, see):
+        if not self.psycho or self.psycho_cd > 0 or self.psycho_tell > 0 or t is None or not see:
+            return False
+        kind = self.psycho_ability
+        ok = ((kind == 'mantis' and 145 < d < 340) or
+              (kind == 'sandevistan' and getattr(t, 'is_player', False) and 150 < d < 440) or
+              (kind == 'schockwelle' and d < 155) or
+              (kind == 'hackkonter' and getattr(t, 'is_player', False) and d < 320))
+        if not ok:
+            return False
+        self.psycho_pending = kind
+        self.psycho_tell = {'mantis': 0.65, 'sandevistan': 0.55, 'schockwelle': 0.8, 'hackkonter': 0.7}.get(kind, 0.65)
+        label = {'mantis': 'MANTIS-KLINGEN', 'sandevistan': 'SANDEVISTAN ...',
+                 'schockwelle': 'SCHOCKWELLE ...', 'hackkonter': 'HACK-KONTER ...'}[kind]
+        g.float_text(self.x, self.y - 66, label, (255, 120, 120), 13)
+        g.ring(self.x, self.y, 70, (255, 90, 90))
+        return True
+
     def calm_move(self, g, dt, sp):
         b = self.behavior
         eg = getattr(self, 'ev_goal', None)      # area C: the event director sends this npc somewhere
@@ -974,7 +1088,16 @@ class NPC(Actor):
     def think(self, g):
         # --- civilians & co
         if self.st['flee'] and self.faction != 'ally':
-            if self.state != 'flee' and g.violence_near(self.x, self.y, 260):
+            psycho_near = any(o.psycho and not o.dead and math.hypot(o.x - self.x, o.y - self.y) < 460
+                              and g.world.los(self.x, self.y, o.x, o.y) for o in g.active)
+            if psycho_near:
+                if self.state != 'flee':
+                    self.say('civil_flee', 1.0, True)
+                self.state = 'flee'
+                self.flee_t = max(self.flee_t, 7.0)
+                if self.goal is None:
+                    self.goal = self.random_spot(g, 420)
+            elif self.state != 'flee' and g.violence_near(self.x, self.y, 260):
                 self.state = 'flee'
                 self.flee_t = 5.0
                 self.goal = None
@@ -1009,8 +1132,13 @@ class NPC(Actor):
                         hostile = True
                     else:
                         continue
-                if d < bd:
-                    best, bd = p, d
+                score = d
+                if self.psycho:
+                    # Duel focus if a brother just hurt him or is close; otherwise residents are in real danger.
+                    recent = g.time - self.psycho_player_t < 4.0
+                    score = d * (0.55 if recent or d < 300 else 1.2)
+                if score < bd:
+                    best, bd = p, score
         # npc enemies (faction wars, allies, psychos) - only nearby
         lead = self.follow if (self.faction == 'ally' and self.follow is not None and not getattr(self.follow, 'dead', False)) else None
         leash = D.BAL['ally_leash']     # B4: allies stay with their brother instead of clearing the floor on their own
@@ -1020,8 +1148,17 @@ class NPC(Actor):
             if lead is not None and math.hypot(o.x - lead.x, o.y - lead.y) > leash:
                 continue
             d = math.hypot(o.x - self.x, o.y - self.y)
-            if d < min(sight, 340) and d < bd and g.world.los(self.x, self.y, o.x, o.y):
-                best, bd = o, d
+            reach = min(sight, 640 if self.psycho else 340)
+            score = d
+            if self.psycho:
+                if o.faction == 'civil' or o.st['flee']:
+                    score = d * (0.32 if self.psycho_rampage else 0.48)   # residents first unless duelling / fighting law
+                elif o.faction == 'law':
+                    score = d * (0.42 if getattr(self, 'ev_freed', False) and not self.psycho_rampage else 0.8)
+                else:
+                    score = d * 0.9
+            if d < reach and score < bd and g.world.los(self.x, self.y, o.x, o.y):
+                best, bd = o, score
         if best is not None:
             if self.state != 'combat':
                 self.alert_mark = 0.9
@@ -1097,7 +1234,7 @@ class NPC(Actor):
         if t is None or w is None:
             return
         fire = 'feuer' in self.affixes
-        rate_mult = 0.8 if 'schnell' in self.affixes else 1.0
+        rate_mult = 1.0    # W-10: kein Affix macht Angriffe schneller
         if w['melee']:
             self.atk_cd = max(0.85, 1.6 / w['rate']) * rate_mult
             self.aim_lock = None

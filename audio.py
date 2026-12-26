@@ -1718,8 +1718,9 @@ def _worker():
             pass
     while True:
         with _lock:
-            pend = [n for n in _GEN_ORDER if n not in _arrays and n not in _sounds and n not in _failed
-                    and (n not in _LAZY or _amb.get(n, {}).get("target", 0.0) > 0.0)]
+            if True:
+                pend = [n for n in _GEN_ORDER if n not in _arrays and n not in _sounds and n not in _failed
+                        and (n not in _LAZY or _amb.get(n, {}).get("target", 0.0) > 0.0)]
             if not pend or not _ok:
                 return
             name = pend[0]
@@ -1798,6 +1799,29 @@ def init():
         _amb = {nm: dict(ch=pygame.mixer.Channel(2 + i), gain=0.0, on=False,
                          target=old.get(nm, {}).get("target", 0.0)) for i, nm in enumerate(AMBIENCES)}
         _sfx_ch = [pygame.mixer.Channel(i) for i in range(_N_RES, _N_SFX_CH + _N_RES)]
+        if True:
+            sfx = {}
+            for name, variants in _build_sfx().items():
+                lst = []
+                for v in variants:
+                    i16 = _to_i16(v)
+                    snd = _to_sound(np.stack([i16, i16], axis=1))
+                    if snd is not None:
+                        lst.append(snd)
+                sfx[name] = lst
+            _sfx = sfx
+        _ok = True
+        _thread = threading.Thread(target=_worker, name="neonfrost-audio", daemon=True)
+        _thread.start()
+    except Exception:
+        _ok = False
+
+
+def _build_sfx_async():
+    global _sfx
+    if _sfx:
+        return
+    try:
         sfx = {}
         for name, variants in _build_sfx().items():
             lst = []
@@ -1808,11 +1832,14 @@ def init():
                     lst.append(snd)
             sfx[name] = lst
         _sfx = sfx
-        _ok = True
-        _thread = threading.Thread(target=_worker, name="neonfrost-audio", daemon=True)
-        _thread.start()
     except Exception:
-        _ok = False
+        pass
+
+
+def kick():
+    """Hintergrund-Audio (SFX/angeforderte Loops) jetzt starten."""
+    if _ok and (_thread is None or not _thread.is_alive()):
+        _kick()
 
 
 def play(name, volume=1.0, pan=0.0):
@@ -1851,6 +1878,8 @@ def music(name):
         if name is not None and name not in TRACKS:
             return
         _want = name
+        if name is not None and _ok and (_thread is None or not _thread.is_alive()):
+            _kick()
     except Exception:
         pass
 

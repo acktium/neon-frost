@@ -26,7 +26,7 @@ CYAN = (80, 220, 255)
 MAGENTA = (255, 70, 200)
 AMBER = (255, 190, 90)
 WHITE = (235, 240, 255)
-DIM = (140, 150, 180)
+DIM = (172, 182, 208)
 RED = (255, 70, 80)
 GREEN = (110, 255, 150)
 PANEL = (10, 14, 28)
@@ -246,6 +246,11 @@ def _wrap(string, size, maxw, bold=False):
         f = font(size, bold)
         out, cur = [], ''
         for word in string.split(' '):
+            while f.size(word)[0] > maxw and len(word) > 4:
+                cut = max(3, len(word) * maxw // max(1, f.size(word)[0]))
+                while cut > 3 and f.size(word[:cut] + '-') [0] > maxw: cut -= 1
+                if cur: out.append(cur); cur = ''
+                out.append(word[:cut] + '-'); word = word[cut:]
             test = word if not cur else cur + ' ' + word
             if not cur or f.size(test)[0] <= maxw:
                 cur = test
@@ -727,35 +732,46 @@ class Skyline:
         self.lit = level
 
     def draw(self, frame, glow, t, yoff=0, sunrise=0.0, fg=True):
-        if sunrise > 0.004:
-            if abs(sunrise - self._sun) > 0.008:
-                self._sun = sunrise
-                self.sky_cur.blit(self.sky, (0, 0))
-                self.dawn.set_alpha(int(255 * min(1.0, sunrise)))
-                self.sky_cur.blit(self.dawn, (0, 0))
-                self.glow_cur.fill((0, 0, 0))
-                self.dawn_glow.set_alpha(int(210 * min(1.0, sunrise)))
-                self.glow_cur.blit(self.dawn_glow, (0, 0))
-            frame.blit(self.sky_cur, (0, 0))
-            glow.blit(self.glow_cur, (0, 290 + yoff))
-        else:
-            frame.blit(self.sky, (0, 0))
+        # Statisches Komposit cachen: Parallax bewegt sich nur um wenige px,
+        # gecachtes Komposit statt vieler grosser Alpha-Blits pro Frame.
         s = math.sin(t * 0.07)
         tx, ty = 1046 + int(s * 7), 96 + yoff
-        frame.blit(self.tower, (tx, ty))
-        glow.blit(self.tower_g, (tx, ty))
+        key = (tx, yoff, fg, int(min(1.0, max(0.0, sunrise)) * 24),
+               tuple(int(-L.margin + s * L.margin * 0.9) for L in self.layers),
+               int(-self.fg.margin + s * self.fg.margin * 0.9) if fg else 0, self.lit)
+        cache = getattr(self, '_comp', None)
+        if cache is None:
+            cache = self._comp = [None, pygame.Surface((W, H)), pygame.Surface((W, H))]
+        if cache[0] != key:
+            cache[0] = key
+            cf, cg = cache[1], cache[2]
+            cg.fill((0, 0, 0))
+            if sunrise > 0.004:
+                if abs(sunrise - self._sun) > 0.008:
+                    self._sun = sunrise
+                    self.sky_cur.blit(self.sky, (0, 0))
+                    self.dawn.set_alpha(int(255 * min(1.0, sunrise)))
+                    self.sky_cur.blit(self.dawn, (0, 0))
+                    self.glow_cur.fill((0, 0, 0))
+                    self.dawn_glow.set_alpha(int(210 * min(1.0, sunrise)))
+                    self.glow_cur.blit(self.dawn_glow, (0, 0))
+                cf.blit(self.sky_cur, (0, 0))
+                cg.blit(self.glow_cur, (0, 290 + yoff))
+            else:
+                cf.blit(self.sky, (0, 0))
+            cf.blit(self.tower, (tx, ty))
+            cg.blit(self.tower_g, (tx, ty))
+            for L, ox in zip(self.layers, key[4]):
+                cf.blit(L.fs, (ox, L.y0 + yoff))
+                cg.blit(L.gs, (ox, L.y0 + yoff))
+            if fg:
+                cf.blit(self.fg.fs, (key[5], self.fg.y0 + yoff))
+                cg.blit(self.fg.gs, (key[5], self.fg.y0 + yoff))
+        frame.blit(cache[1], (0, 0))
+        glow.blit(cache[2], (0, 0), special_flags=pygame.BLEND_RGB_MAX)
         b = 0.5 + 0.5 * math.sin(t * 2.6)
         pygame.draw.circle(frame, (int(120 + 135 * b), 40, 40), (tx + 90, ty + 4), 4)
         pygame.draw.circle(glow, (int(60 + 195 * b), int(30 * b), int(30 * b)), (tx + 90, ty + 4), 8)
-        for L in self.layers:
-            ox = int(-L.margin + s * L.margin * 0.9)
-            frame.blit(L.fs, (ox, L.y0 + yoff))
-            glow.blit(L.gs, (ox, L.y0 + yoff))
-        if fg:
-            L = self.fg
-            ox = int(-L.margin + s * L.margin * 0.9)
-            frame.blit(L.fs, (ox, L.y0 + yoff))
-            glow.blit(L.gs, (ox, L.y0 + yoff))
 
 
 _SHARED = {}
@@ -817,7 +833,8 @@ class _Menu:
 
 
 def _draw_controls(ui, t, y0=150):
-    for k, (key, title, col) in enumerate((('kb', 'Tastatur + Maus', CYAN), ('pad', 'Controller', MAGENTA))):
+    cols = (('kb', 'Tastatur + Maus', CYAN), ('pad', 'Controller', MAGENTA))
+    for k, (key, title, col) in enumerate(cols):
         x, w = 50 + k * 600, 580
         rows = CONTROLS_HELP.get(key, [])
         panel(ui, (x, y0, w, 62 + len(rows) * 32), PANEL, 225, col)
@@ -827,9 +844,11 @@ def _draw_controls(ui, t, y0=150):
             yy = y0 + 56 + i * 32
             text(ui, a, (x + 24, yy), 19, AMBER, bold=True)
             text(ui, b, (x + 196, yy), 19, WHITE)
-    nrow = max(len(CONTROLS_HELP.get('kb', [])), len(CONTROLS_HELP.get('pad', [])), 12)
-    panel(ui, (W // 2 - 110, y0 + 62 + nrow * 32 + 8, 220, 34), PANEL, 215, None)
-    text(ui, 'Esc / B: Zurück', (W // 2, y0 + 62 + nrow * 32 + 14), 18, (200, 208, 230), 'midtop')
+    nrow = max(len(CONTROLS_HELP.get(cols[0][0], [])), len(CONTROLS_HELP.get('pad', [])), 12)
+    bw = 220
+    panel(ui, (W // 2 - bw // 2, y0 + 62 + nrow * 32 + 8, bw, 34), PANEL, 215, None)
+    text(ui, 'Esc / B: Zurück',
+         (W // 2, y0 + 62 + nrow * 32 + 14), 18, (200, 208, 230), 'midtop')
 
 
 def _draw_stats(ui, stats, cx, y, col=CYAN, w=380):
@@ -1041,7 +1060,9 @@ class ContinueScreen:
             text(ui, 'Esc / B: Zurück zum Hauptmenü', (W // 2, 590), 16, DIM, 'center')
 
     def _label(self, dev):
-        return 'Tastatur + Maus' if dev == 'kb' else 'Controller %d' % (int(str(dev)[3:]) + 1)
+        if dev == 'kb':
+            return 'Tastatur + Maus'
+        return 'Controller %d' % (int(str(dev)[3:]) + 1)
 
 
 # ================================================================ title
@@ -1147,7 +1168,7 @@ class TitleScreen:
         cy = 150 + int(math.sin(t * 1.3) * 3)
         glow.blit(lg, lg.get_rect(center=(W // 2, cy)))
         ui.blit(logo, logo.get_rect(center=(W // 2, cy)))
-        text(ui, 'Ein Weihnachts-Koop für zwei Brüder', (W // 2, 262), 26, (205, 220, 245), 'center')
+        text(ui, 'Singleplayer oder Koop - eine Stadt, mehrere Jahre', (W // 2, 262), 26, (205, 220, 245), 'center')
         if self.xmas:
             text(ui, 'Frohe Weihnachten!', (W // 2 - (150 if self.wins else 0), 298), 22, AMBER, 'center', bold=True)
             _glow_text(glow, 'Frohe Weihnachten!', (W // 2 - 1 - (150 if self.wins else 0), 297), 22, AMBER, 0.6)
@@ -1220,6 +1241,10 @@ class SelectScreen:
         self.heat = 0
         self.gold = True
         self.cwins = {}
+        self.season='dynamic'
+        try:
+            import settings; self.season=settings.get('season','dynamic')
+        except Exception: pass
         try:
             prof = _lazy('meta')
             self.heat_max = prof.heat_unlocked()
@@ -1285,6 +1310,10 @@ class SelectScreen:
                     _sfx('ui_back')
                 continue
             self._extras(inp)
+            if getattr(inp,'hack_next_p',False):
+                try:
+                    import settings; self.season=settings.cycle('season',[k for k,_ in settings.SEASONS],1); _sfx('ui_move')
+                except Exception: pass
             if inp.left_p:
                 s['cls_i'] = (s['cls_i'] - 1) % ncls
                 _sfx('ui_move')
@@ -1309,7 +1338,7 @@ class SelectScreen:
             if self.count >= 1.5:
                 cl = self._classes()
                 joined.sort(key=lambda s: s['seq'])
-                return {'players': [{'dev': s['dev'], 'brother': s['brother'], 'cls': cl[s['cls_i'] % len(cl)]} for s in joined]}
+                return {'players': [{'dev': s['dev'], 'brother': s['brother'], 'cls': cl[s['cls_i'] % len(cl)], 'season': self.season} for s in joined], 'season': self.season}
         else:
             self.count = 0.0
         return None
@@ -1325,7 +1354,7 @@ class SelectScreen:
             _blit_a(ui, sf, (x + w // 2 - sf.get_width() // 2, y + 226), a)
             text(ui, 'Tastatur + Maus oder Controller', (x + w // 2, y + 290), 17, DIM, 'center')
             if i == 1:
-                text(ui, 'Allein losziehen geht auch.', (x + w // 2, y + 318), 16, (110, 120, 150), 'center')
+                text(ui, 'Singleplayer: allein bereit drücken - kein zweiter Spieler nötig.', (x + w // 2, y + 318), 16, (110, 120, 150), 'center')
             return
         classes = self._classes()
         cls = classes[s['cls_i'] % len(classes)]
@@ -1393,9 +1422,12 @@ class SelectScreen:
         r = text(ui, c['aname'], (x + 104, yy - 2), 21, col, bold=True)
         text(ui, 'Abklingzeit %gs' % c.get('cd', 0), (x + w - 18, yy + 2), 14, DIM, 'topright')
         ly = yy + 28
-        for ln in _wrap(c['adesc'], 16, w - 40)[:3]:
-            text(ui, ln, (x + 18, ly), 16, WHITE)
-            ly += 21
+        _al = _wrap(c['adesc'], 16, w - 40)
+        _af = 16 if len(_al) <= 3 else 14
+        if len(_al) > 3: _al = _wrap(c['adesc'], _af, w - 40)[:4]
+        for ln in _al:
+            text(ui, ln, (x + 18, ly), _af, WHITE)
+            ly += 21 if _af == 16 else 17
         yy = y + 384
         ui.fill(col + (90,), (x + 18, yy - 6, w - 36, 1))
         text(ui, 'PASSIV', (x + 18, yy + 2), 13, DIM, bold=True)
@@ -1412,7 +1444,7 @@ class SelectScreen:
 
     def draw(self, frame, glow, ui, t):
         self.sky.draw(frame, glow, t)
-        text(ui, 'WER ZIEHT HEUTE NACHT LOS?', (W // 2, 44), 38, WHITE, 'center', bold=True)
+        text(ui, 'SINGLEPLAYER ODER KOOP?', (W // 2, 44), 38, WHITE, 'center', bold=True)
         ui.fill(CYAN + (160,), (W // 2 - 250, 72, 250, 2))
         ui.fill(MAGENTA + (160,), (W // 2, 72, 250, 2))
         self._card(frame, ui, glow, 0, 50, 92, 580, 506, t)
@@ -1420,30 +1452,73 @@ class SelectScreen:
         joined = [s for s in self.slots if s is not None]
         if joined and all(s['ready'] for s in joined):
             k = min(1.0, self.count / 1.5)
-            panel(ui, (W // 2 - 260, 622, 520, 26), PANEL, 220, AMBER)
-            ui.fill(AMBER, (W // 2 - 256, 626, int(512 * k), 18))
-            glow.fill((90, 60, 20), (W // 2 - 256, 626, int(512 * k), 18))
-            text(ui, 'Es geht los ...', (W // 2, 668), 20, AMBER, 'center', bold=True)
+            panel(ui, (W // 2 - 260, 604, 520, 24), PANEL, 220, AMBER)
+            ui.fill(AMBER, (W // 2 - 256, 607, int(512 * k), 18))
+            glow.fill((90, 60, 20), (W // 2 - 256, 607, int(512 * k), 18))
+            text(ui, 'Es geht los ...', (W // 2, 616), 17, AMBER, 'center', bold=True)
         elif joined:
-            panel(ui, (W // 2 - 200, 622, 400, 36), PANEL, 170, None)
-            text(ui, 'Alle bereit? Dann geht es los.', (W // 2, 640), 18, (190, 200, 225), 'center')
+            panel(ui, (W // 2 - 200, 604, 400, 28), PANEL, 205, None)
+            text(ui, 'Alle bereit? Dann geht es los.', (W // 2, 618), 18, (190, 200, 225), 'center')
         else:
-            panel(ui, (W // 2 - 200, 622, 400, 36), PANEL, 170, None)
-            text(ui, 'Esc / B: Zurück zum Hauptmenü', (W // 2, 640), 18, (190, 200, 225), 'center')
+            panel(ui, (W // 2 - 200, 604, 400, 28), PANEL, 205, None)
+            text(ui, 'Esc / B: Zurück zum Hauptmenü', (W // 2, 618), 18, (190, 200, 225), 'center')
+        try:
+            import settings; sname=settings.season_name(self.season)
+        except Exception: sname=self.season
+        panel(ui,(W//2-430,636,860,28),PANEL,242,CYAN)
+        text(ui,'Jahreszeit: %s  ·  X / Steuerkreuz ↑↓ wechseln'%sname,(W//2,650),16,(190,230,255),'center',bold=True)
+        panel(ui,(36,668,W-72,28),PANEL,242,None)
         if self.heat_max > 0:
             lab = 'Q / Y:  Heiligabend-Modus %s' % ('+%d  (Gegner +%d %% Leben)' % (self.heat, self.heat * 15) if self.heat else 'aus')
-            r = text(ui, lab, (60, 700), 16, (255, 214, 110) if self.heat else DIM, 'midleft', bold=bool(self.heat))
+            r = text(ui, lab, (60, 682), 16, (255, 214, 110) if self.heat else DIM, 'midleft', bold=bool(self.heat))
             for j in range(self.heat):
-                _star(ui, r.right + 16 + j * 18, 700, 7, (255, 214, 110))
-            text(ui, 'M / Back:  Goldspur %s' % ('an' if self.gold else 'aus'), (W - 60, 700), 16, (255, 214, 110) if self.gold else DIM, 'midright')
+                _star(ui, r.right + 16 + j * 18, 682, 7, (255, 214, 110))
+            text(ui, 'M / Back:  Goldspur %s' % ('an' if self.gold else 'aus'), (W - 60, 682), 16, (255, 214, 110) if self.gold else DIM, 'midright')
 
+
+
+class SeasonCutscene:
+    """Skippable story animation between floors: seasons/years pass over the neon city."""
+    LINES={'winter':('Winter','Schnee auf den Neonlichtern. Die Stadt hält den Atem an.'),
+      'spring':('Frühling','Regen wäscht die Straßen blank. Irgendwo wächst etwas Neues.'),
+      'summer':('Sommer','Warme Nächte, offene Fenster, Sirenen wie Musik.'),
+      'autumn':('Herbst','Nebel frisst die Türme. Die Stadt erinnert sich an alles.')}
+    COLORS={'winter':(150,210,255),'spring':(140,255,190),'summer':(255,205,120),'autumn':(255,150,90)}
+    def __init__(self,floor_done,season='winter',year=1,solo=False):
+        self.floor=floor_done; self.season=season if season in self.LINES else 'winter'; self.year=year; self.solo=solo
+        self.age=0.0; self.sky=Skyline(seed=31+floor_done,lit=min(1,.25+.08*floor_done),warm=.35); self.snow=_Snow(90,19)
+    def update(self,dt,mgr):
+        self.age+=dt; m=mgr.menu()
+        if self.age>0.25 and (m.back_p or m.pause_p or m.confirm_p): return 'done'
+        return 'done' if self.age>7.0 else None
+    def draw(self,frame,glow,ui,t):
+        self.sky.draw(frame,glow,t)
+        col=self.COLORS[self.season]; name,line=self.LINES[self.season]
+        # animated season particles / leaves / rain / heat motes, scaled by graphics option
+        try:
+            import settings; pm=settings.graphics()['particle_mult']
+        except Exception: pm=.7
+        n=int(90*pm)
+        for i in range(n):
+            x=(i*137+int(t*(18+i%5*7)))%W; y=(i*89+int(t*(35+i%7*9)))%H
+            if self.season=='winter': frame.fill((230,242,255),(x,y,3,3))
+            elif self.season=='autumn': frame.fill((255,140+i%60,50),(x,y,5,3))
+            elif self.season=='spring': pygame.draw.line(frame,(130,190,255),(x,y),(x-3,y+12),1)
+            elif self.season=='summer': frame.fill((255,214,130),(x,y,3,3))
+            glow.fill(_mul(col,.35),(x,y,2,2))
+        panel(ui,(190,470,900,150),PANEL,220,col)
+        text(ui,'%s · Jahr %d'%(name,self.year),(W//2,515),42,col,'center',bold=True)
+        text(ui,line,(W//2,562),22,WHITE,'center')
+        who='Du gehst weiter.' if self.solo else 'Die Brüder gehen weiter.'
+        text(ui,'Ebene %d geschafft. %s Die Stadt verändert sich.'%(self.floor,who),(W//2,594),18,DIM,'center')
+        text(ui,'Enter / A / Esc: Überspringen',(W-24,H-16),16,DIM,'bottomright')
 
 # ================================================================ rest stop (campfire)
 class RestScreen:
     GROUND_Y = 470
 
-    def __init__(self, floor_done, players, dialogue, offers, stats):
-        self.floor = int(floor_done or 0)
+    def __init__(self, floor_done, players, dialogue, offers, stats, season='winter'):
+        self.floor = int(floor_done or 0); self.season=season if season in ('winter','spring','summer','autumn') else 'winter'
         self.players = list(players or [])
         self.dialogue = [(d[0], str(d[1])) for d in (dialogue or [])]
         self.offers = [[k for k in (o or []) if k in data.MODS] for o in (offers or [])]
@@ -1553,15 +1628,15 @@ class RestScreen:
         vi = max(0, min(2, int(fl * 3)))
         fx, base = 640, 618
         frame.blit(self.pool[vi], (fx - 410, base - 135), special_flags=pygame.BLEND_RGB_ADD)
-        # tree
-        tree = _prop('xmas_tree')
-        ts = _scaled(tree, (tree.get_width() * 2, tree.get_height() * 2))
+        # tree only in winter; other seasons keep the fire, not Christmas
+        tree = _prop('xmas_tree') if self.season=='winter' else None
+        ts = _scaled(tree, (tree.get_width() * 2, tree.get_height() * 2)) if tree else pygame.Surface((2,2),pygame.SRCALPHA)
         tx, tb = 960, 604
         frame.blit(ts, (tx - ts.get_width() // 2, tb - ts.get_height()))
         glow.blit(self.tree_halo, (tx - 150, tb - ts.get_height() // 2 - 150), special_flags=pygame.BLEND_RGB_ADD)
         rr = random.Random(5)
         th = ts.get_height()
-        for k in range(12):
+        for k in range(12 if tree else 0):
             yy = rr.uniform(0.15, 0.85)
             hw = yy * ts.get_width() * 0.36
             c = _NEONS[k % len(_NEONS)]
@@ -1570,7 +1645,8 @@ class RestScreen:
             glow.fill(_mul(c, b), (px - 2, py - 2, 5, 5))
             frame.fill(_mul(c, 0.5 + 0.5 * b), (px - 1, py - 1, 3, 3))
         # brothers
-        for bro, bx, facing in (('big', 540, 'right'), ('small', 742, 'left')):
+        _bros=[(self.players[0].get('brother','big'),640,'right')] if len(self.players)==1 else [('big',540,'right'),('small',742,'left')]
+        for bro, bx, facing in _bros:
             hs = _hero(bro, self.cls.get(bro, 'runner'), facing, 0)
             sc = _scaled(hs, (hs.get_width() * 2, hs.get_height() * 2))
             bob = int(math.sin(t * 1.6 + (0 if bro == 'big' else 1.7)) * 1.5)
@@ -1596,7 +1672,7 @@ class RestScreen:
             frame.fill(c, (int(sx), int(sy), 2, 2))
             glow.fill(c, (int(sx) - 1, int(sy) - 1, 3, 3))
         glow.blit(self.halo[vi], (fx - 280, ftop - 290), special_flags=pygame.BLEND_RGB_ADD)
-        self.snow.draw(frame, t)
+        if self.season=='winter': self.snow.draw(frame, t)
 
     def _bubble(self, ui, t):
         spk, txt = self.dialogue[self.di]
@@ -1606,7 +1682,7 @@ class RestScreen:
         f = font(21)
         bw = max(120, max(f.size(l)[0] for l in lines) + 34)
         bh = 34 + len(lines) * 28 + 10
-        hx = 540 if big else 742
+        hx = 640 if len(self.players)==1 else (540 if big else 742)
         bx = max(20, min(W - bw - 20, hx - bw // 2 + (-70 if big else 70)))
         by = 470 - bh
         panel(ui, (bx, by, bw, bh), (12, 14, 26), 235, col)
@@ -1644,9 +1720,12 @@ class RestScreen:
                     text(ui, ln, (cx + cw // 2, ly), 17, _mul(mc, 0.5) if faded else mc, 'midtop', bold=True)
                     ly += 21
                 ly += 4
-                for ln in _wrap(mod['desc'], 15, cw - 20)[:5]:
-                    text(ui, ln, (cx + cw // 2, ly), 15, (110, 116, 140) if faded else (215, 222, 242), 'midtop')
-                    ly += 18
+                _dl = _wrap(mod['desc'], 15, cw - 20); _df = 15
+                if len(_dl) > 5:
+                    _df = 13; _dl = _wrap(mod['desc'], _df, cw - 20)[:6]
+                for ln in _dl:
+                    text(ui, ln, (cx + cw // 2, ly), _df, (110, 116, 140) if faded else (215, 222, 242), 'midtop')
+                    ly += 18 if _df == 15 else 15
                 if picked:
                     text(ui, 'GEWÄHLT', (cx + cw // 2, cy + ch + 4), 16, GREEN, 'midtop', bold=True)
                     pygame.draw.rect(glow, (30, 120, 60), (cx, cy, cw, ch), 2)
@@ -1661,7 +1740,7 @@ class RestScreen:
 
     def draw(self, frame, glow, ui, t):
         self._scene(frame, glow, t)
-        for bro, bx in (('big', 540), ('small', 742)):
+        for bro, bx in ([(self.players[0].get('brother','big'),640)] if len(self.players)==1 else [('big',540),('small',742)]):
             text(ui, data.BROTHERS.get(bro, {}).get('name', bro), (bx, 628), 15, (170, 176, 200), 'midtop')
         if self.phase == 'talk':
             text(ui, 'Ebene %d geschafft' % self.floor, (W // 2, 40), 30, AMBER, 'center', bold=True)
@@ -1689,7 +1768,7 @@ class RestScreen:
 class PauseMenu:
     def __init__(self):
         self.menu = _Menu(['Weiter', 'Optionen', 'Steuerung', 'Ebene neu starten', 'Zum Hauptmenü'])
-        self.opt = _Menu(['', '', '', '', '', '', 'Zurück'])
+        self.opt = _Menu(['']*18+['Zurück'])
         self.n_opt = len(self.opt.entries) - 1          # rows that change a setting; the last row is 'Zurück'
         self.state = 'menu'
         self.first = True
@@ -1707,8 +1786,15 @@ class PauseMenu:
             e[3] = 'Übergang:  %s' % {k: n for k, n, _ in settings.BLENDS}.get(settings.get('blend'), 'Normal')
             e[4] = 'Zoom im Split:  %s' % dict(settings.SPLITZOOMS).get(settings.get('splitzoom'), 'Eine Stufe weiter')
             e[5] = 'Fadenkreuz:  %s' % dict(settings.CROSSES).get(settings.get('cross'), 'Normal')
+            e[6]='Grafik-Preset:  %s'%settings.graphics_name()
+            for i,(key,lab) in enumerate((('gfx_light','Licht'),('gfx_shadow','Schatten'),('gfx_particles','Partikel/Wetter'),('gfx_neon','Neon/Reflexionen'),('gfx_view','Sichtdistanz (nur Bild)'),('gfx_post','Nachbearbeitung'),('gfx_atmosphere','Atmosphäre'))):
+                e[7+i]='%s:  %s'%(lab,settings.GFX_LEVELS[int(settings.get(key,2))])
+            e[14]='Render-Skalierung:  %d%%'%int(float(settings.get('gfx_scale',1))*100)
+            e[15]='Jahreszeit (ab nächster Ebene):  %s'%settings.season_name()
+            e[16]='2.5D-Tiefe:  %s'%settings.GFX_LEVELS[int(settings.get('gfx_depth',3))]
+            e[17]='Pre-baked Licht:  %s'%settings.GFX_LEVELS[int(settings.get('gfx_prebaked',3))]
         except Exception:
-            e[0:6] = ['Zoom', 'Bildschirm', 'Sitzplatz', 'Übergang', 'Zoom im Split', 'Fadenkreuz']
+            e[0:18]=['Zoom','Bildschirm','Sitzplatz','Übergang','Zoom im Split','Fadenkreuz','Grafik-Preset','Licht','Schatten','Partikel','Neon','Sichtdistanz (nur Bild)','Nachbearbeitung','Atmosphäre','Render-Skalierung','Jahreszeit','2.5D-Tiefe','Vorberechnetes Licht']
 
     def _opt_change(self, row, d):
         try:
@@ -1726,6 +1812,20 @@ class PauseMenu:
                 settings.cycle('splitzoom', [k for k, _ in settings.SPLITZOOMS], d)
             elif row == 5:
                 settings.cycle('cross', [k for k, _ in settings.CROSSES], d)
+            elif row == 6:
+                cur=settings.get('graphics'); opts=[k for k,_ in settings.GRAPHICS_PRESETS if k!='custom']
+                settings.apply_graphics_preset(opts[(opts.index(cur)+d)%len(opts)] if cur in opts else 'high')
+            elif 7 <= row <= 13:
+                key=('gfx_light','gfx_shadow','gfx_particles','gfx_neon','gfx_view','gfx_post','gfx_atmosphere')[row-7]
+                settings.set_graphics_option(key,(int(settings.get(key,2))+d)%4)
+            elif row == 14:
+                cur=float(settings.get('gfx_scale',1)); opts=list(settings.GFX_SCALES)
+                settings.set_graphics_option('gfx_scale',opts[(opts.index(cur)+d)%len(opts)] if cur in opts else 1.0)
+            elif row == 15:
+                settings.cycle('season',[k for k,_ in settings.SEASONS],d)
+            elif row in (16,17):
+                key='gfx_depth' if row==16 else 'gfx_prebaked'
+                settings.set_graphics_option(key,(int(settings.get(key,3))+d)%4)
             _sfx('ui_move')
         except Exception:
             pass
@@ -1775,13 +1875,12 @@ class PauseMenu:
     def draw(self, frame, glow, ui, t):
         if self.state == 'options':               # lighter veil: the players see zoom / split change behind the menu
             ui.blit(_panel_surf(W, H, (4, 6, 14), 70, None), (0, 0))
-            panel(ui, (W // 2 - 270, 262, 540, 436), PANEL, 215, CYAN)
-            text(ui, 'OPTIONEN', (W // 2, 292), 34, CYAN, 'center', bold=True)
-            ui.fill(MAGENTA + (200,), (W // 2 - 120, 315, 240, 2))
-            self.opt.draw(ui, None, W // 2, 350, t, 21, 43, CYAN, 500)
-            text(ui, '← → ändern   ·   Zoom im Spiel: + / -  bzw. R-Stick drücken', (W // 2, 664), 15, DIM, 'center')
-            text(ui, 'Sitzplatz = wer links sitzt: seine Anzeige unten links, bei geteiltem Bild seine Hälfte links',
-                 (W // 2, 683), 13, DIM, 'center')
+            panel(ui, (W // 2 - 330, 42, 660, 650), PANEL, 225, CYAN)
+            text(ui, 'OPTIONEN · GRAFIK · JAHRESZEIT', (W // 2, 72), 30, CYAN, 'center', bold=True)
+            ui.fill(MAGENTA + (200,), (W // 2 - 120, 94, 240, 2))
+            self.opt.draw(ui, None, W // 2, 114, t, 18, 27, CYAN, 610)
+            text(ui, '← → ändern · Niedrig hilft schwachen PCs · Jahreszeit wirkt ab nächster Ebene', (W // 2, 652), 15, DIM, 'center')
+            text(ui, 'Sitzplatz = wer links sitzt · Sichtdistanz ändert nur das Bild, nicht die Gegner', (W // 2, 674), 13, DIM, 'center')
             return
         ui.blit(_panel_surf(W, H, (4, 6, 14), 175, None), (0, 0))
         if self.state == 'controls':
@@ -2097,9 +2196,9 @@ def draw_hud(ui, hud, t):
         h = 12 + 22 * len(ms) + ((2 + 16 * len(dlines)) if dlines else 0) + (28 if all_done and exit_open else 0)
         mfa = fade.get('missions', 1.0)
         if mfa < 0.97:
-            _blit_a(ui, _panel_surf(300, h, PANEL, 150, (70, 90, 130)), (12, 12), int(255 * mfa))
+            _blit_a(ui, _panel_surf(300, h, PANEL, 205, (70, 90, 130)), (12, 12), int(255 * mfa))
         else:
-            blit(_panel_surf(300, h, PANEL, 150, (70, 90, 130)), (12, 12))
+            blit(_panel_surf(300, h, PANEL, 205, (70, 90, 130)), (12, 12))
         y = 18
         shown = False
         for m in ms:
@@ -2140,7 +2239,7 @@ def draw_hud(ui, hud, t):
         if sub:
             blit(sub, (640 - sub.get_width() // 2, 28))
     # ---- credits / continues (top-right)
-    blit(_panel_surf(170, 58, PANEL, 140, (120, 100, 50)), (W - 182, 10))
+    blit(_panel_surf(170, 58, PANEL, 205, (120, 100, 50)), (W - 182, 10))
     blit(_icon('credits'), (W - 46, 13))
     cs = _render(str(hud.get('credits', 0)), 20, AMBER, True)
     blit(cs, (W - 52 - cs.get_width(), 15))
@@ -2170,13 +2269,13 @@ def draw_hud(ui, hud, t):
                 continue
             if type(col) is not tuple:
                 col = tuple(col)[:3]
-            s = _render(txt, 18, col, True)
             lim = 600 if split else 548
-            for fs in (16, 14, 13, 12):         # long toasts shrink until they fit instead of being cut off
-                if s.get_width() <= lim:
-                    break
-                s = _render(txt, fs, col, True)
-            w, h = s.get_size()
+            lines = _wrap(txt, 16, lim, True)[:2]
+            if len(_wrap(txt, 16, lim, True)) > 2:
+                lines[-1] = lines[-1].rstrip(' .') + ' …'
+            s = _render(lines[0], 16, col, True)
+            w = max(_render(ln, 16, col, True).get_width() for ln in lines)
+            h = 20 * len(lines)
             cw = min(w, lim)
             x = 22 if split else 640 - cw // 2
             y -= h + 6
@@ -2186,12 +2285,12 @@ def draw_hud(ui, hud, t):
                 bg.set_alpha(a)
                 s.set_alpha(a)
                 blit(bg, (x - 10, y - 2))
-                blit(s, (x, y), (0, 0, cw, h))
+                for li, ln in enumerate(lines): blit(_render(ln, 16, col, True), (x, y + li * 20))
                 bg.set_alpha(255)
                 s.set_alpha(255)
             else:
                 blit(bg, (x - 10, y - 2))
-                blit(s, (x, y), (0, 0, cw, h))
+                for li, ln in enumerate(lines): blit(_render(ln, 16, col, True), (x, y + li * 20))
     # ---- banner
     ban = hud.get('banner')
     if ban:

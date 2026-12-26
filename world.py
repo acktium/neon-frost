@@ -366,12 +366,24 @@ class World:
                     img = None
                 gfx.set_district(self.level.get('district', 0))
             self.floor_surf.blit(img or gfx.floor(t, x, y), (x * T, y * T))
-            # contact shadow below walls (wall to the north casts onto this tile)
+            # Pre-baked 2.5D light: soft AO where walls meet the floor, longer shadow to the south-east.
+            # Baked once into floor_surf, so beauty costs nothing per frame and scales with the options below.
+            ao = pygame.Surface((T, T), pygame.SRCALPHA)
             if self.tile(x, y - 1) in TALL:
-                sh = pygame.Surface((T, 14), pygame.SRCALPHA)
-                for i in range(14):
-                    pygame.draw.line(sh, (0, 0, 10, int(110 * (1 - i / 14))), (0, i), (T, i))
-                self.floor_surf.blit(sh, (x * T, y * T))
+                for i in range(24):
+                    pygame.draw.line(ao, (2, 4, 16, int(128 * (1 - i / 24))), (0, i), (T, i))
+            if self.tile(x - 1, y) in TALL:
+                for i in range(16):
+                    pygame.draw.line(ao, (2, 4, 16, int(92 * (1 - i / 16))), (i, 0), (i, T))
+            if self.tile(x + 1, y) in TALL:
+                for i in range(9):
+                    pygame.draw.line(ao, (2, 4, 16, int(58 * (1 - i / 9))), (T - 1 - i, 0), (T - 1 - i, T))
+            if self.tile(x, y + 1) in TALL:
+                for i in range(8):
+                    pygame.draw.line(ao, (2, 4, 16, int(52 * (1 - i / 8))), (0, T - 1 - i), (T, T - 1 - i))
+            if self.tile(x - 1, y - 1) in TALL and self.tile(x, y - 1) not in TALL:
+                pygame.draw.ellipse(ao, (2, 4, 16, 72), (-18, -10, 42, 28))
+            self.floor_surf.blit(ao, (x * T, y * T))
 
     def _build_strip(self, ty, x0=None, x1=None):
         row = self.tiles[ty]
@@ -396,6 +408,22 @@ class World:
             if not so:
                 s.blit(gfx.wall_face(t, x, ty), (x * T, T))
             s.blit(gfx.wall_top(t, n, e, so, w, x, ty), (x * T, 0))
+        # Pre-baked roof rim: bright north/west edge, dark south/east edge = readable height without 3D.
+        for x in range(x0, x1 + 1):
+            if row[x] not in TALL:
+                continue
+            n = self.tile(x, ty - 1) in TALL; so = self.tile(x, ty + 1) in TALL
+            e = self.tile(x + 1, ty) in TALL; w = self.tile(x - 1, ty) in TALL
+            px = x * T
+            if not n:
+                pygame.draw.line(s, (235, 242, 255, 150), (px, 1), (px + T - 1, 1), 2)
+            if not w:
+                pygame.draw.line(s, (210, 226, 255, 105), (px + 1, 0), (px + 1, T - 1), 2)
+            if not so:
+                pygame.draw.line(s, (8, 10, 24, 175), (px, T - 2), (px + T - 1, T - 2), 3)
+                pygame.draw.line(s, (255, 214, 160, 70), (px, T + 1), (px + T - 1, T + 1), 1)
+            if not e:
+                pygame.draw.line(s, (8, 10, 24, 145), (px + T - 2, 0), (px + T - 2, T - 1), 3)
         self.strips[ty] = s
 
     def draw_floor(self, dst, camx, camy):

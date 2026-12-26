@@ -2800,7 +2800,7 @@ except Exception as _e:      # never let art definitions break the import
 
 
 # ---------------------------------------------------------------- round 3, area E: new kinds as tinted copies of existing sprites
-_ALIASES_E = {'armorer': ('dealer', (150, 195, 255))}
+_ALIASES_E = {'armorer': ('dealer', (150, 195, 255)), 'maxtac': ('swat', (255, 90, 90)), 'terminator': ('swat', (150, 170, 210))}
 _init_before_e = init
 
 

@@ -48,6 +48,7 @@ uniform int u_nl;
 uniform vec4 u_lpos[MAXL];     // x, y, radius, view
 uniform vec4 u_lcol[MAXL];     // rgb * intensity
 uniform float u_split;         // < 0 : no split
+uniform float u_shadow;
 
 float ign(vec2 fc) { return fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715)))); }
 
@@ -91,7 +92,7 @@ void main() {
                 if (vis < 0.02) break;
             }
         }
-        acc += u_lcol[i].rgb * (a * vis);
+        acc += u_lcol[i].rgb * (a * mix(1.0, vis, clamp(u_shadow,0.0,1.0)));
     }
     f_col = vec4(acc, 1.0);
 }
@@ -204,6 +205,10 @@ uniform float u_clouds;
 uniform float u_sun;
 uniform float u_slant;     // rain slant (x per y), from wind + storm
 uniform vec4 u_ph;         // CPU-integrated phases: fall, drift, mist, cloud
+uniform float u_depth;     // 2.5D depth grade (pre-baked look, option-scaled)
+uniform float u_prebaked;  // pre-baked light mood: neon reflections, split tone, light pools
+uniform float u_post;
+uniform float u_neon;
 
 vec2 hash2(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
@@ -339,7 +344,25 @@ void main() {
     }
 
     vec3 bloom = texture(u_bloom4, wuv).rgb * 0.55 + texture(u_bloom8, wuv).rgb * 0.60;
-    vec3 col = world + g + bloom * 0.8;
+    vec3 col = world + g + bloom * 0.8 * clamp(u_post,0.0,1.2);
+    // Pre-baked mood (no raytracing): vertical neon reflection streaks sampled from the glow layer,
+    // warm highlights / cool shadows, and a gentle depth grade. Cheap, stable, option-scaled.
+    if (u_prebaked > 0.001) {
+        vec3 refl = vec3(0.0);
+        refl += texture(u_glow, layerUV(wuv + vec2(0.0, -18.0 / u_res.y))).rgb * 0.20;
+        refl += texture(u_glow, layerUV(wuv + vec2(0.0, -38.0 / u_res.y))).rgb * 0.13;
+        refl += texture(u_glow, layerUV(wuv + vec2(0.0, -62.0 / u_res.y))).rgb * 0.07;
+        float wet = clamp(u_rain + u_fog, 0.0, 1.0);
+        col += refl * wet * u_prebaked * clamp(u_neon,0.0,1.5);
+        float l0 = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(col, col * vec3(0.96, 1.0, 1.10), (1.0 - smoothstep(0.0, 0.45, l0)) * 0.35 * u_prebaked);
+        col = mix(col, col * vec3(1.07, 1.0, 0.92), smoothstep(0.45, 0.95, l0) * 0.30 * u_prebaked);
+    }
+    if (u_depth > 0.001) {
+        float fg = smoothstep(0.55, 1.0, v_uv.y);          // foreground settles darker, like a tilted camera
+        col *= 1.0 - 0.10 * fg * u_depth;
+        col = mix(col, col * vec3(0.94, 0.98, 1.08), smoothstep(0.35, 0.0, v_uv.y) * 0.22 * u_depth);
+    }
     col += rays * (1.0 - clamp(col, 0.0, 1.0) * 0.6);
 
     // --- ground fog / haze
@@ -716,6 +739,10 @@ class GLRenderer(_Base):
             self._view = (lw, lh)
             for p in (self.p_light, self.p_bright, self.p_comp):
                 setu(p, "u_view", (float(lw), float(lh)))
+        rs=float(kwargs.get('render_scale',1.0) or 1.0)
+        if rs<0.99:
+            frame=pygame.transform.scale(frame.subsurface((0,0,lw,lh)),(max(64,int(lw*rs)),max(36,int(lh*rs))))
+            frame=pygame.transform.scale(frame,(lw,lh)); glow=pygame.transform.scale(glow.subsurface((0,0,lw,lh)),(max(64,int(lw*rs)),max(36,int(lh*rs)))); glow=pygame.transform.scale(glow,(lw,lh))
         self._upload("frame", frame, 0)
         self._upload("glow", glow, 1)
         self._upload("ui", ui, 2)
@@ -790,6 +817,11 @@ class GLRenderer(_Base):
         setu(p, "u_sun", min(max(float(sun), 0.0), 1.0))
         setu(p, "u_slant", slant)
         setu(p, "u_ph", (ph[0], ph[1], ph[2], ph[3]))
+        setu(p, "u_depth", float(kwargs.get('depth', 0.8) or 0.0))
+        setu(p, "u_prebaked", float(kwargs.get('prebaked', 0.85) or 0.0))
+        setu(self.p_light, "u_shadow", float(kwargs.get('shadow', 0.8) or 0.0))
+        setu(p, "u_post", float(kwargs.get('post', 0.8) if kwargs.get('post') is not None else 0.8))
+        setu(p, "u_neon", float(kwargs.get('neon', 1.0) or 0.0))
         self.v_comp.render(TRI, 3)
 
         # 4) present
@@ -953,10 +985,17 @@ class SoftRenderer(_Base):
             pygame.transform.smoothscale(lm, (W, H), self._lm_big)
             scr.blit(self._lm_big, off, special_flags=pygame.BLEND_RGB_MULT)
         scr.blit(glow, off, special_flags=pygame.BLEND_RGB_ADD)
-        # cheap bloom
-        pygame.transform.scale(glow, (W // 4, H // 4), self._gl_small)
-        pygame.transform.smoothscale(self._gl_small, (W, H), self._gl_big)
-        scr.blit(self._gl_big, off, special_flags=pygame.BLEND_RGB_ADD)
+        # cheap bloom, scaled by post option (im Menue ohne Lighting: kein Bloom,
+        # das war ein Vollbild-smoothscale + ADD pro Frame fuer fast nichts)
+        _post=float(kwargs.get('post',0.8) if kwargs.get('post') is not None else 0.8)
+        if not lighting:
+            _post = 0.0
+        if _post>0.01:
+            pygame.transform.scale(glow, (W // 4, H // 4), self._gl_small)
+            pygame.transform.smoothscale(self._gl_small, (W, H), self._gl_big)
+            self._gl_big.set_alpha(int(255*min(1.0,_post)))
+            scr.blit(self._gl_big, off, special_flags=pygame.BLEND_RGB_ADD)
+            self._gl_big.set_alpha(None)
         if fog > 0.02:
             self._tmp.fill((int(ambient[0] * 200), int(ambient[1] * 200), int(ambient[2] * 200)))
             self._tmp.set_alpha(int(110 * min(1.0, fog)))

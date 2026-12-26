@@ -1,6 +1,6 @@
 # STAND
 
-Stand: 2026-12-25, 19:50 Uhr (Projektleitung, nach Runde 3). Zeigt der Ordner etwas anderes, gilt der Ordner.
+Stand: 2026-12-26 (Schwächen-, Polizei-, Hacking-, Solo-, Grafik- und Jahreszeiten-Runde, uncommittet). Zeigt der Ordner etwas anderes, gilt der Ordner.
 
 ## Was spielbar ist
 - Hauptordner = Runde 3, committet, Tag `stabil_v4`. Start: `NEON FROST starten.bat`.
@@ -10,7 +10,12 @@ Stand: 2026-12-25, 19:50 Uhr (Projektleitung, nach Runde 3). Zeigt der Ordner et
 
 ## Runde 3 (Haken und Lücken: `plaene/runde-3.md`)
 - Nicht drin: Teilung oben/unten, neue Gebäudearten und Themen-Details.
-- Bekannte Schwächen: Heilung halbiert und nur 2 Klon-Chips kann auf den Ebenen 5 und 10 zu hart sein (STELLSCHRAUBEN.md). Pause > Hauptmenü > Fortsetzen ist ein freier Ausweg, wenn beide am Boden liegen. Auf Ebene 9 erscheinen manche Ereignisse noch in der Lobby. Der Affix `schnell` widerspricht W-10.
+- Schwächen-Runde 2026-12-26 (uncommittet, ungepielt): Heil-Beute 0,45 auf 0,65 und Medkit 45 auf 55 LP, Chips bleiben 2. Pause > Hauptmenü ist kein Ausweg mehr, wenn beide am Boden liegen. Außen-Ereignisse erscheinen auf Ebene 9 nicht mehr in der Lobby. Affix `schnell` entfernt (W-10).
+- Polizei-Runde 2026-12-26 (uncommittet, ungepielt, W-46): Sterne steigen langsam über Zeugen bis sechs, jede Ebene minus zwei. Unter fünf Sternen sucht die Polizei nur am letzten Sichtungsort, mit Patrouillen-Präsenz und Razzien ab drei Sternen; ab fünf kennt sie die Position, bei sechs jagt MaxTac mit Terminator-Polizei. Nach vier oder mehr Sternen erscheinen in der nächsten Ebene 1-2 Polizei-Festungen mit Terminator-Wachen, Hochsicherheits-Knast, großer Beute und Cyberpsycho-Gefangenen, deren Flucht Chaos auslösen kann. Festungsräume sind düster/dystopisch mit Knast, Folterkammer, Verhör- und Kontrollraum, kurzer Sicht und automatischem Nahzoom.
+
+- Hacking/Solo/Grafik/Jahreszeiten 2026-12-26 (uncommittet, ungepielt, W-47): Hack-Modi mit X / Steuerkreuz ↑↓ an Terminals und Fernhack, Kosten/Risiko/Cooldown/Trace, Sensoren blind, falsches Signal, Türen, Drohnen/Geschütze, Alarm löschen, Stromausfall, Knast leise. Singleplayer klar wählbar, 3 Klon-Chips, Festungen solo kleiner/schwächer, Hacking schneller/sicherer. Grafik-Presets Niedrig/Mittel/Hoch/Ultra plus Einzeloptionen und Render-Skalierung in Pause, gespeichert in settings.json. Jahreszeit vor Start wählbar; Dynamisch Winter-Frühling-Sommer-Herbst mit Jahr, Wetter/Licht/Dialogen und überspringbarer Zwischensequenz.
+
+- Cyberpsycho/Pre-baked-Runde 2026-12-26 (uncommittet, ungepielt, W-48): Cyberpsychos jagen Bewohner aktiv, Schaden gegen Bewohner erhöht, Panik, Hitze/Sterne-Druck und Polizei-/MaxTac-Antwort beim Wüten; befreite Festungs-Psychos bleiben simuliert und werden nach Flucht zur Stadtgefahr. Im 1v1 etwas mehr Leben/Schaden plus angesagte, unterbrechbare Fähigkeiten Mantis-Klingen, Sandevistan, Schockwelle oder Hack-Konter und Berserker-Phase unter 35 % Leben, W-10 ohne Tempo-Affix. Grafik: kein Raytracing-Hauptweg, sondern pre-baked AO/Wandschatten/Dachkanten, Lichtpools, Neon-Reflexionsstreifen, Split-Tone und 2.5D-Tiefengrade; neue Optionen 2.5D-Tiefe und Vorberechnetes Licht in Presets Niedrig bis Ultra.
 
 ## Gedächtnis, Git, Weitergabe
 - Gedächtnis vollständig (E-0061), `GEDAECHTNIS OK`. Kaltstart-Test: 20 Fragen, keine falsch, 3 unsicher, Ursachen behoben; zweiter Durchlauf steht aus. Ob Claude Code den Start-Hook wirklich ausführt, ist ungeprüft (`/hooks`).
@@ -26,5 +31,10 @@ Stand: 2026-12-25, 19:50 Uhr (Projektleitung, nach Runde 3). Zeigt der Ordner et
 ## Offene Fragen an die Brüder
 - AGENTS.md und WUENSCHE.md einmal gegenlesen: stimmt das so?
 - Sollen Agenten nach jedem fertigen Schritt von selbst lokal committen? Bis zur Antwort nur auf Bitte (W-29).
-- Soll die Schneesturm-Böe wieder die Sicht nehmen (W-14)? Soll der Affix `schnell` bleiben (W-10)?
+- Wie fließen Änderungen zwischen zwei Rechnern zurück? Bis zur Antwort baut immer nur einer.
+- Soll die Schneesturm-Böe wieder die Sicht nehmen (W-14)?
 - Gilt W-25 (kein Fenster, ein Prozess) auch auf dem zweiten Rechner?
+
+- Audit-Runde 2026-12-26 (uncommittet, ungepielt): nur echte Schwächen behoben. Hack-Modus von Itemwahl getrennt (X / Steuerkreuz ↑↓, Tab/C bleibt Item), Fernhack bleibt, Knast-Hack zahlt Kosten/Risiko/Cooldown, Leer-Hacks kosten nichts, übernommene Geschütze enden nach 25 s, verriegelte Türen halten Gesetz/Konzern kurz auf, Alarm-Hack senkt Sterne wirklich. Fahndung/Festung überleben Spielstand und Ebenen-Neustart, Festungswachen blockieren keine Patrouillen mehr, Polizistenmord zählt, natürliche Cyberpsychos erhöhen die eigene Fahndung nicht. Solo-Chips 3 auch nach Laden/Kauf. Grafikoptionen wirken ehrlich (Sichtdistanz nur Bild, Neon/Schatten/Post/Bloom/Lichtbudget), Lichtpools/Schatten gecacht statt je Frame neu, Wetter bleibt in der Jahreszeit, feste Jahreszeit zählt kein Jahr hoch. UI: Optionen/Auswahl/Karte/Toasts überlagern nichts mehr, lange Wörter umbrechen, Kontrast höher, Solo-Lagerfeuer allein, Story begann Heiligabend und dauert Jahre, LIESMICH aktuell. Geprüft ohne Fenster/Ton: SIM OK, ALL OK, GEDAECHTNIS OK, gezielte Tests, Standbilder angesehen (Software-Fallback, kein echtes GL-Fenster).
+
+- Stadtleben-Runde 2026-12-26 (uncommittet, ungepielt, W-49): Neues Modul `stadtleben.py` an Game-Hooks. Stadtgedächtnis in `stadtgedaechtnis.json` je Viertel (Ruf, gerettet/verloren, Chaos, Festung genommen/offen, Psycho-Chaos, letzter Durchgang), sichtbar über Plakate, Preise, Patrouillen-Timing und Hintertür-Hilfe bei gutem Ruf. Polizei-Funk als Text bei Sternwechsel, Sichtkontakt, MaxTac und Festungsfall. Hacking-Vorbereitung je Ebene (solo 1, Koop 2: Patrouillenroute, Festungsplan, Kamera-Netz, falsche Identität, Knast-Akten) mit echten Effekten. Festungs-Übernahme als Stützpunkt-Folge mit Heilung/Credits und Ruf, offene Festung als negative Folge. Jahreszeiten-Ereignisse und Wetter-Zonen Eis/Wasser/Hitze/Nebel. Cyberpsycho-Persönlichkeiten mit Namen und Knast-Akten. Belebte Welt: Märkte, Bewohner-Routinen mit Flucht bei Fahndung/Psycho, kleine Geschichten, stille Momente, Verkehrs-/Polizei-Drohnen mit Suchlicht, Sirenen-Licht. Pre-baked Licht-Dramaturgie je Viertel und Jahreszeit, skaliert über Atmosphäre/Pre-baked-Optionen, Geprüft ohne Fenster/Ton: SIM OK, ALL OK, GEDAECHTNIS OK, gezielter Stadtleben-Test Solo/Koop Ebenen 1/2/3/4/5/7/9, Standbilder Ebene 1/3/5 angesehen und Drohnen-Schatten nachgebessert.

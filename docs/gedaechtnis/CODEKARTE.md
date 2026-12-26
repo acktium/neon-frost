@@ -1,42 +1,49 @@
 # CODEKARTE
 
-generiert am 2026-12-25 - nicht von Hand ändern
+generiert am 2026-12-26 - nicht von Hand ändern
 
 Erzeugt von `tools_codekarte.py` aus dem Code im Wurzelordner (Python `ast`); maßgeblich bleibt der Code.
 Größte Module zuerst. Lange Listen sind gekürzt: die längsten Methoden und Funktionen bleiben, `(+N)` zählt
 den Rest. Öffentliche Namen; `Klasse(N)` = N Methoden ohne Liste; `*` = erst zur Laufzeit geladen; `Z.` = Zeilen.
 
-## Spielmodule (24)
+## Spielmodule (25)
 
-### game.py · ~3600 Z.
+### game.py · ~3700 Z.
 the game: level setup, combat, missions, weather, rendering of the world.
-- nutzt: actors, audio, const, data, gfx, levelgen, music, settings, soundscape, world, combat_fx*, districts*, events*
-- class Game: load_floor, fire_weapon, melee_attack, hurt, kill, use_ability, interact, do_interact, update, update_bullets, compute_views, draw_view, draw_actor, draw_overlay (+63)
-- weitere Klassen: Bullet, Prop, Weather, View
+- nutzt: actors, audio, const, data, gfx, levelgen, music, settings, soundscape, world, combat_fx*, districts*, events*, stadtleben*
+- class Weather: set_season, force, update
+- class Game: load_floor, fire_weapon, hurt, use_ability, interact, do_interact, update, update_bullets, compute_views, draw_view, draw_actor, draw_overlay (+65)
+- weitere Klassen: Bullet, Prop, View
 - Funktionen: font, text_surf; 14 interne
 
 ### sprites_world.py · ~2900 Z.
 procedural environment art (floors, walls, props, decals).
 - nutzt: const
 - weitere Klassen: _P(13)
-- Funktionen: p_streetlamp, p_neon_sign, p_mainframe, p_car, p_xmas_tree, p_snowman, p_elevator, init (+42); 39 interne
+- Funktionen: p_neon_sign, p_mainframe, p_car, p_xmas_tree, p_snowman, p_elevator, init (+43); 39 interne
 
 ### sprites_chars.py · ~2800 Z.
 procedural character / weapon / icon / UI art (no asset files).
 - nutzt: const
-- class Cv: multi, rect, px, em, ell, poly, finish (+5)
-- Funktionen: init, char, char_glow, corpse, hero, hero_corpse, hero_portrait, civilian_variant (+16); 51 interne
+- class Cv: multi, rect, em, ell, poly, finish (+6)
+- Funktionen: init, char, char_glow, hero, hero_corpse, hero_portrait, civilian_variant (+17); 51 interne
 
-### ui.py · ~2200 Z.
+### ui.py · ~2300 Z.
 UI: title, intro, loadout select, campfire rest stop, pause, game over, victory, HUD.
 - nutzt: const, data, inputs, settings, audio*, meta*, sprites_chars*
-- weitere Klassen: Skyline, ContinueScreen, TitleScreen, SelectScreen, RestScreen, PauseMenu, GameOverScreen, VictoryScreen (+5)
+- weitere Klassen: Skyline, ContinueScreen, TitleScreen, SelectScreen, RestScreen, PauseMenu, VictoryScreen (+7)
 - Funktionen: load_secrets, save_secrets, font, text, panel, preload, draw_hud; 42 interne
+
+### events.py · ~2300 Z.
+area C: a living world. Event director (vehicles, incidents), wanted stars, services…
+- nutzt: actors, const, data, events_gangs, game, gfx, settings
+- class Events: reset, on_floor, populate, do_hack, npc_interact, start_incident, update_incident, scan, make_fortresses, update_ambulance, update, draw_top (+58)
+- Funktionen: attach; 7 interne
 
 ### audio.py · ~2000 Z.
 procedural audio (SFX + ambience + music), synthesised with numpy.
 - weitere Klassen: _Song(9), _Mix
-- Funktionen: pre_init, init, play, music, ambience, set_volume, update; 69 interne
+- Funktionen: pre_init, init, play, music, ambience, set_volume, update (+1); 70 interne
 
 ### levelgen.py · ~1900 Z.
 procedural level generation (stdlib only).
@@ -44,21 +51,15 @@ procedural level generation (stdlib only).
 - weitere Klassen: _Fail, _Gen(50)
 - Funktionen: blocked_cells, validate, generate; 2 interne
 
-### events.py · ~1800 Z.
-area C: a living world. Event director (vehicles, incidents), wanted stars, ser…
-- nutzt: actors, const, data, events_gangs, game, gfx
-- class Events: populate, npc_interact, start_incident, update_incident, scan, update_ambulance, update, draw_top (+43)
-- Funktionen: attach; 7 interne
-
-### actors.py · ~1500 Z.
-actors: players (the two brothers) and NPCs (AI, elites, cyberpsychos, bosses).
+### actors.py · ~1600 Z.
+actors: players (the two brothers) and NPCs (AI, elites, cyberpsychos, bos…
 - nutzt: const, data, gfx
 - class Player(Actor): add_mod, dmg_mult, speed, update (+6)
-- class NPC(Actor): update, calm_move, think, boss_update (+12)
+- class NPC(Actor): update, calm_move, think, boss_update (+14)
 - weitere Klassen: Actor(3)
 - Funktionen: ang_diff, facing_of; 2 interne
 
-### fx.py · ~1000 Z.
+### fx.py · ~1100 Z.
 GPU post-processing (moderngl) with a plain-pygame fallback.
 - nutzt: const
 - class GLRenderer(_Base): toggle_fullscreen, render, screenshot
@@ -67,39 +68,45 @@ GPU post-processing (moderngl) with a plain-pygame fallback.
 - Funktionen: create; 2 interne
 
 ### meta.py · ~730 Z.
-persistent profile (profile.json) and savegame (savegame.json), both next to th…
+persistent profile (profile.json) and savegame (savegame.json), both next…
 - nutzt: actors, const, data
-- Funktionen: new_game, continue_game, end_run, pages, attach (+20); 11 interne
+- Funktionen: continue_game, end_run, pages, attach (+21); 11 interne
+
+### stadtleben.py · ~630 Z.
+Stadtgedaechtnis, belebte Welt und Atmosphaere (Runde Stadtleben).
+- nutzt: const, game, settings
+- class Stadtleben: on_floor, update, draw_ground, draw_top (+5)
+- Funktionen: load_memory, save_memory, attach; 4 interne
 
 ### events_gangs.py · ~610 Z.
-area E: gangs that live. Named gangs with colours per street district, a hangou…
+area E: gangs that live. Named gangs with colours per street district, a h…
 - nutzt: const, game, gfx
 - class Gangs: hangout_spots, tick, start_war, update_war (+20)
 - Funktionen: 2 interne
 
 ### combat_fx.py · ~530 Z.
-area B: combat feel. Hit reactions, impact particles by body type, hit-stop, de…
+area B: combat feel. Hit reactions, impact particles by body type, hit-sto…
 - nutzt: actors, const, data, gfx
-- Funktionen: attach, on_hit, pre_kill, on_fire, reinforce (+5); 8 interne
+- Funktionen: on_hit, pre_kill, on_fire, reinforce (+6); 8 interne
 
-### world.py · ~450 Z.
-tile world: collision, destruction, doors, line of sight, pathfinding, layered…
+### world.py · ~480 Z.
+tile world: collision, destruction, doors, line of sight, pathfinding, lay…
 - nutzt: const, gfx
 - class World: los, path, damage_tile, draw_occ (+19)
 - Funktionen: 1 interne
 
-### data.py · ~430 Z.
+### data.py · ~450 Z.
 game data: classes, weapons, items, cyber-mods, npc stats, texts (German).
 - nutzt: const
 - Funktionen: 2 interne
 
-### main.py · ~340 Z.
-entry point and state machine. Start with start.bat (or: .venv\Scripts\python m…
+### main.py · ~360 Z.
+entry point and state machine. Start with start.bat (or: .venv\Scripts\pyt…
 - nutzt: actors, audio, const, data, fx, game, gfx, inputs, meta, music, present, settings, telemetry, ui
 - Funktionen: snd, hush, main
 
 ### inputs.py · ~290 Z.
-input devices: keyboard+mouse and gamepads, unified into PlayerInput snapshots.
+Eingabegeräte: Tastatur+Maus und Gamepads, als PlayerInput-Schnappschüsse.
 - class InputManager: label, rumble, update, menu (+3)
 - weitere Klassen: PlayerInput, _Repeat
 
@@ -109,12 +116,12 @@ district atmosphere (area D, round 2).
 - Funktionen: is_indoor, attach; 7 interne
 
 ### gfx.py · ~270 Z.
-sprite facade: wraps sprites_world / sprites_chars with caching + safe fallback…
+sprite facade: wraps sprites_world / sprites_chars with caching + safe fal…
 - nutzt: const, sprites_chars, sprites_world
-- Funktionen: wall_face, weapon_rot, icon_tinted, marker, hat_santa (+24); 4 interne
+- Funktionen: wall_face, weapon_rot, icon_tinted, marker (+25); 4 interne
 
 ### telemetry.py · ~230 Z.
-session log ("black box"). Wraps Game methods from outside and writes one JSON…
+session log ("black box"). Wraps Game methods from outside and writes one…
 - Funktionen: log, attach; 4 interne
 
 ### soundscape.py · ~200 Z.
@@ -127,15 +134,15 @@ soundtrack switchboard.
 - nutzt: audio
 - Funktionen: rescan, play; 5 interne
 
+### settings.py · ~140 Z.
+small persisted player settings (settings.json next to the game). Never ra…
+- Funktionen: set, cycle, zoom_step, graphics (+8); 1 interne
+
 ### const.py · ~120 Z.
 shared constants. This file is the CONTRACT between all modules.
 
-### settings.py · ~100 Z.
-small persisted player settings (settings.json next to the game). Never raises.
-- Funktionen: set, cycle, zoom_step, zoom_out, screen_name (+2); 1 interne
-
 ### present.py · 19 Z.
-the ONE place that turns a Game into the layers for fx (used by the main loop a…
+the ONE place that turns a Game into the layers for fx (used by the main l…
 - nutzt: ui
 - Funktionen: draw_game
 

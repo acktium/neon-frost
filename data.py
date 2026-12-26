@@ -225,7 +225,7 @@ CAMPFIRE = [
     [('big', 'Krampus ist Schrott. Die halbe Stadt hat wieder Strom.'), ('small', 'Hast du die Fenster gesehen? Überall Kerzen.'), ('big', 'Das ist kein Sieg. Das ist ein Anfang.')],
     [('small', 'Wenn das vorbei ist, will ich einfach nur schlafen. Im Warmen.'), ('big', 'Und ich koch uns was. Echtes Essen. Kein Paste-Zeug.'), ('small', 'Versprochen?'), ('big', 'Versprochen.')],
     [('big', 'Hör mal. Egal was da oben passiert -'), ('small', 'Sag es nicht. Wir gehen zusammen rein, wir gehen zusammen raus.'), ('big', '...Zusammen.')],
-    [('small', 'Morgen ist Weihnachten.'), ('big', 'Heute Nacht bringen wir die Geschenke. Auf unsere Art.'), ('small', 'Frohe Weihnachten, Bruder.'), ('big', 'Frohe Weihnachten, Kleiner.')],
+    [('small', 'Weißt du noch, wie alles an Heiligabend anfing?'), ('big', 'Jede Jahreszeit seitdem. Und wir stehen noch.'), ('small', 'Dann bringen wir das Licht zu Ende zurück.')],
 ]
 
 INTRO = [
@@ -233,8 +233,8 @@ INTRO = [
     'Der Konzern POLARIS hat der Unterstadt den Strom abgedreht.',
     'Kein Licht. Keine Heizung. Kein Weihnachten.',
     'Oben im Nordpol-Tower rechnet die KI N.I.K.O.L.A.U.S. aus, wer "artig" genug für Wärme ist.',
-    'Zwei Brüder haben genug vom Frieren.',
-    'Heute Nacht holen sie das Licht zurück.',
+    'Es begann mit zwei Brüdern, die genug vom Frieren hatten.',
+    'Der Weg durch die Stadt sollte Jahre dauern. Sie gingen ihn trotzdem.',
 ]
 OUTRO = [
     'N.I.K.O.L.A.U.S. ist verstummt.',
@@ -248,12 +248,14 @@ TIPS = [
     'Wände aus Beton lassen sich sprengen, rammen oder einreißen.',
     'Schock-Waffen zerlegen Roboter. Energie durchschlägt Panzerung. Feuer liebt Fleisch.',
     'Gefrorene Gegner zersplittern im Nahkampf.',
-    'Liegt dein Bruder am Boden: hingehen und Interagieren halten.',
+    'Liegt jemand am Boden: hingehen und Interagieren halten. Allein rettet dich ein Klon-Chip.',
     'Schlüsselkarten öffnen Türen und Safes. Wachen tragen welche.',
     'Der Weihnachtsbaum auf dem Platz hat jedes Mal etwas für euch.',
     'Cyberpsychos greifen ALLE an. Lasst sie für euch arbeiten.',
     'Explosive Fässer sind Freunde. Aus der Ferne.',
-    'Zivilisten nicht verletzen - sonst kommt die Polizei.',
+    'Zivilisten nicht verletzen - Zeugen melden Verbrechen, Sterne steigen langsam bis sechs.',
+    'Ab fünf Sternen kennt die Polizei eure Position. Darunter sucht sie nur am letzten Sichtungsort.',
+    'Bei sechs Sternen jagt MaxTac euch wie Cyberpsychos, mit Terminator-Polizei.',
     'Lebkuchen heilt. Rentiere mögen ihn auch.',
 ]
 
@@ -261,6 +263,8 @@ TIPS = [
 NPCS.update({
     'zombie':      _n('Klon-Zombie', 120, 88, 'flesh', 'psycho', 'fist', 1.1, 320, credits=(0, 3)),
     'swat':        _n('SEK', 120, 150, 'armor', 'law', 'shotgun', 0.6, 440, radius=15, credits=(10, 20)),
+    'maxtac':      _n('MaxTac', 210, 145, 'armor', 'law', 'rifle', 0.72, 500, radius=16, credits=(25, 45)),
+    'terminator':  _n('Terminator-Polizei', 340, 118, 'robot', 'law', 'shotgun', 0.85, 470, radius=19, credits=(40, 70)),
     'sani':        _n('Sanitäterin', 60, 150, 'flesh', 'civil', flee=True),
     'fireman':     _n('Feuerwehrmann', 90, 140, 'flesh', 'civil', flee=True),
     'barkeeper':   _n('Barkeeper', 70, 110, 'flesh', 'civil', flee=True),
@@ -289,6 +293,8 @@ BARKS.update({
     'ev_watch': ['Das film ich!', 'Guck mal, da drüben!', 'Schon wieder Blaulicht.', 'Hier ist immer was los.', 'Nicht hinschauen, Kind.'],
     'shakedown': ['Schutzgeld. Heute doppelt, ist ja Weihnachten.', 'Schöner Laden. Wäre schade drum.', 'Kasse auf!'],
     'cop_arrive': ['Aussteigen! Zugriff!', 'Da sind sie!', 'Fahndung läuft - stehenbleiben!'],
+    'maxtac': ['MaxTac: Cyberpsycho-Verdacht. Keine Verhandlungen.', 'Ziel als Cyberpsycho einstufen. Zugriff.', 'MaxTac übernimmt die Jagd.'],
+    'terminator': ['WIDERSTAND IST ZWECKLOS.', 'ZIEL ERFASST. STILLSTEHEN.', 'MAXTAC-SPEZIALEINHEIT AKTIV.'],
     'cop_calm': ['Weitergehen.', 'Alles ruhig hier?', 'Frohe Weihnachten. Und keine Dummheiten.'],
     'guest': ['Prost!', 'Der DJ ist heute gut.', 'Noch einer geht.', 'Hier drin ist es wenigstens warm.'],
     'informant': ['Ich höre viel. Kostet aber.', 'Psst. Ihr sucht doch was.'],
@@ -399,10 +405,10 @@ MODS['drone']['desc'] = 'Kleine Drohne schießt auf Gegner in der Nähe. Hilft, 
 # class abilities: one plain sentence that says what the ability is FOR (the courier's was understood after 35 minutes)
 CLASSES['runner'].update(adesc='Blitzschritt: springt ein Stück in Blickrichtung - DURCH Gegner und Kugeln hindurch. Alle auf der Linie '
                                'bekommen einen Schock. Zum Entkommen oder um hinter Gegner zu kommen. Bosse lassen dich abprallen.')
-CLASSES['hacker'].update(adesc='Fernhack: alles Elektronische im Umkreis gehorcht dir - Türen und Safes gehen auf, Kameras aus, Geschütze '
-                               'und Roboter kämpfen 25 s für euch. Vor einem Gebäude zünden, dann reingehen.')
+CLASSES['hacker'].update(adesc='Fernhack: alles Elektronische im Umkreis gehorcht dir - Türen und Safes auf, Kameras aus, Roboter kämpfen 25 s. '
+                               'An Terminals hackt jede Klasse taktisch mit X-Modus, Kosten und Risiko.')
 CLASSES['tank'].update(adesc='Rammbock: stürmt geradeaus durch Wände, Türen und Gegner. Macht eigene Eingänge und wirft alles um.')
-CLASSES['medic'].update(cd=17.0, adesc='Nanowolke: heilt beide Brüder im Kreis um 30 LP und stellt einen Bruder am Boden sofort wieder auf.',
+CLASSES['medic'].update(cd=17.0, adesc='Nanowolke: heilt alle im Kreis um 30 LP und stellt einen Gefallenen sofort wieder auf.',
                         passive='Wiederbeleben doppelt so schnell. Regeneriert langsam bis 50% Leben. Startet mit Pistole + Sandmännchen.')
 CLASSES['ghost'].update(adesc='Tarnfeld: 6 s unsichtbar und schneller - Gegner verlieren dich. Der erste Treffer aus der Tarnung macht x3 Schaden.')
 CLASSES['pyro'].update(adesc='Böllerwurf: wirft eine Sprengladung, die Wände, Türen und Gruppen wegräumt. Abstand halten!')
@@ -418,7 +424,7 @@ ABILITY_HINT = {
     'santa': 'Bescherung: Sprenggeschenke nach vorn, Päckchen hinter dir.',
 }
 TIPS += [
-    'Klon-Chips: höchstens zwei. Sind beide Brüder am Boden und kein Chip mehr da, werdet ihr eine Ebene zurückgeworfen.',
+    'Klon-Chips retten euch, wenn niemand mehr steht. Koop: zwei, Singleplayer: drei.',
     'Heilung ist knapp: ein Medkit ist eine Entscheidung. Schild und Regeneration brauchen 8 s Ruhe.',
     'Bosse lassen sich nicht einfrieren und kaum betäuben. Grüner Ring = er erholt sich, jetzt ran.',
     'Verbündete helfen nur kurz: gehackte Roboter brennen nach 25 s durch, Rudi braucht Pausen.',
@@ -432,3 +438,17 @@ BARKS.update({
     'armorer': ['Platten halten, was Haut nicht hält.', 'Kevlar ist auch nur Stoff mit Abitur.', 'Einmal festschnallen - hält bis zum nächsten Treffer.'],
     'cop_leave': ['Einsatz beendet. Abrücken.', 'Zurück zum Wagen.', 'Hier ist nichts mehr.'],
 })
+
+# ---------------------------------------------------------------- Schwächen-Runde 2026-12-26
+# Heilung war halbiert und nur 2 Chips: auf Ebene 5/10 laut Bot zu hart. Chips bleiben 2 (Wunsch der Brüder),
+# aber Heil-Beute erscheint öfter und ein Medkit trägt weiter. Weiter knapp, nur nicht mehr unfair (W-09/W-20).
+BAL.update(heal_loot_keep=0.65, heal_medkit=55)
+ITEMS['medkit']['desc'] = 'Heilt 55 LP. Selten - gut überlegen, wann.'
+AFFIXES.pop('schnell', None)    # W-10: schwerer über Leben/Panzerung/Stellung, nie über Tempo
+
+# ---------------------------------------------------------------- Cyberpsycho-Runde 2026-12-26
+TIPS += [
+    'Cyberpsychos jagen Bewohner. Wer sie befreit, muss sie danach stoppen, sonst wüten sie in der Stadt.',
+    'Cyberpsycho-Fähigkeiten sind angesagt: Treffer bricht die Ansage. Mantis springt, Sandevistan weicht aus, Schockwelle braucht Abstand.',
+    'Gepanzerte Cyberpsychos: Schock und Explosion wirken besser als normale Kugeln.',
+]

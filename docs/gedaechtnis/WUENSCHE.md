@@ -130,7 +130,7 @@ Chat 26.12.: Ein Bruder arbeitet an einer Android-Fassung; eine Web-Fassung soll
 ## 7 Dauerhafter Geschmack aus den Spielabenden (alles Feedback, keine Zitate)
 
 ### W-36 (gilt) Was den Brüdern gefallen hat, darf bei Umbauten nicht schlechter werden
-Schutzliste P2: nähere Kamera; langsamerer, lesbarer Kampf (Ansagen, langsame Gegnerkugeln, wenige gleichzeitige Angreifer); Design, Details und Licht; spürbar unterschiedliche Gebiete; Deckung hinter Autos; verriegelte Türen, die Werkzeug brauchen; automatisches Nachladen; Netzläufer-Aufwertung; Splitscreen, der der Trennrichtung folgt; Fahndungssterne nur je Ebene; Zombie-Tanks; Bars und Clubs mit Gesprächspartnern; Kurier-Dash. Schon P1: Lagerfeuer-Szene, Musik, beide Bosse, Wände einreißen, Automaten (Urteil damals 7 von 10).
+Schutzliste P2: nähere Kamera; langsamerer, lesbarer Kampf (Ansagen, langsame Gegnerkugeln, wenige gleichzeitige Angreifer); Design, Details und Licht; spürbar unterschiedliche Gebiete; Deckung hinter Autos; verriegelte Türen, die Werkzeug brauchen; automatisches Nachladen; Netzläufer-Aufwertung; Splitscreen, der der Trennrichtung folgt; Fahndungssterne früher nur je Ebene, ersetzt durch W-46; Zombie-Tanks; Bars und Clubs mit Gesprächspartnern; Kurier-Dash. Schon P1: Lagerfeuer-Szene, Musik, beide Bosse, Wände einreißen, Automaten (Urteil damals 7 von 10).
 
 ### W-37 (gilt) Die Lagerfeuer-Szene ist der Maßstab für Stimmung; die Ebenen sollen genauso stark wirken
 P1.
@@ -158,6 +158,18 @@ P1 und P2. Gemessen: rund 3500 Credits blieben in Partie 1 übrig, 3328 in Parti
 
 ### W-45 (gilt, offen) Cyber-Mods sind selten und besonders, kommen nie doppelt, und es soll mehr verschiedene geben
 P1. Der Zielwert 4 bis 6 Funde je Durchlauf stammt von der Leitung (gemessen 15 und 11). Dubletten behoben, Fundraten zweimal gesenkt. Offen: mehr verschiedene Mods (`data.MODS` hat 20, geprüft 2026-12-25).
+
+### W-46 (gilt) Polizei: langsame Sterne bis sechs, MaxTac, Festungen und Knast-Chaos
+Getippt 2026-12-26: Sterne langsamer, maximal sechs; bei sechs jagt MaxTac die Brüder wie Cyberpsychos, mit Terminator-Polizei. Jede Ebene minus zwei Sterne. Unter fünf Sternen kennt die Polizei die Position nicht dauerhaft, sondern Patrouillen und Razzien suchen. Nach vier oder mehr Sternen erscheinen in der nächsten Ebene riesige Polizei-Festungen mit Terminator-Wachen und Hochsicherheits-Knast. Gefangene Cyberpsychos befreien hilft gegen die Station; wer sie danach nicht tötet, riskiert ihre Flucht und Chaos auf der Ebene. Festungen sind sehr bedrohlich, düster, cyberpunk-modern und dystopisch, mit Horror-Räumen wie Knast und Folterkammer, kurzer Sichtdistanz und automatischem Nahzoom der Kamera.
+
+### W-47 (gilt) Taktisches Hacking, Singleplayer, Grafik/Atmosphäre, Jahreszeiten
+Getippt 2026-12-26: Hacking deutlich taktischer, auch unbemerkt in Festungen: Kameras, Sensoren, Türen, Alarme, Patrouillen-Routen, Drohnen/Türme, falsche Signale, Stromausfall, Knast-Schlösser, Kosten, Cooldowns, Entdeckungsrisiko, Gegenmaßnahmen und Koop-Taktik. Gesamtes Spiel auch Singleplayer: kein zweiter Spieler erforderlich, Balance und Klon-Chips solo angepasst, Auswahl klar. Grafik drastisch besser, aber Presets Niedrig/Mittel/Hoch/Ultra und Einzeloptionen für Licht, Schatten, Partikel, Neon/Reflexionen, Sichtdistanz, Nachbearbeitung, Render-Skalierung und Atmosphäre, gespeichert. Atmosphäre dystopisches Cyberpunk mit Neon, Wetter, Viertel-Licht, Festungs-Horror und Stadtleben, lesbar und skalierbar. Vor Spielstart Jahreszeiten Winter/Frühling/Sommer/Herbst plus Dynamisch; Dynamisch lässt Jahre vergehen, mit Wetter, Licht, Stadt, Dialogen und überspringbaren Story-Animationen zwischen Leveln.
+
+### W-48 (gilt) Cyberpsychos gefährlicher, pre-baked 2.5D statt Raytracing
+Getippt 2026-12-26: Cyberpsychos sollen deutlich gefährlicher für Bewohner werden und etwas stärker im 1v1 mit speziellen Fähigkeiten. Grafik mehr 3D als 2.5D-Gefühl, aber lieber wunderschöne pre-baked Lichtstimmung statt Raytracing: vorberechnetes Licht, Schatten, Neon-Glow, Reflexions-Andeutungen, Jahreszeiten- und Viertel-Look, Festungs-Horror und Tiefe als stimmiges Gesamtbild, lesbar und mit Grafik-Optionen skalierbar.
+
+### W-49 (gilt) Stadtgedächtnis, belebte dynamische Welt, Atmosphäre maximal
+Getippt 2026-12-26: Neuartige spannende Ideen einbauen und Atmosphäre auf neues Level heben, noch mehr als geplant, Welt viel belebter und dynamischer. Stadtgedächtnis in neuen Durchgängen erinnert an den letzten Durchgang: Plakate, Händler, Patrouillen, Hintertüren, Festungs-Folgen, gerettete oder verlorene Bewohner, Cyberpsycho-Chaos und Ruf bleiben sichtbar, ohne unfair zu werden. Dazu Polizei-Funk als Text, Hacking-Vorbereitung, Festungs-Übernahme mit Folgen, Jahreszeiten-Ereignisse, Cyberpsycho-Persönlichkeiten, pre-baked Licht-Dramaturgie je Viertel, stille Momente, Bewohner-Routinen, Märkte, Drohnen, Ereignisse, Reaktionen auf Fahndung/Cyberpsychos/Jahreszeiten/Stadtgedächtnis und Wetter mit Folgen. Alles stimmig und wunderschön, Grafik-Optionen respektieren, Singleplayer und Koop.
 
 ## Feedback-Punkte ohne eigene Kennung, die nicht erledigt sind
 Erledigte Punkte sind im Code umgesetzt. Runde 3 hatten die Brüder am 25.12. noch nicht gespielt.
