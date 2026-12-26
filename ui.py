@@ -1852,7 +1852,7 @@ class PauseMenu:
             if r == self.n_opt:
                 self.state = 'menu'
             elif r is not None:
-                self._opt_change(r, 0)
+                self._opt_change(r, 1)
             return None
         if m.pause_p or m.back_p:
             _sfx('ui_back')
@@ -2059,12 +2059,15 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
     bx = X(62, bw)
     if p.get('downed'):
         pul = math.sin(t * 9) > 0
-        s = _render('AM BODEN - Bruder muss helfen!', 17, (255, 90, 90) if pul else (255, 190, 190), True)
+        solo = p.get('solo')
+        msg = ('AM BODEN - Klon-Chip rettet dich' if p.get('continues',0)>0 else 'AM BODEN - kein Klon-Chip mehr') if solo else 'AM BODEN - Bruder muss helfen!'
+        s = _render(msg, 17, (255, 90, 90) if pul else (255, 190, 190), True)
         blit(s, (X(62, s.get_width()), y0 + 30))
         fill(_BARBG, (bx, y0 + 60, bw, 14))
-        fw = int(bw * max(0.0, min(1.0, p.get('bleed', 1.0))))
-        fill((230, 40, 50), (bx + bw - fw if mirror else bx, y0 + 60, fw, 14))
-        s = _render('Interagieren halten zum Aufhelfen', 13, DIM, False)
+        fw = int(bw * max(0.0, min(1.0, p.get('revive_frac', 0.0))))
+        if fw:
+            fill((230, 40, 50), (bx + bw - fw if mirror else bx, y0 + 60, fw, 14))
+        s = _render('Klon-Chip lädt ...' if solo and p.get('continues',0)>0 else ('Eine Ebene zurück oder Schluss' if solo else 'Interagieren halten zum Aufhelfen'), 13, DIM, False)
         blit(s, (X(62, s.get_width()), y0 + 82))
         return
     by = y0 + 27

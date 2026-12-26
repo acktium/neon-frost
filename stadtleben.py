@@ -448,7 +448,7 @@ class Stadtleben:
         for n in list(g.npcs):
             if n.dead and getattr(n, 'faction', '') == 'civil' and id(n) not in self.seen_civil_dead:
                 self.seen_civil_dead.add(id(n))
-                self.remember('verloren', 1, ruf=-1 if getattr(n, 'psycho_kills', 0) == 0 else 0)
+                self.remember('verloren', 1, ruf=-1 if getattr(n, 'killed_by_player', False) else 0)
             kills = int(getattr(n, 'psycho_kills', 0) or 0)
             if kills > self.seen_psycho_kills.get(id(n), 0):
                 self.seen_psycho_kills[id(n)] = kills

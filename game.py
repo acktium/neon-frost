@@ -1157,6 +1157,7 @@ class Game:
             elif getattr(n, 'psycho_ability', '') == 'schockwelle' and dtype not in ('explosive', 'shock'):
                 dmg *= 0.84   # plated heavy psycho: shock/explosive are the counter
         srcp = src is not None and getattr(src, 'is_player', False)
+        n.killed_by_player = bool(srcp)
         ally_src = src is not None and not srcp and getattr(src, 'faction', None) == 'ally'
         if ally_src:
             # B4: allies never start a war with neutrals (police that is not hunting the brothers, calm guards, bystanders) ...
@@ -2343,7 +2344,13 @@ class Game:
         # exit
         if self.exit_open:
             alive = [p for p in pl if not p.downed]
-            if alive and all(math.hypot(p.x - self.exit[0], p.y - self.exit[1]) < 62 for p in alive):
+            downed = [p for p in pl if p.downed]
+            if downed and alive and all(math.hypot(p.x - self.exit[0], p.y - self.exit[1]) < 62 for p in alive):
+                self.exit_t = 0
+                if self.time - getattr(self,'_exit_down_toast_t',-99) > 4:
+                    self._exit_down_toast_t = self.time
+                    self.toast('Erst deinen Bruder aufhelfen - der Aufzug wartet.', (255,190,120))
+            elif alive and all(math.hypot(p.x - self.exit[0], p.y - self.exit[1]) < 62 for p in alive):
                 self.exit_t += dt
                 if self.exit_t > 1.2:
                     self.sfx('level_done', None, None, 0.9)
@@ -2401,7 +2408,7 @@ class Game:
                 tgt, bd = None, 330
                 if p.ally:
                     for n in self.active:
-                        if not n.dead and n.faction in ('corp', 'gang', 'psycho') and not n.st['flee'] and not _gang_calm(n):
+                        if not n.dead and (n.faction in ('corp', 'gang', 'psycho') or (n.faction=='law' and (self.wanted>0 or getattr(n,'ev_fortress_guard',False)))) and not n.st['flee'] and not _gang_calm(n):
                             d = math.hypot(n.x - p.x, n.y - p.y)
                             if d < bd and self.world.los(p.x, p.y, n.x, n.y):
                                 tgt, bd = n, d
@@ -3621,7 +3628,8 @@ class Game:
                        'reload': (p.reload_t / max(0.01, p.reload_max)) if getattr(p, 'reload_t', 0) > 0 else 0.0,
                        'melee': p.melee, 'item': p.item_sel, 'item_count': p.items.get(p.item_sel, 0) if p.item_sel else 0,
                        'ability': 1.0 if p.acd <= 0 else max(0.0, 1 - p.acd / p.cdef['cd']), 'ability_name': p.cdef['aname'],
-                       'mods': p.mods, 'downed': p.downed, 'bleed': 1.0, 'buffs': buffs})
+                       'mods': p.mods, 'downed': p.downed, 'solo': self.solo, 'continues': self.continues,
+                       'revive_frac': max(0.0,min(1.0,self.revive_all_t/1.6)) if all(q.downed for q in self.players) else 0.0, 'buffs': buffs})
         boss = None
         if self.boss and self.boss.aggro and not self.boss.dead:
             boss = {'name': self.boss.name, 'hp': self.boss.hp, 'maxhp': self.boss.maxhp}

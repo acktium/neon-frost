@@ -181,6 +181,7 @@ class Events:
         self.blessed = 0             # 1 = the tree's blessing waits, 2 = used
         self.bm = []                 # the two black-market implants (buy one, the other is packed away)
         self.known_pos = None        # last position the police really saw / was told
+        self.search_anchor = None    # stale search point; never re-rolled around the players
         self.known_t = 0.0           # seconds that knowledge stays fresh (stars 5-6: always known)
         self.seen_now = False
         self.last_crime_t = -999.0
@@ -201,7 +202,7 @@ class Events:
 
     def export_wanted(self):
         return {'stars': int(self.stars), 'heat': float(self.heat), 'peak': int(self.peak_stars),
-                'fortress_pending': bool(self.fortress_pending or self.fortresses), 'fortress_want': int(getattr(self,'fortress_want',1))}
+                'fortress_pending': bool(self.fortress_pending or any(not f.get('cleared') for f in self.fortresses)), 'fortress_want': int(getattr(self,'fortress_want',1))}
     def on_floor(self, g):
         restore = getattr(g, '_restore_wanted', None)
         if restore is not None:
@@ -220,7 +221,7 @@ class Events:
         elif self.last_floor and g.floor == self.last_floor:
             # Neustart derselben Ebene ist kein Fahndungs-Reset und löscht keine Festung.
             self.carry_stars = self.stars
-            self.fortress_pending = self.fortress_pending or bool(self.fortresses)
+            self.fortress_pending = self.fortress_pending or any(not f.get('cleared') for f in self.fortresses)
             self._restore_peak = max(self.peak_stars, self.stars); self._restore_heat = self.heat
         else:
             self._restore_peak = self.carry_stars; self._restore_heat = None
@@ -528,6 +529,10 @@ class Events:
             g.toast('Hack: kein Knast-Schloss in Reichweite. Modus mit X wechseln.',(255,190,120)); return True
         if key=='blackout' and not self.fortresses:
             g.toast('Hack: Stromausfall braucht eine Polizei-Festung auf dieser Ebene.',(255,190,120)); return True
+        if key=='decoy' and self.stars<=0 and not any(n.faction=='law' and not n.dead for n in g.npcs):
+            g.toast('Hack: keine Polizei für ein falsches Signal.',(255,190,120)); return True
+        if key=='doors' and not any(g.world.tile(tx,ty) in (C.T_DOOR_LOCKED,C.T_DOOR) for ty in range(int(y//T)-8,int(y//T)+9) for tx in range(int(x//T)-8,int(x//T)+9) if math.hypot(tx*T-x,ty*T-y)<=520):
+            g.toast('Hack: keine Tür in Reichweite.',(255,190,120)); return True
         if key=='alarm' and self.stars<=0 and g.alarm<=0:
             g.toast('Hack: keine Fahndung und kein Alarm zum Löschen.',(255,190,120)); return True
         if self.hack_cd>0 or self.hack_lock_t>0:
@@ -554,7 +559,7 @@ class Events:
             g.toast('Sensoren blind für 45 s: %d Kameras/Geschütze sehen euch nicht.'%n,(170,255,220))
         elif key=='decoy':
             pos=self.out_spot(650,1100,(C.T_SIDEWALK,C.T_STREET,C.T_SNOW)) or (x+700,y)
-            self.decoy_pos=pos; self.decoy_t=35; self.known_pos=pos; self.known_t=35; self.seen_now=False
+            self.decoy_pos=pos; self.decoy_t=35; self.known_pos=pos; self.search_anchor=pos; self.known_t=35; self.seen_now=False
             for n in g.npcs:
                 if n.faction=='law' and not n.dead and n.state!='combat': n.state='search'; n.goal=pos; n.search_t=22
             g.toast('Falsches Signal gesetzt: Patrouillen suchen am falschen Ort.',(170,255,220))
@@ -576,7 +581,7 @@ class Events:
                     q.faction='ally'; q.follow=p; q.target=None; q.state='calm'; q.ally_life=30; n+=1
             g.toast('Übernommen: %d Drohnen/Geschütze kämpfen kurz für euch.'%n,(170,255,220))
         elif key=='alarm':
-            g.alarm=0; self.known_pos=None; self.known_t=0; self.seen_now=False
+            g.alarm=0; self.known_pos=None; self.search_anchor=None; self.known_t=0; self.seen_now=False
             self.heat=max(0.0,(STAR_HEAT[self.stars-2]-0.01 if self.stars>=2 else 0.0)); self.stars=self.star_level(); g.wanted_stars=self.stars
             if self.stars==0: g.wanted=0
             g.toast('Alarm gelöscht, Fahndungsdaten beschädigt. Sterne jetzt: %d.'%self.stars,(170,255,220))
@@ -974,7 +979,11 @@ class Events:
             return (p.x,p.y)
         if self.known_pos is not None:
             return self.known_pos
-        p=random.choice(g.players); return (p.x+random.uniform(-500,500),p.y+random.uniform(-500,500))
+        if getattr(self,'search_anchor',None) is not None:
+            return self.search_anchor
+        # No sighting yet: one fixed map point, never magically around the players.
+        self.search_anchor=(g.world.w*T/2,g.world.h*T/2)
+        return self.search_anchor
 
     def update_knowledge(self,dt):
         g=self.g; self.seen_now=False
@@ -987,11 +996,12 @@ class Events:
                 continue
             for q in g.players:
                 if not q.downed and q.cloak<=0 and math.hypot(n.x-q.x,n.y-q.y)<n.sight and g.world.los(n.x,n.y,q.x,q.y):
-                    self.known_pos=(q.x,q.y); self.known_t=9.0+self.stars; self.seen_now=True
+                    self.known_pos=(q.x,q.y); self.search_anchor=self.known_pos; self.known_t=9.0+self.stars; self.seen_now=True
                     if self.stars>0: g.wanted=max(g.wanted,32.0+5*self.stars)
                     return
         self.known_t=max(0.0,self.known_t-dt)
         if self.known_t<=0 and self.stars<5:
+            if self.known_pos is not None: self.search_anchor=self.known_pos
             self.known_pos=None
 
     def ambient_patrol(self):
@@ -1722,7 +1732,7 @@ class Events:
                 pos=self.room_spot(f['rooms'][i%len(f['rooms'])])
                 if not pos: continue
                 n=self.spawn(kind,pos[0],pos[1],'guard',ev_cop=True,ev_fortress_guard=True,ev_speed=1.0)
-                n.home=(n.x,n.y); n.maxhp=n.hp=n.maxhp*(1.0+0.08*g.floor)*(0.82 if getattr(g,'solo',False) else 1.0)
+                n.ev_fortress=f; n.home=(n.x,n.y); n.maxhp=n.hp=n.maxhp*(1.0+0.08*g.floor)*(0.82 if getattr(g,'solo',False) else 1.0)
                 if kind=='maxtac': n.add_affix('schild')
                 f['guards'].append(n)
             for i in range(2):
@@ -1790,9 +1800,14 @@ class Events:
                         self.stars-=1; self.heat=STAR_HEAT[self.stars-1] if self.stars else 0; g.wanted_stars=self.stars
                     g.toast('Polizei-Festung übernommen: +%d Credits, Cyber-Mod, Waffe, Heilung. Ein Stern weniger.'%reward,(140,255,190))
                     alive=[n for n in f['prisoners'] if not n.dead and getattr(n,'ev_freed',False)]
-                    if alive:
+                    if alive and f.get('chaos_t') is None:
                         f['chaos_t']=25.0
                         g.toast('Die befreiten Cyberpsychos sind noch frei. Tötet sie, bevor sie in die Stadt fliehen.',(255,120,120))
+            _alive_freed=[n for n in f['prisoners'] if not n.dead and getattr(n,'ev_freed',False)]
+            _outside=_alive_freed and all(not any(r['rect'][0]*T<=n.x<(r['rect'][0]+r['rect'][2])*T and r['rect'][1]*T<=n.y<(r['rect'][1]+r['rect'][3])*T for r in f['rooms']) for n in _alive_freed)
+            if _alive_freed and f.get('chaos_t') is None and (f['cleared'] or _outside):
+                f['chaos_t']=25.0
+                g.toast('Die befreiten Cyberpsychos sind noch frei. Tötet sie, bevor sie in die Stadt fliehen.',(255,120,120))
             if f.get('chaos_t') is not None:
                 alive=[n for n in f['prisoners'] if not n.dead and getattr(n,'ev_freed',False)]
                 if not alive:

@@ -36,6 +36,7 @@ _VALID = {'screen': ('dyn', 'split', 'never'), 'seat': SEATS, 'blend': ('fast', 
           'gfx_view':(0,1,2,3),'gfx_post':(0,1,2,3),'gfx_scale':GFX_SCALES,'gfx_atmosphere':(0,1,2,3),
           'gfx_depth':(0,1,2,3),'gfx_prebaked':(0,1,2,3)}
 _data = None
+_graphics_cache = None
 
 
 def _load():
@@ -67,6 +68,8 @@ def get(key, default=None):
 
 
 def set(key, value, save=True):
+    global _graphics_cache
+    _graphics_cache = None
     d = _load()
     if d.get(key) == value:
         return
@@ -125,8 +128,11 @@ def set_graphics_option(key, value):
     set(key,value,save=False); set('graphics','custom')
 
 def graphics():
+    global _graphics_cache
+    if _graphics_cache is not None:
+        return _graphics_cache
     d=_load(); lv=lambda k: max(0,min(3,int(d.get(k,2))))
-    return dict(preset=d.get('graphics','high'), light=lv('gfx_light'), shadow=lv('gfx_shadow'),
+    _graphics_cache = dict(preset=d.get('graphics','high'), light=lv('gfx_light'), shadow=lv('gfx_shadow'),
       particles=lv('gfx_particles'), neon=lv('gfx_neon'), view=lv('gfx_view'), post=lv('gfx_post'),
       atmosphere=lv('gfx_atmosphere'), depth=lv('gfx_depth'), prebaked=lv('gfx_prebaked'), scale=float(d.get('gfx_scale',1.0)),
       light_mult=(0.35,0.65,1.0,1.25)[lv('gfx_light')], shadow_mult=(0,0.45,0.8,1.0)[lv('gfx_shadow')],
@@ -134,6 +140,7 @@ def graphics():
       view_mult=(0.72,0.86,1.0,1.12)[lv('gfx_view')], post_mult=(0,0.45,0.8,1.15)[lv('gfx_post')],
       atmosphere_mult=(0,0.45,0.8,1.15)[lv('gfx_atmosphere')],
       depth_mult=(0,0.45,0.8,1.15)[lv('gfx_depth')], prebaked_mult=(0,0.45,0.85,1.2)[lv('gfx_prebaked')])
+    return _graphics_cache
 
 def graphics_name(key=None): return dict(GRAPHICS_PRESETS).get(key or get('graphics'),'Hoch')
 def season_name(key=None): return dict(SEASONS).get(key or get('season'),'Dynamisch: Jahre vergehen')

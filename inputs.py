@@ -282,7 +282,7 @@ class InputManager:
 CONTROLS_HELP = {
     'kb': [('WASD', 'Bewegen'), ('Maus', 'Zielen'), ('LMB', 'Schießen'), ('RMB / V', 'Nahkampf'), ('Leertaste', 'Ausweichrolle'),
            ('E', 'Interagieren / Aufhelfen'), ('F / Shift', 'Fähigkeit'), ('Q', 'Waffe wechseln'),
-           ('R', 'Item benutzen'), ('Tab / C / Mausrad', 'Item wählen'), ('X', 'Hack-Modus wechseln'), ('M', 'Karte'), ('+ / −', 'Zoom näher / weiter'), ('Esc', 'Pause')],
+           ('R', 'Item benutzen'), ('Tab/C/Rad', 'Item wählen'), ('X', 'Hack-Modus wechseln'), ('M', 'Karte'), ('+ / −', 'Zoom näher / weiter'), ('Esc', 'Pause')],
     'pad': [('L-Stick', 'Bewegen'), ('R-Stick', 'Zielen'), ('RT', 'Schießen'), ('RB / X', 'Nahkampf'), ('B', 'Ausweichrolle'),
             ('A', 'Interagieren / Aufhelfen'), ('LT', 'Fähigkeit'), ('Y', 'Waffe wechseln'),
             ('LB', 'Item benutzen'), ('Steuerkreuz ←→', 'Item wählen'), ('Steuerkreuz ↑↓', 'Hack-Modus wechseln'), ('Back', 'Karte'), ('R-Stick drücken', 'Zoom wechseln'), ('Start', 'Pause')],

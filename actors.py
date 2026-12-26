@@ -630,7 +630,12 @@ class NPC(Actor):
                 return g.events.gangs.hostile(self)
             except Exception:
                 pass
-        if f == 'law' and not self.psycho:      # police forget: hostile only while the brothers are wanted
+        if f == 'law' and not self.psycho:      # police forget: hostile only while wanted, fortress guards defend their rooms
+            fort=getattr(self,'ev_fortress',None)
+            if fort is not None:
+                import const as _C
+                if any(not q.downed and r['rect'][0]*_C.TILE<=q.x<(r['rect'][0]+r['rect'][2])*_C.TILE and r['rect'][1]*_C.TILE<=q.y<(r['rect'][1]+r['rect'][3])*_C.TILE for q in g.players for r in fort['rooms']):
+                    return True
             if g.wanted > 0:
                 return True
             self.provoked = self.alerted = False
