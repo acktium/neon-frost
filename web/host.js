@@ -146,7 +146,7 @@ NF.gl = (() => {
 
 // letterbox in device pixels; also keeps the canvas resolution in step with the window
 function layout() {
-  const r = Math.min(window.devicePixelRatio || 1, 2);
+  const r = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2);   // Android: weniger GPU-Last, Bild bleibt 1280x720
   const cw = Math.max(1, Math.round(canvas.clientWidth * r)), ch = Math.max(1, Math.round(canvas.clientHeight * r));
   if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
   const s = Math.min(cw / W, ch / H), w = Math.round(W * s), h = Math.round(H * s);
