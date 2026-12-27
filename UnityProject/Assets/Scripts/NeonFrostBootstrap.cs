@@ -122,6 +122,8 @@ public partial class NeonFrostBootstrap : MonoBehaviour
 
     void Awake()
     {
+        // 2D-Port des Originals ist jetzt der Hauptweg (Lian 27.12.2026)
+        gameObject.AddComponent<NeonFrost2D>(); enabled=false; return;
         Instance = this;
         rng = new System.Random(seed + ebene * 7919);
         var args = Environment.GetCommandLineArgs();
