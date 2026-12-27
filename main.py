@@ -229,11 +229,11 @@ def main():
                       'spring':[('small','Riechst du das? Regen und Neuanfang.'),('big','Neuanfang mit Neon.')],
                       'summer':[('big','Sommer. Die Stadt schwitzt und leuchtet.'),('small','Wir auch.')],
                       'autumn':[('small','Herbst. Alles fällt, nur wir nicht.'),('big','Noch nicht.')]}
-                    dlg=list(season_lines.get(getattr(game,'season','winter'),[]))+list(dlg)
+                    dlg=list(season_lines.get(getattr(game,'season','winter'),[]))+list(getattr(game,'direktor_dialogue',[]))+list(dlg)
                     if getattr(game,'solo',False):
-                        b=game.players[0].brother; other='Milo' if b=='big' else 'Kai'
+                        b=game.players[0].brother; other='Lian' if b=='big' else 'Lemar'
                         dlg=[(b,'%s würde jetzt sagen, ich soll langsamer machen.'%other),(b,'Er hätte recht. Aber die Stadt wartet nicht.'),(b,'Ein Feuer, ein Atemzug. Dann weiter.')]
-                    pending_rest=(done,pl,dlg,game.offers(),lst)
+                    pending_rest=(done,pl,dlg,game.offers(),lst,getattr(game,'direktor_entscheidung',None))
                     nxt=(done)%4; seasons=('winter','spring','summer','autumn')
                     next_season=seasons[nxt] if getattr(game,'season_mode','dynamic')=='dynamic' else getattr(game,'season','winter')
                     state, screen = 'season', ui.SeasonCutscene(done,next_season,(done)//4+1,getattr(game,'solo',False))
@@ -306,9 +306,12 @@ def main():
                         state = 'play'
                         music.play('explore')
                 elif state == 'season':
-                    done,pl,dlg,offers,lst=pending_rest
-                    state, screen = 'rest', ui.RestScreen(done, pl, dlg, offers, lst, season=getattr(screen,'season','winter'))
+                    done,pl,dlg,offers,lst,entscheidung=pending_rest
+                    state, screen = 'rest', ui.RestScreen(done, pl, dlg, offers, lst, season=getattr(screen,'season','winter'), entscheidung=entscheidung)
                 elif state == 'rest':
+                    if isinstance(r, dict) and r.get('entscheidung') and getattr(game, 'direktor', None):
+                        erg = game.direktor.apply_choice(r['entscheidung'], r.get('votes'))
+                        if erg: game.toast('Folge: ' + erg['text'], (255, 220, 150))
                     for i, m in enumerate((r or {}).get('choices', []) if isinstance(r, dict) else []):
                         game.apply_choice(i, m)
                     snd('ambience', 'amb_fire', 0)

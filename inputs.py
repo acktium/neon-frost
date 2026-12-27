@@ -67,7 +67,7 @@ class InputManager:
         self.to_internal = to_internal or (lambda p: p)
         self.pads = {}          # instance id -> controller object
         self.pad_order = []     # instance ids in connection order
-        self.state = {'kb': PlayerInput()}
+        self.state = {'kb': PlayerInput(), 'kb2': PlayerInput()}
         self.prev = {}
         self.rep = {}
         self.use_ctl = False
@@ -124,7 +124,7 @@ class InputManager:
 
     @property
     def devices(self):
-        out = ['kb']
+        out = ['kb', 'kb2']
         for n, iid in enumerate(self.pad_order):
             if iid in self.pads:
                 out.append('pad%d' % n)
@@ -136,13 +136,15 @@ class InputManager:
     def label(self, dev):
         if dev == 'kb':
             return 'Tastatur + Maus'
+        if dev == 'kb2':
+            return 'Tastatur 2 (Pfeile + , . /)'
         try:
             return 'Controller %d' % (int(dev[3:]) + 1)
         except Exception:
             return 'Controller'
 
     def rumble(self, dev, strength=0.5, ms=150):
-        if dev == 'kb':
+        if dev in ('kb', 'kb2'):
             return
         try:
             iid = self.pad_order[int(dev[3:])]
@@ -164,7 +166,7 @@ class InputManager:
                 wheel += e.y
         if rescan:
             self._scan()
-        new = {'kb': self._poll_kb(wheel)}
+        new = {'kb': self._poll_kb(wheel), 'kb2': self._poll_kb2()}
         for n, iid in enumerate(self.pad_order):
             if iid in self.pads:
                 try:
@@ -228,6 +230,26 @@ class InputManager:
             back=k[pygame.K_ESCAPE] or k[pygame.K_BACKSPACE],
         )
 
+    def _poll_kb2(self):
+        """Zweiter Spieler an derselben Tastatur: Pfeile bewegen/zielen, , . / Aktionen.
+        Bewusst keine Enter-Taste, damit Spieler 1 Menues nicht doppelt ausloest."""
+        k = pygame.key.get_pressed()
+        mx = (1 if k[pygame.K_RIGHT] else 0) - (1 if k[pygame.K_LEFT] else 0)
+        my = (1 if k[pygame.K_DOWN] else 0) - (1 if k[pygame.K_UP] else 0)
+        ln = math.hypot(mx, my)
+        if ln > 1:
+            mx, my = mx / ln, my / ln
+        return dict(
+            mx=mx, my=my, ax=mx, ay=my, has_aim=bool(mx or my), mouse=None,
+            fire=k[pygame.K_COMMA] or k[pygame.K_KP1], melee=k[pygame.K_SLASH] or k[pygame.K_KP3],
+            dodge=k[pygame.K_RSHIFT] or k[pygame.K_KP0], interact=k[pygame.K_PERIOD] or k[pygame.K_KP2],
+            ability=k[pygame.K_SEMICOLON], switch=k[pygame.K_QUOTE], item=k[pygame.K_LEFTBRACKET],
+            item_next=k[pygame.K_RIGHTBRACKET], hack_next=k[pygame.K_BACKSLASH], item_next_pulse=False,
+            pause=False, map=False,
+            up=k[pygame.K_UP], down=k[pygame.K_DOWN], left=k[pygame.K_LEFT], right=k[pygame.K_RIGHT],
+            confirm=k[pygame.K_PERIOD] or k[pygame.K_KP2], back=k[pygame.K_SLASH] or k[pygame.K_KP3],
+        )
+
     def _poll_pad(self, p):
         if self.use_ctl:
             ax = lambda a: p.get_axis(a) / 32767.0
@@ -283,6 +305,7 @@ CONTROLS_HELP = {
     'kb': [('WASD', 'Bewegen'), ('Maus', 'Zielen'), ('LMB', 'Schießen'), ('RMB / V', 'Nahkampf'), ('Leertaste', 'Ausweichrolle'),
            ('E', 'Interagieren / Aufhelfen'), ('F / Shift', 'Fähigkeit'), ('Q', 'Waffe wechseln'),
            ('R', 'Item benutzen'), ('Tab/C/Rad', 'Item wählen'), ('X', 'Hack-Modus wechseln'), ('M', 'Karte'), ('+ / −', 'Zoom näher / weiter'), ('Esc', 'Pause')],
+    'kb2': [('Pfeile', 'Bewegen / Zielen'), (',', 'Schießen'), ('/', 'Nahkampf'), ('Rechte Shift', 'Ausweichrolle'), ('.', 'Interagieren / Beitreten'), (';', 'Fähigkeit'), ("'", 'Waffe wechseln'), ('[', 'Item benutzen'), (']', 'Item wählen')],
     'pad': [('L-Stick', 'Bewegen'), ('R-Stick', 'Zielen'), ('RT', 'Schießen'), ('RB / X', 'Nahkampf'), ('B', 'Ausweichrolle'),
             ('A', 'Interagieren / Aufhelfen'), ('LT', 'Fähigkeit'), ('Y', 'Waffe wechseln'),
             ('LB', 'Item benutzen'), ('Steuerkreuz ←→', 'Item wählen'), ('Steuerkreuz ↑↓', 'Hack-Modus wechseln'), ('Back', 'Karte'), ('R-Stick drücken', 'Zoom wechseln'), ('Start', 'Pause')],

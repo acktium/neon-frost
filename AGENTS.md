@@ -29,7 +29,7 @@ Das Spiel:
 - W-01 Koop für genau zwei an einem PC: einer mit Tastatur+Maus, einer mit einem Gamepad; ein Bild, das sich bei Trennung teilt.
 - W-02 2D von oben mit 3D-Anmutung; Grafik detailliert, keine Platzhalter-Optik.
 - W-06 Cyberpunk im Winter: düster, mit Hoffnung und schönen Momenten; Weihnachten ist Beiwerk.
-- W-07 Die Helden sind zwei coole Brüder: Kai (der Große, im Code `big`) und Milo (der Kleine, `small`).
+- W-07 Die Helden sind zwei coole Brüder: Lemar (der Große, im Code `big`) und Lian (der Kleine, `small`).
 - W-09 Herausfordernd, aber nicht unfair.
 - W-10 Das ganze Spiel bleibt ruhig und lesbar. Schwerer wird es über Leben, Panzerung, Stellung und Entscheidungen, nie über Tempo, Kugelhagel oder Gleichzeitigkeit. Im Zweifel gewinnt die ruhigere Variante.
 - W-11 Das Waffensystem ist das Kernstück: viele Waffen mit eigenen Effekten, Stärken und Schwächen, Nahkampf, Cyber-Mods.

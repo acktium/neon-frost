@@ -3,7 +3,7 @@
     settings.get('zoom')            # 1.35
     settings.set('zoom', 1.5)       # stored immediately
 Keys: zoom (camera zoom factor), screen ('dyn' = dynamic split, 'split' = always split, 'never' = one shared camera),
-      seat ('big' = Kai sits left / 'small' = Milo sits left: HUD panel side + half in split-screen),
+      seat ('big' = Lemar sits left / 'small' = Lian sits left: HUD panel side + half in split-screen),
       blend ('fast' | 'normal' | 'soft': how quickly the picture splits / merges), splitzoom (0 | 1 | 2 zoom steps further
       out while split), cross ('normal' | 'big' crosshair), splitdir ('lr' | 'auto': reserved for a top/bottom split).
 Other modules may store their own keys with get/set - unknown keys are kept as they are."""

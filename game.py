@@ -470,7 +470,7 @@ class Game:
         except Exception as e:  # pragma: no cover
             print('soundscape missing:', e)
         # optional extension modules; each has attach(game) and registers its hooks there
-        for modname in ('combat_fx', 'events', 'districts', 'stadtleben'):
+        for modname in ('combat_fx', 'events', 'districts', 'stadtleben', 'direktor', 'atmosphaere'):
             if not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), modname + '.py')):
                 continue
             try:
@@ -2923,13 +2923,15 @@ class Game:
         sh = self.shake_v
         lw = sum(v.vw for v in self.views)
         csd = self.__dict__.get('_cs') or {}
-        return dict(lights=lights, ambient=amb, split_x=(lw // 2 if self.split else None), split_a=getattr(self, 'split_a', 1.0),
+        params = dict(lights=lights, ambient=amb, split_x=(lw // 2 if self.split else None), split_a=getattr(self, 'split_a', 1.0),
                     split_o=csd.get('wipe', 0.5), split_w=csd.get('k', 1.0),
                     view=(lw, self.views[0].vh), time=self.total_time,
                     shake=(random.uniform(-sh, sh), random.uniform(-sh, sh)) if sh > 0.3 else (0.0, 0.0),
                     flash=min(1.0, self.flash_v), flash_color=self.flash_col, hurt=min(1.0, hurt),
                     snow=snow, wind=wind, rain=rain, storm=storm, fog=fog, clouds=clouds, sun=sun,
                     aberration=(1.0 + (1.5 if self.psycho_near() else 0))*gfx.get('post_mult',0.8), desaturate=(0.85 if alld else 0.0)*max(0.35,gfx.get('post_mult',0.8)), lighting=gfx.get('light',2)>0, render_scale=gfx.get('scale',1.0), shadow=gfx.get('shadow_mult',0.8), post=gfx.get('post_mult',0.8), neon=gfx.get('neon_mult',1.0), depth=gfx.get('depth_mult',0.8), prebaked=gfx.get('prebaked_mult',0.85))
+        atmo_mod=getattr(self,'atmosphaere',None)
+        return atmo_mod.render_adjust(params) if atmo_mod is not None else params
 
     def _hook_err(self, hook, e):
         """a broken extension must never crash the game: report once, then drop it"""

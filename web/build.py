@@ -27,7 +27,7 @@ CDN = 'https://cdn.jsdelivr.net/pyodide/v%s/full/' % PYODIDE
 WHEELS = ('numpy', 'pygame-ce')
 CORE_FILES = ('pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json')
 MODULES = ('actors', 'combat_fx', 'const', 'data', 'districts', 'events', 'events_gangs', 'fx', 'game', 'gfx', 'inputs', 'levelgen',
-           'meta', 'music', 'present', 'settings', 'soundscape', 'sprites_chars', 'sprites_world', 'stadtleben', 'ui', 'world')
+           'meta', 'music', 'present', 'settings', 'soundscape', 'sprites_chars', 'sprites_world', 'stadtleben', 'direktor', 'atmosphaere', 'ui', 'world')
 SYNTH = ('xmas', 'gameover')                    # music that exists only as built-in loops (no file in music/)
 # the only differences between main.py and the web version; the build stops when main.py no longer fits
 MAIN_PATCH = (('def main():', 'async def main():'), ('clock.tick(C.FPS)', '(await clock.tick_async(C.FPS))'),

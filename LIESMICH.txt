@@ -1,6 +1,6 @@
 NEON FROST
 ==========
-Couch-Koop für zwei Brüder an einem PC oder Singleplayer allein: Tastatur + Maus und/oder Controller.
+Couch-Koop für zwei Brüder an einem PC oder im Browser an einem Gerät oder Singleplayer allein: Tastatur + Maus, zweite Tastatur-Hälfte (Pfeile + , . /), Controller und im Web Touch. Echte Online-Koop über getrennte Browser bräuchte einen Server/Signaling-Dienst und ist noch nicht drin.
 Top-Down, düsteres Cyberpunk, 10 Ebenen in 5 Vierteln, zwei Bosse, Polizei bis 6 Sterne, Festungen und taktisches Hacking.
 Jahreszeit vor dem Start wählbar; Dynamisch lässt Jahre vergehen. Ein Durchgang dauert etwa eine Stunde.
 

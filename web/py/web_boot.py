@@ -17,7 +17,7 @@ from js import NF
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FONT_UI = os.path.join(ROOT, 'fonts', 'ui.ttf')
 FONT_MONO = os.path.join(ROOT, 'fonts', 'mono.ttf')
-PERSIST = ('settings.json', 'profile.json', 'savegame.json', 'stadtgedaechtnis.json', os.path.join('.cache', 'save.json'))
+PERSIST = ('settings.json', 'profile.json', 'savegame.json', 'stadtgedaechtnis.json', 'direktor.json', os.path.join('.cache', 'save.json'))
 
 
 # ================================================================ pygame platform parts

@@ -165,7 +165,7 @@ def main():
     pr['wins_by_class'] = {data.CLASS_ORDER[0]: 2, data.CLASS_ORDER[1]: 1, data.CLASS_ORDER[2]: 1}
     pr['wins_by_pair'] = {'+'.join(sorted(data.CLASS_ORDER[:2])): 1}
     ts = ui.TitleScreen('Stand von Ebene 4 bleibt gespeichert')
-    expect('title save entry', ts.acts[0] == 'continue' and 'Ebene 4, Kai + Milo, 23:10' in ts.menu.entries[0], True)
+    expect('title save entry', ts.acts[0] == 'continue' and 'Ebene 4, Lemar + Lian, 23:10' in ts.menu.entries[0], True)
     print('   ->', ts.menu.entries[0])
     r = run('title', ts, {60: [(kb, 'confirm')]}, snaps={30: 'title_save'})
     expect('title continue', r, 'continue')
@@ -225,8 +225,8 @@ def main():
     print('   ->', r)
     ui.SECRETS['santa'] = False
     # ---------------- rest: 2 players
-    P1 = {'dev': 'kb', 'brother': 'big', 'cls': 'tank', 'name': 'Kai', 'hp': 80, 'maxhp': 150, 'mods': ['hp']}
-    P2 = {'dev': 'pad0', 'brother': 'small', 'cls': 'ghost', 'name': 'Milo', 'hp': 40, 'maxhp': 85, 'mods': []}
+    P1 = {'dev': 'kb', 'brother': 'big', 'cls': 'tank', 'name': 'Lemar', 'hp': 80, 'maxhp': 150, 'mods': ['hp']}
+    P2 = {'dev': 'pad0', 'brother': 'small', 'cls': 'ghost', 'name': 'Lian', 'hp': 40, 'maxhp': 85, 'mods': []}
     stats = {'Zeit': '4:12', 'Kills': 17, 'Credits': 230}
     mgr = FakeMgr(['kb', 'pad0'])
     script = {f: [(kb, 'confirm')] for f in range(300, 360, 10)}
@@ -239,9 +239,9 @@ def main():
     mgr = FakeMgr(['kb'])
     r = run('rest', ui.RestScreen(1, [P1], data.CAMPFIRE[0], [['speed', 'crit', 'vamp']], stats),
             {30: [(kb, 'back')], 100: [(kb, 'right')], 120: [(kb, 'confirm')]}, mgr=mgr, snaps={90: 'rest_choose1'})
-    expect('rest 1p', r, {'choices': ['vamp']})
+    expect('rest 1p', r, {'choices': ['vamp'], 'entscheidung': None, 'votes': [None]})
     r = run('rest', ui.RestScreen(9, [P1], [], [[]], {}), {}, mgr=FakeMgr(['kb']), snaps={20: 'rest_floor9'})
-    expect('rest no offers', r, {'choices': [None]})
+    expect('rest no offers', r, {'choices': [None], 'entscheidung': None, 'votes': [None]})
     # ---------------- pause
     bg = world_bg()
     r = run('pause', ui.PauseMenu(), {0: [(kb, 'pause')], 20: [(kb, 'down')], 25: [(kb, 'down')], 30: [(kb, 'confirm')], 60: [(kb, 'back')],
@@ -271,10 +271,10 @@ def main():
     expect('victory', r, 'menu')
     # ---------------- HUD
     def player(i, **kw):
-        base = [dict(name='Kai', brother='big', cls='tank', color=(255, 160, 70), hp=112, maxhp=150, shield=25, gun='shotgun', ammo=17,
+        base = [dict(name='Lemar', brother='big', cls='tank', color=(255, 160, 70), hp=112, maxhp=150, shield=25, gun='shotgun', ammo=17,
                      gun2='rifle', melee='hammer', item='medkit', item_count=2, ability=0.45, ability_name='Rammbock',
                      mods=['hp', 'armor', 'boom', 'crit', 'regen'], downed=False, bleed=1.0, buffs=['Glühwein 12s']),
-                dict(name='Milo', brother='small', cls='ghost', color=(180, 140, 255), hp=20, maxhp=85, shield=0, gun='pistol', ammo=None,
+                dict(name='Lian', brother='small', cls='ghost', color=(180, 140, 255), hp=20, maxhp=85, shield=0, gun='pistol', ammo=None,
                      gun2=None, melee='katana', item=None, item_count=0, ability=1.0, ability_name='Tarnfeld',
                      mods=['speed', 'dodge', 'crit', 'vamp', 'cool', 'frost', 'second', 'magnet'], downed=False, bleed=1.0, buffs=[])][i]
         base.update(kw)
@@ -288,7 +288,7 @@ def main():
             'weather': 'Schnee', 'split': False, 'banner': ('NEON-BASAR', 'Ebene 3 - Lichtermarkt', 1.2)}
     hud2 = {'players': [player(0), player(1)], 'credits': 12345, 'continues': 0, 'floor': 6, 'district': 'Frosthafen', 'level_name': 'Krampus-Werft',
             'missions': [dict(m, done=True) for m in missions], 'exit_open': True, 'boss': {'name': 'KRAMPUS MK.IV', 'hp': 620, 'maxhp': 900},
-            'messages': [('Cyberpsycho gesichtet!', (255, 90, 90), 0.2), ('Milo: Mod installiert - Frostkern', (170, 230, 255), 1.0),
+            'messages': [('Cyberpsycho gesichtet!', (255, 90, 90), 0.2), ('Lian: Mod installiert - Frostkern', (170, 230, 255), 1.0),
                          ('Ein sehr langer Hinweistext, der zeigt, wie breite Meldungen in der Mitte zwischen den Panels aussehen', (255, 255, 255), 2.0)],
             'weather': 'Sturm', 'split': False, 'banner': None}
     hud3 = dict(hud2, split=True, players=[player(0, downed=True, bleed=0.6, hp=0), player(1, gun=None, hp=60)],

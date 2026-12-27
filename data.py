@@ -130,8 +130,8 @@ CLASSES = {
 }
 CLASS_ORDER = ['runner', 'hacker', 'tank', 'medic', 'ghost', 'pyro']
 BROTHERS = {
-    'big':   dict(name='Kai', nick='der Große'),
-    'small': dict(name='Milo', nick='der Kleine'),
+    'big':   dict(name='Lemar', nick='der Große'),
+    'small': dict(name='Lian', nick='der Kleine'),
 }
 
 # ---------------------------------------------------------------- cyber mods (passive upgrades; pickups + rest-stop choices)

@@ -25,7 +25,7 @@ Chat 17:52: Das Spiel soll überraschen und beeindrucken, Tiefe haben und ein pa
 Dialog, eigene Eingabe statt des angebotenen Weihnachts-Themas: Cyberpunk mit Winter und Schnee. Chat ca. 18:05: Düsteres Cyberpunk-Setting, in dem man trotzdem Hoffnung spürt und sehr schöne Momente erlebt. Weihnachten ist Beiwerk.
 
 ### W-07 (gilt) Die Helden sind zwei Brüder, den Besitzern nachempfunden und cool gestaltet
-Chat ca. 18:05: Zwei Brüder als Hauptfiguren, und zwar coole. Wie sie aussehen, steht nur als Figuren in `sprites_chars.py`. Die Namen Kai (der Große, `big`) und Milo (der Kleine, `small`) wählte die Leitung; die Brüder haben sie nicht geändert. Klassen sind Ausrüstung, keine eigenen Figuren.
+Chat ca. 18:05: Zwei Brüder als Hauptfiguren, und zwar coole. Wie sie aussehen, steht nur als Figuren in `sprites_chars.py`. Die Namen Lemar (der Große, `big`) und Lian (der Kleine, `small`) wählte die Leitung; die Brüder haben sie nicht geändert. Klassen sind Ausrüstung, keine eigenen Figuren.
 
 ### W-08 (gilt) Alles auf Deutsch: Antworten an die Brüder und alle Texte im Spiel
 Alle Nachrichten der Brüder sind deutsch; von Anfang an so gehandhabt.

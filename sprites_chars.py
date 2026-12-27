@@ -14,10 +14,10 @@ SA = pygame.SRCALPHA
 OUT = (14, 12, 26)
 WHITE = (240, 244, 250)
 SKINS = [(236, 188, 150), (205, 150, 110), (150, 100, 72), (250, 212, 184), (118, 80, 60), (224, 172, 130)]
-SKIN_BIG = (244, 204, 172)
-SKIN_SMALL = (188, 132, 92)
-HAIR_BIG = (50, 42, 54)
-HAIR_SMALL = (42, 32, 34)
+SKIN_BIG = (198, 142, 102)   # Lemar: lightskin, braun
+SKIN_SMALL = (244, 204, 172) # Lian: der andere, heller
+HAIR_BIG = (38, 28, 26)      # Lemar: dunkle Locken
+HAIR_SMALL = (62, 48, 42)
 
 
 def S(w, h):
@@ -1129,9 +1129,9 @@ def _hero_spec(brother, cls):
     if 'glove' not in sp:
         sp['glove'] = None
     if brother == 'small':
-        sp.update(skin=SKIN_SMALL, hair=HAIR_SMALL, hairstyle='curly', tw=8, bulk=max(0, sp.get('bulk', 0) - 1))
+        sp.update(skin=SKIN_SMALL, hair=HAIR_SMALL, hairstyle='quiff', tw=8, bulk=max(0, sp.get('bulk', 0) - 1))
     else:
-        sp.update(skin=SKIN_BIG, hair=HAIR_BIG, hairstyle='quiff', leg=19, th=21, tw=sp.get('tw', 9) + 1)
+        sp.update(skin=SKIN_BIG, hair=HAIR_BIG, hairstyle='curly', leg=19, th=21, tw=sp.get('tw', 9) + 1)
         face = face + (('beard',) if cls == 'santa' else ('stubble',))
     if sp['glove'] is None:
         sp['glove'] = sp['skin']
@@ -2192,8 +2192,8 @@ def _portrait(brother, name):
         c.rect(28, 37, 8, 1, drk(skin, .5))
         c.rect(29, 38, 6, 1, mix(skin, (220, 110, 100), .5))
         c.rect(35, 36, 2, 1, drk(skin, .5))
-    # hair
-    if big:
+    # hair: Lemar (big) Locken, Lian (small) Quiff
+    if not big:
         c.part(17, 9, 30, 11, hair, r=6)
         c.part(21, 4, 22, 9, hair, r=4)
         for i in range(23, 42, 3):

@@ -1174,7 +1174,7 @@ class TitleScreen:
             _glow_text(glow, 'Frohe Weihnachten!', (W // 2 - 1 - (150 if self.wins else 0), 297), 22, AMBER, 0.6)
         if self.wins:                           # C: Sieg-Stern next to the brothers' names
             wx = W // 2 + (150 if self.xmas else 0)
-            lab = 'Kai + Milo: %d× geschafft' % self.wins
+            lab = 'Lemar + Lian: %d× geschafft' % self.wins
             sw = _render(lab, 20, (255, 225, 150), True).get_width()
             _star(ui, wx - sw // 2 - 16, 298, 10, (255, 214, 110))
             _star(glow, wx - sw // 2 - 16, 298, 12, (120, 90, 30))
@@ -1517,7 +1517,7 @@ class SeasonCutscene:
 class RestScreen:
     GROUND_Y = 470
 
-    def __init__(self, floor_done, players, dialogue, offers, stats, season='winter'):
+    def __init__(self, floor_done, players, dialogue, offers, stats, season='winter', entscheidung=None):
         self.floor = int(floor_done or 0); self.season=season if season in ('winter','spring','summer','autumn') else 'winter'
         self.players = list(players or [])
         self.dialogue = [(d[0], str(d[1])) for d in (dialogue or [])]
@@ -1527,7 +1527,8 @@ class RestScreen:
         self.stats = dict(stats or {})
         self.sky = Skyline(seed=11 + self.floor, lit=min(1.0, 0.06 + 0.1 * self.floor), warm=min(0.5, 0.2 + 0.03 * self.floor))
         self.snow = _Snow(110, 9)
-        self.phase = 'talk' if self.dialogue else 'choose'
+        self.entscheidung = entscheidung; self.votes = [None] * len(self.players); self.vote_cur = [0] * len(self.players)
+        self.phase = 'talk' if self.dialogue else ('entscheidung' if entscheidung else 'choose')
         self.di, self.dchars, self.dwait = 0, 0.0, 0.0
         n = len(self.players)
         self.cur = [min(1, max(0, len(self.offers[i]) - 1)) for i in range(n)]
@@ -1562,7 +1563,7 @@ class RestScreen:
 
     # ---------------------------------------------------------- logic
     def _result(self):
-        return {'choices': list(self.chosen)}
+        return {'choices': list(self.chosen), 'entscheidung': self.entscheidung, 'votes': list(self.votes)}
 
     def update(self, dt, mgr):
         self.age += dt
@@ -1572,7 +1573,7 @@ class RestScreen:
         if self.phase == 'talk':
             txt = self.dialogue[self.di][1]
             if m.back_p or m.pause_p:
-                self.phase = 'choose'
+                self.phase = 'entscheidung' if self.entscheidung else 'choose'
             elif self.dchars < len(txt):
                 before = int(self.dchars)
                 self.dchars = len(txt) if m.confirm_p else min(len(txt), self.dchars + 34 * dt)
@@ -1584,7 +1585,20 @@ class RestScreen:
                     self.di += 1
                     self.dchars = self.dwait = 0.0
                     if self.di >= len(self.dialogue):
-                        self.phase = 'choose'
+                        self.phase = 'entscheidung' if self.entscheidung else 'choose'
+        elif self.phase == 'entscheidung':
+            devs = list(mgr.devices); pending = False
+            for i, p in enumerate(self.players):
+                inp = mgr.get(p.get('dev')) if p.get('dev') in devs else m
+                if self.votes[i] is None:
+                    if inp.left_p or inp.right_p or inp.up_p or inp.down_p:
+                        self.vote_cur[i] = 1 - self.vote_cur[i]; _sfx('ui_move')
+                    if inp.confirm_p:
+                        self.votes[i] = self.vote_cur[i]; _sfx('powerup')
+                    else: pending = True
+                elif inp.back_p:
+                    self.votes[i] = None; pending = True; _sfx('ui_back')
+            if not pending: self.phase = 'choose'
         elif self.phase == 'choose':
             self.lock = max(0.0, self.lock - dt)
             devs = list(mgr.devices)
@@ -1753,7 +1767,24 @@ class RestScreen:
             _glow_text(glow, 'Ebene %d geschafft' % self.floor, (W // 2 - 1, 35), 38, AMBER, 0.4)
             if self.stats:
                 text(ui, '     '.join('%s: %s' % (k, v) for k, v in self.stats.items()), (W // 2, 80), 19, (220, 226, 245), 'center')
-            if self.phase == 'choose':
+            if self.phase == 'entscheidung' and self.entscheidung:
+                e = self.entscheidung
+                text(ui, 'Entscheidung der Brüder', (W // 2, 118), 26, AMBER, 'center', bold=True)
+                for j, ln in enumerate(_wrap(e['frage'], 21, 900)):
+                    text(ui, ln, (W // 2, 154 + j * 28), 21, WHITE, 'center')
+                for j, key in enumerate(('a', 'b')):
+                    x = W // 2 - 430 + j * 450
+                    sel = any(self.votes[i] is None and self.vote_cur[i] == j for i in range(len(self.players)))
+                    panel(ui, (x, 230, 410, 150), (22, 28, 50) if sel else (14, 18, 34), 246, AMBER if sel else (70, 80, 110))
+                    for k, ln in enumerate(_wrap(e[key], 19, 380, True)[:2]):
+                        text(ui, ln, (x + 205, 248 + k * 24), 19, WHITE, 'center', bold=True)
+                    for k, ln in enumerate(_wrap(e['d' + key], 15, 380)[:3]):
+                        text(ui, ln, (x + 205, 306 + k * 19), 15, DIM, 'center')
+                for i, p in enumerate(self.players):
+                    nm = p.get('name') or data.BROTHERS.get(p.get('brother'), {}).get('name', 'Spieler')
+                    text(ui, '%s: %s' % (nm, 'gewählt' if self.votes[i] is not None else 'Links/Rechts + Enter/A'), (W // 2, 410 + i * 24), 16, CYAN if i == 0 else MAGENTA, 'center')
+                text(ui, 'Einigkeit stärkt Vertrauen. Streit bleibt in der Stadt sichtbar.', (W - 24, H - 16), 16, DIM, 'bottomright')
+            elif self.phase == 'choose':
                 self._cards(ui, glow, t)
                 text(ui, 'Links / Rechts: Auswahl     Enter / A: Nehmen', (W - 24, H - 16), 16, DIM, 'bottomright')
             else:

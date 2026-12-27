@@ -115,7 +115,9 @@ class Soundscape:
         district = int(getattr(g, 'district', 0))
         duck = 1.0 - (1.0 - INDOOR_DUCK) * inside
         for i, name in enumerate(BEDS):
-            audio.ambience(name, BED_VOL[i] * duck * (HOPE_BED if power else 1.0) if i == district else 0.0)
+            mood = getattr(g, 'atmo_values', {}) or {}
+            bed_k = 0.82 + 0.28 * float(mood.get('quiet', 0.3)) - 0.18 * float(mood.get('tension', 0.0))
+            audio.ambience(name, BED_VOL[i] * duck * bed_k * (HOPE_BED if power else 1.0) if i == district else 0.0)
         audio.ambience('amb_indoor', INDOOR_VOL * inside)
         # --- positional loops
         self.scan_t -= dt
@@ -142,7 +144,9 @@ class Soundscape:
             return
         self.next_shot -= dt
         if self.next_shot <= 0.0:
-            self.next_shot = self.rng.uniform(*GAP)
+            mood = getattr(g, 'atmo_values', {}) or {}
+            gap_k = 1.35 - 0.45 * float(mood.get('hope', 0.45)) + 0.55 * float(mood.get('quiet', 0.0))
+            self.next_shot = self.rng.uniform(GAP[0] * gap_k, GAP[1] * gap_k)
             self._shot(g, district, power, inside)
 
     def _scan(self, g, ears, power):
