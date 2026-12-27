@@ -106,7 +106,7 @@ class Atmosphaere:
         else:
             self.quiet_t = max(0.0, self.quiet_t - dt * 2)
         # Stiller Moment: selten, kein Belohnungsregen, nur ein Satz und weicheres Licht.
-        if self.quiet_t > 7.0 and g.total_time - self.last_quiet > 95.0:
+        if self.quiet_t > 9.0 and g.total_time - self.last_quiet > 170.0:
             self.last_quiet = g.total_time
             self.quiet_t = 0.0
             lines = {
@@ -115,7 +115,10 @@ class Atmosphaere:
                 'summer': 'Warme Nacht, ferne Musik. Die Stadt wirkt fast freundlich.',
                 'autumn': 'Blaetter im Neonlicht. Heisser Tee waere jetzt richtig.',
             }
-            g.toast(lines.get(getattr(g, 'season', 'winter'), lines['winter']), (255, 226, 185))
+            for pl in getattr(g, 'players', []):
+                if not getattr(pl, 'downed', False):
+                    pl.acd = max(0.0, getattr(pl, 'acd', 0) - 3.0)
+            g.toast(lines.get(getattr(g, 'season', 'winter'), lines['winter']) + ' Fähigkeiten laden schneller.', (255, 226, 185))
         self.targets = dict(
             warm=_clamp(d['warm'] + season['warm'] + (0.16 if festival else 0) + quiet * 0.13 - stars * 0.025 - (0.08 if ruin else 0)),
             hope=_clamp(d['hope'] + season['hope'] + trust * 0.035 + (0.18 if festival else 0) - fear * 0.025 - (0.12 if fortress else 0)),
@@ -151,14 +154,14 @@ class Atmosphaere:
         v = self.values
         amb = list(params.get('ambient', (0.3, 0.32, 0.46)))
         # Warm/Kalt-Balance: Hoffnung waermt Schatten, Spannung kuehlt sie.
-        warm_k = (v['warm'] - 0.45) * 0.16 * atmo + (v['hope'] - 0.45) * 0.05 * atmo - v['tension'] * 0.035 * atmo
+        warm_k = (v['warm'] - 0.45) * 0.24 * atmo + (v['hope'] - 0.45) * 0.09 * atmo - v['tension'] * 0.06 * atmo
         amb[0] = _clamp(amb[0] * (1.0 + warm_k), 0.03, 1.0)
         amb[1] = _clamp(amb[1] * (1.0 + warm_k * 0.35), 0.03, 1.0)
         amb[2] = _clamp(amb[2] * (1.0 - warm_k * 0.75), 0.03, 1.0)
         params['ambient'] = tuple(amb)
         params['fog'] = _clamp(float(params.get('fog', 0)) * (0.88 + v['wet'] * 0.28) + v['quiet'] * 0.025 * atmo)
         params['prebaked'] = float(params.get('prebaked', 0.85)) * (0.82 + v['wet'] * 0.34 + v['hope'] * 0.12) * (0.75 + 0.25 * atmo)
-        params['neon'] = float(params.get('neon', 1.0)) * (0.88 + v['wet'] * 0.30 + v['tension'] * 0.10 - v['quiet'] * 0.08)
+        params['neon'] = float(params.get('neon', 1.0)) * (0.84 + v['wet'] * 0.42 + v['tension'] * 0.16 - v['quiet'] * 0.12)
         params['post'] = float(params.get('post', 0.8)) * (0.92 + v['tension'] * 0.10 + v['quiet'] * 0.04)
         params['clouds'] = _clamp(float(params.get('clouds', 0)) * (0.9 + v['wet'] * 0.2))
         return params

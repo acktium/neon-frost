@@ -103,27 +103,53 @@ class Direktor:
         br['bond'] = max(0, min(100, br['bond'] + (4 if agreed else 1)))
         br['choices'].append(dict(id=choice['id'], pick=pick, agreed=agreed, floor=int(self.g.floor)))
         br['choices'] = br['choices'][-40:]
-        cid = choice['id']
+        cid = choice['id']; sofort = ''
+        def heile(frac):
+            for pl in self.g.players:
+                if not pl.downed: pl.hp = min(pl.maxhp, pl.hp + pl.maxhp * frac)
         if cid == 'festung':
-            if pick == 0: d['resistance'] += 2; d['trust'] += 2; d['fortress'] = 'stützpunkt'; d['landmark']['Festung'] = 'widerstand'
-            else: d['gang'] += 2; d['fear'] += 1; d['fortress'] = 'geplündert'; self.g.credits += 80
+            if pick == 0:
+                d['resistance'] += 2; d['trust'] += 2; d['fortress'] = 'stützpunkt'; d['landmark']['Festung'] = 'widerstand'
+                heile(0.30); sofort = ' Sofort: beide Brüder +30% Leben, Festung wird Stützpunkt.'
+            else:
+                d['gang'] += 3; d['fear'] += 2; d['fortress'] = 'geplündert'; self.g.credits += 160
+                sofort = ' Sofort: +160 Credits. Die Gang übernimmt die leere Festung.'
         elif cid == 'psycho':
             d['psycho'] = 'klinik' if pick == 0 else 'knast'
-            if pick == 0: d['trust'] += 2; d['resistance'] += 1
-            else: d['police'] += 2; d['fear'] += 1
+            if pick == 0:
+                d['trust'] += 2; d['resistance'] += 1; heile(0.20)
+                sofort = ' Sofort: Klinik versorgt euch, +20% Leben. Er schuldet euch etwas.'
+            else:
+                d['police'] += 2; d['fear'] += 2; self.g.credits += 70
+                sofort = ' Sofort: +70 Credits Kopfgeld. Bewohner haben es gesehen.'
         elif cid == 'viertel':
-            if pick == 0: d['festival'] += 2; d['trust'] += 2; d['shops'] = 1; d['landmark']['Markt'] = 'fest'
-            else: d['shops'] = 0; d['fear'] += 1; self.g.credits += 50
+            if pick == 0:
+                d['festival'] += 3; d['trust'] += 2; d['shops'] = 1; d['landmark']['Markt'] = 'fest'; heile(0.15)
+                sofort = ' Sofort: warmes Essen, +15% Leben, Markt feiert nächste Ebene.'
+            else:
+                d['shops'] = 0; d['fear'] += 2; self.g.credits += 110
+                sofort = ' Sofort: +110 Credits aus dem Stromverkauf. Läden bleiben dunkel.'
         elif cid == 'gang':
-            if pick == 0: d['gang'] += 1; d['fear'] = max(0, d['fear'] - 1)
-            else: d['gang'] = max(0, d['gang'] - 2); d['resistance'] += 1; d['police'] += 1
+            if pick == 0:
+                kosten = min(60, self.g.credits); self.g.credits -= kosten
+                d['gang'] += 2; d['fear'] = max(0, d['fear'] - 1)
+                sofort = ' Sofort: %d Credits Schutzgeld, diese Ebene keine Gang-Welle. Sie wächst.' % kosten
+            else:
+                d['gang'] = max(0, d['gang'] - 3); d['resistance'] += 2; d['police'] += 1; heile(0.10)
+                sofort = ' Sofort: Revier frei, Bewohner bringen Essen (+10% Leben).'
         elif cid == 'polizei':
-            if pick == 0: d['trust'] += 1; d['routes'] = {}
-            else: d['police'] += 2
+            if pick == 0:
+                d['trust'] += 2; d['routes'] = {}; d['police'] = max(0, d['police'] - 2)
+                ev = getattr(self.g, 'events', None)
+                if ev is not None: ev.known_t = 0; ev.known_pos = None
+                sofort = ' Sofort: Polizei verliert eure Spur komplett, Routen gelöscht.'
+            else:
+                d['police'] += 3; self.g.credits += 90
+                sofort = ' Sofort: +90 Credits Beute von der Hauptstraße. Sie kennen jetzt jeden Schritt.'
         for k in ('gang', 'police', 'trust', 'fear', 'resistance', 'festival', 'ruin'):
             d[k] = max(-5, min(10, int(d.get(k, 0))))
         save(self.state)
-        return dict(pick=pick, agreed=agreed, text=(choice['da'] if pick == 0 else choice['db']))
+        return dict(pick=pick, agreed=agreed, text=(choice['da'] if pick == 0 else choice['db']) + sofort)
 
     def ending(self):
         ds = list(self.state['districts'].values()); br = self.state['brother']
@@ -168,25 +194,29 @@ class Direktor:
         ev = getattr(g, 'events', None)
         # Haendler schliessen bei Angst/Gang, oeffnen bei Vertrauen/Fest
         if ev is not None:
-            if d['shops'] == 0 or d['fear'] >= 4 or d['gang'] >= 5:
-                ev.shop_factor = max(ev.shop_factor, 1.45)
-                g.toast('Direktor: Händler in %s haben geschlossen oder verlangen Angstpreise.' % name, (255, 170, 120))
-            elif d['trust'] >= 3 or d['festival'] >= 2:
-                ev.shop_factor = min(ev.shop_factor, 0.82)
-                g.toast('Direktor: %s vertraut Lemar und Lian. Preise sinken, Hintertüren sind offen.' % name, (150, 255, 190))
+            if d['shops'] == 0 or d['fear'] >= 5 or d['gang'] >= 6:
+                ev.shop_factor = max(ev.shop_factor, 1.65)
+                g.toast('Direktor: Angstpreise in %s: alles +65%%. Eure früheren Entscheidungen.' % name, (255, 170, 120))
+            elif d['trust'] >= 5 or d['festival'] >= 3:
+                ev.shop_factor = min(ev.shop_factor, 0.72)
+                g.toast('Direktor: %s vertraut Lemar und Lian: alles -28%% diese Ebene.' % name, (150, 255, 190))
         self._landmarks(g)
-        if d['festival'] >= 2:
+        if d['festival'] >= 3:
             self._spawn_many(('civilian', 'merchant', 'civilian'), 3, 'wander', direktor='fest')
-            g.toast('Direktor: Straßenfest am Markt. Bewohner helfen euch.', (255, 220, 150))
-        if d['ruin'] >= 3:
-            g.toast('Direktor: Ruinen im Viertel. Wenig Hilfe, viel Deckung, Gangs in den Trümmern.', (200, 180, 170))
+            p0 = g.players[0]; g.add_pickup('medkit', p0.x + 80, p0.y, 0, sure=True)
+            g.toast('Direktor: Straßenfest am Markt. Gratis-Medkit liegt bereit, Preise -28%.', (255, 220, 150))
+        if d['ruin'] >= 4:
+            g.toast('Direktor: Ruinen-Viertel. Gang in den Trümmern, aber ihre Munitionskiste steht offen.', (200, 180, 170))
             self._spawn_many(('thug', 'gunner'), 2, 'guard', direktor='ruine')
-        if d['resistance'] >= 3:
+            p0 = g.players[0]; g.add_pickup('ammo', p0.x - 80, p0.y, 0, sure=True)
+        if d['resistance'] >= 4:
             self._spawn_many(('civilian', 'sani'), 2, 'wander', direktor='widerstand')
-            g.toast('Direktor: Widerstand hält die Klinik offen. Heilung ist nah.', (150, 255, 210))
-        if d['gang'] >= 3:
+            for pl in g.players:
+                if not pl.downed: pl.hp = min(pl.maxhp, pl.hp + pl.maxhp * 0.25)
+            g.toast('Direktor: Widerstand-Klinik versorgt euch: +25% Leben für beide.', (150, 255, 210))
+        if d['gang'] >= 4:
             self._spawn_many(('thug', 'gunner', 'heavy')[:2 if g.solo else 3], 3, 'guard', direktor='gang')
-            g.toast('Direktor: Eine Gang hat geräumte Straßen besetzt.', (255, 150, 120))
+            g.toast('Direktor: Gang hat das Viertel besetzt. Räumt sie, oder sie wächst weiter.', (255, 150, 120))
         if d['psycho'] == 'klinik':
             self._spawn_many(('sani',), 1, 'wander', direktor='psycho_hilfe')
             g.toast('Direktor: Der verschonte Cyberpsycho warnt die Klinik vor euch - im Guten.', (170, 255, 220))
@@ -279,7 +309,42 @@ class Direktor:
     # ---------------------------------------------------------- Update
     def update(self, g, dt):
         self.t += dt; self.joint_cd = max(0, self.joint_cd - dt)
-        self._learn_routes(dt); self._brothers(dt); self._director_events(dt); self._boss(dt)
+        self._learn_routes(dt); self._brothers(dt); self._director_events(dt); self._boss(dt); self._landmark_wirkung(g)
+
+    def _landmark_wirkung(self, g):
+        # Feste Orte sind keine Deko: einmal je Ebene, nur wenn ihr Zustand es hergibt.
+        for ort, (x, y, zustand) in getattr(g, 'direktor_landmarks', {}).items():
+            key = 'landmark:' + ort
+            if key in self.plan_done: continue
+            if not any(not p.downed and math.hypot(p.x - x, p.y - y) < 240 for p in g.players): continue
+            ev = getattr(g, 'events', None); d = self.d()
+            if ort == 'Markt' and zustand == 'fest':
+                self.plan_done.add(key)
+                for pl in g.players:
+                    if not pl.downed: pl.hp = min(pl.maxhp, pl.hp + pl.maxhp * 0.15)
+                g.float_text(x, y - 80, 'STRASSENFEST +15%', (255, 220, 140), 15)
+                g.toast('Markt-Fest: Essen und Musik, beide +15% Leben.', (255, 220, 140))
+            elif ort == 'Klinik' and zustand in ('widerstand', 'fest'):
+                self.plan_done.add(key)
+                for pl in g.players:
+                    if not pl.downed: pl.hp = min(pl.maxhp, pl.hp + pl.maxhp * 0.30)
+                g.float_text(x, y - 80, 'KLINIK +30%', (150, 255, 210), 15)
+                g.toast('Widerstand-Klinik: beide +30% Leben, einmal diese Ebene.', (150, 255, 210))
+            elif ort == 'Bahnhof' and ev is not None and int(getattr(ev, 'stars', 0)) >= 2:
+                self.plan_done.add(key); d['routes'] = {}; ev.known_t = 0; ev.known_pos = None; ev.search_anchor = None
+                g.float_text(x, y - 80, 'SPUR VERLOREN', (170, 220, 255), 15)
+                g.toast('Bahnhof: Durch die Gleise, Polizei verliert eure Spur komplett.', (170, 220, 255))
+            elif ort == 'Festung' and zustand == 'widerstand':
+                self.plan_done.add(key)
+                g.add_pickup('ammo', x + 60, y, 0, sure=True); g.add_pickup('medkit', x - 60, y, 0, sure=True)
+                g.toast('Stützpunkt-Festung: Munition und Medkit liegen für euch bereit.', (150, 255, 210))
+            elif ort == 'Schiefer Baum' and zustand != 'ruine':
+                self.plan_done.add(key)
+                br = self.state['brother']; br['bond'] = min(100, br['bond'] + 2)
+                for pl in g.players:
+                    if not pl.downed: pl.hp = min(pl.maxhp, pl.hp + pl.maxhp * 0.10)
+                g.float_text(x, y - 80, 'STILLER ORT', (255, 226, 185), 15)
+                g.toast('Schiefer Baum: kurz durchatmen, +10% Leben, Brüder-Bond steigt.', (255, 226, 185))
 
     def _sector(self, x, y):
         w = max(1, self.g.world.pw); h = max(1, self.g.world.ph)
@@ -309,17 +374,23 @@ class Direktor:
                 if self.prev_downed[i] and not p.downed:
                     br['revives'] += 1; br['trust'] = min(100, br['trust'] + 4); br['bond'] = min(100, br['bond'] + 3)
                     g.float_text(p.x, p.y - 72, 'BRUDERHERZ', (255, 200, 220), 14)
+                    if br['trust'] >= 75:
+                        p.hp = min(p.maxhp, p.hp + p.maxhp * 0.20)
+                        g.toast('Bruderherz: Hohes Vertrauen, Aufstehen heilt +20%.', (255, 200, 220))
                 self.prev_downed[i] = bool(p.downed)
             # Gemeinsame Faehigkeit: beide Faehigkeiten kurz nacheinander + Naehe = Frostbund
             acd = [p.acd for p in g.players[:2]]
             used = [acd[i] > self.prev_acd[i] + 0.5 for i in range(2)]
             if all(used) and dist < 340 and self.joint_cd <= 0:
                 self.joint_cd = 25; br['bond'] = min(100, br['bond'] + 2)
+                stark = br['bond'] >= 60 or br['trust'] >= 75
+                radius, frost = (340, 2.6) if stark else (260, 1.6)
                 cx, cy = (a.x + b.x) / 2, (a.y + b.y) / 2
-                g.ring(cx, cy, 260, (170, 230, 255)); g.toast('Frostbund: Lemar und Lian frieren den Moment ein.', (170, 230, 255))
+                g.ring(cx, cy, radius, (170, 230, 255))
+                g.toast('Frostbund%s: Lemar und Lian frieren den Moment ein.' % (' STARK' if stark else ''), (170, 230, 255))
                 for n in list(g.active):
-                    if not n.dead and not n.boss and n.faction not in ('civil', 'ally') and math.hypot(n.x - cx, n.y - cy) < 260:
-                        n.freeze = max(getattr(n, 'freeze', 0), 1.6); n.stun = max(getattr(n, 'stun', 0), 0.8)
+                    if not n.dead and not n.boss and n.faction not in ('civil', 'ally') and math.hypot(n.x - cx, n.y - cy) < radius:
+                        n.freeze = max(getattr(n, 'freeze', 0), frost); n.stun = max(getattr(n, 'stun', 0), frost * 0.5)
             self.prev_acd = acd
         else:
             br['bond'] = min(100, br['bond'] + dt * 0.002)
@@ -329,26 +400,28 @@ class Direktor:
         if ev is None: return
         stars = int(getattr(ev, 'stars', 0))
         # Polizei sagt Route voraus: Hinterhalt am meistgenutzten Sektor, angekuendigt
-        if 'polizei_hinterhalt' not in self.plan_done and stars >= 2 and d['police'] >= 2 and d['routes'] and self.t > 18:
+        if 'polizei_hinterhalt' not in self.plan_done and stars >= 3 and d['police'] >= 4 and d['routes'] and max(d['routes'].values()) >= 10 and self.t > 18:
             self.plan_done.add('polizei_hinterhalt')
             sector = max(d['routes'], key=lambda k: d['routes'][k]); sx, sy = [int(v) for v in sector.split(',')]
             x = (sx + .5) / 4 * g.world.pw; y = (sy + .5) / 4 * g.world.ph
-            g.toast('Direktor: Polizei hat eure Route gelernt und wartet im Sektor %s.' % sector, (255, 150, 120))
-            ev.known_pos = (x, y); ev.search_anchor = (x, y); ev.known_t = max(ev.known_t, 12)
-            for kind in ('cop', 'swat'):
+            g.toast('Direktor: HINTERHALT Sektor %s. Polizei kannte eure Route. Raus da oder durch!' % sector, (255, 120, 100))
+            ev.known_pos = (x, y); ev.search_anchor = (x, y); ev.known_t = max(ev.known_t, 20)
+            for kind in ('cop', 'swat', 'cop'):
                 spot = ev.out_spot(420, 760, around=(x, y))
                 if spot: ev.spawn(kind, spot[0], spot[1], 'search', ev_cop=True, ev_patrol=True, direktor='hinterhalt')
         # Bewohner helfen oder verraten, einmal je Ebene und lesbar
         if 'bewohner' not in self.plan_done and self.t > 25:
             self.plan_done.add('bewohner')
-            if d['trust'] >= 3 or d['festival'] >= 2:
+            if d['trust'] >= 5 or d['festival'] >= 3:
                 p = g.players[0]; g.add_pickup('medkit', p.x + 70, p.y, 0, sure=True); g.add_pickup('ammo', p.x - 70, p.y, 0, sure=True)
-                g.toast('Bewohner: „Für Lemar und Lian. Hintertür ist offen.“', (150, 255, 190))
-            elif d['fear'] >= 3 and d['trust'] <= 0 and stars:
-                ev.known_pos = (g.players[0].x, g.players[0].y); ev.search_anchor = ev.known_pos; ev.known_t = max(ev.known_t, 10)
-                g.toast('Ein Bewohner hat euch verraten. Polizei kennt den letzten Ort.', (255, 150, 120))
+                g.credits += 60
+                g.toast('Bewohner: „Für Lemar und Lian.“ Medkit, Munition und 60 Credits gesammelt.', (150, 255, 190))
+            elif d['fear'] >= 5 and d['trust'] <= 0 and stars >= 2:
+                ev.known_pos = (g.players[0].x, g.players[0].y); ev.search_anchor = ev.known_pos; ev.known_t = max(ev.known_t, 18)
+                self._spawn_many(('cop', 'swat'), 2, 'search', ev_cop=True, direktor='verrat')
+                g.toast('VERRAT: Ein Bewohner hat euch gemeldet. Polizei ist unterwegs zu euch.', (255, 120, 100))
         # Gang besetzt freie Strassen, wenn Polizei schwach ist
-        if 'gang_welle' not in self.plan_done and d['gang'] >= 4 and stars <= 1 and self.t > 40:
+        if 'gang_welle' not in self.plan_done and d['gang'] >= 6 and stars <= 1 and self.t > 40:
             self.plan_done.add('gang_welle'); self._spawn_many(('thug', 'gunner'), 2, 'guard', direktor='gang_welle')
             g.toast('Direktor: Die Gang nutzt die ruhige Lage und besetzt die Straße.', (255, 170, 120))
 
@@ -358,7 +431,9 @@ class Direktor:
         frac = b.hp / max(1, b.maxhp); key = b.kind
         # Rueckkehrer: frueher verschont/gefluechtet = veraendert zurueck
         if self.boss_stage == 0 and self.state['boss'].get(key) in ('geflohen', 'deal'):
-            self.boss_stage = 1; b.hp = min(b.maxhp, b.hp * 1.08); g.toast(BOSS_LINES['zurueck'], (255, 210, 140))
+            self.boss_stage = 1; b.maxhp = int(b.maxhp * 1.15); b.hp = b.maxhp
+            self._spawn_many(('drone',), 1, 'combat', direktor='boss_rueckkehr')
+            g.toast(BOSS_LINES['zurueck'] + ' Stärker als letztes Mal, mit Drohne.', (255, 210, 140))
         # Verhandeln bei 55%: Interagieren in Naehe = Deal, Schiessen/Abwarten = Kampf geht weiter
         if self.boss_stage <= 1 and frac <= 0.55:
             self.boss_stage = 2; self.negotiate_t = 8.0; b.b_rest = max(getattr(b, 'b_rest', 0), 2.0)
@@ -371,8 +446,9 @@ class Direktor:
             except Exception: pass
             if near and inp_ok:
                 self.boss_stage = 3; self.state['boss'][key] = 'deal'; self.state['boss']['deals'] += 1
-                g.credits += 150; b.aggro = False; b.state = 'calm'; b.hp = max(b.hp, b.maxhp * 0.25)
-                g.toast('Deal: Boss zieht ab, 150 Credits, Stadt merkt sich Gnade und Risiko.', (170, 255, 210)); save(self.state); return
+                g.credits += 250; b.aggro = False; b.state = 'calm'; b.hp = max(b.hp, b.maxhp * 0.25)
+                d = self.d(); d['gang'] = max(0, d['gang'] - 2); d['trust'] += 1
+                g.toast('Deal: +250 Credits, Gang zieht aus dem Viertel ab. Er kommt verändert zurück.', (170, 255, 210)); save(self.state); return
             if self.negotiate_t <= 0:
                 self.boss_stage = 3; g.toast('Boss: „Dann eben Krieg.“', (255, 150, 120))
         # Drohnen + Polizei rufen bei 35%
@@ -389,8 +465,9 @@ class Direktor:
             self.boss_stage = 5; self.state['boss'][key] = 'geflohen'; self.state['boss']['returns'] += 1
             spot = self._spot(900, 1400)
             if spot: b.x, b.y = spot
-            b.aggro = False; b.state = 'flee'; b.hp = max(b.hp, b.maxhp * 0.22)
-            g.toast(BOSS_LINES['fliehen'] + ' Er kehrt verändert zurück.', (255, 190, 130)); save(self.state)
+            b.aggro = False; b.state = 'flee'; b.hp = max(b.hp, b.maxhp * 0.30)
+            d = self.d(); d['fear'] += 1; d['gang'] += 1
+            g.toast(BOSS_LINES['fliehen'] + ' Angst im Viertel steigt. Er kehrt stärker zurück.', (255, 190, 130)); save(self.state)
 
 def attach(game):
     d = Direktor(game); game.direktor = d
