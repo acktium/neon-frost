@@ -1,0 +1,73 @@
+# Web-Version des kombiniert-Builds, immer aktuell:
+# - Jeder Push auf "kombiniert" spiegelt den Stand auf den Branch "web-kombiniert"
+#   und veröffentlicht ihn auf GitHub Pages unter /kombiniert/ (Android-Browser,
+#   Touch und Vollbild kommen aus web/).
+# - Die originale Web-Version (Branch "web") bleibt unverändert auf der
+#   Startseite / stehen; sie wird hier nur mitgebaut, nie verändert.
+# Hinweis: Ein Push auf "web" löst weiterhin dessen eigenen Workflow aus, der
+# nur / veröffentlicht; /kombiniert/ kommt dann mit dem nächsten kombiniert-Push
+# oder einem manuellen Start dieses Workflows zurück.
+name: Web kombiniert
+on:
+  push:
+    branches: [kombiniert]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: kombiniert
+          fetch-depth: 0
+      - name: Branch web-kombiniert auf kombiniert spiegeln
+        run: git push --force origin HEAD:refs/heads/web-kombiniert
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache@v4
+        with:
+          path: web/.cache
+          key: web-${{ hashFiles('audio.py', 'web/build.py') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q numpy pygame-ce
+      - name: Kombiniert-Build bauen
+        run: |
+          python web/build.py
+          mkdir -p site/kombiniert
+          cp -a web/dist/. site/kombiniert/
+      - name: Originale Web-Version für die Startseite mitbauen (Branch web unverändert)
+        run: |
+          git worktree add --detach ../web-original origin/web
+          mkdir -p ../web-original/web/.cache
+          cp -a web/.cache/. ../web-original/web/.cache/ 2>/dev/null || true
+          (cd ../web-original && python web/build.py)
+          cp -a ../web-original/web/dist/. site/
+          touch site/.nojekyll
+      - name: Kombiniert-Build als Artefakt sichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-kombiniert
+          path: site/kombiniert
+          retention-days: 30
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}kombiniert/
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
