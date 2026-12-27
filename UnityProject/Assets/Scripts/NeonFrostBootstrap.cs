@@ -13,7 +13,7 @@ using UnityEngine.Rendering.PostProcessing;
 /// schwenken/kippen, Alt+Mausrad Kamera-Neigung, rechte Maustaste halten schwenken,
 /// Tab/F Scan, 1-4 Quickhacks, Shift Dash, Esc Pause/Menue.
 /// </summary>
-public class NeonFrostBootstrap : MonoBehaviour
+public partial class NeonFrostBootstrap : MonoBehaviour
 {
     public static NeonFrostBootstrap Instance;
     public int stadtGroesse = 14;
@@ -147,13 +147,12 @@ public class NeonFrostBootstrap : MonoBehaviour
         RenderSettings.ambientLight = new Color(0.30f, 0.36f, 0.52f);
         RenderSettings.reflectionIntensity = 1.25f;
         BaueHimmelUndLicht();
-        BaueStadt();
-        BaueNahDetails();
+        BaueLevel1();
         BaueSkyline();
         BaueHorizontStadt();
-        lemar = BaueBruder("Lemar", new Vector3(-1.4f, 1f, 0f), 1.45f,
+        lemar = BaueBruder("Lemar", new Vector3(-1.4f, 1f, -8f), 1.0f,
             new Color(0.55f, 0.38f, 0.26f), new Color(0.1f, 0.9f, 1f));
-        lian = BaueBruder("Lian", new Vector3(1.4f, 0.85f, 0f), 1.18f,
+        lian = BaueBruder("Lian", new Vector3(1.4f, 0.85f, -8f), 0.85f,
             new Color(0.85f, 0.72f, 0.60f), new Color(1f, 0.25f, 0.75f));
         BaueGegnerRunde();
         BaueFraktionenUndUmwelt();
@@ -162,7 +161,7 @@ public class NeonFrostBootstrap : MonoBehaviour
         BaueWetter();
         BaueUi();
         BaueAudio();
-        BaueGeschaefteUndFestung();
+        // Level 1 handdesignt, keine Zufalls-Geschäftszeile mehr.
         Cursor.visible = true; Cursor.lockState = CursorLockMode.None;
         ZeigeBanner("EBENE 1 — NEUSTADT IM FROST");
         if (autoTest) { QualitySettings.SetQualityLevel(0, true);
@@ -207,7 +206,7 @@ public class NeonFrostBootstrap : MonoBehaviour
             asphaltTex.SetPixel(x, y, c);
         }
         asphaltTex.Apply(); asphaltTex.wrapMode = TextureWrapMode.Repeat;
-        fensterTex.Apply(); fensterTex.wrapMode = TextureWrapMode.Repeat;
+        fensterTex.Apply(); fensterTex.wrapMode = TextureWrapMode.Repeat; fensterTex.filterMode = FilterMode.Point; asphaltTex.filterMode = FilterMode.Point;
         weichTex = new Texture2D(128, 128);
         verlaufTex = new Texture2D(64, 128);
         for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++)
@@ -292,8 +291,8 @@ public class NeonFrostBootstrap : MonoBehaviour
             int s = verts.Count;
             verts.Add(new Vector3(a.x, 0, a.y)); verts.Add(new Vector3(b.x, 0, b.y));
             verts.Add(new Vector3(b.x, hoehe, b.y)); verts.Add(new Vector3(a.x, hoehe, a.y));
-            uvs.Add(new Vector2(umfang / 7f, 0)); uvs.Add(new Vector2((umfang + len) / 7f, 0));
-            uvs.Add(new Vector2((umfang + len) / 7f, hoehe / 7f)); uvs.Add(new Vector2(umfang / 7f, hoehe / 7f));
+            uvs.Add(new Vector2(umfang / 24f, 0)); uvs.Add(new Vector2((umfang + len) / 24f, 0));
+            uvs.Add(new Vector2((umfang + len) / 24f, hoehe / 24f)); uvs.Add(new Vector2(umfang / 24f, hoehe / 24f));
             tris.AddRange(new[] { s, s + 2, s + 1, s, s + 3, s + 2 });
             umfang += len;
         }
@@ -313,15 +312,6 @@ public class NeonFrostBootstrap : MonoBehaviour
         go.transform.position = pos; go.transform.rotation = Quaternion.Euler(0, drehung, 0);
         go.AddComponent<MeshFilter>().mesh = mesh;
         var rend = go.AddComponent<MeshRenderer>(); rend.material = mat;
-        if (hoehe > 8f)
-        {
-            var kante = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            kante.transform.SetParent(go.transform, false);
-            kante.transform.localPosition = new Vector3(0, hoehe + 0.12f, 0);
-            kante.transform.localScale = new Vector3(breite * 0.92f, 0.22f, tiefe * 0.92f);
-            Destroy(kante.GetComponent<Collider>());
-            kante.GetComponent<Renderer>().material = Mat(Neon((int)(pos.x + pos.z)), 2.4f, 0.3f, 0f);
-        }
         if (kollision) { go.AddComponent<MeshCollider>().sharedMesh = mesh; kollisionsBoxen.Add(rend.bounds); }
         gebaeude.Add(rend); gebaeudeSet.Add(rend);
         return go;
@@ -398,7 +388,7 @@ public class NeonFrostBootstrap : MonoBehaviour
         var karosserie = GameObject.CreatePrimitive(PrimitiveType.Cube);
         karosserie.transform.SetParent(wurzel.transform, false);
         karosserie.transform.localPosition = new Vector3(0, 0.55f, 0);
-        karosserie.transform.localScale = new Vector3(2.0f, 0.75f, 4.6f);
+        karosserie.transform.localScale = new Vector3(1.9f, 0.75f, 4.8f);
         karosserie.GetComponent<Renderer>().material = Mat(farbe, 0f, 0.95f, 0.7f);
         var kabine = GameObject.CreatePrimitive(PrimitiveType.Cube);
         kabine.transform.SetParent(wurzel.transform, false);
@@ -1208,6 +1198,7 @@ public class NeonFrostBootstrap : MonoBehaviour
         fadenkreuz = NeuerText(canvasGo.transform, "+", 44, Vector2.zero);
         fadenkreuz.color = new Color(0.55f, 0.97f, 1f, 0.95f);
         fadenkreuz.gameObject.SetActive(false);
+        BaueNewsTicker(canvasGo.transform);
     }
 
     void StarteSpiel()
@@ -1233,6 +1224,7 @@ public class NeonFrostBootstrap : MonoBehaviour
     void ZeigeBanner(string text)
     {
         if (bannerText != null) bannerText.text = text;
+        NewsMelden(text);
         bannerTimer = 4f;
     }
 
@@ -1300,7 +1292,10 @@ public class NeonFrostBootstrap : MonoBehaviour
         Interaktionen(dt);
         GegnerKi(dt);
         Netzläufer(dt);
+        Nahkampf(dt);
         Schießen(dt);
+        NewsTickerUpdate(dt);
+        AusgangUpdate(dt);
         Projektile(dt);
         KameraFolgen(4.5f);
         fadeTimer -= dt; if (fadeTimer <= 0f) { fadeTimer = 0.25f; GebäudeAusblenden(); }
@@ -1319,7 +1314,7 @@ public class NeonFrostBootstrap : MonoBehaviour
             $"Lemar {lemarHp:0} HP   Lian {lianHp:0} HP   Vertrauen {vertrauen:0}\n" +
             $"Gegner: {gegner.Count} (wenige, stark)   Stufe {spielerStufe} XP {xp}\n" +
             $"Ruf Polizei {rufPolizei:0}  Gang {rufGang:0}  Zivil {rufZivil:0}";
-        itemText.text = $"Item [Mausrad/Q/E]: {items[itemIndex]}   R: Interagieren   G: Ablenkung";
+        itemText.text = $"Item [Mausrad/Q/E]: {items[itemIndex]}   R: Interagieren   Rechtsklick: Nahkampf   G: Ablenkung";
         var mb = new System.Text.StringBuilder();
         mb.AppendLine("MISSIONEN · Frostbund Vertrauen " + vertrauen.ToString("0"));
         foreach (var m in missionen)
@@ -1388,7 +1383,7 @@ public class NeonFrostBootstrap : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Q)) itemIndex = (itemIndex + items.Length - 1) % items.Length;
         if (Input.GetKeyDown(KeyCode.E)) itemIndex = (itemIndex + 1) % items.Length;
         bool kameraHalten = Input.GetKey(kameraTaste) || Input.GetMouseButton(2);
-        bool rechtsHalten = Input.GetMouseButton(1);
+        bool rechtsHalten = false; // Rechtsklick = Nahkampf
         if (kameraHalten || rechtsHalten)
         {
             float mx = Input.GetAxis("Mouse X") * 3.2f * kameraSens;
@@ -2211,14 +2206,14 @@ public class NeonFrostBootstrap : MonoBehaviour
         clipKampf = Resources.Load<AudioClip>("Musik/unterstadt");
         clipBoss = Resources.Load<AudioClip>("Musik/boss");
         if (clipSpiel == null) clipSpiel = Resources.Load<AudioClip>("Musik/frosthafen");
-        sfxSchuss = Ton(880f, 0.16f, 0.5f, false, 180f);
-        sfxTreffer = Ton(160f, 0.22f, 0.7f, true);
-        sfxDash = Ton(300f, 0.35f, 0.45f, true, 900f);
-        sfxHack = Ton(1320f, 0.28f, 0.45f, false, 1980f);
-        sfxKlick = Ton(660f, 0.09f, 0.5f);
-        sfxHover = Ton(990f, 0.06f, 0.25f);
-        sfxExplosion = Ton(70f, 0.9f, 0.95f, true, 35f);
-        sfxMission = Ton(784f, 0.55f, 0.55f, false, 1175f);
+        sfxSchuss = Resources.Load<AudioClip>("Sfx/schuss") ?? Ton(880f, 0.16f, 0.5f, false, 180f);
+        sfxTreffer = Resources.Load<AudioClip>("Sfx/treffer");
+        sfxDash = Resources.Load<AudioClip>("Sfx/dash");
+        sfxHack = Resources.Load<AudioClip>("Sfx/hack");
+        sfxKlick = Resources.Load<AudioClip>("Sfx/klick");
+        sfxHover = Resources.Load<AudioClip>("Sfx/hover");
+        sfxExplosion = Resources.Load<AudioClip>("Sfx/explosion");
+        sfxMission = Resources.Load<AudioClip>("Sfx/mission");
         MusikWechseln("menu", clipMenu, true);
     }
     void SpieleSfx(AudioClip clip)
@@ -2267,7 +2262,7 @@ public class NeonFrostBootstrap : MonoBehaviour
                 "POLIZEIFUNK: Zeugen melden Neon-Aktivität, Streifen unterwegs.",
                 "POLIZEIFUNK: Festung meldet erhöhte Bereitschaft.",
                 "STADTFUNK: Marktstände öffnen, Händler zahlen gut für Ruhe." };
-            ZeigeBanner(funk[rng.Next(funk.Length)]);
+            NewsMelden(funk[rng.Next(funk.Length)]);
         }
         if (direktorTimer <= 0f && gestartet && !pausiert)
         {
@@ -2277,7 +2272,7 @@ public class NeonFrostBootstrap : MonoBehaviour
                 "STADT-DIREKTOR: Ein Händler bietet Hilfe an, wenn der Ruf stimmt.",
                 "STADT-DIREKTOR: Drohnenpatrouille über der Avenue.",
                 "STADT-DIREKTOR: Stiller Moment — der Frost glitzert, Fähigkeiten laden." };
-            ZeigeBanner(ereignisse[rng.Next(ereignisse.Length)]);
+            NewsMelden(ereignisse[rng.Next(ereignisse.Length)]);
             ram = Mathf.Min(ramMax, ram + 2f);
         }
     }
