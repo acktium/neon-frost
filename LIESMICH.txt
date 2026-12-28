@@ -32,12 +32,18 @@ Tastatur + Maus                           Controller
   E              Interagieren / Aufheben /  A                 Interagieren / Aufheben /
                  Wiederbeleben                                Wiederbeleben
   F / Shift      Fähigkeit                  LT                Fähigkeit
+  G              Ablenkung werfen           L-Stick drücken   Ablenkung werfen
+  Strg (halten)  Schleichen                 L-Stick halb      Schleichen
   Q              Waffe wechseln             Y                 Waffe wechseln
   R              Item benutzen              LB                Item benutzen
   Tab / C / Rad  Item wählen                Steuerkreuz ←→    Item wählen
   X              Hack-Modus wechseln        Steuerkreuz ↑↓    Hack-Modus wechseln
   M              Karte                      Back              Karte
+  H              Verkleidung nehmen/ablegen LB+A             Verkleidung
   + / −          Zoom näher / weiter        R-Stick drücken   Zoom wechseln
+  Mittlere Maus  Halten + links/rechts: umsehen; hoch/runter: Kamera-Neigung
+                 (Draufsicht bis leicht 3D, Fassaden wachsen, Horizont oben)
+  Bild ↑ / ↓     Kamera-Neigung               Pos1            Neigung auf Normal
   Esc            Pause                      Start             Pause
 
 Außerdem: F11 Vollbild an/aus, F3 Bildrate anzeigen, F12 Bildschirmfoto.
@@ -47,21 +53,583 @@ Die Steuerung steht auch im Spiel: Titelbild und Pause > Steuerung.
 GUT ZU WISSEN
 -------------
 - Liegt jemand am Boden, hilft der andere mit E / A wieder auf. Allein rettet ein Klon-Chip.
+  Das Boden-Panel sagt ehrlich, wie weit der Bruder weg ist, wie lange Aufhelfen dauert und wie weit es schon ist.
 - Liegen alle, rettet ein Klon-Chip (Koop zwei, Singleplayer drei). Ohne Chip geht es eine Ebene zurück (höchstens zweimal),
-  danach ist der Lauf vorbei.
-- An jedem Lagerfeuer zwischen den Ebenen wird gespeichert. Im Titel geht es mit "Fortsetzen" weiter.
-- Pause > Optionen: Zoom, Bildschirm, Sitzplatz, Übergang, Fadenkreuz, Grafik-Preset Niedrig bis Ultra,
-  Licht/Schatten/Partikel/Neon/Sichtdistanz (nur Bild)/Nachbearbeitung/Atmosphäre, Render-Skalierung,
-  Jahreszeit (wirkt ab nächster Ebene), 2.5D-Tiefe und vorberechnetes Licht. Niedrig hilft schwachen PCs.
+  danach ist der Lauf vorbei. Das Panel zeigt die Sekunden bis dahin und mit wie viel Leben man wieder steht.
+- An jedem Lagerfeuer zwischen den Ebenen wird gespeichert. Im Titel geht es mit "Fortsetzen" weiter. Der Fortsetzen-Bildschirm zeigt vorher ehrlich Ebene, Spielzeit, Credits, Klon-Chips, Ausgeschaltet, Heiligabend-Stufe, je Bruder gespeichertes Leben und Start-Leben (mindestens halb voll), Schild, Implantate und Items. Die Ebene wird neu gebaut (neues Layout, Aufträge und Beute frisch), Fahndung und wartende Festung bleiben, Trace, Hack-Sperre und Buffs sind zurückgesetzt. Der Spielstand bleibt, bis das nächste Lagerfeuer ihn überschreibt.
+- Pause > Zum Hauptmenü und Fenster schließen fragen erst nach und zeigen mit echten Zahlen,
+  welcher Lagerfeuer-Stand bleibt und was seitdem verloren geht (Aufträge, Beute, Ausrüstung,
+  Leben, Credits/Chips, Spielzeit). Fortsetzen startet die gespeicherte Ebene mit neuem Layout.
+  Ohne Spielstand (vor dem ersten Lagerfeuer) geht der ganze Lauf verloren; Abbrechen ist
+  vorausgewählt, und liegen alle, gibt es über die Pause keinen Ausweg.
+- Titel > Neues Spiel fragt bei vorhandenem Spielstand erst nach und zeigt mit echten Zahlen, welcher Stand (Ebene, Zeit, Credits, Chips, Leben, Implantate, Waffen) gelöscht wird. Gelöscht wird erst beim Start nach der Klassenwahl; Abbrechen dort behält ihn. Danach sind Lauf und Backup weg, keine Wiederherstellung. Profil-Statistik, Einstellungen und Stadtgedächtnis bleiben.
+- Pause > Ebene neu starten fragt erst nach und zeigt die Folgen mit echten Zahlen. Neustart heißt:
+  zurück zum Stand beim Betreten der Ebene (Credits, Klon-Chips, Leben, Waffen, Items, Mods,
+  Aufträge und Beute wie am Anfang, gleiches Layout). Kein Gratis-Heilen und kein Farmen.
+  Fahndung, Trace, Stadtgedächtnis und die laufende Zeit bleiben; liegen alle, geht es nicht.
+- Game Over sagt ehrlich, was "Neuer Lauf (Ebene 1)" heißt: kein Ebenen-Retry, sondern ein
+  neuer Lauf mit neuem Layout, gleichen Brüdern/Klassen/Geräten, 30 Credits und vollen
+  Klon-Chips (Koop zwei, Singleplayer drei), nur Startwaffen. Spielstand und Backup sind
+  dann schon gelöscht, Hauptmenü stellt nichts wieder her; Profil-Statistik und
+  Stadtgedächtnis bleiben. Weicht die eingestellte Heiligabend-Stufe vom verlorenen Lauf ab,
+  steht das vorher da.
+- Pause > Optionen ist in Bild & Split, Grafik, Welt, Ton, Steuerung und Tasten sortiert.
+  Unter Steuerung/Tasten lässt sich jede Tastatur-Taste neu belegen (Zeile wählen, Enter,
+  neue Taste drücken; Esc bricht ab, belegte Tasten werden getauscht). "Zurücksetzen"
+  löscht nie still: Der Dialog nennt erst jede eigene Taste mit ihrem Standard
+  (z. B. "Ausweichrolle: H → Leertaste"), Abbrechen ist vorausgewählt, und es gibt
+  keine Rückgängig-Funktion. Sind alle Tasten schon Standard, passiert ehrlich nichts.
+  Maus, Shift, C und Esc funktionieren immer, damit man sich nie aussperrt.
+  Oben Kategorie anklicken oder mit ↑ zu den Kategorien und ← → wechseln. Dort stehen u. a.
+  Zoom, Bildrate 60 bis 180 FPS (60 ist Standard), Grafik-Preset Niedrig bis Ultra
+  (ein Preset überschreibt nie still eigene Werte: Der Dialog nennt erst jeden der
+  zehn Werte mit Jetzt → Neu, Abbrechen ist vorausgewählt, und Komfort, Ton,
+  Steuerung, Bildrate und Tasten bleiben immer; aus "Eigene" geht links runter und
+  rechts rauf),
+  Jahreszeit (wirkt ab nächster Ebene), Wackeln/Blitze, Lautstärke, Geräusch-Hinweise (wichtige Geräusche als Text mit Richtung, auch bei stumm), Zielhilfe, Stick-Deadzone, Vibration, Unterstützung (Normal ist das bisherige Spiel; Sanft/Stark senken Schaden von Gegnern und machen Aufhelfen schneller), Textgröße (Normal/Groß/Sehr groß für HUD- und Menüschrift) Interaktion (Halten ist bisher; Tippen startet Aufhelfen/Hacken mit einem Druck, erneutes Drücken oder Weggehen bricht ab) und HUD-Deckkraft (Normal ist bisher; Durchsichtig/Minimal macht nur Panel-Hintergründe leichter, Text/Balken/Boss/Warnungen bleiben lesbar).
+  Niedrig hilft schwachen PCs; eine höhere Bildrate nur mit passendem Monitor und genug Leistung.
+  Jede Änderung zählt erst, wenn sie gespeichert ist: Scheitert das Schreiben (z. B. Ordner
+  schreibgeschützt), bleibt die alte Einstellung aktiv und die Zeile sagt ehrlich
+  "Nicht gespeichert – Einstellung bleibt wie vorher." statt Erfolg zu spielen. Am Anschlag
+  (z. B. Lautstärke 0 nach links, Bildrate 60 nach links) steht "Bereits am Anschlag,
+  nichts geändert." Das gilt auch für einzelne Grafikwerte, Tastenbelegung, Jahreszeit,
+  Heiligabend-Modus/Goldspur in der Auswahl und den Zoom im Spiel.
+- Unter den Waffen-Icons zeigt ein Balken die Ausweichrolle: Doppel-Chevron und voller
+  Balken = Rolle bereit, Füllung = Abklingzeit läuft noch (Runner und Rollen-Mod sind
+  schneller bereit). Das Nahkampf-Icon dunkelt ab, solange der nächste Schlag noch
+  nicht geht; ein pulsierender Bernstein-Rahmen darum heißt: jetzt Nahkampf drücken
+  für den Sprunghieb nach der Rolle.
+- Aktive Buffs stehen neben dem Namen mit Restsekunden und Balken (Glühwein, Stim,
+  Getarnt; weißer Rahmen = läuft in höchstens 3 s ab). Die Tannenfäller-Säge füllt
+  ihr Icon orange mit der Hitze, Überhitzung zeigt ein rotes X samt Sperr-Balken.
+  Schneefräse und Polarstern füllen ihr Waffen-Icon cyan, Rahmen = geladen/bereit.
+- Das gewählte Item zeigt unten im Panel seine echte Wirkung vorher: Heilung
+  mit Deckel („+5 LP (7 verfallen)“), Schild vorher/nachher, Buff-Dauer und
+  echten Gewinn beim Auffrischen. Wirkungsloses wird nicht verbraucht und hat
+  einen orangefarbenen Sperrstrich am Icon: Lebkuchen/Medkit bei vollem Leben,
+  Glühwein/Stim, wenn der Buff fast voll läuft, Schildzelle über 60 Schild.
+  Glühwein taut Kälte/Frost auf und verkürzt nie einen längeren Barkeeper-Buff
+  (30 s bleibt 30 s, Item allein gibt 20 s). Schlüsselkarte bleibt immer im
+  Inventar und wird mit E an Tür oder Safe benutzt.
+- Die Fähigkeit zeigt im Panel ihre echte Wirkung vorher: Nanowolke mit
+  gedeckelter Heilung oder „Bruder auf“, Tarnfeld mit Dauer und echtem Gewinn,
+  Blitzschritt mit Weg/Zielen oder „Wand/Schutz“, Fernhack mit Modus/RAM.
+  Wirkungsloses verbraucht keine Abklingzeit und hat einen orangefarbenen
+  Sperrstrich über dem Balken: Nanowolke, wenn niemand im Kreis Heilung,
+  Aufstehen oder Brand-Löschen braucht, Tarnfeld-Auffrischen unter 1 s Gewinn
+  und Fernhack ohne Ziel oder RAM. Tarnung wird nie verkürzt.
+- Klassenkarten nennen die echten Werte: Netzläufer-Hacken dauert 0,35-1,20 s
+  (nicht "sofort"), Straßendoc-Regeneration beginnt erst nach 8 s ohne Treffer,
+  Tarnfeld gibt +30% Tempo. Überraschung stapelt nicht: Tarnungs-Angriff,
+  ahnungsloses Ziel, Schlaf und Gefroren geben nur den höchsten einzelnen
+  Faktor (höchstens x3), nicht x18. Drohne und geworfene Items bekommen
+  keinen Ahnungslos-Bonus; ein Wurf beendet die Tarnung.
+- Fähigkeit und Nachladen zeigen ihre Restsekunden (bei der Fähigkeit sind Kühl-Mod,
+  Stim und Wärme schon eingerechnet). Ein leerer Schildemitter bleibt als Spur über
+  dem Lebensbalken sichtbar: „Schild 5s“ heißt, so lange noch ohne Treffer warten,
+  dann lädt er wieder („Schild lädt“). Eine Schildzelle lädt dagegen nie nach.
+- Waffenwechsel bricht Nachladen nicht mehr still ab: Der Fortschritt pausiert
+  in der Waffe und läuft beim Zurückwechseln weiter. Die Zweitwaffe zeigt im
+  Panel ihre Munition (Magazin/Reserve), leer mit rotem X, pausiert ladend mit
+  orangem Rahmen. Aktive Waffe nennt „Reserve leer“/„Magazin leer“, wann das
+  automatische Nachladen kommt und bei Polarstern/Schneefräse die Lade-Sekunden.
+  Feuer-Tippen während des Nachladens feuert danach genau einmal. Ist die Waffe
+  leer, steht da, zu welcher geladenen Waffe gewechselt wurde (erneut drücken)
+  oder dass keine geladene Waffe da ist. Nur eine Waffe: Wechsel sagt das ehrlich.
+- Waffen beschreiben ihre Spezialwirkung ehrlich: Schneekanone friert erst
+  nach 3 Treffern ein (Eiszapfen sofort), Lichterkette springt auf bis zu
+  4 Ziele mit je -20% Schaden, Zuckerstange heilt 4 LP je Nahkampf-Kill
+  (höchstens alle 2 s), Bescherung explodiert mit 25% Beute-Chance.
+- Schadensart zählt, und die Waffenzeile (Klassenwahl und Pickup) nennt die
+  echten Körperwerte: z. B. Schock Fleisch 80%, Panzer 90%, Roboter 220%;
+  Energie Panzer 150%; Feuer Fleisch 150%, Roboter nur 40%; Klinge Fleisch
+  140%, Panzer 60%. Betäubung macht keinen Schaden: Fleisch 14 s Schlaf,
+  Panzer 7 s, Roboter/Boss immun. Die Schadenszahl ist der Gesamtschaden,
+  der Schildanteil steht daneben („60 (30 Schild)“); Gelb/Grau richtet sich
+  nach allem, was wirklich gewirkt hat (auch Boss-Schild, Ausweichen).
+  Schild frisst Schaden, auch Brand über Zeit; Status wie Brand, Kälte und
+  Schock wirkt trotzdem.
+- Status steht ehrlich da: Brennt ein Bruder, ist er eingefroren, betäubt,
+  schläft oder ist langsamer (Kälte), steht das mit Restsekunden und Balken
+  oben in seinem Panel, vor den Buffs. Über Gegnern steht dieselbe Zeile mit
+  Restsekunden; Kälte nennt die Treffer, die noch bis zum Einfrieren fehlen
+  (Schneekanone: 3 Treffer, dann 4 s). Brand tickt alle 0,25 s für 5 Feuer
+  (Körperwerte zählen: Fleisch 150%, Roboter 40%), Feuerwaffen zünden
+  Gegner 2,5 s, Brüder 1,5 s, Überhitzung 4 s. Langsam heißt Tempo x0,55,
+  für Brüder und Gegner gleich.
+- Verbündete ehrlich: Verbündete NPCs treffen mit 55% Schaden und starten
+  keinen Krieg mit Neutralen. Quickhack-Roboter und -Geschütz kämpfen 25 s
+  für euch - der Roboter brennt dann durch (kein Loot), das Geschütz ist
+  danach 3 s aus; Terminal-Drohnen halten 30 s und brennen dann durch.
+  Die Restzeit steht über dem Kopf bzw. am Geschütz. Schon verbündete
+  Geschütze/Drohnen zählt ein Terminal-Hack nicht neu und verlängert sie
+  nicht still. Rudi kämpft 30 s und pausiert 40 s (steht vorher am Prompt).
+  Eure Explosionen und euer Feuer verletzen Verbündete nicht, und
+  Verbündete verletzen die Brüder nie; Feinde und Welt treffen sie weiter.
+- Wärme steht unten im Panel mit Wert, Stufe und Pfeil (steigt/fällt), dazu die
+  Sekunden bis zur nächsten Stufe bei der aktuellen Rate und die echte Wirkung
+  (z. B. „-6%/-10%“ = Tempo/Fähigkeit; warm lädt die Fähigkeit 18 % schneller).
+  Weiße Striche im Wärme-Balken markieren die Stufen 18/40/70 (erfroren/kalt/kühl/warm).
+  Wärmt ein Ort, steht seine Quelle dabei (Markt-Tee, Tee-Automat, Brudernaehe);
+  „Stadt“ ist die gemeinsame Stadt-Wärme, wenn die Zeile Platz dafür hat.
+- Wird ein Bruder getroffen, zeigt ein roter Bogen mit Spitze kurz die Richtung zur Quelle,
+  auch wenn der Schild den Schaden ganz geschluckt hat. Im Split sieht jeder nur seinen Bogen.
+- Feindzeichen (Pause > Optionen > Welt, Standard Formen): Raute = feindlich, Doppelraute = Elite,
+  Doppelraute mit Strichen = Boss/Cyberpsycho, Kreis mit Haken = verbündet, Quadrat = noch neutral
+  (z. B. Polizei ohne Fahndung), Punkt mit Linie = Zivil. So hängt die Rolle nicht nur an Rot/Grün.
+  Formen + Text schreibt FEIND/VERBÜNDET/ZIVIL darüber, Aus stellt das alte Bild wieder her.
+- Elite-Implantate stehen alle über dem Kopf (Cyberpsychos tragen zwei): Panzerhaut +80% Leben
+  und Panzerung, Schildgenerator 40 Schild (lädt nach 3 s Ruhe auf), Tarnhaut fast unsichtbar
+  bis nah/Angriff/Treffer, Sprungbeine springen alle 4,5 s, Brandsatz zündet und explodiert
+  beim Tod (Abstand!), Kryo-Adern kühlen dich und lassen eine Kältewelle zurück, Blutpumpe
+  heilt sich um die Hälfte des Schadens, der wirklich durchkommt.
+  Angriffs-Ankündigungen zeigen Richtung als Pfeilspitze und Fortschritt als gefüllten Teil.
+- Ziele außerhalb des Bilds zeigen am Rand einen Wegweiser mit Namen und Entfernung
+  (Auftrag, Aufzug, Bruder liegt, anderer Bruder). Die Meter zählen vom eigenen Bruder
+  aus, nicht von der Bildmitte; mehrere Ziele in derselben Richtung bleiben nebeneinander
+  lesbar statt übereinander zu liegen.
 - Hacking: X / Steuerkreuz ↑↓ wählt den Modus, an Terminals mit E / A ausführen. Kosten, Risiko und Trace zählen.
+  Die Zeile unter dem Terminal nennt vorher die echte Wirkung mit Zielzahl und Dauer, ob es einmal
+  12-30 Cr Daten gibt oder sie schon weg sind, den Trace-Zuwachs und den Fehlschlag (Sperre 18 s + Alarm).
+  Kein Ziel, Sperre oder fehlende Credits kosten nichts. Am Festungs-Terminal gilt immer der Modus,
+  der im Label steht: Knast nur im Knast-Modus, sonst der gewählte andere Hack.
+  Beim Netzläufer zeigt eine Klammer vor F genau das Ziel in Blickrichtung mit RAM-Kosten,
+  Wirkung, Trace-Zuwachs und Warnungen (Alarm, Gegenhack, laut, RAM fehlt); im RAM-Balken
+  markiert ein helles Segment den Preis, ein Bernstein-Segment das Fehlende.
+  Das Risiko am Terminal enthält den Trace-Anteil (z. B. „Risiko 28% (davon +10 Trace)“), und das
+  Trace-Panel oben rechts unter der Fahndung zeigt Trace, Hack-Sperre/Abklingzeit und laufende
+  Wirkungen (Sensoren blind, Stromausfall, falsches Signal) mit Restsekunden.
+- Zeugen ehrlich: Nur wache Zivilisten und Polizisten mit echter Sichtlinie
+  (bis 560 px) melden eine Tat; Schlaf, Betäubung und Einfrieren verhindern
+  die Meldung, Rudi und Gefangene melden nie. Der meldende Zeuge ist markiert
+  („ZEUG·IN MELDET!“), und die Polizei sucht am Tatort, nicht an eurer
+  aktuellen Position. Ohne Zeugen bleibt nur ein Gerücht: Der Verdacht steigt
+  ein wenig, den Ort kennt die Polizei nicht. Ein Polizist als Opfer meldet
+  per Funk (volle Punkte), verrät ohne Zeugen aber auch keinen Ort.
 - Polizei: Sterne steigen langsam, jede Ebene minus zwei. Bei 6 Sternen jagt MaxTac mit Terminator-Polizei.
+  Das Fahndungs-Panel oben rechts zeigt schon den Verdacht vor dem ersten Stern, den Fortschritt
+  zum nächsten Stern und ehrlich, in wie vielen Sekunden ein Stern fällt - oder dass die Zeit
+  nicht abläuft, solange die Polizei euch sieht (ab 5 Sternen ist die Position immer bekannt).
+  Polizei-Wissen ehrlich: Nur wache Polizisten mit Sichtlinie sehen euch; Schlaf, Betäubung
+  und Einfrieren verhindern die Sichtung. Ohne echte Sichtung steht dort KEINE SICHTUNG statt
+  eines erfundenen letzten Orts, ein falsches Signal wirkt nur unter 5 Sternen, zählt nur
+  wache nicht kämpfende Streifen und endet bei echter Sichtung. Fahndung löschen vergisst
+  auch Suchanker, falsches Signal und alte Patrouillenwarnung.
+- Kameras ehrlich: Im Sperrbereich oder bei Fahndung erkennen sie euch bis 190 px
+  mit Sichtlinie; über der Kamera steht die Restzeit bis zum Alarm (1,1 s, bei
+  blinden Sensoren 4,9 s) mit Balken. Tarnung verhindert die Erkennung, Weggehen
+  lässt sie in 2,2 s vergessen, eine ausgeschaltete Kamera zeigt ihre Aus-Restzeit
+  und bewahrt keinen fast fertigen Alarm. Der Alarm meldet euren Ort als
+  Suchanker, nicht die Kamera-Position; läuft der Alarm schon, hält eine Kamera
+  mit Sichtlinie den echten Ort aktuell.
+- Geschütze ehrlich: Feindliche Geschütze zielen bis 330 px mit Sichtlinie,
+  aber nur bei Alarm oder im Sperrbereich (ab Ebene 9 immer); steht ihr in
+  Reichweite ohne Aktivierung, steht BEREIT darüber statt stillem Nichts.
+  ZIELT nennt die Sekunden bis zum Schuss, die Ziellinie zeigt die Richtung,
+  und der erste Schuss braucht mindestens 0,45 s Anvisieren. Blinde Sensoren
+  sehen euch wirklich nicht: feindliche Geschütze erfassen dann kein Ziel
+  (BLIND steht darüber), eure übernommenen feuern weiter. AUS nennt die
+  Restsekunden, und ein neu gestartetes Geschütz muss neu anvisieren. Die
+  Quickhack-Vorschau nennt Schaden und Reichweite des übernommenen Geschützes.
+- Lärm ehrlich: Die Waffenkarte nennt den Grundradius (Laut Xm). Wände
+  dämpfen ihn auf 45 %, Regen und Sturm machen ihn kleiner. Schlafende,
+  betäubte oder eingefrorene Gegner hören nichts, und die eigene Fraktion
+  sucht nicht den eigenen Schützen. Wer Lärm hört, sucht 6 s am Lärmort
+  (? über dem Kopf). Schritte hört man nur bis 70 px und nur als
+  Kopfdrehen; Schatten-Klasse und Tarnung machen Schritte lautlos.
+- Wahrnehmung ehrlich: Gegner sehen in einem Sichtfeld vor sich
+  (150 Grad, alarmiert 220 Grad), nicht durch den Rücken. Nur bis
+  95 px bemerken sie euch in jede Richtung, Tarnung bleibt bis 50 px
+  unsichtbar. Verdacht (? und Prozent über dem Kopf) baut sich auf:
+  nah in 0,35 s, am Sichtrand in 1,5 s, am Feldrand langsamer. Erst
+  bei vollem Verdacht wird es Kampf und die Fraktion wird alarmiert;
+  Weggehen lässt den Verdacht in 2,5 s vergessen. Von hinten bleibt
+  der Hinterhalt möglich.
+- Leichen ehrlich: Tote bleiben als Fundort liegen, nicht nur als Bild.
+  Wer wach im Sichtfeld (bis 340 px, mit Sichtlinie) hinsieht, erkennt
+  die Leiche in 0,9 s (Verdacht über dem Kopf) - dann sucht die eigene
+  Fraktion 9 s den Ort ab, Zivilisten fliehen und melden ungesehene
+  Zivil- oder Polizei-Tote (schon bezeugte Kills zählen nicht doppelt).
+  Schlaf, Betäubung, Einfrieren, Wände und der Rücken verhindern den
+  Fund; Wegsehen lässt den Erkennungsstand in 2,5 s vergessen.
+- Bewusstlose ehrlich: Schlafende und Betäubte werden entdeckt wie
+  Leichen (wach, Sichtfeld bis 340 px mit Sichtlinie, 0,9 s Verdacht
+  über dem Kopf). Die eigene Fraktion geht hin und rüttelt sie in
+  1,2 s wach (kurz benommen), danach suchen beide den Ort 9 s ab -
+  leises Betäuben hinterlässt also eine Spur, wenn eine Patrouille
+  vorbeikommt. Eingefrorene kann man nicht wachrütteln, da wird nur
+  gesucht. Zivilisten wecken Zivilisten, fliehen aber vor einem
+  bewusstlosen Polizisten und melden ihn. Schaden weckt sofort auf,
+  kurze Kampf-Betäubung läuft vor der Entdeckung aus.
+- Körper ziehen ehrlich: E bei einer Leiche oder einem Bewusstlosen
+  zieht den Körper hinter euch her (E lässt los, Rolle lässt los).
+  Ihr lauft dann nur 45 % Tempo und könnt nicht schießen, schlagen,
+  Fähigkeiten oder Items nutzen - Hände voll. Das Schleifen hört man
+  bis 120 px (Kopfdrehen), Schlafende wachen beim Ziehen schneller
+  auf, und schon Entdeckte bleiben entdeckt. Verstecken lohnt sich
+  also vor der Patrouille, nicht danach. Blutspuren bleiben am
+  Tatort liegen.
+- Licht ehrlich: Lampen, Neon, Feuer und Automaten machen euch
+  sichtbar, Dunkelheit schützt. Der Chip im Bruder-Panel zeigt
+  Dunkel, Halbdunkel oder Hell mit Balken. Im Dunkeln sehen Gegner
+  und Kameras nur 65 % weit und erkennen euch 70 % langsamer, im
+  hellen Licht 10 % weiter und 25 % schneller. Auch Leichen und
+  Bewusstlose werden im Dunkeln später gefunden - Körper ins
+  Dunkle ziehen lohnt sich doppelt. Ausgeschaltete Geräte leuchten
+  nicht, Straßenlampen ohne Strom nur gedimmt.
+- Dynamisches Licht ehrlich: Mündungsfeuer, Explosionen, EMP,
+  Feuer und Gewitterblitze verraten euch auch im Dunkeln. Leise
+  Waffen blitzen nur klein und kurz (0,18 s), laute groß bis
+  300 px für 0,45 s. Wände blockieren den Blitz, und wer brennt
+  oder neben Feuer steht, ist hell. Die Komfort-Einstellung
+  Blitze ändert nur das Bild, nie diese Regel.
+- Fußspuren ehrlich: Im tiefen Schnee bleiben eure Spuren 45 s
+  lesbar. Patrouillen, die frische Spuren wach im Sichtfeld sehen,
+  folgen der Laufrichtung - erst Verdacht über dem Kopf, dann
+  Suche. Schneefall, Regen, Sturm und Sommer löschen Spuren
+  schneller, Eis, Straße und Innenräume tragen keine. Tarnung
+  löscht keine Spur, und die Schleifspur beim Körper-Ziehen hält
+  doppelt so lang und fällt schneller auf. Rückweg über Eis oder
+  Straße planen.
+- Blutspur ehrlich: Unter 35 % Leben tropft ihr beim Laufen Blut,
+  unter 18 % deutlich mehr - der Chip Blutet im Panel warnt euch
+  vorher. Frische Tropfen bleiben 60 s lesbar: Patrouillen folgen
+  eurer Blutspur in Laufrichtung (erst Verdacht über dem Kopf,
+  dann Suche), die eigene Fraktion sucht bei eigenem Blut, die
+  Polizei bei jedem, Zivilisten fliehen davor. Heilen über 35 %
+  stoppt neue Tropfen, alte bleiben lesbar, Regen wäscht sie weg,
+  Kälte hält sie. Stillstand tropft nicht, Tarnung löscht kein
+  Blut, Roboter bluten nicht.
+- Ablenkung ehrlich: G (Controller: L-Stick drücken, frei
+  belegbar) wirft eine Flasche bis 340 px in Blickrichtung.
+  Sie fliegt echt und zerschellt an der ersten Wand; wache
+  Patrouillen im Umkreis suchen dann 7 s am Aufprallort statt
+  bei euch. Kampfgegner, Bosse und Schlafende ignorieren sie,
+  Zivilisten drehen nur den Kopf, Wände dämpfen den Lärm.
+  Derselbe Trick zweimal kurz hintereinander wirkt nur halb,
+  beim dritten Mal wird er erkannt und ignoriert. 4 s
+  Abklingzeit je Bruder (Chip Flasche im Panel), Tarnung
+  bleibt, mit einem Körper in den Händen geht es nicht.
+- Schleichen ehrlich: Strg halten (Controller: L-Stick nur halb
+  drücken, frei belegbar) duckt euch sichtbar. Ihr lauft dann nur
+  45 % Tempo, Schritte hört man nur bis etwa 25 px, Gegner und
+  Kameras sehen euch nur 72 % weit und erkennen euch 65 %
+  langsamer; auch der Nahbereich, in dem man euch in jede
+  Richtung bemerkt, schrumpft. Fußspuren im Schnee sind flacher
+  und verblassen schneller (Chip Schleicht im Panel). Rolle,
+  Rammbock, Boden und Körper-Ziehen beenden die Haltung;
+  Schießen geht geduckt, verrät euch aber weiter über Lärm und
+  Mündungsfeuer. Dunkelheit und Schleichen verstärken sich.
+- Schlösser ehrlich: Verriegelte Türen knackt ihr mit E halten
+  in 6 s, auch ohne Schlüsselkarte. Alle 1,5 s klickt das
+  Schloss leise (bis 90 px drehen nahe Patrouillen den Kopf,
+  Wände dämpfen). Geduckt knackt ihr auch mit Karte, statt sie
+  zu verbrauchen; stehend öffnet die Karte sofort. Der
+  Netzläufer hackt Türen weiter in unter einer Sekunde.
+  Tarnung bricht beim Knacken, Loslassen bricht ab.
+- Niederschlag ehrlich: Geduckt (Strg) oder getarnt von hinten
+  startet Nahkampf (Rechtsklick) statt Meuchel-Kill einen Griff:
+  0,8 s Kanal, dann schläft der Mensch 25 s oder der Roboter ist
+  per EMP-Griff 14 s aus - kein Schaden, kein Kill, ein
+  Auftragsziel lebt weiter. Der Hinweis über dem Ziel nennt Kanal
+  und Dauer vorher, der Chip Niederschlag zeigt den Fortschritt.
+  Schwere und Elite-Ziele dauern länger und wachen früher auf,
+  Bosse und Cyberpsychos sind immun (dann bleibt es der normale
+  Schlag, wie bei Säge und Abrissbirne). Der Kampf ist bis 110 px
+  hörbar, Zeugen melden ihn wie jeden Angriff (das Opfer selbst
+  nicht, es schläft schon), Tarnung bricht beim Griff. Dreht sich
+  das Ziel zu euch, werdet ihr getroffen oder rollt ihr weg,
+  bricht der Griff ab und ihr seid entdeckt. Danach den Körper
+  ins Dunkle ziehen, bevor ihn jemand wachrüttelt.
+- Türen ehrlich: Stehend öffnen sich Türen von selbst, aber hörbar -
+  nahe Patrouillen drehen bis 170 px den Kopf, Wände dämpfen, im Dash
+  knallt die Tür und Patrouillen suchen am Ort. Geduckt öffnet sie
+  sich nicht von selbst: E halten öffnet in 0,6 s leise (nur 60 px),
+  E an einer offenen Tür schließt sie leise wieder und löscht die
+  Spur. Geöffnete Türen fallen erst nach 5 s zu, dann mit leisem
+  Knall bis 130 px. Solange sie offen steht, ist eine von euch
+  geöffnete Tür eine Spur: Patrouillen, die sie offen sehen,
+  erkennen sie und suchen an der Tür. Von Gegnern geöffnete Türen
+  sind normal und keine Spur.
+- Fenster ehrlich: Geduckt dicht unter der Fensterbank seid ihr
+  durchs Glas unsichtbar (auch für Kameras und Geschütze),
+  stehend erkennt man euch durch Glas langsamer. Geduckt E
+  halten öffnet ein Fenster in 2,8 s leise (nur 70 px) und
+  steigt durch, durch ein offenes geht es geduckt in 1,4 s
+  zurück, stehend E schließt es wieder und löscht die Spur.
+  Ist die andere Seite versperrt, sagt der Hinweis es vorher.
+  Offen oder zerbrochen ist ein Fenster eine Spur: Patrouillen,
+  die es sehen, suchen dort. Einschlagen knallt bis 260 px,
+  und über Scherben laufen knirscht bis 110 px, geduckt halb
+  so weit.
+- Verstecke ehrlich: E halten steigt in 1,1 s in einen
+  Müllcontainer oder Spind (Deckel/Tür bis 90 px hörbar,
+  geduckt leiser), E steigt in 0,8 s wieder aus. Drinnen sehen
+  euch Gegner, Kameras und Geschütze nicht, aber ihr könnt
+  auch nichts tun - keine Waffe, kein Schlag, kein Item.
+  Der Hinweis warnt vorher, ob euch jemand einsteigen sieht:
+  Wer es wach im Sichtfeld sieht, kennt das Versteck, kommt
+  her und zieht euch nach 1,6 s Öffnen heraus (kurz benommen).
+  Suchende Patrouillen dicht daneben entdecken euch trotzdem,
+  ruhige nur ganz nah und langsam. Besetzt ist besetzt, und
+  Feuer, Zerstörung oder zu Boden gehen werfen euch raus.
+  Erst Sicht brechen, dann rein.
+- Fesseln ehrlich: Geduckt (Strg) E halten fesselt einen
+  Schlafenden oder Betäubten in 2,2 s für 55 s (Roboter-Klemme
+  35 s), Rascheln hört man bis 80 px als Kopfdrehen, Tarnung
+  bricht an den Seilen. Stehend E zieht den Körper weiter wie
+  bisher, geduckt E an einem Gefesselten löst die Fesseln in
+  1,4 s wieder. Gefesselte bewegen sich nicht, nehmen nichts
+  wahr und melden nichts - aber sie strampeln leise, und wer
+  wach wird, ruft alle 4 s laut um Hilfe (Patrouillen suchen
+  bis 240 px am Ort). Die eigene Fraktion und die Polizei
+  lösen erst die Fesseln (2 s), dann wird erst wachgerüttelt;
+  Zivilisten befreien Zivilisten. Schwere und Elite-Ziele
+  dauern länger und kommen früher frei, Bosse, Cyberpsychos
+  und Eingefrorene sind immun. Läuft die Zeit ab, sprengt er
+  die Fesseln und sucht/flieht mit Verdacht am Ort. Gefesselte
+  ziehen weckt nicht schneller, Zeugen melden Fesseln wie
+  jeden Angriff.
+- Körper verstauen ehrlich: Zieht ihr eine Leiche oder einen
+  Bewusstlosen, verstaut E halten ihn in 1,8 s in einem freien
+  Müllcontainer oder Spind (Deckel bis 100 px hörbar, der Hinweis
+  warnt vorher vor Zeugen). Drinnen wird er nicht entdeckt und
+  nicht wachgerüttelt, das Versteck ist dann besetzt - auch kein
+  Bruder passt mehr rein; E holt den Körper in 1,2 s wieder
+  heraus, dann liegt er wieder offen. Wer das Verstauen wach im
+  Sichtfeld sieht, kennt das Versteck, kommt her und öffnet es:
+  Leiche gefunden, Gefesselter befreit. Suchende Patrouillen
+  dicht daneben entdecken den Geruch trotzdem, nur langsamer.
+  Gefesselte rufen drinnen gedämpft (Suche bis 150 px statt
+  240 px), und wer wach und ungefesselt drinnen liegt, bricht
+  nach 7 s polternd aus. Also erst fesseln, dann verstauen.
+  Ein zerstörtes Versteck wirft den Körper heraus.
+- Verkleidung ehrlich: H (Pad: LB+A, Tastatur 2: L) nimmt in
+  2,6 s die Uniform eines Bewusstlosen, Gefesselten oder einer
+  Leiche von Gang, Konzern oder Polizei (Rascheln bis 70 px,
+  der Hinweis warnt vorher vor Zeugen); H legt sie in 1,4 s
+  wieder ab. Die eigene Fraktion erkennt euch dann nur bei
+  naher Kontrolle ab 120 px - Elite schneller, Bosse und
+  Cyberpsychos sehen durch, alarmierte Gegner lassen sich
+  nicht täuschen. Konzern-Uniform darf in den Sperrbereich
+  und täuscht Kameras und Geschütze, aber nicht bei Alarm.
+  Andere Fraktionen bleiben feindlich wie bisher. Geduckt,
+  Körper ziehen, Bluten, Alarm und eine blutige Uniform von
+  einer Leiche fallen schneller auf, Schaden zerreißt sie,
+  und laut Schießen oder Nahkampf vor Zeugen der eigenen
+  Fraktion fliegt auf: Das Gesicht ist dann 20 s bekannt.
+  Wer ohne Uniform aufwacht, ruft um Hilfe und sucht.
+  Je Ebene neu - die Uniform passt nicht zum nächsten Gebiet.
+- Verhör ehrlich: Geduckt E halten verhört einen wach
+  Gefesselten in 3,5 s statt die Fesseln zu lösen (danach
+  löst geduckt E wie bisher). Stimmen sind bis 150 px
+  hörbar, Patrouillen suchen dann am Ort. Dafür sind seine
+  Leute - bei Konzern/Polizei auch Kameras und Geschütze -
+  60 s durch Wände mit INTEL-Raute markiert, und Wachen oder
+  Schwere tragen eine Schlüsselkarte. Gleiche Uniform macht
+  es schneller und leiser, Verwundete reden schneller,
+  Schwere und Elite langsamer, ein Netzläufer liest Roboter
+  schneller aus. Einmal je Person, Schlafende kann man
+  nicht verhören, Zivilisten zu verhören ist ein Verbrechen.
+- Ergeben ehrlich: Stehend E halten zwingt einen isolierten,
+  ahnungslosen Bewaffneten in 1,2 s zur Aufgabe, wenn ihr ihn
+  im Anschlag habt (Ruf bis 180 px hörbar, Patrouillen suchen
+  am Ort). Die Waffe fällt, er hält die Hände hoch - 20 s
+  unbewacht, bewacht steht die Zeit. Geduckt E fesselt ihn
+  dann, danach geht das Verhör. Sehen ihn eigene Leute, gibt
+  er nur verwundet (unter 35 % Leben) und langsamer auf, der
+  Hinweis sagt es vorher; verwundet, mit zweitem Bruder im
+  Anschlag oder gleicher Uniform geht es schneller. Schwere,
+  Elite, Bosse, Cyberpsychos, Roboter und Zivilisten ergeben
+  sich nie. Ein neuer eigener Mann, der ihn so sieht, rettet
+  ihn und sucht am Ort; wer weggeht, lässt ihn fliehen oder
+  suchen, und Schaden beendet die Aufgabe sofort.
+- Der Bossbalken zeigt Leben in Zahlen und Prozent, den aktuellen Zustand
+  (Angriff mit Restzeit, Erholung ohne Kontaktschaden, Betäubung oder Schild)
+  und die nächste echte Schwelle. Bernstein-Raute = Beschwörung, orange
+  Strich = Wut unter 40 % (+20 % Schaden), blauer Schild-Strich = Phase 3
+  unter 35 %. Stehen Schild-Wichtel, nimmt der Boss nur 30 % direkten
+  Schaden; Schaden über Zeit wirkt voll, also erst die Wichtel erledigen.
+  Wartet eine Beschwörung oder Phase 3, steht der Grund dabei (Angriff
+  läuft noch oder zu viele Helfer aktiv).
+- Das Auftrags-Panel oben links zeigt zu jedem Auftrag den echten Stand
+  (z. B. Generatoren 1/2, Ziel-Leben, Safe geschlossen, Geisel wartet),
+  die Entfernung vom nächsten Bruder und die Belohnung (25-45 Cr je Weg).
+  Eine tote Geisel ist ein gescheiterter Auftrag mit rotem X und 0 Cr,
+  kein Erfolg; der Aufzug öffnet trotzdem, sobald alle Aufträge vorbei sind.
+  Ein Boss muss nicht sterben: Bei 55 % Leben verhandelt er (E in der Nähe
+  = Deal, +250 Cr und Gang zieht ab), bei 18 % flieht er. Beides löst den
+  Boss-Auftrag als eigener Weg (Deal 35 Cr, vertrieben 30 Cr), öffnet den
+  Aufzug und ist endgültig - danach ist er kein Ziel mehr und lässt sich
+  nicht zusätzlich für Kill-Beute farmen. Er kehrt in einem späteren Lauf
+  verändert zurück.
+  Generatoren: Eine EMP-Granate macht 65 Schaden und schaltet einen
+  Generator 20 s aus (Hülle 130, also erst der zweite Treffer zerstört ihn);
+  Roboter/Geschütze/Kameras sind ebenfalls 20 s lahm. „Aus“ ist kein
+  Erfolg: Panel und Welt zeigen die Restsekunden, der Auftrag zählt erst
+  bei Zerstörung. Netzläufer-Übernahme schaltet 60 s aus und leitet nur
+  einmal je Generator Strom-Credits um, danach ehrlich 0 Cr; die
+  Zielvorschau nennt Schaden und Hülle vorher/nachher.
+  Die Fußzeile sagt, wie viele Aufträge den Aufzug noch zuhalten, wie weit
+  der fernste Bruder weg ist, wer erst aufgehoben werden muss und in wie
+  vielen Sekunden der Aufzug fährt, wenn beide da sind.
+- Der Interaktions-Hinweis über einem Ziel sagt vor dem Druck, was E
+  wirklich tut: Kosten und fehlende Credits, Alarm/Verbrechen, verbrauchte
+  Karte oder Lebkuchen, Dauer des Kanals (währenddessen Restsekunden),
+  Waffen-Tausch (die alte fällt hier), Munition, Doppel-Mod wird ein
+  zufälliger anderer, Automat kann danach leer sein. Der Verkaufs-
+  automat nennt seine Chancen vorher (Medkit/Lebkuchen je 20 %, der
+  Rest je 10 %, keine Schlüsselkarte) und wirft für 15 Cr exakt ein
+  Item aus diesem Pool aus -- nie still Munition oder Credits statt
+  der Ware. Versprochene Beute kommt wirklich: Festungs-Implantat,
+  Baum-Geschenke, Stadt-Medkit und Bescherungs-Päckchen werden nicht
+  heimlich ersetzt.
+  Pickups verkaufen keine Wirkungslosigkeit: gleiche Pistole (Munition
+  unendlich), gleiche Nahkampfwaffe, volle Munition und Doppel-Mod ohne
+  übrigen anderen Mod bleiben liegen und kosten 0 Cr. Gleiche Waffe und
+  Munition nennen die echten Schusszahlen vorher/nachher (Mag-Schmied
+  eingerechnet); eine leere Tauschwaffe verschwindet ehrlich statt zu
+  fallen, eine geladene fällt mit ihrer Schusszahl.
+  Begegnungen sagen es genauso ehrlich: Der Obdachlose hilft nur einmal
+  (10 Cr oder 1 Lebkuchen, echte Heilung je Bruder, Liegende bleiben
+  liegen, kein Kauf ohne Wirkung), eine Geisel zahlt nur bei offenem
+  Rettungs-Auftrag (+35 Cr, Stehende +6% LP), Rudi braucht den Lebkuchen
+  und der Weihnachtsbaum nennt Heilung und Geschenke vorher. Die
+  Spendenbox danach sagt es genauso: Der Segen stellt einmal den ersten
+  gefallenen Bruder mit 50% Leben auf, verfällt am Ebenenende, und liegt
+  schon jemand, wirkt er sofort (bei zwei Liegenden nur der erste).
+  Schwarzmarkt-Implantate beim Straßendoc: Der Kauf packt das andere
+  Implantat weg (eins pro Ebene) - sein Name steht vorher im Hinweis,
+  nicht erst im Toast danach.
+  Safe und Mainframe nennen vor dem Druck Auftragsweg und Belohnung
+  (Hacken +40 Cr und Trace -10, Karte/Leise +45 Cr, lautes Knacken
+  +30 Cr als Gewalt), die Safe-Beute (25-50 Cr liegt dann da), den
+  Lärmradius beim Knacken und den Alarm danach (14 s, Konzernwachen
+  in 700 px). Ein Mainframe ohne offenen Auftrag löst gar nicht erst
+  aus: kein reiner Straf-Alarm ohne Belohnung.
+  Kill- und Zerstörungs-Aufträge rechnen den Weg aus dem echten
+  Schadensanteil am Ziel ab (größter Anteil gewinnt, Gleichstand:
+  letzter Treffer), nicht aus einem Zeitfenster: Ein Hack oder
+  Nahkampf an einem anderen Ziel macht einen Schusskill nicht mehr
+  zum Hack/Leise, und erledigen Feinde oder die Welt das Ziel ohne
+  die Brüder, gibt es ehrlich nur die Basisbelohnung (laut, +25 Cr).
+  Leise Waffen (bis 160 Lärm) und Nahkampf zählen leise, laute Waffen
+  laut, Explosionen/Abrissbirne/Rammbock Gewalt, Quickhack/EMP Hack;
+  Brand erbt den Weg seiner Zündung.
+  Geldautomat und Verkaufsautomat haben einen Geldpool: Hacken,
+  Aufbrechen oder Leer-Kaufen leert ihn, danach gibt auch Zerstören
+  ehrlich 0 Cr. Zerstören statt Hacken gibt nur 8-20 Cr Rest. Der
+  Glücksautomat ist kein Quickhack-Ziel. Er nennt vor dem Einsatz alle
+  Chancen und Netto-Ergebnisse (48% -25, 27% ±0, 18% +25, 6% +75,
+  1% +225 Cr, im Schnitt -0,75 Cr pro Spiel, 8 Spiele pro Ebene);
+  das Ergebnis zeigt Auszahlung und Netto, Einsatz zurück ist kein
+  Gewinn. Zerstören gibt 0 Cr und beendet die Spiele.
+- Die Klassenwahl zeigt die Startausrüstung mit echten Werten statt nur Namen
+  (Schaden, Tempo, Magazin, Nachladen, Munition, Reichweite, Geräusch) - der
+  Straßendoc startet mit Pistole UND Sandmännchen, beide stehen auf der Karte.
+  Fähigkeits- und Passivtext werden nie abgeschnitten; die Schrift wird dafür
+  kleiner. Die Abklingzeit ist die Basis, Wärme und Mods ändern sie im Spiel.
+- Am Lagerfeuer sagt die Entscheidungs-Karte vor der Abstimmung exakt, was sofort
+  passiert (Credits, Heilung mit euren echten Lebenszahlen, Schutzgeld-Kosten)
+  und was sich im Viertel ändert. Die Regel steht darunter: Einigkeit stärkt
+  Vertrauen und Bond, bei Streit gilt die linke Wahl. Auch die Upgrade-Karten
+  zeigen unten die Wirkung am aktuellen Bruder (z. B. Leben vorher/nachher,
+  Fähigkeits-Wartezeit, Schild-Ladezeit).
+- Der Sieg-Bildschirm sagt ehrlich, was schon passiert ist: Lauf gebucht,
+  Spielstand und Backup gelöscht (dieser Lauf lässt sich nicht fortsetzen),
+  Bestzeit-Vergleich gegen den Stand vor diesem Sieg, Boden-Rekord und bis
+  zu welcher Stufe der Heiligabend-Modus jetzt frei ist. Weiter geht es im
+  Hauptmenü, ein neuer Lauf startet auf Ebene 1.
+- Bei Leuten sagt der Hinweis vor dem Druck, was ein Dienst wirklich tut:
+  die Fixerin nennt Zielzahl und Belohnung, bevor du annimmst; Glühwein
+  zeigt echte Heilung (gedeckelt), +40% Schaden für 30 s (frischt nur auf,
+  stapelt nicht) und leichtes Ziel-Wackeln; Munition nennt Schuss je Waffe,
+  Panzerplatten das Schild vorher/nachher, Straßendoc und Sängerin, wer
+  wirklich geheilt wird (Liegende bleiben liegen). Was nichts wirkt - volle
+  Magazine, fast volles Schild, bekannter Geheimraum, alle gesund - wird
+  nicht verkauft. Fehlende Credits stehen vorher da, nicht erst danach.
 - Titel > Statistik zeigt eure Läufe, Medaillen und Sieg-Sterne.
 - Nach dem ersten Sieg gibt es im Auswahl-Bildschirm den Heiligabend-Modus (Q / Y, schwerer in fünf Stufen)
   und die Goldspur (M / Back).
 
+
+- Cyber-Mods wirken genau einmal und wie auf der Karte: Doppel- oder
+  unbekannte Implantate geben kein zweites Leben/Schild und werden nicht
+  gezaehlt; ein Spielstand mit doppelten Mods oder aufgeblasenem Leben
+  wird ehrlich normalisiert (Schildemitter laedt bis 20, Zellen/Platten
+  darueber bleiben). Geldmagnet zahlt exakt +25% (Rest-Cent wird zum
+  naechsten Drop mitgenommen, leere Drops geben nichts), Frostkern
+  verkuerzt keine Verlangsamung und frisst keinen Schock/Brand,
+  Smart-Munition laesst auch Schlaf-/Frostkugeln einmal abprallen
+  (Spezialgeschosse unveraendert). Alle 20 Upgrade-Karten zeigen die
+  Wirkung am aktuellen Bruder mit denselben Zahlen wie die Ausfuehrung.
 
 WEITERENTWICKELN
 ----------------
 Der Ordner ist zugleich das komplette Projekt (Quelltext, Git-Verlauf, Projektgedächtnis).
 Wer mit einem KI-Programmieragenten (z. B. Claude Code) weiterbauen will, öffnet diesen Ordner damit.
 Der Agent liest zuerst AGENTS.md; alles Weitere steht in docs/gedaechtnis/ (für Menschen: README.md dort).
+
+- Deckung ehrlich: Hinter hoher Deckung (Automat, Regal, Auto,
+  Container) seid ihr dicht dahinter unsichtbar, hinter niedriger
+  (Kiste, Sofa, Tisch, Bett, Bank) nur geduckt; stehend erkennt
+  man euch dahinter langsamer. Ganz nah sieht man ueber oder ums
+  Eck, Schiessen und Nahkampf verraten euch kurz, und weit hinter
+  der Deckung stehen deckt nichts. Der Chip "In Deckung" sagt, ob
+  ihr gerade gedeckt seid. Kameras, Geschuetze und Zeugen sehen
+  genauso wenig durch Deckung wie Gegner.
+- Suche ehrlich: Wer sucht, geht nicht nur zum Ort und vergisst
+  dann alles. Er bleibt stehen, schaut sich um und prueft Ecken
+  und Stellen hinter Deckung im Umkreis, Stellen ohne Sichtlinie
+  zum Ort zuerst. Die Anzeige "SUCHT Xs" ueber dem Kopf nennt die
+  echte Restzeit; erst wenn sie um ist oder alles geprueft wurde,
+  wird es ruhig. Eine Ablenkung zieht die Suche wirklich weg.
+- Patrouillen ehrlich: Am Wegpunkt bleibt die Patrouille stehen
+  und schaut sich echt um, der Posten schwenkt den Blick - von
+  hinten ist also nicht immer frei. Alle 30 Sekunden meldet
+  sich der Partner per Funk: Wer jemanden fesselt, verstaut
+  oder niederschlaegt, hat nur bis zum naechsten Funk-Check
+  Ruhe, dann sucht die Fraktion an seinem Posten (nie am
+  Versteck). Zweite Funkstille alarmiert die Fraktion im
+  Umkreis. "PARTNER VERMISST" ueber dem Kopf sagt es ehrlich.
+- Alarmruf ehrlich: Wer euch erkennt, alarmiert nicht
+  telepathisch die ganze Fraktion. Nahe eigene Leute hoeren
+  den Ruf sofort, Waende daempfen ihn. Der Rest bekommt die
+  Meldung erst nach dem Funk-Kanal (Roboter schneller, Gang
+  langsamer). "ALARMRUF" ueber dem Kopf nennt die Restzeit:
+  Betaeuben, Fesseln, Ergeben, Schlaf oder Tod des Rufers
+  bricht die Meldung ab. Gemeldet wird der letzte bekannte
+  Ort, nicht eure aktuelle Position, und Empfaenger rufen
+  nicht weiter - kein Kettenalarm.
+- Verstaerkung ehrlich: Dauerlaerm oder Explosionen im
+  Sperrbereich rufen eine Welle. Anzahl und Ankunftszeit
+  werden angesagt, auf halber Strecke kommt eine Warnung.
+  Sie sucht am gemeldeten Ort, nicht an eurer aktuellen
+  Position - Weggehen und Verstecken hilft ehrlich. Wer den
+  Alarm vorher loescht, bestellt sie ab. Sie kommt durch
+  einen Eingang ausser Sicht, nie neben euch; findet sie
+  keinen, sucht sie weiter, statt vor euren Augen zu
+  erscheinen.
+- Lampen ehrlich: E halten schaltet eine Lampe oder
+  Neonreklame leise aus (und wieder an) - im Dunkeln sehen
+  Gegner und Kameras euch spaeter. Ausschiessen geht auch,
+  knallt aber bis 240 px und die Patrouille sucht am Ort.
+  Eine ausgeschaltete Lampe ist eine Spur: Wer sie bemerkt,
+  sucht dort und schaltet sie wieder ein. Zerbrochen bleibt
+  sie dunkel, EMP legt sie nur zeitweise lahm.
+- Handdesign statt Blockraster: Jede der zehn Ebenen ist eine
+  feste Komposition - eigenes Skelett, Hauptachse vom Start ueber
+  einen Knick zur Landmarke und zum Aufzug, Schleife und Gegen-
+  Schleife fuer Flanken, Deckungs-Rhythmus, ruhige Zone und
+  Entdeckungs-Raute abseits der Achse, eigene Farbpalette je
+  Jahreszeit (1 und 8/9/10 Winter, 9 Vorplatz vor dem Tower,
+  10 im Tower ohne Himmel). News-Displays stehen an Landmarke,
+  Ruhezone und Entdeckung. Fest sind Skelett, Achsen, Landmarke
+  und Palette; variiert nur Innenleben: Raumarten, Moebel,
+  Hauptachse und Flanke sind echte Strassenrouten (gestrichelt
+  im Boden), Deckung steht als Ring am Platzrand, Motive nur
+  lokal an der Landmarke statt Diagonalen durch Gebaeude.
+  Missionen, Gegner. Entlang der Kanten stehen echte Baenke,
+  Pflanzen, Kisten, Lampen und Neon als Deckung und Massstab.
+  Gebaeudeecken sind abgeschraegt, Eingaenge haben Schwelle,
+  Matte und Markise, Raeume zeigen ihre Funktion im Boden.

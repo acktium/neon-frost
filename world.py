@@ -12,8 +12,138 @@ TALL = frozenset(C.TALL_TILES)
 DOORS = frozenset((C.T_DOOR, C.T_DOOR_LOCKED, C.T_DOOR_OPEN))
 OPAQUE = frozenset((C.T_VOID, C.T_WALL, C.T_WALL_STEEL, C.T_DOOR, C.T_DOOR_LOCKED))
 TILE_HP = {C.T_WALL: 70, C.T_WINDOW: 6, C.T_DOOR: 45, C.T_DOOR_LOCKED: 90}
-NONBLOCK_PROPS = frozenset(('elevator', 'gift', 'chair', 'camera', 'neon_sign', 'cell_door', 'plant',
-                            'streetlamp', 'hydrant'))    # round 3: thin props never block walking (lamps, star columns)
+NONBLOCK_PROPS = frozenset(('elevator', 'gift'))    # flat/soft props; thin props get small footprints in game.Prop
+EPS = 1e-6
+
+
+def rect_closest(x, y, rect):
+    """Closest point in an axis-aligned rect (x, y, w, h) to a point."""
+    rx, ry, rw, rh = rect
+    return min(max(x, rx), rx + rw), min(max(y, ry), ry + rh)
+
+
+def rect_dist(x, y, rect):
+    cx, cy = rect_closest(x, y, rect)
+    return math.hypot(x - cx, y - cy)
+
+
+def circle_rect_overlap(x, y, r, rect):
+    return rect_dist(x, y, rect) < r - EPS
+
+
+def segment_rect_hit(x0, y0, x1, y1, rect, pad=0.0):
+    """Earliest segment/rect contact as (t, nx, ny), or None.
+
+    Grazing an edge/corner does not count as entering the rect.  A segment
+    starting inside returns t=0 with the normal of the nearest face.
+    """
+    rx, ry, rw, rh = rect
+    rx -= pad; ry -= pad
+    xhi, yhi = rx + rw + pad * 2, ry + rh + pad * 2
+    dx, dy = x1 - x0, y1 - y0
+    t0, t1, nx, ny = 0.0, 1.0, 0.0, 0.0
+    if abs(dx) < EPS:
+        if x0 <= rx + EPS or x0 >= xhi - EPS:
+            return None
+    else:
+        ta, tb, sign = (rx - x0) / dx, (xhi - x0) / dx, -1.0
+        if ta > tb:
+            ta, tb, sign = tb, ta, 1.0
+        if ta > t0:
+            t0, nx, ny = ta, sign, 0.0
+        if tb < t1:
+            t1 = tb
+        if t0 >= t1 - EPS:
+            return None
+    if abs(dy) < EPS:
+        if y0 <= ry + EPS or y0 >= yhi - EPS:
+            return None
+    else:
+        ta, tb, sign = (ry - y0) / dy, (yhi - y0) / dy, -1.0
+        if ta > tb:
+            ta, tb, sign = tb, ta, 1.0
+        if ta > t0:
+            t0, nx, ny = ta, 0.0, sign
+        if tb < t1:
+            t1 = tb
+        if t0 >= t1 - EPS:
+            return None
+    if t1 <= EPS or t0 >= 1.0 - EPS:
+        return None
+    if t0 <= EPS:
+        faces = ((x0 - rx, -1.0, 0.0), (xhi - x0, 1.0, 0.0),
+                 (y0 - ry, 0.0, -1.0), (yhi - y0, 0.0, 1.0))
+        _d, nx, ny = min(faces)
+        return 0.0, nx, ny
+    return t0, nx, ny
+
+
+def segment_ellipse_hit(x0, y0, x1, y1, cx, cy, rx, ry):
+    """Earliest t where a segment enters an axis-aligned ellipse, or None."""
+    if rx <= 0 or ry <= 0:
+        return None
+    ax, ay = (x0 - cx) / rx, (y0 - cy) / ry
+    dx, dy = (x1 - x0) / rx, (y1 - y0) / ry
+    a = dx * dx + dy * dy
+    if a < EPS:
+        return 0.0 if ax * ax + ay * ay < 1.0 else None
+    b = 2.0 * (ax * dx + ay * dy)
+    c = ax * ax + ay * ay - 1.0
+    disc = b * b - 4.0 * a * c
+    if disc <= EPS:
+        return None
+    root = math.sqrt(disc)
+    t = (-b - root) / (2.0 * a)
+    if t < 0.0:
+        t = 0.0 if c < 0.0 else (-b + root) / (2.0 * a)
+    return t if 0.0 <= t < 1.0 else None
+
+
+def _segment_intersects(a, b, c, d):
+    def orient(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    o1, o2, o3, o4 = orient(a, b, c), orient(a, b, d), orient(c, d, a), orient(c, d, b)
+    return ((o1 > EPS) != (o2 > EPS) and (o3 > EPS) != (o4 > EPS)
+            and abs(o1) > EPS and abs(o2) > EPS and abs(o3) > EPS and abs(o4) > EPS)
+
+
+def sector_hits_circle(ox, oy, ang, reach, half, cx, cy, r):
+    dx, dy = cx - ox, cy - oy
+    d = math.hypot(dx, dy)
+    if d - r > reach:
+        return False
+    if d <= r or d < EPS:
+        return True
+    da = abs((math.atan2(dy, dx) - ang + math.pi) % (2 * math.pi) - math.pi)
+    return da <= half + math.asin(min(1.0, r / d))
+
+
+def sector_hits_rect(ox, oy, ang, reach, half, rect):
+    """Does a melee sector (arc <= 180 degrees in this game) touch a rect?"""
+    rx, ry, rw, rh = rect
+    if rx <= ox <= rx + rw and ry <= oy <= ry + rh:
+        return True
+    if rect_dist(ox, oy, rect) > reach:
+        return False
+    corners = ((rx, ry), (rx + rw, ry), (rx + rw, ry + rh), (rx, ry + rh))
+    for cx, cy in corners:
+        if sector_hits_circle(ox, oy, ang, reach, half, cx, cy, 0.0):
+            return True
+    cx, cy = rect_closest(ox, oy, rect)
+    if sector_hits_circle(ox, oy, ang, reach, half, cx, cy, 0.0):
+        return True
+    edges = tuple(zip(corners, corners[1:] + corners[:1]))
+    for a in (ang - half, ang + half):
+        end = (ox + math.cos(a) * reach, oy + math.sin(a) * reach)
+        if any(_segment_intersects((ox, oy), end, e0, e1) for e0, e1 in edges):
+            return True
+    for (ex0, ey0), (ex1, ey1) in edges:
+        t = segment_ellipse_hit(ex0, ey0, ex1, ey1, ox, oy, reach, reach)
+        if t is not None:
+            px, py = ex0 + (ex1 - ex0) * t, ey0 + (ey1 - ey0) * t
+            if sector_hits_circle(ox, oy, ang, reach + EPS, half, px, py, 0.0):
+                return True
+    return False
 MINI_COL = {C.T_STREET: (40, 44, 58), C.T_SIDEWALK: (66, 70, 86), C.T_SNOW: (130, 140, 160), C.T_ICE: (110, 150, 180),
             C.T_WALL: (170, 170, 200), C.T_WALL_STEEL: (120, 130, 170), C.T_WINDOW: (120, 210, 240), C.T_DOOR: (90, 230, 120),
             C.T_DOOR_LOCKED: (240, 90, 90), C.T_DOOR_OPEN: (60, 150, 90), C.T_RUBBLE: (90, 80, 70), C.T_VOID: (0, 0, 0)}
@@ -74,7 +204,10 @@ class World:
         self.w, self.h = level['w'], level['h']
         self.tiles = [list(r) for r in level['tiles']]
         self.hp = [[TILE_HP.get(t, 0) for t in row] for row in self.tiles]
-        self.block = [[0] * self.w for _ in range(self.h)]      # blocking props per tile
+        self.block = [[0] * self.w for _ in range(self.h)]      # coarse AI occupancy per tile
+        self.prop_rects = {}       # cell -> [(owner, footprint rect)] for exact physics
+        self.prop_blocks = {}      # id(owner) -> (owner, rect, primary cells)
+        self._nav_cache = {}       # (flying, locked) -> {tile: candidate points}, locally invalidated
         self.pw, self.ph = self.w * T, self.h * T
         self.door_timer = {}          # (x, y) -> seconds until auto close
         self.door_orig = {}
@@ -135,32 +268,109 @@ class World:
         return self.tile(int(x // T), int(y // T)) in C.OUTDOOR_TILES
 
     # ------------------------------------------------------------ movement
-    def box_free(self, x, y, r, flying=False):
+    def add_prop_block(self, owner, rect, cells):
+        """Register one exact prop footprint; `cells` stay coarse AI blockers."""
+        self.remove_prop_block(owner)
+        cells = tuple(c for c in cells if 0 <= c[0] < self.w and 0 <= c[1] < self.h)
+        if rect is None or not cells:
+            return False
+        rect = tuple(float(v) for v in rect)
+        self.prop_blocks[id(owner)] = (owner, rect, cells)
+        self._nav_invalidate(rect[0] + rect[2] / 2, rect[1] + rect[3] / 2,
+                             42.0 + math.hypot(rect[2], rect[3]) / 2)
+        for tx, ty in cells:
+            self.block[ty][tx] += 1
+        x0, x1 = int(rect[0] // T), int((rect[0] + rect[2] - EPS) // T)
+        y0, y1 = int(rect[1] // T), int((rect[1] + rect[3] - EPS) // T)
+        for ty in range(max(0, y0), min(self.h - 1, y1) + 1):
+            for tx in range(max(0, x0), min(self.w - 1, x1) + 1):
+                self.prop_rects.setdefault((tx, ty), []).append((owner, rect))
+        return True
+
+    def remove_prop_block(self, owner):
+        old = self.prop_blocks.pop(id(owner), None)
+        if old is None:
+            return False
+        _owner, rect, cells = old
+        self._nav_invalidate(rect[0] + rect[2] / 2, rect[1] + rect[3] / 2,
+                             42.0 + math.hypot(rect[2], rect[3]) / 2)
+        for tx, ty in cells:
+            self.block[ty][tx] = max(0, self.block[ty][tx] - 1)
+        x0, x1 = int(rect[0] // T), int((rect[0] + rect[2] - EPS) // T)
+        y0, y1 = int(rect[1] // T), int((rect[1] + rect[3] - EPS) // T)
+        for ty in range(max(0, y0), min(self.h - 1, y1) + 1):
+            for tx in range(max(0, x0), min(self.w - 1, x1) + 1):
+                lst = self.prop_rects.get((tx, ty))
+                if lst:
+                    lst[:] = [(o, r) for o, r in lst if o is not owner]
+                    if not lst:
+                        del self.prop_rects[(tx, ty)]
+        return True
+
+    def _prop_rects_near(self, x0, y0, x1, y1):
+        seen, out = set(), []
+        tx0, tx1 = int(min(x0, x1) // T), int(max(x0, x1) // T)
+        ty0, ty1 = int(min(y0, y1) // T), int(max(y0, y1) // T)
+        for ty in range(max(0, ty0), min(self.h - 1, ty1) + 1):
+            for tx in range(max(0, tx0), min(self.w - 1, tx1) + 1):
+                for owner, rect in self.prop_rects.get((tx, ty), ()):
+                    if id(owner) not in seen:
+                        seen.add(id(owner)); out.append((owner, rect))
+        return out
+
+    def prop_hits_segment(self, x0, y0, x1, y1, pad=0.0):
+        """Sorted exact footprint contacts: [(t, owner, nx, ny), ...]."""
+        out = []
+        for owner, rect in self._prop_rects_near(x0 - pad, y0 - pad, x1 + pad, y1 + pad):
+            hit = segment_rect_hit(x0, y0, x1, y1, rect, pad)
+            if hit is not None:
+                out.append((hit[0], owner, hit[1], hit[2]))
+        out.sort(key=lambda h: h[0])
+        return out
+
+    def penetration(self, x, y, r, flying=False):
+        """How deeply a circular actor overlaps walls/props (0 = free)."""
+        pen = max(r - x, x - (self.pw - r), r - y, y - (self.ph - r), 0.0)
         x0, x1 = int((x - r) // T), int((x + r) // T)
         y0, y1 = int((y - r) // T), int((y + r) // T)
         for ty in range(y0, y1 + 1):
             for tx in range(x0, x1 + 1):
                 if not (0 <= tx < self.w and 0 <= ty < self.h):
-                    return False
-                if self.tiles[ty][tx] in SOLID:
-                    return False
-                if not flying and self.block[ty][tx] > 0:
-                    return False
-        return True
+                    pen = max(pen, r)
+                elif self.tiles[ty][tx] in SOLID:
+                    pen = max(pen, r - rect_dist(x, y, (tx * T, ty * T, T, T)))
+        if not flying:
+            for _owner, rect in self._prop_rects_near(x - r, y - r, x + r, y + r):
+                pen = max(pen, r - rect_dist(x, y, rect))
+        return max(0.0, pen)
+
+    def box_free(self, x, y, r, flying=False):
+        # Name kept for callers; the actor is a circle, not a square.  This
+        # lets shoulders slide around corners instead of catching on air.
+        return self.penetration(x, y, r, flying) <= EPS
 
     def move(self, x, y, dx, dy, r, flying=False):
-        """Axis separated movement of a box with half size r. Returns (x, y, hit_x, hit_y)."""
+        """Axis-separated circular movement. Returns (x, y, hit_x, hit_y).
+
+        Substeps are smaller than the actor radius, so dashes/knockback do
+        not tunnel through thin footprints.  If a dynamic prop spawned on an
+        actor, moves that do not deepen the overlap stay legal: the actor can
+        always walk back out instead of being permanently stuck.
+        """
         hx = hy = False
-        steps = max(1, int(max(abs(dx), abs(dy)) // 12) + 1)
+        step = max(3.0, min(8.0, r * 0.65))
+        steps = max(1, int(math.ceil(max(abs(dx), abs(dy)) / step)))
         sx, sy = dx / steps, dy / steps
         for _ in range(steps):
             if sx:
-                if self.box_free(x + sx, y, r, flying):
+                pen = self.penetration(x, y, r, flying)
+                if self.penetration(x + sx, y, r, flying) <= max(EPS, pen + EPS):
                     x += sx
                 else:
                     hx = True
             if sy:
-                if self.box_free(x, y + sy, r, flying):
+                pen = self.penetration(x, y, r, flying)
+                if self.penetration(x, y + sy, r, flying) <= max(EPS, pen + EPS):
                     y += sy
                 else:
                     hy = True
@@ -169,108 +379,414 @@ class World:
     def free_spot_near(self, x, y, r=12, rng=None):
         if self.box_free(x, y, r):
             return x, y
-        rng = rng or random
-        for rad in range(1, 8):
-            for _ in range(12):
-                a = rng.random() * math.tau
-                nx, ny = x + math.cos(a) * rad * 26, y + math.sin(a) * rad * 26
+        phase = rng.random() * math.tau if rng is not None else 0.0
+        for rad in range(8, T * 8 + 1, 8):
+            for i in range(24):
+                a = phase + i * math.tau / 24
+                nx, ny = x + math.cos(a) * rad, y + math.sin(a) * rad
                 if self.box_free(nx, ny, r):
                     return nx, ny
         return x, y
 
     # ------------------------------------------------------------ sight
-    def los(self, x0, y0, x1, y1, glass_blocks=False):
+    def _segment_tiles(self, x0, y0, x1, y1):
+        """Grid traversal: (tx, ty, t_enter, t_exit) for every crossed tile."""
         dx, dy = x1 - x0, y1 - y0
-        d = math.hypot(dx, dy)
-        if d < 1:
+        tx, ty = int(x0 // T), int(y0 // T)
+        step_x = 1 if dx > EPS else -1 if dx < -EPS else 0
+        step_y = 1 if dy > EPS else -1 if dy < -EPS else 0
+        def first_t(start, delta, tile):
+            if not delta:
+                return math.inf
+            boundary = (tile + (1 if delta > 0 else 0)) * T
+            return (boundary - start) / delta
+        t_max_x, t_max_y = first_t(x0, dx, tx), first_t(y0, dy, ty)
+        t_dx = abs(T / dx) if dx else math.inf
+        t_dy = abs(T / dy) if dy else math.inf
+        t = 0.0
+        for _ in range(self.w + self.h + 4):
+            t_next = min(t_max_x, t_max_y, 1.0)
+            yield tx, ty, t, t_next
+            if t_next >= 1.0 - EPS:
+                return
+            if t_max_x < t_max_y - EPS:
+                tx += step_x; t = t_max_x; t_max_x += t_dx
+            elif t_max_y < t_max_x - EPS:
+                ty += step_y; t = t_max_y; t_max_y += t_dy
+            else:
+                # Exact corner: enter the diagonal tile only.  The two side
+                # tiles are merely grazed and must not block sight/bullets.
+                tx += step_x; ty += step_y; t = t_max_x
+                t_max_x += t_dx; t_max_y += t_dy
+
+    def segment_tile_hits(self, x0, y0, x1, y1, tiles=SOLID, pad=0.0):
+        """Sorted exact tile contacts: [(t, tx, ty, tile, nx, ny), ...]."""
+        out = []
+        dx, dy = x1 - x0, y1 - y0
+        cells = {(tx, ty) for tx, ty, _a, _b in self._segment_tiles(x0, y0, x1, y1)}
+        if pad:
+            cells |= {(tx + dx, ty + dy) for tx, ty in list(cells) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+        for tx, ty in cells:
+            tile = self.tile(tx, ty)
+            if tile not in tiles:
+                continue
+            hit = segment_rect_hit(x0, y0, x1, y1, (tx * T, ty * T, T, T), pad)
+            if hit is not None:
+                out.append((hit[0], tx, ty, tile, hit[1], hit[2]))
+        out.sort(key=lambda h: h[0])
+        return out
+
+    def los(self, x0, y0, x1, y1, glass_blocks=False):
+        if math.hypot(x1 - x0, y1 - y0) < 1:
             return True
-        n = int(d // 14) + 1
-        sx, sy = dx / n, dy / n
-        tiles = self.tiles
-        x, y = x0, y0
-        for _ in range(n - 1):
-            x += sx
-            y += sy
-            tx, ty = int(x // T), int(y // T)
-            if not (0 <= tx < self.w and 0 <= ty < self.h):
-                return False
-            t = tiles[ty][tx]
-            if t in OPAQUE or (glass_blocks and t == C.T_WINDOW):
-                return False
-        return True
+        blockers = OPAQUE | ({C.T_WINDOW} if glass_blocks else frozenset())
+        return not self.segment_tile_hits(x0, y0, x1, y1, blockers)
 
     def raycast(self, x, y, ang, maxd, step=8):
-        """first solid tile hit along a ray -> (hx, hy, tx, ty or None)"""
-        cx, cy = math.cos(ang) * step, math.sin(ang) * step
-        d = 0
-        while d < maxd:
-            x += cx
-            y += cy
-            d += step
-            tx, ty = int(x // T), int(y // T)
-            if self.tile(tx, ty) in SOLID:
-                return x, y, tx, ty
-        return x, y, None, None
+        """First solid tile hit along a ray -> (hx, hy, tx, ty or None)."""
+        x1, y1 = x + math.cos(ang) * maxd, y + math.sin(ang) * maxd
+        hits = self.segment_tile_hits(x, y, x1, y1, SOLID)
+        if not hits:
+            return x1, y1, None, None
+        t, tx, ty, _tile, _nx, _ny = hits[0]
+        return x + (x1 - x) * t, y + (y1 - y) * t, tx, ty
 
-    # ------------------------------------------------------------ path finding (A*, 8 directions)
-    def path(self, sx, sy, gx, gy, limit=900):
-        s = (int(sx // T), int(sy // T))
-        g = (int(gx // T), int(gy // T))
-        if s == g:
-            return [(gx, gy)]
-        if not self.walk_ai(*g):
-            best = None
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
-                    n = (g[0] + dx, g[1] + dy)
-                    if self.walk_ai(*n):
-                        d = abs(n[0] - s[0]) + abs(n[1] - s[1])
-                        if best is None or d < best[0]:
-                            best = (d, n)
-            if best is None:
-                return None
-            g = best[1]
-        openh = [(0, 0, s)]
-        came = {s: None}
-        cost = {s: 0}
-        walk = self.walk_ai
-        cnt = 0
-        while openh:
-            _, _, cur = heapq.heappop(openh)
-            if cur == g:
-                break
-            cnt += 1
-            if cnt > limit:
-                return None
-            cx, cy = cur
-            cc = cost[cur]
-            for dx, dy, dc in ((1, 0, 10), (-1, 0, 10), (0, 1, 10), (0, -1, 10), (1, 1, 14), (1, -1, 14), (-1, 1, 14), (-1, -1, 14)):
-                nx, ny = cx + dx, cy + dy
-                if not walk(nx, ny):
-                    continue
-                if dx and dy and not (walk(cx + dx, cy) and walk(cx, cy + dy)):
-                    continue
-                nc = cc + dc
-                n = (nx, ny)
-                if nc < cost.get(n, 1 << 30):
-                    cost[n] = nc
-                    came[n] = cur
-                    h = (abs(nx - g[0]) + abs(ny - g[1])) * 10
-                    heapq.heappush(openh, (nc + h, cnt * 8 + dx + dy * 3, n))
-        if g not in came:
-            return None
-        out = []
-        cur = g
-        while cur is not None and cur != s:
-            out.append((cur[0] * T + T / 2, cur[1] * T + T / 2))
-            cur = came[cur]
-        out.reverse()
+    # ------------------------------------------------------------ navigation
+    # Tile A* for topology, exact circle geometry for every step.  The old
+    # coarse grid treated a 10px lamp as a whole blocked tile, routed every
+    # actor through locked doors, and returned nothing for a goal in a wall.
+
+    def _door_passable(self, t, locked):
+        return t in (C.T_DOOR, C.T_DOOR_OPEN) or (locked and t == C.T_DOOR_LOCKED)
+
+    def clearance(self, x, y, cap=42.0, flying=False, locked=False):
+        """Distance to the nearest wall / prop footprint, capped at `cap`.
+
+        Doors this actor may open do not count; a locked door counts unless
+        `locked` (corp/law staff).  Flying actors ignore prop footprints.
+        """
+        d = min(x, y, self.pw - x, self.ph - y, cap)
+        if d <= 0:
+            return max(0.0, d)
+        d2 = cap * cap
+        tx0, tx1 = int((x - cap) // T), int((x + cap) // T)
+        ty0, ty1 = int((y - cap) // T), int((y + cap) // T)
+        for ty in range(max(0, ty0), min(self.h - 1, ty1) + 1):
+            row = self.tiles[ty]
+            ry = ty * T
+            dy = ry - y if y < ry else (y - ry - T if y > ry + T else 0.0)
+            if dy * dy >= d2:
+                continue
+            for tx in range(max(0, tx0), min(self.w - 1, tx1) + 1):
+                t = row[tx]
+                if t in SOLID and not self._door_passable(t, locked):
+                    rx = tx * T
+                    dx = rx - x if x < rx else (x - rx - T if x > rx + T else 0.0)
+                    dd = dx * dx + dy * dy
+                    if dd < d2:
+                        d2 = dd
+                        if d2 <= 0:
+                            return 0.0
+        if not flying and self.prop_rects:
+            seen = set()
+            for ty in range(max(0, ty0), min(self.h - 1, ty1) + 1):
+                for tx in range(max(0, tx0), min(self.w - 1, tx1) + 1):
+                    for owner, rect in self.prop_rects.get((tx, ty), ()):
+                        if id(owner) in seen:
+                            continue
+                        seen.add(id(owner))
+                        rx, ry, rw, rh = rect
+                        dx = rx - x if x < rx else (x - rx - rw if x > rx + rw else 0.0)
+                        dy = ry - y if y < ry else (y - ry - rh if y > ry + rh else 0.0)
+                        dd = dx * dx + dy * dy
+                        if dd < d2:
+                            d2 = dd
+                            if d2 <= 0:
+                                return 0.0
+        return min(d, math.sqrt(d2))
+
+    def segment_clear(self, x0, y0, x1, y1, radius, flying=False, locked=False):
+        """True when a circle of `radius` swept along the segment touches
+        no wall and no prop footprint.  Grazing at exactly radius is free."""
+        if min(x0, x1) < radius - 0.01 or max(x0, x1) > self.pw - radius + 0.01:
+            return False
+        if min(y0, y1) < radius - 0.01 or max(y0, y1) > self.ph - radius + 0.01:
+            return False
+        if abs(x1 - x0) + abs(y1 - y0) > 160.0:
+            cells = set()
+            for tx, ty, _a, _b in self._segment_tiles(x0, y0, x1, y1):
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        cells.add((tx + dx, ty + dy))
+        else:
+            tx0 = int((min(x0, x1) - radius) // T)
+            tx1 = int((max(x0, x1) + radius) // T)
+            ty0 = int((min(y0, y1) - radius) // T)
+            ty1 = int((max(y0, y1) + radius) // T)
+            cells = [(tx, ty) for ty in range(ty0, ty1 + 1) for tx in range(tx0, tx1 + 1)]
+        seen = set()
+        for tx, ty in cells:
+            if 0 <= tx < self.w and 0 <= ty < self.h:
+                t = self.tiles[ty][tx]
+                if t in SOLID and not self._door_passable(t, locked):
+                    if segment_rect_hit(x0, y0, x1, y1, (tx * T, ty * T, T, T), radius):
+                        return False
+            if not flying:
+                for owner, rect in self.prop_rects.get((tx, ty), ()):
+                    if id(owner) in seen:
+                        continue
+                    seen.add(id(owner))
+                    if segment_rect_hit(x0, y0, x1, y1, rect, radius):
+                        return False
+        return True
+
+    def _nav_invalidate(self, x, y, r):
+        """Forget cached candidate points near a changed tile/prop only; a
+        door opening must not wipe the whole map's cache."""
+        if not self._nav_cache:
+            return
+        tx0, tx1 = int((x - r) // T), int((x + r) // T)
+        ty0, ty1 = int((y - r) // T), int((y + r) // T)
+        for cache in self._nav_cache.values():
+            for ty in range(ty0, ty1 + 1):
+                for tx in range(tx0, tx1 + 1):
+                    cache.pop((tx, ty), None)
+
+    def _tile_candidates(self, tx, ty, flying, locked, quadrants=False, cache=None):
+        """Free-standing points in a tile: centre first, then quadrants.
+
+        A tile whose centre is covered by a prop footprint can still have a
+        usable quadrant beside it -- that gap is a real route for a circle,
+        even though the old coarse AI grid called the whole tile blocked.
+        Entries are [points, quadrants_done]; points carry their clearance
+        so any actor radius can filter them.
+        """
+        if cache is None:
+            cache = self._nav_cache.setdefault((bool(flying), bool(locked)), {})
+        ent = cache.get((tx, ty))
+        if ent is None:
+            cx, cy = tx * T + T / 2, ty * T + T / 2
+            ent = [[(cx, cy, self.clearance(cx, cy, 42.0, flying, locked))], False]
+            cache[(tx, ty)] = ent
+        if quadrants and not ent[1]:
+            ent[1] = True
+            quad = []
+            for ox, oy in ((12, 12), (36, 12), (12, 36), (36, 36),
+                           (24, 10), (24, 38), (10, 24), (38, 24)):
+                px, py = tx * T + ox, ty * T + oy
+                quad.append((px, py, self.clearance(px, py, 42.0, flying, locked)))
+            quad.sort(key=lambda p: -p[2])
+            ent[0].extend(quad)
+        return ent[0]
+
+    def _smooth_path(self, pts, radius, flying, locked):
+        """String-pulling: furthest reachable waypoint wins, so actors walk
+        straight lines instead of tile-centre zigzags."""
+        if len(pts) <= 2:
+            return pts
+        out = [pts[0]]
+        i = 0
+        while i < len(pts) - 1:
+            j = min(len(pts) - 1, i + 18)
+            while j > i + 1:
+                dx, dy = pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]
+                if dx * dx + dy * dy <= 460.0 ** 2 and self.segment_clear(
+                        pts[i][0], pts[i][1], pts[j][0], pts[j][1], radius, flying, locked):
+                    break
+                j -= 1
+            out.append(pts[j])
+            i = j
         return out
+
+    def path(self, sx, sy, gx, gy, limit=900, radius=11.0, flying=False, locked=False):
+        """Route for a circular actor -> smoothed [(x, y), ...] or None.
+
+        Tile A* for topology, exact geometry for every step: a tile node is
+        a point where this actor's circle fits (centre, or a quadrant beside
+        a prop footprint -- tight tiles get quadrant states so a narrow gap
+        can be threaded), edges are swept circles, locked doors only count
+        for actors who may open them (`locked`), and the result is
+        string-pulled.  An unreachable goal yields a best-effort partial
+        route to the closest reachable point instead of standing still.
+        """
+        radius = max(1.0, float(radius))
+        r_free = radius - 0.01
+        start_dist = math.hypot(gx - sx, gy - sy)
+        if start_dist < 1.0:
+            return [(gx, gy)]
+        start_clear = self.clearance(sx, sy, 42.0, flying, locked)
+        goal_free = self.clearance(gx, gy, 42.0, flying, locked) >= r_free
+        if goal_free and start_dist <= 640.0 and self.segment_clear(
+                sx, sy, gx, gy, radius, flying, locked):
+            return [(gx, gy)]
+        tiles, W, H = self.tiles, self.w, self.h
+        segment_clear = self.segment_clear
+        cache = self._nav_cache.setdefault((bool(flying), bool(locked)), {})
+        safe = math.sqrt(radius * radius + (T / 2) ** 2)   # edge cannot clip above this
+
+        def tile_open(tx, ty):
+            if not (0 <= tx < W and 0 <= ty < H):
+                return False
+            t = tiles[ty][tx]
+            return t not in SOLID or self._door_passable(t, locked)
+
+        def entry_point(tx, ty, fx, fy, clear_a, escape=False):
+            """First candidate (x, y, clearance, index) in a tile reachable
+            from (fx, fy); centre first, quadrants when centre fails."""
+            pts = self._tile_candidates(tx, ty, flying, locked, cache=cache)
+            has_free = False
+            for stage in (0, 1):
+                if stage:
+                    pts = self._tile_candidates(tx, ty, flying, locked,
+                                                quadrants=True, cache=cache)
+                    pts = list(enumerate(pts))[1:]
+                else:
+                    pts = [(0, pts[0])]
+                for idx, (px, py, clear_b) in pts:
+                    if clear_b < r_free:
+                        continue
+                    has_free = True
+                    if escape or min(clear_a, clear_b) >= safe or segment_clear(
+                            fx, fy, px, py, radius, flying, locked):
+                        return px, py, clear_b, idx
+            return 'blocked' if has_free else None
+
+        goal_tiles = set()
+        if not goal_free:
+            gtx, gty = int(gx // T), int(gy // T)
+            for ty in range(gty - 2, gty + 3):
+                for tx in range(gtx - 2, gtx + 3):
+                    if tile_open(tx, ty) and any(
+                            c >= r_free for _x, _y, c in
+                            self._tile_candidates(tx, ty, flying, locked,
+                                                  quadrants=True, cache=cache)):
+                        goal_tiles.add(ty * W + tx)
+
+        if radius > 20.0:
+            limit = min(limit, 350)   # bosses: arena-direct usually; no map-wide search
+        START, GOAL = -1, -2
+        openh = [((abs(gx - sx) + abs(gy - sy)) * 1.15, 0.0, 0, START)]
+        came = {START: None}
+        cost = {START: 0.0}
+        point = {START: (sx, sy, start_clear)}
+        closed = set()
+        centre_cost = {}           # tile -> best cost reaching its centre state
+        cnt = expansions = 0
+        best, best_dist = START, start_dist
+        target = None
+        while openh:
+            _f, gcost, _c, cur = heapq.heappop(openh)
+            if cur in closed or gcost > cost.get(cur, 1e18) + 1e-6:
+                continue
+            closed.add(cur)
+            if cur == GOAL or (cur >= 0 and cur // 9 in goal_tiles):
+                target = cur
+                break
+            expansions += 1
+            if expansions > limit:
+                break
+            cx, cy, clear_a = point[cur]
+            if cur != START:
+                dgoal = math.hypot(gx - cx, gy - cy)
+                if dgoal < best_dist:
+                    best, best_dist = cur, dgoal
+                ctx, cty = (cur // 9) % W, (cur // 9) // W
+                cand_tiles = ((ctx + 1, cty), (ctx - 1, cty), (ctx, cty + 1), (ctx, cty - 1))
+            else:
+                stx, sty = int(sx // T), int(sy // T)
+                cand_tiles = tuple((stx + dx, sty + dy)
+                                   for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+            entry_failed = False
+            for tx, ty in cand_tiles:
+                if not tile_open(tx, ty):
+                    continue
+                tile_id = ty * W + tx
+                if cur >= 0 and tile_id == cur // 9:
+                    continue
+                # cheap lower bound: reaching this tile's centre state
+                # already costs less than any route through here can
+                lb = gcost + max(0.0, math.hypot(tx * T + 24 - cx, ty * T + 24 - cy) - 34.0)
+                if lb >= centre_cost.get(tile_id, 1e18):
+                    continue
+                got = entry_point(tx, ty, cx, cy, clear_a,
+                                  escape=(cur == START and start_clear < r_free))
+                if got is None or got == 'blocked':
+                    entry_failed = entry_failed or got == 'blocked'
+                    continue
+                px, py, clear_b, idx = got
+                nid = tile_id * 9 + idx
+                if nid in closed:
+                    continue
+                pen = max(0.0, radius + 10.0 - clear_b) * 0.15
+                t = tiles[ty][tx]
+                if t == C.T_DOOR_LOCKED:
+                    pen += 24.0
+                elif t in (C.T_DOOR, C.T_DOOR_OPEN):
+                    pen += 12.0
+                nc = gcost + math.hypot(px - cx, py - cy) + pen
+                if nc < cost.get(nid, 1e18) - 1e-6:
+                    cost[nid] = nc
+                    came[nid] = cur
+                    point[nid] = (px, py, clear_b)
+                    if idx == 0 and nc < centre_cost.get(tile_id, 1e18):
+                        centre_cost[tile_id] = nc
+                    cnt += 1
+                    heapq.heappush(openh, (nc + 1.15 * (abs(gx - px) + abs(gy - py)),
+                                           nc, cnt, nid))
+            # Tight spot: reposition inside this tile first (quadrant states),
+            # e.g. line up with the throat of a narrow gap before crossing.
+            if cur >= 0 and entry_failed:
+                ctx, cty = (cur // 9) % W, (cur // 9) // W
+                pts = self._tile_candidates(ctx, cty, flying, locked,
+                                            quadrants=True, cache=cache)
+                for idx, (px, py, clear_b) in enumerate(pts):
+                    if idx == cur % 9 or clear_b < r_free:
+                        continue
+                    nid = (cur // 9) * 9 + idx
+                    if nid in closed:
+                        continue
+                    if not segment_clear(cx, cy, px, py, radius, flying, locked):
+                        continue
+                    nc = gcost + math.hypot(px - cx, py - cy)
+                    if nc < cost.get(nid, 1e18) - 1e-6:
+                        cost[nid] = nc
+                        came[nid] = cur
+                        point[nid] = (px, py, clear_b)
+                        cnt += 1
+                        heapq.heappush(openh, (nc + 1.15 * (abs(gx - px) + abs(gy - py)),
+                                               nc, cnt, nid))
+            if cur != START and goal_free and math.hypot(gx - cx, gy - cy) <= 80.0:
+                if segment_clear(cx, cy, gx, gy, radius, flying, locked):
+                    nc = gcost + math.hypot(gx - cx, gy - cy)
+                    if nc < cost.get(GOAL, 1e18) - 1e-6:
+                        cost[GOAL] = nc
+                        came[GOAL] = cur
+                        point[GOAL] = (gx, gy, radius)
+                        cnt += 1
+                        heapq.heappush(openh, (nc, nc, cnt, GOAL))
+        if target is None:
+            if GOAL in came:
+                target = GOAL
+            elif best != START and best_dist < start_dist - 48.0:
+                target = best      # best effort: get as close as reachable
+            else:
+                return None
+        pts = []
+        cur = target
+        while cur is not None and cur != START:
+            px, py, _c = point[cur]
+            pts.append((px, py))
+            cur = came[cur]
+        pts.reverse()
+        pts = self._smooth_path([(sx, sy)] + pts, radius, flying, locked)
+        return pts[1:] or [(gx, gy)]
 
     # ------------------------------------------------------------ destruction + doors
     def set_tile(self, tx, ty, t):
         if not (0 < tx < self.w - 1 and 0 < ty < self.h - 1):
             return
+        if self.tiles[ty][tx] != t:
+            self._nav_invalidate(tx * T + T / 2, ty * T + T / 2, 80.0)
         self.tiles[ty][tx] = t
         self.hp[ty][tx] = TILE_HP.get(t, 0)
         self._draw_floor_tile(tx, ty)
@@ -304,20 +820,31 @@ class World:
         self.changed.append((tx, ty, t))
         return t
 
-    def open_door(self, tx, ty, unlock=False):
+    def open_door(self, tx, ty, unlock=False, hold=1.6):
         t = self.tile(tx, ty)
         if t == C.T_DOOR or (t == C.T_DOOR_LOCKED and unlock):
             self.door_orig[(tx, ty)] = C.T_DOOR      # once unlocked it stays unlocked
             self.set_tile(tx, ty, C.T_DOOR_OPEN)
-            self.door_timer[(tx, ty)] = 1.6
+            self.door_timer[(tx, ty)] = hold
             return True
         if t == C.T_DOOR_OPEN:
-            self.door_timer[(tx, ty)] = 1.6
+            self.door_timer[(tx, ty)] = max(self.door_timer.get((tx, ty), 0.0), hold)
         return False
 
+    def close_door(self, tx, ty):
+        # Tueren ehrlich: offene Tuer schliessen, Ursprung bleibt
+        # (verriegelt geoeffnet wird wieder verriegelt).
+        if self.tile(tx, ty) != C.T_DOOR_OPEN:
+            return False
+        self.door_timer.pop((tx, ty), None)
+        self.set_tile(tx, ty, self.door_orig.get((tx, ty), C.T_DOOR))
+        return True
+
     def update_doors(self, dt, actors_xy):
+        # Gibt von selbst zugefallene Tueren zurueck (Knall melden).
+        closed = []
         if not self.door_timer:
-            return
+            return closed
         for key in list(self.door_timer):
             tx, ty = key
             cx, cy = tx * T + T / 2, ty * T + T / 2
@@ -327,13 +854,15 @@ class World:
                     near = True
                     break
             if near:
-                self.door_timer[key] = 1.2
+                self.door_timer[key] = max(self.door_timer[key], 1.2)
                 continue
             self.door_timer[key] -= dt
             if self.door_timer[key] <= 0:
                 del self.door_timer[key]
                 if self.tile(tx, ty) == C.T_DOOR_OPEN:
                     self.set_tile(tx, ty, self.door_orig.get(key, C.T_DOOR))
+                    closed.append(key)
+        return closed
 
     def stamp(self, surf, x, y, alpha=None):
         """bake a decal into the floor layer (centre at x, y)"""

@@ -84,6 +84,25 @@ def _remember():
         pass
 
 
+def _vol_factor():
+    """Gesamt x Musik aus den Einstellungen (100 %/100 % = bisheriger Pegel)."""
+    try:
+        import settings
+        return settings.audio_levels()['music_file_eff']
+    except Exception:
+        return 1.0
+
+
+def apply_volume():
+    """Lautstaerke-Aenderung sofort auf die laufende Musikdatei anwenden
+    (Synth-Tracks laufen ueber audio.set_volume)."""
+    try:
+        if _current and _current[0] == 'file':
+            pygame.mixer.music.set_volume(VOLUME * _gain(_current[1]) * _vol_factor())
+    except Exception:
+        pass
+
+
 def _synth(name):
     if audio is not None:
         try:
@@ -102,7 +121,7 @@ def _play(kind, value):
             _remember()
             pygame.mixer.music.stop()      # never start a track while another one is still fading out: SDL_mixer blocks until the fade ends (0.5-0.9 s freeze)
             pygame.mixer.music.load(value)
-            pygame.mixer.music.set_volume(VOLUME * _gain(value))
+            pygame.mixer.music.set_volume(VOLUME * _gain(value) * _vol_factor())
             start = _resume.get(value, 0.0)
             try:
                 pygame.mixer.music.play(-1, start=start, fade_ms=1500)

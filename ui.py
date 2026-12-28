@@ -5,7 +5,6 @@ frame = opaque background layer, glow = additive emissive layer, ui = crisp SRCA
 Art (sprites_chars / sprites_world) and audio are imported lazily; placeholders are used until they exist.
 """
 import os
-import json
 import math
 import time
 import random
@@ -15,8 +14,10 @@ import importlib
 import pygame
 
 from const import W, H, TOTAL_FLOORS
+import persist
 import data
-from inputs import CONTROLS_HELP
+from inputs import (CONTROLS_HELP, KEY_ACTIONS, bind_key, controls_help_kb,
+                    key_label, keybind_reset_preview, keybinds, reset_keybinds)
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SAVE_PATH = os.path.join(ROOT, '.cache', 'save.json')
@@ -35,23 +36,14 @@ SRCA = pygame.SRCALPHA
 
 # ================================================================ persistence
 def load_secrets():
-    try:
-        with open(SAVE_PATH, 'r', encoding='utf-8') as fh:
-            d = json.load(fh)
-        if isinstance(d, dict):
-            for k, v in (d.get('secrets') or {}).items():
-                SECRETS[k] = bool(v)
-    except Exception:
-        pass
+    d = persist.load_dict(SAVE_PATH)   # korrupt -> .bad + .bak statt vergessen
+    if isinstance(d, dict) and isinstance(d.get('secrets'), dict):
+        for k, v in d['secrets'].items():
+            SECRETS[k] = bool(v)
 
 
 def save_secrets():
-    try:
-        os.makedirs(os.path.dirname(SAVE_PATH), exist_ok=True)
-        with open(SAVE_PATH, 'w', encoding='utf-8') as fh:
-            json.dump({'secrets': SECRETS}, fh)
-    except Exception:
-        pass
+    persist.write_dict(SAVE_PATH, {'secrets': SECRETS})
 
 
 load_secrets()
@@ -113,6 +105,14 @@ def _font_path(mono):
 
 
 def font(size, bold=False, mono=False):
+    # Textgroesse wirkt hier zentral: _render, _wrap (Messung) und alle
+    # direkten font()-Stellen sehen dieselbe echte Groesse, der Cache-
+    # Schluessel enthaelt sie, ein Stufenwechsel wirkt sofort.
+    try:
+        import settings as _settings
+        size = _settings.text_size(size)
+    except Exception:
+        pass
     key = (size, bold, mono)
     f = _FONTS.get(key)
     if f is None:
@@ -175,6 +175,17 @@ def _render(string, size, color, bold=False, shadow=True, mono=False):
     return s
 
 
+def _render_fit(string, maxw, size, color, bold=False, min_size=9):
+    """Render at size, shrinking only until the whole truth fits maxw.
+
+    Fixed HUD lines used to clip the reward at the panel edge instead of
+    getting one step smaller; min_size keeps it readable and the text-size
+    option still scales the result through font()."""
+    while size > min_size and font(size, bold).size(string)[0] + 2 > maxw:
+        size -= 1
+    return _render(string, size, color, bold, True)
+
+
 def text(surface, string, pos, size=18, color=(255, 255, 255), anchor='topleft', shadow=True, bold=False):
     """Cached text rendering. Returns the rect it was drawn to."""
     if type(string) is not str:
@@ -210,10 +221,15 @@ def _panel_surf(w, h, color, alpha, border):
         if len(_PANELS) > 400:
             _PANELS.clear()
         s = pygame.Surface((max(1, w), max(1, h)), SRCA)
-        s.fill((color[0], color[1], color[2], alpha))
+        # Premium glass: vertical falloff + top light, never a flat debug box.
+        for yy in range(max(1,h)):
+            k=yy/max(1,h-1); f=1.18-0.42*k
+            s.fill((min(255,int(color[0]*f)),min(255,int(color[1]*f)),min(255,int(color[2]*f)),alpha),(0,yy,w,1))
+        s.fill((255,255,255,34),(1,1,max(0,w-2),1))
+        s.fill((0,0,0,72),(1,max(0,h-2),max(0,w-2),1))
         if border:
             b = (border[0], border[1], border[2])
-            pygame.draw.rect(s, b + (150,), (0, 0, w, h), 1)
+            pygame.draw.rect(s, b + (82,), (0, 0, w, h), 1)
             L = max(3, min(12, w // 3, h // 3))
             for (cx, cy, dx, dy) in ((0, 0, 1, 1), (w - 1, 0, -1, 1), (0, h - 1, 1, -1), (w - 1, h - 1, -1, -1)):
                 pygame.draw.line(s, b + (255,), (cx, cy), (cx + dx * L, cy), 2)
@@ -298,6 +314,39 @@ def _vgrad(w, h, stops):
                 break
     return pygame.transform.scale(col, (w, h))
 
+
+def _ease_out(x):
+    x=max(0.0,min(1.0,x)); return 1.0-(1.0-x)**3
+
+def _reveal(age, delay=0.0, dur=0.7):
+    return _ease_out((age-delay)/max(0.01,dur))
+
+def _letterbox(ui, amount):
+    h=int(54*max(0.0,min(1.0,amount)))
+    if h>0:
+        ui.fill((2,3,8,235),(0,0,W,h)); ui.fill((2,3,8,235),(0,H-h,W,h))
+        ui.fill((80,220,255,90),(0,h,W,1)); ui.fill((255,70,200,70),(0,H-h-1,W,1))
+
+_BANDS={}
+def _cinematic_band(w,h,alpha=205):
+    key=(w,h,alpha); s=_BANDS.get(key)
+    if s is None:
+        s=pygame.Surface((w,h),SRCA)
+        for x in range(w):
+            edge=min(1.0,min(x,w-1-x)/max(1,w*0.22)); edge=edge*edge*(3-2*edge)
+            for y in range(h):
+                v=1.0-abs(y/(max(1,h-1))-0.5)*1.15
+                s.set_at((x,y),(4,7,17,int(alpha*edge*max(0.18,v))))
+        _BANDS[key]=s
+    return s
+
+def _tracked(ui,string,center,size,color,spacing=4,bold=True):
+    parts=[_render(ch,size,color,bold) for ch in string]
+    total=sum(x.get_width() for x in parts)+spacing*max(0,len(parts)-1)
+    x=center[0]-total//2
+    for part in parts:
+        ui.blit(part,(x,center[1]-part.get_height()//2)); x+=part.get_width()+spacing
+    return total
 
 def _radial(size, color, power=2.0):
     n = 48
@@ -801,9 +850,19 @@ class _Menu:
     def __init__(self, entries):
         self.entries = list(entries)
         self.sel = 0
+        self.rects = []
 
     def update(self, m):
         n = len(self.entries)
+        mouse = getattr(m, 'mouse', None)
+        if mouse and self.rects:
+            for i, r in enumerate(self.rects):
+                if r.collidepoint(mouse):
+                    if self.sel != i:
+                        self.sel = i; _sfx('ui_move')
+                    if getattr(m, 'fire_p', False):
+                        _sfx('ui_select'); return i
+                    break
         if m.up_p:
             self.sel = (self.sel - 1) % n
             _sfx('ui_move')
@@ -816,11 +875,13 @@ class _Menu:
         return None
 
     def draw(self, ui, glow, cx, y, t, size=30, step=52, color=CYAN, width=340):
+        self.rects = [pygame.Rect(cx - width // 2, y + i * step - step // 2 + 4, width, step - 8) for i in range(len(self.entries))]
         for i, e in enumerate(self.entries):
             cy = y + i * step
             if i == self.sel:
                 r = pygame.Rect(cx - width // 2, cy - step // 2 + 4, width, step - 8)
-                panel(ui, r, (16, 30, 52), 200, color)
+                ui.blit(_cinematic_band(r.width,r.height,248),r.topleft)
+                ui.fill(color+(210,),(r.left,r.top,3,r.height)); ui.fill(color+(120,),(r.right-3,r.top,3,r.height))
                 k = 0.5 + 0.5 * math.sin(t * 5)
                 off = int(4 * k)
                 pygame.draw.polygon(ui, color, [(r.left + 14 + off, cy - 7), (r.left + 24 + off, cy), (r.left + 14 + off, cy + 7)])
@@ -836,7 +897,7 @@ def _draw_controls(ui, t, y0=150):
     cols = (('kb', 'Tastatur + Maus', CYAN), ('pad', 'Controller', MAGENTA))
     for k, (key, title, col) in enumerate(cols):
         x, w = 50 + k * 600, 580
-        rows = CONTROLS_HELP.get(key, [])
+        rows = controls_help_kb() if key == 'kb' else CONTROLS_HELP.get(key, [])
         panel(ui, (x, y0, w, 62 + len(rows) * 32), PANEL, 225, col)
         text(ui, title, (x + w // 2, y0 + 10), 26, col, 'midtop', bold=True)
         ui.fill(col + (120,), (x + 20, y0 + 46, w - 40, 1))
@@ -844,7 +905,7 @@ def _draw_controls(ui, t, y0=150):
             yy = y0 + 56 + i * 32
             text(ui, a, (x + 24, yy), 19, AMBER, bold=True)
             text(ui, b, (x + 196, yy), 19, WHITE)
-    nrow = max(len(CONTROLS_HELP.get(cols[0][0], [])), len(CONTROLS_HELP.get('pad', [])), 12)
+    nrow = max(len(controls_help_kb()), len(CONTROLS_HELP.get('pad', [])), 12)
     bw = 220
     panel(ui, (W // 2 - bw // 2, y0 + 62 + nrow * 32 + 8, bw, 34), PANEL, 215, None)
     text(ui, 'Esc / B: Zurück',
@@ -965,6 +1026,13 @@ class ContinueScreen:
         self.devs = [None] * len(self.players)
         self.count = 0.0
         self.age = 0.0
+        # Fortsetzen ehrlich: Kopfzeile, Start-LP und Wahrheitszeilen aus
+        # meta.continue_preview (dieselbe Rechnung wie restore/load_floor).
+        self.preview = {}
+        try:
+            self.preview = _lazy('meta').continue_preview(self.info) or {}
+        except Exception:
+            self.preview = {}
 
     def update(self, dt, mgr):
         self.age += dt
@@ -1006,11 +1074,13 @@ class ContinueScreen:
         text(ui, 'WEITER GEHT\'S', (W // 2, 44), 38, WHITE, 'center', bold=True)
         ui.fill(CYAN + (160,), (W // 2 - 250, 72, 250, 2))
         ui.fill(MAGENTA + (160,), (W // 2, 72, 250, 2))
-        text(ui, 'Ebene %s   ·   Spielzeit %s' % (self.info.get('floor', '?'), self.info.get('label', '').split(', ')[-1]),
-             (W // 2, 104), 22, AMBER, 'center', bold=True)
+        _head = self.preview.get('header') or ('Ebene %s   ·   Spielzeit %s' % (
+            self.info.get('floor', '?'), self.info.get('label', '').split(', ')[-1]))
+        _hs = next((z for z in (22, 20, 18, 16) if _render(_head, z, AMBER, True).get_width() <= W - 40), 16)
+        text(ui, _head, (W // 2, 104), _hs, AMBER, 'center', bold=True)
         n = len(self.players)
         for i, q in enumerate(self.players[:2]):
-            w, h = 480, 330
+            w, h = 480, 300
             x = W // 2 - w // 2 if n == 1 else (130 + i * 540)
             y = 150
             cls, bro = q.get('cls'), q.get('brother')
@@ -1022,8 +1092,15 @@ class ContinueScreen:
             pygame.draw.rect(ui, col, (x + 17, y + 19, 130, 130), 1)
             text(ui, data.BROTHERS.get(bro, {}).get('name', str(bro)), (x + 166, y + 18), 40, WHITE, bold=True)
             text(ui, c.get('name', str(cls)), (x + 166, y + 68), 26, col, bold=True)
-            text(ui, 'LP %d / %d' % (q.get('hp', 0), q.get('maxhp', 0)), (x + 166, y + 104), 18, (255, 150, 150))
-            text(ui, '%d Implantate' % len(q.get('mods') or []), (x + 166, y + 128), 18, (200, 208, 230))
+            _pv = (self.preview.get('players') or [None, None])[i] or {}
+            _hp = _pv.get('hp', q.get('hp', 0)); _maxhp = _pv.get('maxhp', q.get('maxhp', 0))
+            _start = _pv.get('start_hp', _hp)
+            text(ui, 'LP %d / %d%s' % (_hp, _maxhp, '  →  Start %d' % _start if _start != _hp else ''),
+                 (x + 166, y + 104), 18, (255, 150, 150))
+            _sub = '%d Implantate · %d Items' % (_pv.get('mods', len(q.get('mods') or [])), _pv.get('items', 0))
+            if _pv.get('max_shield'):
+                _sub += ' · Schild %d/%d' % (_pv.get('shield', 0), _pv['max_shield'])
+            text(ui, _sub, (x + 166, y + 128), 18, (200, 208, 230))
             gx = x + 18
             for gun in (q.get('guns') or [])[:2]:
                 wk = gun.get('key')
@@ -1038,17 +1115,22 @@ class ContinueScreen:
             if d is None:
                 a = int(150 + 105 * math.sin(t * 3.2))
                 sf = _render('Enter / A drücken: %s übernehmen' % data.BROTHERS.get(bro, {}).get('name', ''), 22, (CYAN, MAGENTA)[i], True)
-                _blit_a(ui, sf, (x + w // 2 - sf.get_width() // 2, y + 252), a)
-                text(ui, 'Tastatur + Maus oder Controller', (x + w // 2, y + 296), 16, DIM, 'center')
+                _blit_a(ui, sf, (x + w // 2 - sf.get_width() // 2, y + 238), a)
+                text(ui, 'Tastatur + Maus oder Controller', (x + w // 2, y + 274), 16, DIM, 'center')
             else:
                 try:
                     lab = self._label(d)
                 except Exception:
                     lab = str(d)
-                panel(ui, (x + 18, y + 244, w - 36, 36), (14, 60, 34), 235, GREEN)
-                text(ui, lab, (x + w // 2, y + 262), 20, GREEN, 'center', bold=True)
+                panel(ui, (x + 18, y + 230, w - 36, 36), (14, 60, 34), 235, GREEN)
+                text(ui, lab, (x + w // 2, y + 248), 20, GREEN, 'center', bold=True)
                 if n > 1:
-                    text(ui, 'Links / Rechts: Bruder tauschen    Esc / B: Abgeben', (x + w // 2, y + 302), 15, DIM, 'center')
+                    text(ui, 'Links / Rechts: Bruder tauschen    Esc / B: Abgeben', (x + w // 2, y + 282), 15, DIM, 'center')
+        _truth = self.preview.get('lines') or []
+        if _truth:
+            panel(ui, (W // 2 - 500, 458, 1000, 54), PANEL, 225, (50, 70, 110))
+            for _i, _ln in enumerate(_truth[:2]):
+                text(ui, _ln, (W // 2, 472 + _i * 24), 16, (190, 200, 225), 'center')
         if self.devs and all(d is not None for d in self.devs):
             k = min(1.0, self.count / 1.5)
             panel(ui, (W // 2 - 260, 522, 520, 26), PANEL, 220, AMBER)
@@ -1080,11 +1162,12 @@ class TitleScreen:
             self.wins = prof.wins()
         except Exception:
             pass
-        self.acts = (['continue'] if self.save else []) + ['play', 'stats', 'controls', 'quit']
+        self.acts = (['continue'] if self.save else []) + ['play', 'settings', 'stats', 'controls', 'quit']
         names = {'continue': 'Fortsetzen (%s)' % (self.save or {}).get('label', ''), 'play': 'Neues Spiel' if self.save else 'Spielen',
-                 'stats': 'Statistik', 'controls': 'Steuerung', 'quit': 'Beenden'}
+                 'settings': 'Einstellungen', 'stats': 'Statistik', 'controls': 'Steuerung', 'quit': 'Beenden'}
         self.menu = _Menu([names[a] for a in self.acts])
-        self.ask = _Menu(['Nein, zurück', 'Ja, neues Spiel beginnen'])
+        self.ask = _Menu(['Nein, zurück', 'Ja, löschen und neu beginnen'])
+        self.pause_opts = None
         self.note = str(note) if note else None
         self.state = 'menu'
         self.seq = []
@@ -1099,6 +1182,15 @@ class TitleScreen:
         self.secret_t = max(0.0, self.secret_t - dt)
         m = mgr.menu()
         if self.age < 0.15:
+            return None
+        if self.state == 'settings':
+            if self.pause_opts is None:
+                self.pause_opts = PauseMenu(); self.pause_opts.state = 'options'; self.pause_opts.first = False
+            self.pause_opts.update(dt, mgr)
+            # confirm_reset_keys/confirm_graphics sind Unter-Dialoge der Einstellungen,
+            # kein Verlassen: erst 'menu' schliesst sie wirklich.
+            if self.pause_opts.state == 'menu':
+                self.state = 'menu'; self.pause_opts = None
             return None
         if self.state in ('controls', 'stats'):
             if m.back_p or m.confirm_p or m.pause_p:
@@ -1136,7 +1228,9 @@ class TitleScreen:
                 self.ask.sel = 0
                 return None
             return 'play'
-        if act in ('controls', 'stats'):
+        if act == 'settings':
+            self.state = 'settings'; self.pause_opts = None
+        elif act in ('controls', 'stats'):
             self.state = act
         elif act == 'quit':
             return 'quit'
@@ -1144,7 +1238,22 @@ class TitleScreen:
 
     def draw(self, frame, glow, ui, t):
         self.sky.draw(frame, glow, t)
+        # Searchlights + foreground roofline: depth without muddy giant sprites.
+        _fr=_reveal(self.age,0.2,1.2)
+        if _fr>0:
+            for _x,_ph,_col in ((190,0.0,(70,190,255)),(1090,2.1,(255,80,200))):
+                _ang=-1.25+math.sin(t*0.22+_ph)*0.34; _len=620
+                _tip=(_x+math.cos(_ang)*_len,690+math.sin(_ang)*_len)
+                _perp=(_ang+1.5708); _w=34
+                _pts=[(_x,690),(_tip[0]+math.cos(_perp)*_w,_tip[1]+math.sin(_perp)*_w),(_tip[0]-math.cos(_perp)*_w,_tip[1]-math.sin(_perp)*_w)]
+                pygame.draw.polygon(glow,tuple(int(c*0.10*_fr) for c in _col),_pts)
+            frame.fill((3,4,10,238),(0,H-34,W,34)); frame.fill((190,220,255,110),(0,H-34,W,2))
         self.snow.draw(frame, t)
+        if self.state == 'settings':
+            if self.pause_opts is None:
+                self.pause_opts = PauseMenu(); self.pause_opts.state = 'options'; self.pause_opts.first = False
+            self.pause_opts.draw(frame, glow, ui, t)
+            return
         if self.state == 'controls':
             text(ui, 'STEUERUNG', (W // 2, 70), 52, WHITE, 'center', bold=True)
             _draw_controls(ui, t, 130)
@@ -1153,11 +1262,15 @@ class TitleScreen:
             _draw_profile(ui, glow, t)
             return
         if self.state == 'confirm':
-            panel(ui, (W // 2 - 330, 210, 660, 300), PANEL, 235, AMBER)
-            text(ui, 'Laufenden Spielstand überschreiben?', (W // 2, 258), 32, AMBER, 'center', bold=True)
-            text(ui, (self.save or {}).get('label', ''), (W // 2, 304), 22, WHITE, 'center')
-            text(ui, 'Er wird gelöscht, sobald das neue Spiel beginnt.', (W // 2, 336), 17, DIM, 'center')
-            self.ask.draw(ui, glow, W // 2, 396, t, 24, 50, AMBER, 460)
+            try:
+                _lines = _lazy('meta').overwrite_preview(self.save)['lines']
+            except Exception:
+                _lines = [(self.save or {}).get('label', ''), 'Er wird beim Start des neuen Spiels gelöscht.']
+            panel(ui, (W // 2 - 420, 150, 840, 420), PANEL, 235, AMBER)
+            text(ui, 'Laufenden Spielstand überschreiben?', (W // 2, 192), 32, AMBER, 'center', bold=True)
+            for _i, _ln in enumerate(_lines):
+                text(ui, _ln, (W // 2, 240 + _i * 30), 17 if len(_ln) > 72 else 18, WHITE if _i == 0 else DIM, 'center')
+            self.ask.draw(ui, glow, W // 2, 480, t, 24, 50, AMBER, 560)
             return
         logo = _logo()
         lg = _logo_glow()
@@ -1165,10 +1278,18 @@ class TitleScreen:
             k = min(900 / logo.get_width(), 220 / logo.get_height())
             lg = _scaled(lg, (lg.get_width() * k, lg.get_height() * k), True)
             logo = _scaled(logo, (logo.get_width() * k, logo.get_height() * k), True)
-        cy = 150 + int(math.sin(t * 1.3) * 3)
-        glow.blit(lg, lg.get_rect(center=(W // 2, cy)))
-        ui.blit(logo, logo.get_rect(center=(W // 2, cy)))
-        text(ui, 'Singleplayer oder Koop - eine Stadt, mehrere Jahre', (W // 2, 262), 26, (205, 220, 245), 'center')
+        rev=_reveal(self.age,0.0,0.85); sub_rev=_reveal(self.age,0.35,0.65)
+        scale=0.93+0.07*rev
+        if scale<0.999:
+            logo=_scaled(logo,(logo.get_width()*scale,logo.get_height()*scale),True)
+            lg=_scaled(lg,(lg.get_width()*scale,lg.get_height()*scale),True)
+        cy = 150 + int(math.sin(t * 1.3) * 3) + int((1-rev)*18)
+        _blit_a(glow, lg, lg.get_rect(center=(W // 2, cy)).topleft, int(255*rev))
+        _blit_a(ui, logo, logo.get_rect(center=(W // 2, cy)).topleft, int(255*rev))
+        if sub_rev>0:
+            ss=_render('Singleplayer oder Koop - eine Stadt, mehrere Jahre',26,(205,220,245),False)
+            _blit_a(ui,ss,(W//2-ss.get_width()//2,249+int((1-sub_rev)*10)),int(255*sub_rev))
+            lw=int(180*sub_rev); ui.fill(CYAN+(150,),(W//2-lw,286,lw,2)); ui.fill(MAGENTA+(130,),(W//2,286,lw,2))
         if self.xmas:
             text(ui, 'Frohe Weihnachten!', (W // 2 - (150 if self.wins else 0), 298), 22, AMBER, 'center', bold=True)
             _glow_text(glow, 'Frohe Weihnachten!', (W // 2 - 1 - (150 if self.wins else 0), 297), 22, AMBER, 0.6)
@@ -1182,8 +1303,10 @@ class TitleScreen:
         n = len(self.menu.entries)
         step = 56 if n <= 3 else 46
         wide = 600 if self.save else 420
-        _backdrop(frame, glow, (W // 2 - wide // 2, 330, wide, 26 + n * step), (6, 8, 18), 185, (50, 70, 110))
-        self.menu.draw(ui, glow, W // 2, 343 + step // 2, t, 30 if n <= 3 else 25, step, CYAN, wide - 60)
+        menu_rev=_reveal(self.age,0.5,0.7); yoff=int((1-menu_rev)*26)
+        if menu_rev>0:
+            _backdrop(frame, glow, (W // 2 - wide // 2, 330+yoff, wide, 26 + n * step), (6, 8, 18), int(195*menu_rev), (50, 70, 110))
+            self.menu.draw(ui, glow, W // 2, 343 + step // 2 + yoff, t, 30 if n <= 3 else 25, step, CYAN, wide - 60)
         if self.secret_t > 0 or (self.note and self.age < 7.0):
             a = int(255 * min(1.0, self.secret_t if self.secret_t > 0 else 7.0 - self.age))
             secret = self.secret_t > 0
@@ -1201,6 +1324,7 @@ class TitleScreen:
             panel(ui, (150, 664, W - 300, 36), PANEL, 150, None)
             text(ui, 'Tipp: ' + tip, (W // 2, 682), 17, (190, 200, 225), 'center')
         text(ui, 'Enter / A: Auswählen', (16, H - 10), 14, DIM, 'bottomleft')
+        _letterbox(ui, 0.85-0.5*_reveal(self.age,0.15,1.4))
 
 
 # ================================================================ intro
@@ -1224,12 +1348,133 @@ class IntroScreen:
     def draw(self, frame, glow, ui, t):
         self.sky.draw(frame, glow, t)
         self.snow.draw(frame, t)
-        _backdrop(frame, glow, (110, 120, 1060, 440), (6, 8, 18), 185, (60, 90, 130))
+        frame.blit(_cinematic_band(1120,470,205),(80,105))
         self.tw.draw(ui, 150, 150)
-        text(ui, 'Enter / A: Weiter     Esc / B: Überspringen', (W - 24, H - 16), 16, DIM, 'bottomright')
+        text(ui, 'Enter / A: Weiter     Esc / B: Überspringen', (W - 24, H - 16), 16, DIM, 'bottomright'); _letterbox(ui,0.72)
 
 
 # ================================================================ select
+
+# Klassenwahl ehrlich: Waffenwerte aus data.WEAPONS, Startwaffen aus
+# data.start_guns (dieselbe Quelle wie Player), Faehigkeit/Passiv werden
+# nie abgeschnitten - die Schrift schrumpft, bis alles auf die Karte passt.
+def _weapon_special(key):
+    """Spezialwirkung je Waffe (nicht je Typ): Schneekanone friert erst
+    nach 3 Treffern, Eiszapfen sofort; Zuckerstange/Querschlaeger/
+    Bescherung fehlten frueher ganz. Zahlen aus data.BAL."""
+    b = data.BAL
+    return {
+        'shotgun': 'zerlegt Türen', 'tranq': 'schläfert Menschen ein',
+        'launcher': 'Granaten prallen %s× ab' % _num(b['bounce_nade_bounces']),
+        'bat': 'betäubt %s s' % _num(b['melee_stun_s']),
+        'baton': 'betäubt %s s' % _num(b['melee_stun_s']),
+        'hammer': 'reißt Wände/Türen ein', 'katana': 'wehrt Kugeln ab',
+        'rifle': 'durchschlägt Gegner',
+        'railgun': 'Strahl durch Wände, max. %s Ziele' % _num(b['rail_max']),
+        'rocket': 'Rakete sprengt Wände',
+        'minigun': 'Anlauf %s s' % _num(b['spinup_s']),
+        'snowgun': '3 Treffer frieren ein',
+        'iceblade': 'friert sofort ein',
+        'flamer': 'setzt in Brand',
+        'tesla': 'Blitz bis %s Ziele, je -20%%' % _num(b['chain_max']),
+        'ricochet': 'Sägeblätter prallen %s× ab' % _num(b['saw_bounces']),
+        'giftgun': 'explodiert, %s%% Beute' % _num(b['gift_loot_chance'] * 100),
+        'chainsaw': 'sägt, überhitzt',
+        'candycane': 'Kills heilen %s LP' % _num(b['lifesteal_heal']),
+    }.get(key, '')
+
+def _num(v):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return '?'
+    if f != f or f in (float('inf'), float('-inf')):
+        return '?'
+    return ('%g' % f).replace('.', ',')
+
+def weapon_truth(key):
+    """Echte Startwaffen-Werte als eine Zeile (Schaden/Tempo/Magazin/
+    Munition/Reichweite/Geraeusch), statt nur des Namens auf der Karte."""
+    w = data.WEAPONS.get(key)
+    if not w:
+        return ''
+    dtype = data.dtype_truth(w.get('dtype'))
+    special = _weapon_special(key)
+    noise = 'Laut %s\u00a0m' % _num(round((w.get('noise') or 0) / 48.0, 1))
+    if w.get('melee'):
+        parts = ['%s Schaden' % _num(w.get('dmg')), '%s/s' % _num(w.get('rate')),
+                 'Reichweite %s\u00a0m' % _num(round((w.get('reach') or 0) / 48.0, 1)),
+                 'Bogen %s°' % _num(w.get('arc')), dtype, noise]
+    else:
+        pellets = int(w.get('pellets') or 1)
+        dmg = ('%s×%d Schaden · max. %s' % (_num(w.get('dmg')), pellets,
+               _num((w.get('dmg') or 0) * pellets)) if pellets > 1
+               else '%s Schaden' % _num(w.get('dmg')))
+        ammo = 'Munition ∞' if w.get('ammo') is None else 'Munition %s gesamt' % _num(w.get('ammo'))
+        parts = [dmg, '%s/s' % _num(w.get('rate')),
+                 'Magazin %s' % _num(w.get('mag')),
+                 'Nachladen %s\u00a0s' % _num(w.get('reload')), ammo,
+                 'Reichweite %s\u00a0m' % _num(round((w.get('range') or 0) / 48.0, 1)),
+                 dtype, noise]
+    if special:
+        parts.append(special)
+    return ' · '.join(x for x in parts if x)
+
+def class_card_plan(cls, w=580):
+    """Layout-Plan der Klassenkarte: alle Texte vollstaendig, Hoehe ehrlich.
+
+    Faehigkeits- und Passivtext werden nie mit [:n] abgeschnitten; stattdessen
+    waehlt der Plan die groesste Schrift (16..13 bzw. 16..14), mit der die
+    ganze Karte in die verfuegbare Hoehe passt. 'fits' sagt ehrlich, ob das
+    gelungen ist (Test prueft alle Klassen inkl. Geheim-Klasse)."""
+    c = data.CLASSES.get(cls) or {}
+    entries = list(data.start_guns(cls))
+    if c.get('melee') in data.WEAPONS:
+        entries.append(c['melee'])
+    n = max(1, len(entries))
+    colw = (w - 36 - (n - 1) * 12) // n
+    items = []
+    for it in c.get('items') or []:
+        if it not in [x[0] for x in items]:
+            items.append((it, (c.get('items') or []).count(it)))
+    # Hoehen ab Start-Sektion (relativ): Kopfzeile, Waffen, Items, dann
+    # Faehigkeit + Passiv mit je Kopfzeile. Ziel: alles bis 452 (Karte 506,
+    # Bereit-Balken ab 458), Start-Sektion beginnt bei 148. Waffen-Schrift
+    # darf auf 11 schrumpfen (Koerperwerte brauchen Platz), Text nie.
+    best = None
+    for wf in (12, 11):
+        weapons = []
+        for key in entries:
+            lines = _wrap(weapon_truth(key), wf, colw)
+            weapons.append({'key': key, 'name': data.WEAPONS[key]['name'],
+                            'lines': lines, 'colw': colw})
+        weapon_lines = max([len(x['lines']) for x in weapons] or [0])
+        base = 18 + (24 + weapon_lines * (wf + 2)) + 24
+        avail = 452 - 148 - base
+        for af in (16, 15, 14, 13):
+            alines = _wrap(c.get('adesc') or '', af, w - 36)
+            for pf in (16, 15, 14):
+                plines = _wrap(c.get('passive') or '', pf, w - 36)
+                need = 30 + len(alines) * (af + 4) + 30 + len(plines) * (pf + 4)
+                cand = (148 + base + need, wf, weapons, weapon_lines,
+                        af, alines, pf, plines)
+                if best is None or cand[0] < best[0]:
+                    best = cand
+                if need <= avail:
+                    return {'entries': entries, 'weapons': weapons, 'items': items,
+                            'ability_font': af, 'ability_lines': alines,
+                            'passive_font': pf, 'passive_lines': plines,
+                            'weapon_font': wf,
+                            'weapon_lines': weapon_lines, 'fits': True,
+                            'height': 148 + base + need}
+    height, wf, weapons, weapon_lines, af, alines, pf, plines = best
+    return {'entries': entries, 'weapons': weapons, 'items': items,
+            'ability_font': af, 'ability_lines': alines,
+            'passive_font': pf, 'passive_lines': plines,
+            'weapon_font': wf,
+            'weapon_lines': weapon_lines, 'fits': False,
+            'height': height}
+
 class SelectScreen:
     def __init__(self, mgr=None):
         self.sky = _shared_sky()
@@ -1242,6 +1487,7 @@ class SelectScreen:
         self.gold = True
         self.cwins = {}
         self.season='dynamic'
+        self.select_msg = ''
         try:
             import settings; self.season=settings.get('season','dynamic')
         except Exception: pass
@@ -1255,20 +1501,35 @@ class SelectScreen:
             pass
 
     def _extras(self, inp):
-        """Q / Y: Heiligabend-Modus, M / Back: Goldspur - only after the first win"""
+        """Q / Y: Heiligabend-Modus, M / Back: Goldspur - only after the first win.
+
+        Nur uebernehmen, wenn das Profil es gespeichert hat; sonst bleibt
+        die Anzeige beim alten Wert und sagt das ehrlich statt Erfolg zu
+        spielen, der beim naechsten Start wieder weg ist."""
         if self.heat_max <= 0:
             return
         try:
             if inp.switch_p:
-                self.heat = (self.heat + 1) % (self.heat_max + 1)
-                _lazy('meta').set_opt('heat', self.heat)
-                _sfx('ui_move')
+                target = (self.heat + 1) % (self.heat_max + 1)
+                if _lazy('meta').set_opt('heat', target):
+                    self.heat = target
+                    self.select_msg = ''
+                    _sfx('ui_move')
+                else:
+                    self.select_msg = 'Nicht gespeichert – Heiligabend-Modus bleibt wie vorher.'
+                    _sfx('ui_back')
             if inp.map_p:
-                self.gold = not self.gold
-                _lazy('meta').set_opt('gold', self.gold)
-                _sfx('ui_move')
+                target = not self.gold
+                if _lazy('meta').set_opt('gold', target):
+                    self.gold = target
+                    self.select_msg = ''
+                    _sfx('ui_move')
+                else:
+                    self.select_msg = 'Nicht gespeichert – Goldspur bleibt wie vorher.'
+                    _sfx('ui_back')
         except Exception:
-            pass
+            self.select_msg = 'Nicht gespeichert – Auswahl bleibt wie vorher.'
+            _sfx('ui_back')
 
     def _classes(self):
         return list(data.CLASS_ORDER) + (['santa'] if SECRETS.get('santa') and 'santa' in data.CLASSES else [])
@@ -1312,8 +1573,19 @@ class SelectScreen:
             self._extras(inp)
             if getattr(inp,'hack_next_p',False):
                 try:
-                    import settings; self.season=settings.cycle('season',[k for k,_ in settings.SEASONS],1); _sfx('ui_move')
-                except Exception: pass
+                    import settings
+                    _season, _saved = settings.cycle_ok(
+                        'season', [k for k, _ in settings.SEASONS], 1)
+                    self.season = _season
+                    if _saved:
+                        self.select_msg = ''
+                        _sfx('ui_move')
+                    else:
+                        self.select_msg = 'Nicht gespeichert – Jahreszeit bleibt wie vorher.'
+                        _sfx('ui_back')
+                except Exception:
+                    self.select_msg = 'Nicht gespeichert – Jahreszeit bleibt wie vorher.'
+                    _sfx('ui_back')
             if inp.left_p:
                 s['cls_i'] = (s['cls_i'] - 1) % ncls
                 _sfx('ui_move')
@@ -1360,81 +1632,79 @@ class SelectScreen:
         cls = classes[s['cls_i'] % len(classes)]
         c = data.CLASSES[cls]
         col = _class_color(cls)
+        plan = class_card_plan(cls, w)
         _backdrop(frame, glow, (x, y, w, h), PANEL, 232, col)
         pygame.draw.rect(glow, _mul(col, 0.4), (x, y, w, h), 2)
-        text(ui, 'SPIELER %d' % (i + 1), (x + 18, y + 10), 18, pcol, bold=True)
-        text(ui, s['label'], (x + w - 18, y + 12), 16, DIM, 'topright')
+        text(ui, 'SPIELER %d' % (i + 1), (x + 18, y + 8), 18, pcol, bold=True)
+        text(ui, s['label'], (x + w - 18, y + 10), 16, DIM, 'topright')
         bro = s['brother']
-        ui.blit(_scaled(_portrait(bro, cls), (128, 128)), (x + 18, y + 42))
-        pygame.draw.rect(ui, col, (x + 17, y + 41, 130, 130), 1)
-        bx = x + 166
+        ui.blit(_scaled(_portrait(bro, cls), (88, 88)), (x + 18, y + 32))
+        pygame.draw.rect(ui, col, (x + 17, y + 31, 90, 90), 1)
+        bx = x + 124
         b = data.BROTHERS.get(bro, {'name': bro, 'nick': ''})
-        r = text(ui, b['name'], (bx, y + 36), 40, WHITE, bold=True)
-        text(ui, b['nick'], (r.right + 12, y + 56), 20, DIM)
+        r = text(ui, b['name'], (bx, y + 28), 36, WHITE, bold=True)
+        text(ui, b['nick'], (r.right + 12, y + 48), 19, DIM)
         if not s['ready']:
             hx = x + w - 150
-            pygame.draw.polygon(ui, DIM, [(hx, y + 62), (hx + 6, y + 52), (hx + 12, y + 62)])
-            pygame.draw.polygon(ui, DIM, [(hx, y + 66), (hx + 6, y + 76), (hx + 12, y + 66)])
-            text(ui, 'Bruder tauschen', (hx + 18, y + 55), 15, DIM)
+            pygame.draw.polygon(ui, DIM, [(hx, y + 40), (hx + 6, y + 30), (hx + 12, y + 40)])
+            pygame.draw.polygon(ui, DIM, [(hx, y + 44), (hx + 6, y + 54), (hx + 12, y + 44)])
+            text(ui, 'Bruder tauschen', (hx + 18, y + 33), 15, DIM)
         k = int(3 * (0.5 + 0.5 * math.sin(t * 5))) if not s['ready'] else 0
-        pygame.draw.polygon(ui, col, [(bx + 10 - k, y + 96), (bx - k, y + 106), (bx + 10 - k, y + 116)])
-        r = text(ui, c['name'], (bx + 22, y + 88), 30, col, bold=True)
-        pygame.draw.polygon(ui, col, [(r.right + 10 + k, y + 96), (r.right + 20 + k, y + 106), (r.right + 10 + k, y + 116)])
+        pygame.draw.polygon(ui, col, [(bx + 10 - k, y + 78), (bx - k, y + 88), (bx + 10 - k, y + 98)])
+        r = text(ui, c['name'], (bx + 22, y + 70), 28, col, bold=True)
+        pygame.draw.polygon(ui, col, [(r.right + 10 + k, y + 78), (r.right + 20 + k, y + 88), (r.right + 10 + k, y + 98)])
         nw = int(self.cwins.get(cls, 0) or 0)       # C: medals = wins with this class
         for j in range(min(nw, 5)):
-            _star(ui, r.right + 44 + j * 20, y + 106, 8, (255, 214, 110))
+            _star(ui, r.right + 44 + j * 20, y + 88, 8, (255, 214, 110))
         if nw > 5:
-            text(ui, '×%d' % nw, (r.right + 44 + 5 * 20, y + 96), 16, (255, 214, 110), bold=True)
-        for j, (lab, val, frac, bc) in enumerate((('LP', c['hp'], c['hp'] / 150.0, (255, 95, 100)),
-                                                   ('Tempo', c['speed'], (c['speed'] - 170) / 100.0, (90, 235, 215)))):
-            yy = y + 132 + j * 22
+            text(ui, '×%d' % nw, (r.right + 44 + 5 * 20, y + 78), 16, (255, 214, 110), bold=True)
+        for j, (lab, val, frac, bc) in enumerate((('LP', '%s LP' % _num(c['hp']), c['hp'] / 150.0, (255, 95, 100)),
+                                                   ('Tempo', '%s m/s' % _num(round(c['speed'] / 48.0, 1)),
+                                                    (c['speed'] - 170) / 100.0, (90, 235, 215)))):
+            yy = y + 106 + j * 20
             text(ui, lab, (bx, yy), 15, DIM)
             ui.fill((30, 34, 54, 230), (bx + 58, yy + 5, 170, 9))
             ui.fill(bc, (bx + 58, yy + 5, int(170 * max(0.05, min(1.0, frac))), 9))
             text(ui, str(val), (bx + 238, yy), 15, WHITE, bold=True)
-        yy = y + 186
+        # Startausruestung mit echten Werten; Strassendoc: Pistole + Sandmaennchen.
+        yy = y + 148
         ui.fill(col + (90,), (x + 18, yy - 6, w - 36, 1))
         text(ui, 'STARTAUSRÜSTUNG', (x + 18, yy), 13, DIM, bold=True)
         gx = x + 18
-        for wk in (c.get('gun'), c.get('melee')):
-            if wk and wk in data.WEAPONS:
-                ui.blit(_icon(wk), (gx, yy + 20))
-                text(ui, data.WEAPONS[wk]['name'], (gx + 34, yy + 24), 18, WHITE)
-                gx += 262
-        gx = x + 18
-        items = c.get('items') or []
-        if items:
-            seen = []
-            for it in items:
-                if it not in seen:
-                    seen.append(it)
-            for it in seen:
-                n = items.count(it)
+        for wp in plan['weapons']:
+            ui.blit(_icon(wp['key']), (gx, yy + 18))
+            text(ui, wp['name'], (gx + 34, yy + 21), 17, WHITE)
+            ly = yy + 44
+            for ln in wp['lines']:
+                text(ui, ln, (gx, ly), plan.get('weapon_font', 12), (190, 200, 225))
+                ly += plan.get('weapon_font', 12) + 2
+            gx += wp['colw'] + 12
+        iy = yy + 44 + plan['weapon_lines'] * (plan.get('weapon_font', 12) + 2) + 2
+        if plan['items']:
+            gx = x + 18
+            for it, n in plan['items']:
                 nm = data.ITEMS.get(it, {}).get('name', it) + (' x%d' % n if n > 1 else '')
-                ui.blit(_icon(it), (gx, yy + 54))
-                r = text(ui, nm, (gx + 34, yy + 58), 17, (210, 218, 240))
+                ui.blit(_icon(it), (gx, iy))
+                r = text(ui, nm, (gx + 34, iy + 3), 16, (210, 218, 240))
                 gx = r.right + 22
         else:
-            text(ui, 'Keine Items', (gx, yy + 58), 16, (100, 108, 135))
-        yy = y + 284
+            text(ui, 'Keine Items', (x + 18, iy + 3), 16, (100, 108, 135))
+        yy = iy + 26
         ui.fill(col + (90,), (x + 18, yy - 6, w - 36, 1))
         text(ui, 'FÄHIGKEIT', (x + 18, yy + 3), 13, DIM, bold=True)
-        r = text(ui, c['aname'], (x + 104, yy - 2), 21, col, bold=True)
-        text(ui, 'Abklingzeit %gs' % c.get('cd', 0), (x + w - 18, yy + 2), 14, DIM, 'topright')
+        text(ui, c['aname'], (x + 104, yy - 2), 21, col, bold=True)
+        text(ui, 'Basis-Abklingzeit %s s' % _num(c.get('cd', 0)), (x + w - 18, yy + 2), 14, DIM, 'topright')
         ly = yy + 28
-        _al = _wrap(c['adesc'], 16, w - 40)
-        _af = 16 if len(_al) <= 3 else 14
-        if len(_al) > 3: _al = _wrap(c['adesc'], _af, w - 40)[:4]
-        for ln in _al:
-            text(ui, ln, (x + 18, ly), _af, WHITE)
-            ly += 21 if _af == 16 else 17
-        yy = y + 384
+        for ln in plan['ability_lines']:
+            text(ui, ln, (x + 18, ly), plan['ability_font'], WHITE)
+            ly += plan['ability_font'] + 4
+        yy = ly + 4
         ui.fill(col + (90,), (x + 18, yy - 6, w - 36, 1))
         text(ui, 'PASSIV', (x + 18, yy + 2), 13, DIM, bold=True)
         ly = yy + 22
-        for ln in _wrap(c['passive'], 16, w - 40)[:3]:
-            text(ui, ln, (x + 18, ly), 16, (205, 214, 238))
-            ly += 21
+        for ln in plan['passive_lines']:
+            text(ui, ln, (x + 18, ly), plan['passive_font'], (205, 214, 238))
+            ly += plan['passive_font'] + 4
         if s['ready']:
             panel(ui, (x + 18, y + h - 48, w - 36, 36), (14, 60, 34), 235, GREEN)
             text(ui, 'BEREIT', (x + w // 2, y + h - 30), 22, GREEN, 'center', bold=True)
@@ -1465,9 +1735,12 @@ class SelectScreen:
         try:
             import settings; sname=settings.season_name(self.season)
         except Exception: sname=self.season
-        panel(ui,(W//2-430,636,860,28),PANEL,242,CYAN)
-        text(ui,'Jahreszeit: %s  ·  X / Steuerkreuz ↑↓ wechseln'%sname,(W//2,650),16,(190,230,255),'center',bold=True)
-        panel(ui,(36,668,W-72,28),PANEL,242,None)
+        ui.fill((8,12,26,242),(210,632,860,36)); pygame.draw.rect(ui,(70,120,170),(210,632,860,36),1)
+        if self.select_msg:
+            text(ui,self.select_msg,(W//2,650),16,(255,200,120),'center',bold=True)
+        else:
+            text(ui,'Jahreszeit: %s  ·  X / Steuerkreuz ↑↓ wechseln'%sname,(W//2,650),16,(190,230,255),'center',bold=True)
+        ui.fill((8,12,26,238),(36,670,W-72,34))
         if self.heat_max > 0:
             lab = 'Q / Y:  Heiligabend-Modus %s' % ('+%d  (Gegner +%d %% Leben)' % (self.heat, self.heat * 15) if self.heat else 'aus')
             r = text(ui, lab, (60, 682), 16, (255, 214, 110) if self.heat else DIM, 'midleft', bold=bool(self.heat))
@@ -1514,6 +1787,86 @@ class SeasonCutscene:
         text(ui,'Enter / A / Esc: Überspringen',(W-24,H-16),16,DIM,'bottomright')
 
 # ================================================================ rest stop (campfire)
+
+def mod_truth(key, player):
+    """Wahrheitszeile zur Upgrade-Karte: Wirkung am aktuellen Bruder,
+    aus denselben BAL-Zahlen wie actors/game - kein Werbetext.
+    Jeder der 20 Mods hat eine Zeile; unbekannt bleibt leer."""
+    player = player or {}
+    mods = player.get('mods') or []
+    bal = data.BAL
+    def num(v):
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+    def de(v, stellen=1):
+        return ('%.*f' % (stellen, v)).replace('.', ',')
+    hp, mx = num(player.get('hp')), num(player.get('maxhp'))
+    cls = data.CLASSES.get(player.get('cls') or '', {})
+    if key not in data.MODS:
+        return ''
+    if key == 'hp' and hp is not None and mx:
+        add = bal['hp_mod']
+        return 'Jetzt %d/%d \u2192 %d/%d Leben' % (round(hp), round(mx), round(min(mx + add, hp + add)), round(mx + add))
+    if key == 'shield':
+        cur = num(player.get('shield')) or 0.0
+        gain = max(0.0, bal['shield_pool'] - cur)
+        if gain:
+            return 'Sofort +%d Schild (auf %d) \u00b7 nach %d s Ruhe +%s/s' % (
+                round(gain), round(cur + gain), bal['shield_delay'],
+                de(bal['shield_rate']))
+        return 'Schild %d bleibt \u00b7 laedt bis %d nach (+%s/s)' % (
+            round(cur), bal['shield_pool'], de(bal['shield_rate']))
+    if key == 'second' and mx:
+        return '1\u00d7 je Ebene: statt Boden %d Leben + %s s unverwundbar' % (
+            round(mx * bal['second_frac']), de(bal['second_invuln_s']))
+    if key == 'armor':
+        if player.get('cls') == 'tank' or 'brother' in mods:
+            return 'Erlittener Schaden \u00d70,80 \u00b7 zusammen h\u00f6chstens -%d%%' % round(bal['dr_cap'] * 100)
+        return 'Erlittener Schaden \u00d70,80'
+    if key == 'cool' and cls.get('cd'):
+        cd = float(cls['cd'])
+        return 'F\u00e4higkeit %s s \u2192 %s s Wartezeit' % (de(cd), de(cd / bal['cool_cdr']))
+    if key == 'dodge':
+        cd = 0.9 * (0.6 if player.get('cls') == 'runner' else 1.0)
+        return 'Rolle %s s \u2192 %s s \u00b7 wehrt Kugeln ab' % (de(cd, 2), de(cd * bal['dodge_cd_mult'], 2))
+    if key == 'melee':
+        return '+40% Schaden \u00b7 +30% Reichweite'
+    if key == 'ammo':
+        return '20% Sch\u00fcsse gratis \u00b7 Munition +50%'
+    if key == 'crit':
+        return '20%% \u00d72 Schaden \u00b7 Gesamtbonus h\u00f6chstens \u00d7%s' % de(bal['dmg_cap'])
+    if key == 'vamp':
+        return '%d LP je Nahkampf-Kill, h\u00f6chstens alle %d s' % (bal['vamp_heal'], bal['killheal_cd'])
+    if key == 'regen':
+        return 'Nach %d s ohne Treffer: +%s LP/s bis %d%%' % (
+            bal['regen_delay'], de(bal['regen_rate']), round(bal['regen_cap'] * 100))
+    if key == 'boom':
+        return 'Radius +35%% \u00b7 Kill: 20%% Explosion (%d Schaden)' % bal['boom_kill_dmg']
+    if key == 'frost':
+        return 'Direkte Treffer: %s s auf %d%% Tempo \u00b7 10%% Einfrieren %d s' % (
+            de(bal['frost_slow_s']), round(bal['frost_slow_mult'] * 100),
+            bal['frost_freeze_s'])
+    if key == 'magnet':
+        return 'Credits aus %d statt %d px \u00b7 +25%%, Rest-Cent bleibt' % (
+            bal['magnet_range'], bal['credit_range'])
+    if key == 'brother':
+        return 'Bruder unter %d px: +20%% Schaden, -15%% Schaden' % bal['brother_range']
+    if key == 'drone':
+        return '%d Schaden alle %s s \u00b7 Ziel bis %d px, Sichtlinie' % (
+            bal['drone_dmg'], de(bal['drone_cd'], 2), bal['drone_range'])
+    if key == 'thorns':
+        return 'Nahkampf-Angreifer bekommt %d Schock' % bal['thorns_dmg']
+    if key == 'ricochet':
+        return 'Normale/Schlaf-/Frostkugeln: 1 Abpraller'
+    if key == 'berserk' and mx:
+        return 'Aktiv unter %d Leben: +50%% Schaden, +20%% Tempo' % round(mx * bal['berserk_frac'])
+    if key == 'speed' and cls.get('speed'):
+        return 'Tempo %d \u2192 %d' % (cls['speed'], round(cls['speed'] * bal['speed_mult']))
+    # hp/second/berserk ohne Lebenswerte, cool/speed ohne Klasse:
+    # ehrlich die Mod-Beschreibung statt einer erfundenen Zahl.
+    return data.MODS[key]['desc']
+
+
+
 class RestScreen:
     GROUND_Y = 470
 
@@ -1716,15 +2069,17 @@ class RestScreen:
             pcol = tuple(p.get('color') or (CYAN, MAGENTA)[i % 2])[:3]
             nm = p.get('name') or data.BROTHERS.get(p.get('brother'), {}).get('name', 'Spieler %d' % (i + 1))
             done = self.chosen[i] is not None
+            ui.fill((8,12,26,235),(ax+70,100,aw-140,32)); pygame.draw.rect(ui,pcol,(ax+70,100,aw-140,32),1)
             text(ui, '%s - %s' % (nm, 'Upgrade gewählt' if done else 'wähle ein Cyber-Upgrade'), (ax + aw // 2, 116), 19,
                  GREEN if done else pcol, 'center', bold=True)
             for j, key in enumerate(offers):
                 mod = data.MODS[key]
                 mc = tuple(mod.get('color', CYAN))
-                cx, cy, ch = ax + j * (cw + gap), 136, 204
+                cx, cy, ch = ax + j * (cw + gap), 136-(10 if j==self.cur[i] and not done else 0), 204
                 sel = j == self.cur[i]
                 picked = self.chosen[i] == key
                 faded = done and not picked
+                ui.fill((0,0,0,120),(cx+6,cy+10,cw,ch))
                 panel(ui, (cx, cy, cw, ch), (14, 18, 34) if not sel else (22, 28, 50), 170 if faded else 246,
                       GREEN if picked else mc if sel else (70, 80, 110))
                 ic = _tinted(_icon('mod'), mc, 1.5)
@@ -1734,12 +2089,18 @@ class RestScreen:
                     text(ui, ln, (cx + cw // 2, ly), 17, _mul(mc, 0.5) if faded else mc, 'midtop', bold=True)
                     ly += 21
                 ly += 4
+                _truth = mod_truth(key, p)
                 _dl = _wrap(mod['desc'], 15, cw - 20); _df = 15
-                if len(_dl) > 5:
-                    _df = 13; _dl = _wrap(mod['desc'], _df, cw - 20)[:6]
+                if len(_dl) > (4 if _truth else 5):
+                    _df = 13; _dl = _wrap(mod['desc'], _df, cw - 20)[:(5 if _truth else 6)]
                 for ln in _dl:
                     text(ui, ln, (cx + cw // 2, ly), _df, (110, 116, 140) if faded else (215, 222, 242), 'midtop')
                     ly += 18 if _df == 15 else 15
+                if _truth:
+                    pygame.draw.line(ui, (70, 80, 110), (cx + 12, cy + ch - 40), (cx + cw - 12, cy + ch - 40), 1)
+                    for _ti, _tl in enumerate(_wrap(_truth, 13, cw - 16, True)[:2]):
+                        text(ui, _tl, (cx + cw // 2, cy + ch - 36 + _ti * 16), 13,
+                             (110, 116, 140) if faded else AMBER, 'midtop', bold=True)
                 if picked:
                     text(ui, 'GEWÄHLT', (cx + cw // 2, cy + ch + 4), 16, GREEN, 'midtop', bold=True)
                     pygame.draw.rect(glow, (30, 120, 60), (cx, cy, cw, ch), 2)
@@ -1761,7 +2122,7 @@ class RestScreen:
             text(ui, 'Ein Moment am Feuer.', (W // 2, 74), 17, (200, 190, 170), 'center')
             if self.di < len(self.dialogue):
                 self._bubble(ui, t)
-            text(ui, 'Enter / A: Weiter     Esc / B: Überspringen', (W - 24, H - 16), 16, DIM, 'bottomright')
+            text(ui, 'Enter / A: Weiter     Esc / B: Überspringen', (W - 24, H - 16), 16, DIM, 'bottomright'); _letterbox(ui,0.72)
         else:
             text(ui, 'Ebene %d geschafft' % self.floor, (W // 2, 36), 38, AMBER, 'center', bold=True)
             _glow_text(glow, 'Ebene %d geschafft' % self.floor, (W // 2 - 1, 35), 38, AMBER, 0.4)
@@ -1772,18 +2133,34 @@ class RestScreen:
                 text(ui, 'Entscheidung der Brüder', (W // 2, 118), 26, AMBER, 'center', bold=True)
                 for j, ln in enumerate(_wrap(e['frage'], 21, 900)):
                     text(ui, ln, (W // 2, 154 + j * 28), 21, WHITE, 'center')
+                _dir = _lazy('direktor')
+                _prev = []
+                if _dir is not None:
+                    try:
+                        _prev = _dir.choice_preview(e, credits=self.stats.get('Credits'), players=self.players)
+                    except Exception:
+                        _prev = []
                 for j, key in enumerate(('a', 'b')):
                     x = W // 2 - 430 + j * 450
                     sel = any(self.votes[i] is None and self.vote_cur[i] == j for i in range(len(self.players)))
-                    panel(ui, (x, 230, 410, 150), (22, 28, 50) if sel else (14, 18, 34), 246, AMBER if sel else (70, 80, 110))
+                    panel(ui, (x, 214, 410, 186), (22, 28, 50) if sel else (14, 18, 34), 246, AMBER if sel else (70, 80, 110))
                     for k, ln in enumerate(_wrap(e[key], 19, 380, True)[:2]):
-                        text(ui, ln, (x + 205, 248 + k * 24), 19, WHITE, 'center', bold=True)
-                    for k, ln in enumerate(_wrap(e['d' + key], 15, 380)[:3]):
-                        text(ui, ln, (x + 205, 306 + k * 19), 15, DIM, 'center')
+                        text(ui, ln, (x + 205, 234 + k * 24), 19, WHITE, 'center', bold=True)
+                    for k, ln in enumerate(_wrap(e['d' + key], 15, 380)[:2]):
+                        text(ui, ln, (x + 205, 286 + k * 19), 15, DIM, 'center')
+                    if j < len(_prev):
+                        for k, ln in enumerate(_wrap(_prev[j].get('immediate', ''), 14, 380, True)[:2]):
+                            text(ui, ln, (x + 205, 330 + k * 18), 14, AMBER, 'center', bold=True)
+                        for k, ln in enumerate(_wrap(_prev[j].get('longterm', ''), 13, 380)[:2]):
+                            text(ui, ln, (x + 205, 368 + k * 16), 13, (170, 220, 200), 'center')
                 for i, p in enumerate(self.players):
                     nm = p.get('name') or data.BROTHERS.get(p.get('brother'), {}).get('name', 'Spieler')
-                    text(ui, '%s: %s' % (nm, 'gewählt' if self.votes[i] is not None else 'Links/Rechts + Enter/A'), (W // 2, 410 + i * 24), 16, CYAN if i == 0 else MAGENTA, 'center')
-                text(ui, 'Einigkeit stärkt Vertrauen. Streit bleibt in der Stadt sichtbar.', (W - 24, H - 16), 16, DIM, 'bottomright')
+                    text(ui, '%s: %s' % (nm, 'gewählt' if self.votes[i] is not None else 'Links/Rechts + Enter/A'), (W // 2, 412 + i * 24), 16, CYAN if i == 0 else MAGENTA, 'center')
+                _rule = _dir.choice_vote_rule(len(self.players)) if _dir is not None else ''
+                if _rule:
+                    panel(ui, (W // 2 - 450, 458, 900, 30), (8, 12, 26), 235, (70, 80, 110))
+                    text(ui, _rule, (W // 2, 473), 15, WHITE, 'center')
+                text(ui, 'Zurück / B: Stimme ändern', (W - 24, H - 16), 16, DIM, 'bottomright')
             elif self.phase == 'choose':
                 self._cards(ui, glow, t)
                 text(ui, 'Links / Rechts: Auswahl     Enter / A: Nehmen', (W - 24, H - 16), 16, DIM, 'bottomright')
@@ -1797,13 +2174,107 @@ class RestScreen:
 
 # ================================================================ pause
 class PauseMenu:
-    def __init__(self):
+    # Alle Einstellungen bleiben ueber ihre globale Zeilennummer adressierbar;
+    # die Kategorien sind nur die lesbare Ansicht darauf. So kann keine
+    # Einstellung beim Sortieren verloren gehen oder doppelt auftauchen.
+    OPT_CATEGORIES = (
+        ('Bild & Split', (0, 1, 2, 3, 4, 5, 25, 51)),
+        ('Grafik', (6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17)),
+        ('Welt', (15, 18, 19, 46, 47, 48, 50)),
+        ('Ton', (20, 21, 22, 44)),
+        ('Steuerung', (23, 24, 45, 49, 26, 27, 28, 29, 30, 31, 32, 33)),
+        ('Tasten', (34, 35, 36, 37, 38, 39, 40, 41, 42, 43)),
+    )
+    # Zeilen 26..42 = KEY_ACTIONS in Reihenfolge, 43 = Belegung zuruecksetzen.
+    BIND_ROW0 = 26
+    RESET_ROW = 43
+    OPT_HELP = {
+        0: 'Kamera näher oder weiter. Im Spiel geht das auch mit + und −.',
+        1: 'Dynamisch teilt das Bild nur bei Abstand, sonst bleibt eine gemeinsame Kamera.',
+        2: 'Wer links sitzt: HUD-Seite und Bildhälfte im Split folgen dieser Wahl.',
+        3: 'Wie ruhig das Bild beim Teilen und Zusammenführen überblendet.',
+        4: 'Im Split etwas weiter herauszoomen, damit beide mehr Umgebung sehen.',
+        5: 'Größeres Fadenkreuz, wenn das normale im Neon untergeht.',
+        6: 'Zeigt erst genau, welche zehn Werte das Preset ändert. Abbrechen ist vorausgewählt; Komfort, Ton und Steuerung bleiben.',
+        7: 'Stärke der Lichtquellen und ihrer Höfe.',
+        8: 'Schatten unter Figuren, Props und Gebäuden.',
+        9: 'Schnee, Regen, Funken und andere Partikel. Niedrig hilft schwachen PCs.',
+        10: 'Neon-Glühen und Spiegelungen auf nassem Boden.',
+        11: 'Nur das Bild wird weiter oder enger; Gegner und Regeln ändern sich nicht.',
+        12: 'Bloom, Vignette und Farb-Look über dem fertigen Bild.',
+        13: 'Nebel, Wetterstimmung und atmosphärische Schichten.',
+        14: 'Intern kleiner rendern und hochskalieren: schneller, aber weicher.',
+        15: 'Dynamisch lässt ein Jahr vergehen; fest gilt ab der nächsten Ebene.',
+        16: 'Wie stark Gebäude und Figuren räumlich aus der Draufsicht treten.',
+        17: 'Vorberechnete Lichtpools unter Laternen, Neon und festen Orten.',
+        18: 'Aus ist ehrlich aus: kein Wackeln und kein Kamera-Kick.',
+        19: 'Aus entfernt Vollbild-Blitze; Warnungen bleiben schwach sichtbar.',
+        20: 'Gesamtpegel. 0 % ist ehrlich stumm, kein Sprung zurück auf laut.',
+        21: 'Musikpegel zusätzlich zum Gesamtpegel.',
+        22: 'Effekte und Stadtgeräusche zusätzlich zum Gesamtpegel.',
+        23: 'Nur Pad und zweite Tastatur. Aus heißt ehrlich keine Zielhilfe.',
+        24: 'Größer schluckt Stick-Drift, kleiner reagiert früher.',
+        25: '60 ist der Standard. Höher nur mit passendem Monitor und genug PC-Leistung; F3 zeigt die echte Rate.',
+        43: 'Zeigt erst genau, welche eigenen Tasten auf WASD-Standard zurückgehen. Abbrechen ist vorausgewählt.',
+        44: 'Wichtige Geräusche als Text mit Richtung, auch bei stumm. Aus ist das bisherige Bild.',
+        45: 'Controller-Vibration. Aus ist ehrlich aus, Normal wie bisher.',
+        46: 'Normal ist das bisherige Spiel. Sanft/Stark: weniger Schaden von Gegnern, schneller aufhelfen, mehr Leben beim Aufstehen.',
+        47: 'Raute feindlich · Doppelraute Elite/Gefahr · Haken verbündet · Quadrat neutral · Punkt Zivil.',
+        48: 'Normal ist das bisherige Bild. Groß/Sehr groß macht kleine HUD- und Menüschrift lesbarer, Titel wachsen nur gedämpft.',
+        49: 'Halten ist bisher. Tippen: einmal drücken startet Aufhelfen/Hacken, erneut drücken bricht ab; Weggehen bricht auch ab.',
+        50: 'Normal ist bisher. Durchsichtig/Minimal macht nur Panel-Hintergründe leichter; Text, Balken, Boss und Warnungen bleiben lesbar.',
+        51: 'Draufsicht bis Fernsicht: Die Welt neigt sich leicht in 3D, Fassaden wachsen. Im Spiel: mittlere Maustaste + hoch/runter oder Bild hoch/runter, Pos1 = Normal.',
+    }
+    for _i, (_a, _lab, _d) in enumerate(KEY_ACTIONS):
+        OPT_HELP[BIND_ROW0 + _i] = 'Enter/Klick, dann Taste drücken. Esc bricht ab; belegte Taste wird getauscht.'
+
+    def __init__(self, game=None):
+        self.game = game
         self.menu = _Menu(['Weiter', 'Optionen', 'Steuerung', 'Ebene neu starten', 'Zum Hauptmenü'])
-        self.opt = _Menu(['']*18+['Zurück'])
+        self.confirm = _Menu(['Ebene wirklich neu starten', 'Abbrechen'])
+        self.confirm.sel = 1        # sichere Vorauswahl: Abbrechen
+        self.confirm_menu = _Menu(['Zum Hauptmenü verlassen', 'Abbrechen'])
+        self.confirm_menu.sel = 1   # sichere Vorauswahl: Abbrechen
+        self.confirm_reset_keys = _Menu(['Abbrechen', 'Alle Tasten zurücksetzen'])
+        self.confirm_reset_keys.sel = 0   # sichere Vorauswahl: Abbrechen
+        self.reset_keys_preview = None
+        self.confirm_graphics = _Menu(['Abbrechen', 'Preset übernehmen'])
+        self.confirm_graphics.sel = 0     # sichere Vorauswahl: Abbrechen
+        self.graphics_preview = None
+        self.opt_msg = ''
+        self.opt_msg_row = None
+        self.leave_target = 'menu'  # 'menu' oder 'quit' (Fenster schliessen)
+        self.opt = _Menu(['']*52+['Zurück'])
+        self.bind_row = None      # Zeile, die gerade auf eine Taste wartet
+        self.bind_msg = ''
         self.n_opt = len(self.opt.entries) - 1          # rows that change a setting; the last row is 'Zurück'
+        self.opt_cat = 0
+        self.opt_tab_focus = False
+        self.opt_tab_rects = []
+        self.opt_rects = []
         self.state = 'menu'
         self.first = True
         self._opt_labels()
+
+    def open_leave(self, target='menu'):
+        # Verlassen ist nie ein stiller Klick: erst der Dialog mit den
+        # exakten Folgen (meta.quit_preview), Abbrechen vorausgewaehlt.
+        self.leave_target = 'quit' if target == 'quit' else 'menu'
+        self.confirm_menu.entries[0] = ('Spiel beenden' if self.leave_target == 'quit'
+                                        else 'Zum Hauptmenü verlassen')
+        self.confirm_menu.sel = 1
+        self.state = 'confirm_menu'
+        return None
+
+    def _visible_opt_rows(self):
+        return self.OPT_CATEGORIES[self.opt_cat][1]
+
+    def _set_opt_category(self, index, focus_tabs=False):
+        self.opt_cat = int(index) % len(self.OPT_CATEGORIES)
+        self.opt_tab_focus = bool(focus_tabs)
+        self.opt.sel = self._visible_opt_rows()[0]
+        self._opt_labels()
+        _sfx('ui_move')
 
     def _opt_labels(self):
         e = self.opt.entries
@@ -1824,43 +2295,248 @@ class PauseMenu:
             e[15]='Jahreszeit (ab nächster Ebene):  %s'%settings.season_name()
             e[16]='2.5D-Tiefe:  %s'%settings.GFX_LEVELS[int(settings.get('gfx_depth',3))]
             e[17]='Pre-baked Licht:  %s'%settings.GFX_LEVELS[int(settings.get('gfx_prebaked',3))]
+            e[18]='Bildschirmwackeln:  %s'%settings.COMFORT_LEVELS[int(settings.get('shake_level',2))]
+            e[19]='Blitze:  %s'%settings.COMFORT_LEVELS[int(settings.get('flash_level',2))]
+            e[20]='Gesamtlautstärke:  %d%%'%(int(settings.get('vol_master',10))*10)
+            e[21]='Musik:  %d%%'%(int(settings.get('vol_music',10))*10)
+            e[22]='Effekte:  %d%%'%(int(settings.get('vol_sfx',10))*10)
+            e[23]='Zielhilfe (Pad/Tastatur 2):  %s'%settings.AIM_LEVELS[int(settings.get('aim_level',2))]
+            e[24]='Stick-Deadzone:  %s'%settings.DEADZONE_LEVELS[int(settings.get('deadzone_level',1))]
+            e[25]='Bildrate:  %d FPS'%settings.frame_cap()
+            _binds = keybinds()
+            for _i, (_a, _lab, _d) in enumerate(KEY_ACTIONS):
+                _row = self.BIND_ROW0 + _i
+                e[_row] = '%s:  %s' % (_lab, 'Taste drücken … (Esc bricht ab)'
+                                       if self.bind_row == _row else key_label(_binds[_a]))
+            _own = keybind_reset_preview()['count']
+            e[self.RESET_ROW] = ('Tastenbelegung:  Zurücksetzen · %d eigene' % _own
+                                 if _own else 'Tastenbelegung:  Standard')
+            e[44]='Geräusch-Hinweise:  %s'%settings.CAPTION_LEVELS[int(settings.get('caption_level',0))]
+            e[45]='Vibration:  %s'%settings.RUMBLE_LEVELS[int(settings.get('rumble_level',2))]
+            e[46]='Unterstützung:  %s'%settings.ASSIST_LEVELS[int(settings.get('assist_level',0))]
+            e[47]='Feindzeichen:  %s'%settings.MARKER_LEVELS[int(settings.get('marker_level',1))]
+            e[48]='Textgröße:  %s'%settings.TEXT_LEVELS[int(settings.get('text_level',0))]
+            e[49]='Interaktion:  %s'%settings.HOLD_LEVELS[int(settings.get('hold_level',0))]
+            e[50]='HUD-Deckkraft:  %s'%settings.HUD_LEVELS[int(settings.get('hud_level',0))]
+            import tilt as _tilt_ui
+            e[51]='Kamera-Neigung:  %s'%_tilt_ui.tilt_name(settings.get('cam_tilt'))
         except Exception:
-            e[0:18]=['Zoom','Bildschirm','Sitzplatz','Übergang','Zoom im Split','Fadenkreuz','Grafik-Preset','Licht','Schatten','Partikel','Neon','Sichtdistanz (nur Bild)','Nachbearbeitung','Atmosphäre','Render-Skalierung','Jahreszeit','2.5D-Tiefe','Vorberechnetes Licht']
+            e[0:52]=['Zoom','Bildschirm','Sitzplatz','Übergang','Zoom im Split','Fadenkreuz','Grafik-Preset','Licht','Schatten','Partikel','Neon','Sichtdistanz (nur Bild)','Nachbearbeitung','Atmosphäre','Render-Skalierung','Jahreszeit','2.5D-Tiefe','Vorberechnetes Licht','Bildschirmwackeln','Blitze','Gesamtlautstärke','Musik','Effekte','Zielhilfe','Stick-Deadzone','Bildrate']+[lab for _a, lab, _d in KEY_ACTIONS]+['Tastenbelegung zurücksetzen','Geräusch-Hinweise','Vibration','Unterstützung','Feindzeichen','Textgröße','Interaktion','HUD-Deckkraft','Kamera-Neigung']
 
     def _opt_change(self, row, d):
+        self._opt_labels()
+        before = self.opt.entries[row] if 0 <= row < len(self.opt.entries) else ''
+        ok = True
+        handled = False       # Dialog/Taste/Reset meldet selbst
         try:
             import settings
             if row == 0:
                 z = settings.get('zoom')
-                settings.set('zoom', settings.zoom_step(z, d if d else 0))
+                ok = settings.set('zoom', settings.zoom_step(z, d if d else 0))
             elif row == 1:
-                settings.cycle('screen', [k for k, _ in settings.SCREENS], d)
+                _, ok = settings.cycle_ok('screen', [k for k, _ in settings.SCREENS], d)
             elif row == 2:
-                settings.cycle('seat', settings.SEATS, d)
+                _, ok = settings.cycle_ok('seat', settings.SEATS, d)
             elif row == 3:
-                settings.cycle('blend', [k for k, _, _ in settings.BLENDS], d)
+                _, ok = settings.cycle_ok('blend', [k for k, _, _ in settings.BLENDS], d)
             elif row == 4:
-                settings.cycle('splitzoom', [k for k, _ in settings.SPLITZOOMS], d)
+                _, ok = settings.cycle_ok('splitzoom', [k for k, _ in settings.SPLITZOOMS], d)
             elif row == 5:
-                settings.cycle('cross', [k for k, _ in settings.CROSSES], d)
+                _, ok = settings.cycle_ok('cross', [k for k, _ in settings.CROSSES], d)
             elif row == 6:
-                cur=settings.get('graphics'); opts=[k for k,_ in settings.GRAPHICS_PRESETS if k!='custom']
-                settings.apply_graphics_preset(opts[(opts.index(cur)+d)%len(opts)] if cur in opts else 'high')
+                # Nie still ueberschreiben: ein Preset ersetzt zehn
+                # eigene Werte auf einmal, also erst exakte Vorschau,
+                # Abbrechen vorausgewaehlt. Aus 'Eigene' geht links
+                # runter und rechts rauf (graphics_preset_candidate).
+                handled = True
+                self.graphics_preview = settings.graphics_preset_preview(
+                    settings.graphics_preset_candidate(d))
+                self.opt_msg_row = row
+                if not self.graphics_preview['ok']:
+                    self.opt_msg = 'Unbekanntes Preset, nichts geändert.'
+                elif (self.graphics_preview['count'] == 0
+                      and not self.graphics_preview['label_change']):
+                    self.opt_msg = 'Bereits %s, nichts geändert.' % settings.graphics_name()
+                else:
+                    self.opt_msg = ''
+                    self.confirm_graphics.sel = 0
+                    self.state = 'confirm_graphics'
             elif 7 <= row <= 13:
                 key=('gfx_light','gfx_shadow','gfx_particles','gfx_neon','gfx_view','gfx_post','gfx_atmosphere')[row-7]
-                settings.set_graphics_option(key,(int(settings.get(key,2))+d)%4)
+                ok = settings.set_graphics_option(key,(int(settings.get(key,2))+d)%4)
             elif row == 14:
                 cur=float(settings.get('gfx_scale',1)); opts=list(settings.GFX_SCALES)
-                settings.set_graphics_option('gfx_scale',opts[(opts.index(cur)+d)%len(opts)] if cur in opts else 1.0)
+                ok = settings.set_graphics_option('gfx_scale',opts[(opts.index(cur)+d)%len(opts)] if cur in opts else 1.0)
             elif row == 15:
-                settings.cycle('season',[k for k,_ in settings.SEASONS],d)
+                _, ok = settings.cycle_ok('season',[k for k,_ in settings.SEASONS],d)
             elif row in (16,17):
                 key='gfx_depth' if row==16 else 'gfx_prebaked'
-                settings.set_graphics_option(key,(int(settings.get(key,3))+d)%4)
-            _sfx('ui_move')
+                ok = settings.set_graphics_option(key,(int(settings.get(key,3))+d)%4)
+            elif row in (18,19):
+                # Komfort, kein Grafik-Preset: Preset-Wechsel setzt das nie zurueck.
+                key='shake_level' if row==18 else 'flash_level'
+                ok = settings.set(key,(int(settings.get(key,2))+d)%3)
+            elif row in (20,21,22):
+                # Lautstaerke 0..100 % in 10er-Schritten, nicht umlaufend:
+                # links an der 0 bleibt stumm statt auf 100 zu springen.
+                key=('vol_master','vol_music','vol_sfx')[row-20]
+                ok = settings.set(key,max(0,min(10,int(settings.get(key,10))+d)))
+                if ok:
+                    settings.apply_audio()
+            elif row == 23:
+                ok = settings.set('aim_level',(int(settings.get('aim_level',2))+d)%4)
+            elif row == 24:
+                ok = settings.set('deadzone_level',(int(settings.get('deadzone_level',1))+d)%3)
+            elif self.BIND_ROW0 <= row < self.BIND_ROW0 + len(KEY_ACTIONS):
+                # Kein Zyklus: Enter/Klick/←→ startet das Warten auf die Taste.
+                handled = True
+                self.bind_row = row
+                self.bind_msg = ''
+            elif row == self.RESET_ROW:
+                # Nie still loeschen: erst exakte Vorschau, Abbrechen
+                # vorausgewaehlt. Bereits Standard ist ein ehrliches Nichts.
+                handled = True
+                self.reset_keys_preview = keybind_reset_preview()
+                if self.reset_keys_preview['count'] == 0:
+                    self.bind_msg = 'Bereits Standard, nichts geändert.'
+                else:
+                    self.confirm_reset_keys.sel = 0
+                    self.state = 'confirm_reset_keys'
+            elif row == 44:
+                ok = settings.set('caption_level',(int(settings.get('caption_level',0))+d)%3)
+            elif row == 45:
+                ok = settings.set('rumble_level',(int(settings.get('rumble_level',2))+d)%3)
+            elif row == 46:
+                # Unterstuetzung, kein Grafik-Preset; Zyklus wie andere Stufen.
+                ok = settings.set('assist_level',(int(settings.get('assist_level',0))+d)%3)
+            elif row == 47:
+                # Feindzeichen, kein Grafik-Preset; Aus stellt das alte
+                # Bild wieder her, Formen ist der neue Standard.
+                ok = settings.set('marker_level',(int(settings.get('marker_level',1))+d)%3)
+            elif row == 48:
+                # Textgroesse, kein Grafik-Preset; Normal = bisheriges
+                # Bild, Zyklus wie andere Stufen.
+                ok = settings.set('text_level',(int(settings.get('text_level',0))+d)%3)
+            elif row == 49:
+                # Interaktion Halten/Tippen, kein Grafik-Preset; Halten
+                # ist das bisherige Verhalten.
+                ok = settings.set('hold_level',(int(settings.get('hold_level',0))+d)%2)
+            elif row == 50:
+                # HUD-Deckkraft, kein Grafik-Preset; Normal ist das
+                # bisherige Bild, Warnungen bleiben stark.
+                ok = settings.set('hud_level',(int(settings.get('hud_level',0))+d)%3)
+            elif row == 51:
+                import tilt as _tilt_ui
+                _cur = _tilt_ui.clamp_tilt(settings.get('cam_tilt'))
+                _tgt = _tilt_ui.tilt_step(_cur, d if d else 1)
+                ok = settings.set('cam_tilt', _tgt)
+                if ok and self.game is not None:
+                    _cs = getattr(self.game, '_cs', None)
+                    if isinstance(_cs, dict):
+                        _cs['tilt_t'] = _tgt
+                    self.game.cam_tilt = _tgt
+            elif row == 25:
+                # Bildrate nicht umlaufend: links an 60 bleibt der ruhige
+                # Standard statt auf 180 zu springen, rechts endet bei 180.
+                ok = settings.set('fps_level', max(0, min(len(settings.FPS_CAPS)-1,
+                                                     int(settings.get('fps_level',0))+d)))
         except Exception:
-            pass
+            ok = False
         self._opt_labels()
+        if handled:
+            _sfx('ui_move')
+        elif not ok:
+            # settings.set rollt zurueck; Anzeige zeigt den alten Wert.
+            # Das muss dastehen statt wie ein Erfolg zu klingen.
+            self.opt_msg = 'Nicht gespeichert – Einstellung bleibt wie vorher.'
+            self.opt_msg_row = row
+            _sfx('ui_back')
+        elif 0 <= row < len(self.opt.entries) and self.opt.entries[row] == before:
+            self.opt_msg = 'Bereits am Anschlag, nichts geändert.'
+            self.opt_msg_row = row
+            _sfx('ui_back')
+        else:
+            self.opt_msg = ''
+            self.opt_msg_row = None
+            _sfx('ui_move')
+
+    def _update_options(self, m):
+        if self.bind_row is not None:
+            # Warten auf die neue Taste: alles andere ist in diesem Moment
+            # keine Menue-Eingabe (auch Esc ist nur Abbruch, kein Zurueck).
+            name = getattr(m, 'key_p', None)
+            if name:
+                row, self.bind_row = self.bind_row, None
+                if name == 'escape':
+                    self.bind_msg = 'Abgebrochen, Belegung bleibt.'
+                    _sfx('ui_back')
+                else:
+                    ok, self.bind_msg = bind_key(KEY_ACTIONS[row - self.BIND_ROW0][0], name)
+                    _sfx('ui_move' if ok else 'ui_back')
+                self._opt_labels()
+            return
+        if m.back_p or m.pause_p:
+            self.state = 'menu'
+            _sfx('ui_back')
+            return
+        mouse = getattr(m, 'mouse', None)
+        if mouse and getattr(m, 'fire_p', False):
+            for i, r in enumerate(self.opt_tab_rects):
+                if r.collidepoint(mouse):
+                    if i != self.opt_cat or self.opt_tab_focus:
+                        self._set_opt_category(i)
+                    return
+        rows = list(self._visible_opt_rows()) + [self.n_opt]
+        if self.opt_tab_focus:
+            if m.left_p or m.right_p:
+                self._set_opt_category(self.opt_cat + (1 if m.right_p else -1), focus_tabs=True)
+            elif m.down_p or m.confirm_p:
+                self.opt_tab_focus = False
+                self.opt.sel = rows[0]
+                _sfx('ui_move')
+            elif m.up_p:
+                self.opt_tab_focus = False
+                self.opt.sel = rows[-1]
+                _sfx('ui_move')
+            return
+        if self.opt.sel not in rows:
+            self.opt.sel = rows[0]
+        if mouse and self.opt_rects:
+            for row, r in zip(rows, self.opt_rects):
+                if r.collidepoint(mouse):
+                    if self.opt.sel != row:
+                        self.opt.sel = row
+                        _sfx('ui_move')
+                    if getattr(m, 'fire_p', False):
+                        if row == self.n_opt:
+                            self.state = 'menu'
+                            _sfx('ui_back')
+                        else:
+                            self._opt_change(row, 1)
+                        return
+                    break
+        if self.opt.sel < self.n_opt and (m.left_p or m.right_p):
+            self._opt_change(self.opt.sel, 1 if m.right_p else -1)
+            return
+        i = rows.index(self.opt.sel)
+        if m.up_p:
+            if i == 0:
+                self.opt_tab_focus = True
+            else:
+                self.opt.sel = rows[i-1]
+            _sfx('ui_move')
+        elif m.down_p:
+            if i == len(rows)-1:
+                self.opt_tab_focus = True
+            else:
+                self.opt.sel = rows[i+1]
+            _sfx('ui_move')
+        elif m.confirm_p:
+            if self.opt.sel == self.n_opt:
+                self.state = 'menu'
+                _sfx('ui_back')
+            else:
+                self._opt_change(self.opt.sel, 1)
 
     def update(self, dt, mgr):
         if self.first:
@@ -1873,17 +2549,92 @@ class PauseMenu:
                 _sfx('ui_back')
             return None
         if self.state == 'options':
+            self._update_options(m)
+            return None
+        if self.state == 'confirm_reset_keys':
+            if m.back_p or m.pause_p:
+                self.state = 'options'
+                self.bind_msg = 'Abgebrochen, Belegung bleibt.'
+                self._opt_labels()
+                _sfx('ui_back')
+                return None
+            r = self.confirm_reset_keys.update(m)
+            if r == 0:
+                self.state = 'options'
+                self.bind_msg = 'Abgebrochen, Belegung bleibt.'
+                self._opt_labels()
+                _sfx('ui_back')
+            elif r == 1:
+                _n = keybind_reset_preview()['count']
+                reset_keybinds()
+                self.state = 'options'
+                if keybind_reset_preview()['count'] == 0:
+                    self.bind_msg = ('%d Tasten zurückgesetzt.' % _n if _n
+                                     else 'Bereits Standard, nichts geändert.')
+                else:
+                    self.bind_msg = 'Nicht gespeichert, Belegung bleibt.'
+                self._opt_labels()
+            return None
+        if self.state == 'confirm_graphics':
+            if m.back_p or m.pause_p:
+                self.state = 'options'
+                self.opt_msg = 'Abgebrochen, Grafik bleibt.'; self.opt_msg_row = 6
+                self._opt_labels()
+                _sfx('ui_back')
+                return None
+            r = self.confirm_graphics.update(m)
+            if r == 0:
+                self.state = 'options'
+                self.opt_msg = 'Abgebrochen, Grafik bleibt.'; self.opt_msg_row = 6
+                self._opt_labels()
+                _sfx('ui_back')
+            elif r == 1:
+                import settings
+                prev = self.graphics_preview or {}
+                target = prev.get('name')
+                ok = bool(target) and settings.apply_graphics_preset(target)
+                self.state = 'options'
+                if ok and settings.get('graphics') == target:
+                    self.opt_msg = ('Preset %s übernommen: %d Werte geändert.'
+                                    % (settings.graphics_name(target),
+                                       prev.get('count', 0)))
+                else:
+                    self.opt_msg = 'Nicht gespeichert, Grafik bleibt.'
+                self.opt_msg_row = 6
+                self._opt_labels()
+            return None
+        if self.state == 'confirm_restart':
             if m.back_p or m.pause_p:
                 self.state = 'menu'
                 _sfx('ui_back')
                 return None
-            if self.opt.sel < self.n_opt and (m.left_p or m.right_p):
-                self._opt_change(self.opt.sel, 1 if m.right_p else -1)
-            r = self.opt.update(m)
-            if r == self.n_opt:
+            r = self.confirm.update(m)
+            if r == 0:
+                return 'restart'
+            if r == 1:
                 self.state = 'menu'
-            elif r is not None:
-                self._opt_change(r, 1)
+                _sfx('ui_back')
+            return None
+        if self.state == 'confirm_menu':
+            if m.back_p or m.pause_p:
+                self.state = 'menu'
+                _sfx('ui_back')
+                return None
+            r = self.confirm_menu.update(m)
+            if r == 0:
+                ok = True
+                try:
+                    ok = bool(_lazy('meta').quit_preview(self.game)['ok'])
+                except Exception:
+                    ok = not (self.game is not None and self.game.players
+                              and all(q.downed for q in self.game.players))
+                if ok:
+                    return self.leave_target
+                self.state = 'menu'      # beide unten: kein Ausweg ueber die Pause
+                _sfx('ui_back')
+            elif r == 1:
+                self.state = 'menu'
+                _sfx('ui_back')
             return None
         if m.pause_p or m.back_p:
             _sfx('ui_back')
@@ -1893,25 +2644,165 @@ class PauseMenu:
             return 'resume'
         if r == 1:
             self.state = 'options'
-            self.opt.sel = 0
+            self.opt_tab_focus = False
+            if self.opt.sel not in self._visible_opt_rows():
+                self.opt.sel = self._visible_opt_rows()[0]
             self._opt_labels()
         elif r == 2:
             self.state = 'controls'
         elif r == 3:
+            if self.game is not None:
+                self.state = 'confirm_restart'
+                self.confirm.sel = 1
+                return None
             return 'restart'
         elif r == 4:
+            if self.game is not None:
+                return self.open_leave('menu')
             return 'menu'
         return None
 
+    def _draw_options(self, ui, t):
+        # lighter veil: the players see zoom / split change behind the menu
+        ui.blit(_panel_surf(W, H, (4, 6, 14), 70, None), (0, 0))
+        panel(ui, (210, 34, 860, 652), PANEL, 228, CYAN)
+        text(ui, 'OPTIONEN', (W // 2, 58), 30, CYAN, 'center', bold=True)
+        ui.fill(MAGENTA + (200,), (W // 2 - 90, 76, 180, 2))
+
+        self.opt_tab_rects = []
+        tab_gap, tab_x, tab_y = 8, 234, 88
+        tab_w = (812 - tab_gap * (len(self.OPT_CATEGORIES) - 1)) // len(self.OPT_CATEGORIES)
+        for i, (name, _rows) in enumerate(self.OPT_CATEGORIES):
+            r = pygame.Rect(tab_x + i*(tab_w+tab_gap), tab_y, tab_w, 38)
+            self.opt_tab_rects.append(r)
+            active = i == self.opt_cat
+            if active:
+                ui.blit(_cinematic_band(r.width, r.height, 248), r.topleft)
+            pygame.draw.rect(ui, CYAN if active else (62, 72, 104), r, 2 if active else 1)
+            if active and self.opt_tab_focus:
+                k = 0.5 + 0.5 * math.sin(t * 6)
+                pygame.draw.rect(ui, MAGENTA, r.inflate(4, 4), 2)
+                text(ui, '‹', (r.left+12, r.centery), 24, MAGENTA, 'center', bold=True)
+                text(ui, '›', (r.right-12, r.centery), 24, MAGENTA, 'center', bold=True)
+            _ts = 16
+            while _ts > 10 and font(_ts, active).size(name)[0] > r.width - 12:
+                _ts -= 1
+            text(ui, name, r.center, _ts, WHITE if active else DIM, 'center', bold=active)
+
+        rows = list(self._visible_opt_rows()) + [self.n_opt]
+        if self.opt.sel not in rows:
+            self.opt.sel = rows[0]
+        self.opt_rects = []
+        y0 = 148
+        # 12 Einstellungen + Zurueck muessen ueber der Hilfezeile (578)
+        # enden: Schritt adaptiv statt fester 38 px mit Ueberlauf.
+        step = 38 if len(rows) <= 12 else max(30, (560 - y0) // max(1, len(rows) - 1))
+        row_h = min(34, step - 4)
+        for i, row in enumerate(rows):
+            cy = y0 + i*step
+            r = pygame.Rect(250, cy-row_h//2, 780, row_h)
+            self.opt_rects.append(r)
+            selected = row == self.opt.sel and not self.opt_tab_focus
+            if selected:
+                ui.blit(_cinematic_band(r.width, r.height, 248), r.topleft)
+                ui.fill(CYAN+(215,), (r.left, r.top, 3, r.height))
+                ui.fill(CYAN+(130,), (r.right-3, r.top, 3, r.height))
+                k = 0.5 + 0.5 * math.sin(t * 5)
+                off = int(4*k)
+                pygame.draw.polygon(ui, CYAN, [(r.left+14+off, cy-7), (r.left+24+off, cy), (r.left+14+off, cy+7)])
+                pygame.draw.polygon(ui, CYAN, [(r.right-14-off, cy-7), (r.right-24-off, cy), (r.right-14-off, cy+7)])
+            label = self.opt.entries[row]
+            if row == self.n_opt:
+                text(ui, label, (W//2, cy), 21, WHITE if selected else DIM, 'center', bold=selected)
+            elif ':  ' in label:
+                name, value = label.split(':  ', 1)
+                # Lange Zeilen (z. B. Jahreszeit) bei grosser Textstufe
+                # einpassen statt Name und Wert uebereinander zu legen.
+                _fs = 20
+                while _fs > 11 and (font(_fs, selected).size(name)[0]
+                                    + font(_fs, selected).size(value)[0] > r.width - 120):
+                    _fs -= 1
+                text(ui, name, (r.left+44, cy), _fs, WHITE if selected else DIM, 'midleft', bold=selected)
+                text(ui, value, (r.right-44, cy), _fs, AMBER if selected else (190, 198, 220), 'midright', bold=selected)
+            else:
+                text(ui, label, (r.left+44, cy), 20, WHITE if selected else DIM, 'midleft', bold=selected)
+
+        panel(ui, (250, 578, 780, 54), (8, 12, 26), 205, (62, 72, 104))
+        if self.opt_tab_focus:
+            help_text = 'Kategorie wählen: ← → wechseln, ↓ zu den Einstellungen.'
+        elif self.opt.sel == self.n_opt:
+            help_text = 'Zurück zur Pause beziehungsweise zum Titel.'
+        elif self.bind_row is not None:
+            help_text = 'Jetzt die neue Taste drücken. Esc bricht ab, ohne etwas zu ändern.'
+        elif self.bind_msg and self.BIND_ROW0 <= self.opt.sel <= self.RESET_ROW:
+            help_text = self.bind_msg
+        elif self.opt_msg and self.opt.sel == self.opt_msg_row:
+            help_text = self.opt_msg
+        else:
+            help_text = self.OPT_HELP.get(self.opt.sel, '')
+        # Erklaerzeile umbricht in der echten Schriftgroesse (Messung ueber
+        # font(), das die Textstufe kennt) statt aus dem Panel zu laufen.
+        _hl = _wrap(help_text, 16, 740)[:2]
+        for _i, _ln in enumerate(_hl):
+            text(ui, _ln, (W//2, 605 + (_i - (len(_hl)-1)/2) * 24), 16, (205, 214, 238), 'center')
+        _foot = '↑ Kategorie · ↑↓ Auswahl · ←→ ändern · Enter/A/Klick: weiter · Esc/B: zurück'
+        _fs = 15
+        while _fs > 10 and font(_fs).size(_foot)[0] > 800:
+            _fs -= 1
+        text(ui, _foot, (W//2, 656), _fs, DIM, 'center')
+
     def draw(self, frame, glow, ui, t):
-        if self.state == 'options':               # lighter veil: the players see zoom / split change behind the menu
-            ui.blit(_panel_surf(W, H, (4, 6, 14), 70, None), (0, 0))
-            panel(ui, (W // 2 - 330, 42, 660, 650), PANEL, 225, CYAN)
-            text(ui, 'OPTIONEN · GRAFIK · JAHRESZEIT', (W // 2, 72), 30, CYAN, 'center', bold=True)
-            ui.fill(MAGENTA + (200,), (W // 2 - 120, 94, 240, 2))
-            self.opt.draw(ui, None, W // 2, 114, t, 18, 27, CYAN, 610)
-            text(ui, '← → ändern · Niedrig hilft schwachen PCs · Jahreszeit wirkt ab nächster Ebene', (W // 2, 652), 15, DIM, 'center')
-            text(ui, 'Sitzplatz = wer links sitzt · Sichtdistanz ändert nur das Bild, nicht die Gegner', (W // 2, 674), 13, DIM, 'center')
+        if self.state == 'options':
+            self._draw_options(ui, t)
+            return
+        if self.state in ('confirm_restart', 'confirm_menu', 'confirm_reset_keys', 'confirm_graphics'):
+            ui.blit(_panel_surf(W, H, (4, 6, 14), 175, None), (0, 0))
+            if self.state == 'confirm_graphics':
+                title, menu = 'GRAFIK-PRESET ÜBERNEHMEN?', self.confirm_graphics
+                try:
+                    lines = list((self.graphics_preview or {})['lines'])
+                except Exception:
+                    lines = ['Das Preset ersetzt eigene Grafikwerte.']
+            elif self.state == 'confirm_reset_keys':
+                title, menu = 'TASTEN ZURÜCKSETZEN?', self.confirm_reset_keys
+                try:
+                    lines = list((self.reset_keys_preview
+                                  or keybind_reset_preview())['lines'])
+                except Exception:
+                    lines = ['Eigene Tasten gehen auf den Standard zurück.']
+            elif self.state == 'confirm_restart':
+                title, menu = 'EBENE NEU STARTEN?', self.confirm
+                try:
+                    lines = list(self.game.restart_preview()['lines'])
+                except Exception:
+                    lines = ['Zurück an den Anfang dieser Ebene.']
+            else:
+                title = 'SPIEL BEENDEN?' if self.leave_target == 'quit' else 'ZUM HAUPTMENÜ?'
+                menu = self.confirm_menu
+                try:
+                    lines = list(_lazy('meta').quit_preview(self.game)['lines'])
+                except Exception:
+                    lines = ['Gespeichert wird nur am Lagerfeuer.',
+                             'Alles seitdem geht verloren.']
+            # Schrift schrumpft statt Wahrheit abzuschneiden (bis alle
+            # 14 Tasten einzeln im Dialog stehen koennen).
+            _fs = 19
+            while True:
+                wrapped = []
+                for ln in lines:
+                    wrapped += _wrap(ln, _fs, 700)
+                _lh = _fs + 8
+                ph = 118 + len(wrapped) * _lh + 118
+                if ph <= 680 or _fs <= 14:
+                    break
+                _fs -= 1
+            panel(ui, (W // 2 - 400, 360 - ph // 2, 800, ph), PANEL, 238, AMBER)
+            text(ui, title, (W // 2, 360 - ph // 2 + 42), 32, AMBER, 'center', bold=True)
+            yy = 360 - ph // 2 + 86
+            for ln in wrapped:
+                text(ui, ln, (W // 2, yy), _fs, WHITE, 'center')
+                yy += _lh
+            menu.draw(ui, glow, W // 2, yy + 34, t, 24, 48, AMBER, 460)
             return
         ui.blit(_panel_surf(W, H, (4, 6, 14), 175, None), (0, 0))
         if self.state == 'controls':
@@ -1919,19 +2810,23 @@ class PauseMenu:
             _draw_controls(ui, t, 110)
             return
         panel(ui, (W // 2 - 230, 130, 460, 450), PANEL, 235, CYAN)
-        text(ui, 'PAUSE', (W // 2, 190), 60, CYAN, 'center', bold=True)
+        _tracked(ui,'PAUSE',(W//2,190),58,CYAN,10,True); _letterbox(ui,0.55)
         ui.fill(MAGENTA + (200,), (W // 2 - 120, 230, 240, 2))
         self.menu.draw(ui, None, W // 2, 290, t, 26, 56, CYAN, 380)
 
 
 # ================================================================ game over
 class GameOverScreen:
-    def __init__(self, stats, summary=None):
+    def __init__(self, stats, summary=None, preview=None):
         self.stats = dict(stats or {})
         self.summary = summary if isinstance(summary, dict) and summary.get('rows') else None
+        # Game Over ehrlich: 'Nochmal' ist ein neuer Lauf ab Ebene 1,
+        # kein Ebenen-Retry; Spielstand/Backup sind schon geloescht
+        # (meta.retry_preview, dieselbe Rechnung wie start_run).
+        self.preview = preview if isinstance(preview, dict) and preview.get('lines') else None
         self.sky = _shared_sky('dark', 5, 0.03)
         self.snow = _Snow(70, 13)
-        self.menu = _Menu(['Nochmal versuchen', 'Hauptmenü'])
+        self.menu = _Menu(['Neuer Lauf (Ebene 1)', 'Hauptmenü'])
         self.age = 0.0
 
     def update(self, dt, mgr):
@@ -1953,18 +2848,41 @@ class GameOverScreen:
         glow.fill(_mul(_WARM, 0.5 * k + 0.3), (983, 563, 15, 18))
         frame.fill((205, 150, 160), special_flags=pygame.BLEND_RGB_MULT)
         j = int(math.sin(t * 23) * 2) if int(t * 3) % 5 == 0 else 0
-        text(ui, 'ERLOSCHEN', (W // 2 + 4 + j, 112), 100, (60, 200, 230), 'center', shadow=False, bold=True)
-        text(ui, 'ERLOSCHEN', (W // 2, 110), 100, (255, 60, 70), 'center', bold=True)
-        _glow_text(glow, 'ERLOSCHEN', (W // 2 - 1, 109), 100, (255, 60, 70), 0.4)
+        text(ui, 'ERLOSCHEN', (W // 2 + 4 + j, 88), 88, (60, 200, 230), 'center', shadow=False, bold=True)
+        text(ui, 'ERLOSCHEN', (W // 2, 86), 88, (255, 60, 70), 'center', bold=True)
+        _glow_text(glow, 'ERLOSCHEN', (W // 2 - 1, 85), 88, (255, 60, 70), 0.4)
         if self.summary:
-            y = _draw_summary(ui, glow, self.summary, W // 2, 184, (255, 90, 100), t=t)
+            y = _draw_summary(ui, glow, self.summary, W // 2, 146, (255, 90, 100), t=t)
             if self.summary.get('profile'):
                 text(ui, self.summary['profile'], (W // 2, y + 20), 17, (200, 208, 230), 'center')
                 y += 26
         else:
-            y = _draw_stats(ui, self.stats, W // 2, 190, (255, 90, 100))
-        text(ui, 'Solange einer aufsteht, brennt das Licht weiter.', (W // 2, max(y + 34, 400)), 24, AMBER, 'center', bold=True)
-        self.menu.draw(ui, glow, W // 2, max(y + 100, 480), t, 28, 56, AMBER, 400)
+            y = _draw_stats(ui, self.stats, W // 2, 152, (255, 90, 100))
+        lines = list(self.preview['lines']) if self.preview else [
+            'Neuer Lauf startet auf Ebene 1 mit neuem Layout.',
+            'Profil-Statistik und Stadtgedächtnis bleiben.']
+        ty = max(y + 28, 360)
+        # Schrift schrumpft statt Wahrheit abzuschneiden: Platz fuer
+        # Zitat + Menue bleibt immer reserviert.
+        size = 17
+        while size > 13:
+            wrapped = []
+            for ln in lines:
+                wrapped += _wrap(ln, size, 920)
+            if ty + len(wrapped) * (size + 7) + 132 <= H:
+                break
+            size -= 1
+        else:
+            wrapped = []
+            for ln in lines:
+                wrapped += _wrap(ln, size, 920)
+        step = size + 7
+        panel(ui, (W // 2 - 480, ty - 15, 960, len(wrapped) * step + 22), PANEL, 205, (255, 90, 100))
+        for ln in wrapped:
+            text(ui, ln, (W // 2, ty), size, (225, 232, 248), 'center')
+            ty += step
+        text(ui, 'Solange einer aufsteht, brennt das Licht weiter.', (W // 2, ty + 15), 20, AMBER, 'center', bold=True)
+        self.menu.draw(ui, glow, W // 2, ty + 54, t, 25, 48, AMBER, 430)
 
 
 # ================================================================ victory
@@ -1972,6 +2890,11 @@ class VictoryScreen:
     def __init__(self, stats, lines, summary=None):
         self.stats = dict(stats or {})
         self.summary = summary if isinstance(summary, dict) and summary.get('rows') else None
+        # Sieg ehrlich: Lauf ist gebucht, Spielstand/Backup geloescht,
+        # Bestzeit-Vergleich und Freischaltung stehen da (meta.victory_preview,
+        # von end_run mit dem Stand vor dem Sieg gerechnet).
+        _vic = (summary or {}).get('victory') if isinstance(summary, dict) else None
+        self.preview = _vic if isinstance(_vic, dict) and _vic.get('lines') else None
         self.sky = Skyline(seed=7, lit=0.22, warm=0.3)
         self.snow = _Snow(60, 17)
         self.tw = _Typewriter(list(lines or []), 28, 900, hold=1.9, end_hold=2.6)
@@ -2023,15 +2946,51 @@ class VictoryScreen:
                     y += 26
             else:
                 y = _draw_stats(ui, self.stats, W // 2, 200, AMBER)
-            _backdrop(frame, glow, (W // 2 - 330, y + 20, 660, 92), (6, 8, 18), 190, AMBER)
-            text(ui, 'Ein Spiel für zwei Brüder - gebaut an Heiligabend', (W // 2, y + 46), 22, WHITE, 'center')
+            lines = list(self.preview['lines']) if self.preview else [
+                'Spielstand und Backup sind gelöscht – dieser Lauf lässt sich nicht fortsetzen.',
+                'Weiter im Hauptmenü: Neuer Lauf startet auf Ebene 1 · Profil und Stadtgedächtnis bleiben.']
+            ty = y + 34
+            size = 17
+            while size > 13:
+                wrapped = []
+                for ln in lines:
+                    wrapped += _wrap(ln, size, 920)
+                if ty + len(wrapped) * (size + 7) + 64 <= H:
+                    break
+                size -= 1
+            else:
+                wrapped = []
+                for ln in lines:
+                    wrapped += _wrap(ln, size, 920)
+            step = size + 7
+            _backdrop(frame, glow, (W // 2 - 480, ty - 15, 960, len(wrapped) * step + 22), (6, 8, 18), 190, AMBER)
+            panel(ui, (W // 2 - 480, ty - 15, 960, len(wrapped) * step + 22), PANEL, 205, AMBER)
+            for ln in wrapped:
+                text(ui, ln, (W // 2, ty), size, (255, 240, 220), 'center')
+                ty += step
+            text(ui, 'Ein Spiel für zwei Brüder - gebaut an Heiligabend', (W // 2, ty + 14), 20, WHITE, 'center')
             if self.end_t > 0.8 and int(t * 1.5) % 2 == 0:
-                text(ui, 'Enter / A: Zurück zum Hauptmenü', (W // 2, y + 86), 17, (230, 220, 200), 'center')
+                text(ui, 'Enter / A: Zurück zum Hauptmenü', (W // 2, ty + 42), 17, (230, 220, 200), 'center')
 
 
 # ================================================================ HUD
-PW, PH = 344, 112
+PW, PH = 344, 146  # Waerme-Zeile + echte Item-Wirkung statt nur Icon/Anzahl
 _BARBG = (28, 32, 50, 225)
+
+
+def _hud_panel_alpha(base, urgent=False):
+    """Panel-Hintergrund-Alpha nach HUD-Deckkraft. Normal gibt exakt
+    den bisherigen Wert zurueck; Durchsichtig/Minimal erleichtern nur
+    den Hintergrund, Text/Balken bleiben voll. Dringendes (Bruder am
+    Boden) bleibt auch bei Minimal stark genug zum Lesen."""
+    try:
+        import settings
+        mult = settings.access()['hud_alpha']
+    except Exception:
+        mult = 1.0
+    if urgent:
+        mult = max(mult, 0.85)
+    return max(0, min(255, int(round(base * mult))))
 
 
 def _chip(brother, cls, col):
@@ -2054,6 +3013,52 @@ def _hud_scratch():
     return _HUD_SCRATCH[0]
 
 
+def _waerme_line(p):
+    """(Text, Farbe) fuer die Waerme-Zeile: Wert, Stufe, Trend-Pfeil als Form,
+    Sekunden bis zur naechsten Stufe, echte Wirkung, Quelle, Stadt-Waerme.
+    Zu lange Zeilen verlieren zuerst Stadt, dann Quelle - nie den Wert."""
+    info = p.get('waerme_info')
+    if not info:
+        wv = p.get('waerme')
+        if wv is None:
+            return None
+        return ('Wärme %d' % int(max(0.0, min(100.0, float(wv)))), DIM)
+    arrow = {1: ' \u2191', -1: ' \u2193'}.get(info.get('trend'), '')
+    parts = ['Wärme %d %s%s' % (info['value'], info['label'], arrow)]
+    if info.get('next_label') and info.get('next_s') is not None:
+        ns = int(info['next_s'])
+        parts.append('%s in %s' % (info['next_label'],
+                                   '%ds' % ns if ns < 600 else '%dmin' % (ns // 60)))
+    if info.get('tempo_pct') and info.get('cdr_pct'):
+        parts.append('%+d%%/%+d%%' % (info['tempo_pct'], info['cdr_pct']))  # Tempo/Faehigkeit, LIESMICH
+    elif info.get('cdr_pct'):
+        parts.append('Fäh. %+d%%' % info['cdr_pct'])
+    elif info.get('tempo_pct'):
+        parts.append('Tempo %+d%%' % info['tempo_pct'])
+    if info.get('quelle'):
+        parts.append(info['quelle'])
+    if info.get('stadt') is not None:
+        parts.append('Stadt %d' % info['stadt'])
+    col = {'warm': (255, 205, 150), 'kuehl': (190, 205, 225),
+           'kalt': (150, 205, 255), 'erfroren': (120, 180, 255)}.get(info.get('stufe'), DIM)
+    while len(parts) > 1 and _render(' · '.join(parts), 12, col, True).get_width() > 328:
+        parts.pop()
+    return (' · '.join(parts), col)
+
+
+def _item_line(p):
+    """(Text, Farbe) der echten Item-Wirkung; game.item_preview rechnet."""
+    info = p.get('item_info') or {}
+    if not p.get('item') or not info.get('text'):
+        return None
+    txt = 'Item: %s' % info['text']
+    col = (190, 245, 205) if info.get('usable') else (255, 190, 110)
+    for size in (12, 11, 10):
+        if _render(txt, size, col, True).get_width() <= 328:
+            return txt, col, size
+    return txt, col, 10
+
+
 def _hud_player(ui, p, i, t, dx=0, dy=0):
     mirror = i == 1
     x0 = (W - 12 - PW if mirror else 12) + dx
@@ -2063,7 +3068,7 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
         col = tuple(col)[:3]
     blit = ui.blit
     fill = ui.fill
-    blit(_panel_surf(PW, PH, PANEL, 165, col), (x0, y0))
+    blit(_panel_surf(PW, PH, PANEL, _hud_panel_alpha(165, bool(p.get('downed'))), col), (x0, y0))
     if mirror:
         def X(x, w):
             return x0 + PW - x - w
@@ -2075,9 +3080,33 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
     nw = ns.get_width()
     blit(ns, (X(62, nw), y0 + 4))
     buffs = p.get('buffs')
-    if buffs:
-        bs = _render(' '.join(buffs), 12, AMBER, True)
-        blit(bs, (X(62 + nw + 8, bs.get_width()), y0 + 9), (0, 0, 262 - nw, 20) if not mirror else None)
+    if buffs:  # Buff-Chips mit Restsekunden + Balken statt nur Namen (Ablauf war unsichtbar)
+        _bx0 = 62 + nw + 8
+        for _b in buffs:
+            _bn, _bs, _bf = (_b[0], _b[1], _b[2]) if isinstance(_b, (tuple, list)) else (_b, None, None)
+            _bc = {'Glühwein': (255, 130, 130), 'Stim': AMBER, 'Getarnt': (180, 160, 255),
+                   'Brand': (255, 120, 60), 'Eingefroren': (170, 225, 255),
+                   'Betäubt': (210, 170, 255), 'Schlaf': (160, 255, 160),
+                   'Langsam': (140, 200, 255), 'Blutet': (255, 80, 90),
+                   'Dunkel': (150, 170, 255), 'Halbdunkel': (200, 200, 170),
+                   'Hell': (255, 220, 120), 'Flasche': (120, 220, 190),
+                   'Schleicht': (150, 190, 255),
+                   'In Deckung': (140, 230, 180),
+                   'Niederschlag': (170, 240, 255)}.get(_bn, AMBER)
+            _bt = _bn if _bs is None else '%s %ds' % (_bn, _bs)
+            _bsurf = _render(_bt, 11, _bc, True)
+            _bw2 = _bsurf.get_width() + 4
+            if _bx0 + _bw2 > 338:
+                break
+            blit(_bsurf, (X(_bx0 + 2, _bsurf.get_width()), y0 + 7))
+            if _bf is not None:
+                fill(_BARBG, (X(_bx0, _bw2), y0 + 21, _bw2, 3))
+                _fw2 = int(_bw2 * max(0.0, min(1.0, float(_bf))))
+                if _fw2 > 0:
+                    fill(_bc, (X(_bx0, _bw2) + (_bw2 - _fw2 if mirror else 0), y0 + 21, _fw2, 3))
+                if _bs is not None and _bs <= 3 and math.sin(t * 10) > 0:  # laeuft gleich ab: Rahmen statt nur Farbe
+                    pygame.draw.rect(ui, (255, 255, 255), (X(_bx0, _bw2), y0 + 6, _bw2, 18), 1)
+            _bx0 += _bw2 + 5
     mods = p.get('mods')
     if mods:
         M = data.MODS
@@ -2090,16 +3119,32 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
     bx = X(62, bw)
     if p.get('downed'):
         pul = math.sin(t * 9) > 0
-        solo = p.get('solo')
-        msg = ('AM BODEN - Klon-Chip rettet dich' if p.get('continues',0)>0 else 'AM BODEN - kein Klon-Chip mehr') if solo else 'AM BODEN - Bruder muss helfen!'
+        # Bodenlage ehrlich (game.downed_hud): Titel/Zeile/Balken sagen,
+        # was als Naechstes passiert -- Chip/Setback/Schluss mit Sekunden
+        # oder Bruder-Entfernung und echtem Aufhelfen-Fortschritt.
+        _di = p.get('downed_info') or {}
+        msg = _di.get('title') or 'AM BODEN · Bruder muss helfen'
         s = _render(msg, 17, (255, 90, 90) if pul else (255, 190, 190), True)
+        if s.get_width() > bw:      # langer Titel bleibt im Panel statt darueber
+            s = _render(msg, 15, (255, 90, 90) if pul else (255, 190, 190), True)
         blit(s, (X(62, s.get_width()), y0 + 30))
         fill(_BARBG, (bx, y0 + 60, bw, 14))
-        fw = int(bw * max(0.0, min(1.0, p.get('revive_frac', 0.0))))
+        fw = int(bw * max(0.0, min(1.0, _di.get('frac', p.get('revive_frac', 0.0)))))
         if fw:
             fill((230, 40, 50), (bx + bw - fw if mirror else bx, y0 + 60, fw, 14))
-        s = _render('Klon-Chip lädt ...' if solo and p.get('continues',0)>0 else ('Eine Ebene zurück oder Schluss' if solo else 'Interagieren halten zum Aufhelfen'), 13, DIM, False)
+        if _di.get('hp_frac') is not None:
+            s = _render('%d%% Leben' % round(_di['hp_frac'] * 100), 11, (255, 255, 255), True)
+            blit(s, (bx + bw - s.get_width() - 4 if not mirror else bx + 4, y0 + 61))
+        s = _render(_di.get('line') or 'Interagieren halten zum Aufhelfen', 13, DIM, False)
         blit(s, (X(62, s.get_width()), y0 + 82))
+        _wl = _waerme_line(p)
+        if _wl:
+            _ws = _render(_wl[0], 12, _wl[1], True)
+            blit(_ws, (X(8, _ws.get_width()), y0 + 104))
+        _il = _item_line(p)
+        if _il:
+            _is = _render(_il[0], _il[2], _il[1], True)
+            blit(_is, (X(8, _is.get_width()), y0 + 128))
         return
     by = y0 + 27
     frac = max(0.0, min(1.0, hp / maxhp))
@@ -2113,12 +3158,30 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
         k = 0.5 + 0.5 * math.sin(t * 10)
         hc = (255, int(50 + 90 * k), int(50 + 60 * k))
         pygame.draw.rect(ui, hc, (bx - 2, by - 2, bw + 4, 19), 1)
-    fill(hc, (bx + bw - fw if mirror else bx, by, fw, 15))
+    _hx=bx + bw - fw if mirror else bx
+    for _seg in range(0,fw,19):
+        _k=_seg/max(1,bw); fill((min(255,int(hc[0]*(1.12-0.25*_k))),min(255,int(hc[1]*(1.12-0.25*_k))),min(255,int(hc[2]*(1.12-0.25*_k)))),(_hx+_seg,by,min(17,fw-_seg),15))
+    if fw>2: fill((255,255,255,150),(_hx,by,fw,2))
     sh = p.get('shield') or 0
-    if sh > 0:
+    sh_max = p.get('shield_max') or 0
+    sh_delay = p.get('shield_delay') or 0
+    if sh > 0 or sh_max > 0:  # leerer Emitter bleibt sichtbar: Spur + Wartezeit statt Verschwinden
+        tw = int(bw * min(1.0, max(sh, sh_max) / maxhp))
+        if tw > 0:
+            fill((38, 64, 104), (bx + bw - tw if mirror else bx, by, tw, 4))
         sw = int(bw * min(1.0, sh / maxhp))
-        fill((110, 175, 255), (bx + bw - sw if mirror else bx, by, sw, 4))
-        hs = _render('%d/%d +%d' % (hp, maxhp, sh), 13, (255, 255, 255), True)
+        if sw > 0:
+            fill((110, 175, 255), (bx + bw - sw if mirror else bx, by, sw, 4))
+        if sh_delay > 0:  # weisser Fortschritt in der Spur: gleich laedt er wieder
+            dw = int(tw * max(0.0, min(1.0, float(p.get('shield_delay_frac') or 0.0))))
+            if dw > 0:
+                fill((235, 245, 255), (bx + bw - dw if mirror else bx, by + 3, dw, 1))
+        _sh_txt = '%d/%d +%d' % (hp, maxhp, sh)
+        if sh_delay > 0:
+            _sh_txt += ' \u00b7 Schild %ds' % int(math.ceil(sh_delay))
+        elif p.get('shield_charging'):
+            _sh_txt += ' \u00b7 Schild l\u00e4dt'
+        hs = _render(_sh_txt, 13, (255, 255, 255), True)
     else:
         hs = _render('%d/%d' % (hp, maxhp), 13, (255, 255, 255), True)
     blit(hs, (bx + (bw - hs.get_width()) // 2, by))
@@ -2131,6 +3194,21 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
         blit(ic, (X(62, 28), ry))
         gs = _render(W_[gun]['name'] if gun in W_ else str(gun), 16, WHITE, False)
         blit(gs, (X(96, gs.get_width()), ry + 5))
+        _gi = p.get('gun_info') or {}
+        _state_txt = None
+        if _gi.get('state') in ('leer', 'magazin_leer', 'reserve_leer'):
+            _state_txt = ('· ' + _gi['text'], (255, 140, 110))
+        elif p.get('charge_s') is not None and p['charge_s'] > 0:
+            _state_txt = ('· lädt %.1fs' % p['charge_s']).replace('.', ','), (140, 220, 255)
+        elif _gi.get('reload_in') is not None and 0 < _gi['reload_in'] <= 2.2 \
+                and (_gi.get('mag') or 0) > 0:
+            _state_txt = ('· Nachladen in %.1fs' % _gi['reload_in']).replace('.', ','), DIM
+        if _state_txt:
+            _ss = _render(_state_txt[0], 12, _state_txt[1], True)
+            _sx = X(96, gs.get_width()) + (gs.get_width() + 6 if not mirror
+                                           else -6 - _ss.get_width())
+            if x0 <= _sx and _sx + _ss.get_width() <= x0 + 344:
+                blit(_ss, (_sx, ry + 8))
         ammo = p.get('ammo')
         mag = p.get('mag')
         if mag is not None:             # B: big number = magazine, small = reserve, bar = magazine / reload progress
@@ -2141,6 +3219,9 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
             xl_ = X(334 - tw_, tw_)         # one block, so 'magazine / reserve' reads the same in the mirrored panel
             blit(as_, (xl_, ry - 3))
             blit(rs, (xl_ + as_.get_width() + 5, ry + 9))
+            if rl > 0:  # Nachlade-Sekunden statt nur roter Zahl raten
+                _rls = _render(('%.1fs' % max(0.0, float(p.get('reload_s') or 0.0))).replace('.', ','), 13, (255, 140, 110), True)
+                blit(_rls, (X(334 - tw_ - 6 - _rls.get_width(), _rls.get_width()), ry + 7))
             bw_ = 98
             bx_ = X(236, bw_)
             frac_ = (1.0 - rl) if rl > 0 else min(1.0, mag / max(1, p.get('magsize') or 1))
@@ -2154,6 +3235,14 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
         else:
             as_ = _render(str(int(ammo)), 20, AMBER if ammo > 0 else RED, True)
             blit(as_, (X(334 - as_.get_width(), as_.get_width()), ry + 2))
+        _ch = p.get('charge')
+        if _ch is not None:  # Spinup/Rail-Ladung als Fuellung im Waffen-Icon, Rahmen = bereit
+            _ch = max(0.0, min(1.0, float(_ch)))
+            _chh = int(28 * _ch)
+            if _chh > 0:
+                fill((90, 220, 255, 150), (X(62, 28), ry + 28 - _chh, 28, _chh))
+            if _ch >= 1.0:
+                pygame.draw.rect(ui, (160, 240, 255), (X(62, 28), ry, 28, 28), 2)
     else:
         gs = _render('Keine Schusswaffe', 15, DIM, False)
         blit(gs, (X(62, gs.get_width()), ry + 5))
@@ -2165,15 +3254,88 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
     gun2 = p.get('gun2')
     if gun2:
         blit(_dimmed(_icon(gun2), 140), (X(92, 28), ry))
+        _g2 = p.get('gun2_info') or {}
+        if _g2:
+            _g2s = _render(_g2.get('ammo_text', ''), 11,
+                           (255, 120, 100) if _g2.get('empty') else WHITE, True)
+            _g2x = X(92, 28) + (28 - _g2s.get_width()) // 2
+            fill((8, 10, 20, 190), (_g2x - 2, ry - 12, _g2s.get_width() + 4, 12))
+            blit(_g2s, (_g2x, ry - 12))
+            if _g2.get('empty'):
+                _lx = X(92, 28)
+                pygame.draw.line(ui, (255, 90, 70), (_lx + 4, ry + 4), (_lx + 24, ry + 24), 3)
+                pygame.draw.line(ui, (255, 90, 70), (_lx + 24, ry + 4), (_lx + 4, ry + 24), 3)
+            elif (_g2.get('reload_s') or 0) > 0:
+                pygame.draw.rect(ui, (255, 170, 80), (X(92, 28), ry, 28, 28), 2)
     item = p.get('item')
     if item:
         fill((40, 46, 70, 200), (X(126, 32), ry - 2, 32, 32))
         blit(_icon(item), (X(128, 28), ry))
         cs = _render('x%d' % p.get('item_count', 1), 14, WHITE, True)
         blit(cs, (X(162, cs.get_width()), ry + 8))
+        if not (p.get('item_info') or {}).get('usable', True):
+            # Form statt nur Farbe: wirkungsloses Item wird nicht verbraucht.
+            _ix = X(126, 32)
+            pygame.draw.line(ui, (255, 170, 80), (_ix + 3, ry + 27),
+                             (_ix + 29, ry + 1), 3)
+    # Rolle/Nahkampf/Sprunghieb: bisher unsichtbare Abklingzeiten als Form+Balken.
+    # Rollen-Balken unter den Icons (Chevron = bereit, Fuellung = laeuft noch),
+    # Nahkampf-Icon dunkelt von oben ab, Sprunghieb-Fenster = pulsierender Rahmen.
+    _dg = p.get('dodge')
+    if _dg is not None:
+        _dg = max(0.0, min(1.0, float(_dg)))
+        fill(_BARBG, (X(62, 124), ry + 27, 124, 4))
+        _dw = int(124 * _dg)
+        if _dw > 0:
+            _dc = (140, 240, 255) if _dg >= 1.0 else (90, 150, 190)
+            if _dg >= 1.0:
+                _k = 0.75 + 0.25 * math.sin(t * 6)
+                _dc = tuple(int(c * _k) for c in _dc)
+            fill(_dc, (X(62, 124) + (124 - _dw if mirror else 0), ry + 27, _dw, 4))
+        if _dg >= 1.0:  # Doppel-Chevron: bereit auch ohne Farbe lesbar
+            _cx = X(62, 124) + (116 if mirror else 2)
+            _dir = -1 if mirror else 1
+            for _o in (0, 6):
+                pygame.draw.polygon(ui, (10, 30, 40),
+                    [(_cx + _dir * _o, ry + 26), (_cx + _dir * (_o + 5), ry + 29), (_cx + _dir * _o, ry + 32)])
+    _mc = p.get('melee_cd')
+    if melee and _mc is not None and _mc < 1.0:
+        _mh = int(28 * (1.0 - max(0.0, min(1.0, float(_mc)))))
+        if _mh > 0:
+            fill((8, 10, 20, 190), (X(62, 28), ry, 28, _mh))
+    _saw = p.get('saw')
+    if melee and _saw:  # Saege-Hitze steigt im Icon, Sperre = dunkel + X statt Raetseln
+        _heat = max(0.0, min(1.0, float(_saw.get('heat', 0.0))))
+        _lock = max(0.0, min(1.0, float(_saw.get('lock', 0.0))))
+        if _lock > 0:
+            fill((8, 10, 20, 200), (X(62, 28), ry, 28, 28))
+            _lx = X(62, 28)
+            pygame.draw.line(ui, (255, 90, 70), (_lx + 4, ry + 4), (_lx + 24, ry + 24), 3)
+            pygame.draw.line(ui, (255, 90, 70), (_lx + 24, ry + 4), (_lx + 4, ry + 24), 3)
+            fill((255, 90, 70), (X(62, 28) + (28 - int(28 * _lock) if mirror else 0), ry + 25, int(28 * _lock), 3))
+        elif _heat > 0:
+            _hh = int(28 * _heat)
+            fill((255, 120, 50, 170), (X(62, 28), ry + 28 - _hh, 28, _hh))
+            if _heat >= 0.75 and math.sin(t * 12) > 0:
+                pygame.draw.rect(ui, (255, 90, 70), (X(62, 28), ry, 28, 28), 2)
+    if melee and (p.get('dash_win') or 0) > 0:
+        _k = 0.6 + 0.4 * math.sin(t * 14)
+        pygame.draw.rect(ui, (int(255 * _k), int(210 * _k), int(70 * _k)), (X(60, 32), ry - 2, 32, 32), 2)
     ab = p.get('ability', 1.0)
     ready = ab >= 1.0
-    an = _render(p.get('ability_name', ''), 13, col if ready else DIM, ready)
+    _an_txt = p.get('ability_name', '')
+    if not ready and p.get('ability_s') is not None:  # echte Restsekunden (CDR eingerechnet)
+        _an_txt += ' \u00b7 %ds' % int(math.ceil(max(0.0, float(p.get('ability_s') or 0.0))))
+    _qh = p.get('quickhack') or {}
+    _ab_info = p.get('ability_info') or {}
+    _ab_blocked = ready and _ab_info and not _ab_info.get('usable', True)
+    _an_col = (255, 190, 90) if _qh.get('state') == 'unaffordable' or _ab_blocked else \
+        DIM if _qh.get('state') in ('no_target', 'downed') else col if ready else DIM
+    _an_size = 13
+    while _an_size > 10 and _render(_an_txt, _an_size, _an_col, True).get_width() > 138:
+        _an_size -= 1
+    an = _render(_an_txt, _an_size, _an_col,
+                 ready and not _ab_blocked and _qh.get('state') not in ('no_target', 'downed'))
     blit(an, (X(196, an.get_width()), ry - 2))
     fill(_BARBG, (X(196, 138), ry + 18, 138, 8))
     aw = int(138 * max(0.0, min(1.0, ab)))
@@ -2183,6 +3345,46 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
     else:
         ac = (col[0] // 2, col[1] // 2, col[2] // 2)
     fill(ac, (X(196, 138) + (138 - aw if mirror else 0), ry + 18, aw, 8))
+    if _ab_blocked:  # Form statt nur Farbe: Druck verbraucht keine Abklingzeit
+        _ax = X(196, 138)
+        pygame.draw.line(ui, (255, 170, 80), (_ax + 3, ry + 25), (_ax + 135, ry + 19), 3)
+    wv = p.get('waerme')
+    if wv is not None:  # Waerme: Balken mit Schwellen-Strichen (18/40/70) + Zeile mit Wert/Stufe/Trend
+        wc = (255, 170, 90) if wv >= 70 else (230, 200, 140) if wv >= 40 else (140, 200, 255) if wv >= 18 else (90, 150, 255)
+        fill(_BARBG, (X(196, 138), ry + 27, 138, 4))
+        ww = int(138 * max(0.0, min(1.0, wv / 100.0)))
+        fill(wc, (X(196, 138) + (138 - ww if mirror else 0), ry + 27, ww, 4))
+        for _thr in (18, 40, 70):  # Stufen-Grenzen sichtbar statt raten, wann kalt beginnt
+            _tx = X(196, 138) + (138 - int(138 * _thr / 100.0) if mirror else int(138 * _thr / 100.0))
+            fill((245, 248, 255), (_tx, ry + 26, 1, 5))
+        _wl = _waerme_line(p)
+        if _wl:
+            _ws = _render(_wl[0], 12, _wl[1], True)
+            blit(_ws, (X(8, _ws.get_width()), ry + 36))
+    rv = p.get('ram')
+    if rv is not None:  # Netzlaeufer: RAM-Balken mit Kosten-Segment des Vorschau-Ziels
+        _rx = X(196, 138)
+        fill(_BARBG, (_rx, ry + 31, 138, 3))
+        rw = int(138 * max(0.0, min(1.0, rv / 10.0)))
+        fill((220, 90, 255), (_rx + (138 - rw if mirror else 0), ry + 31, rw, 3))
+        _cost = _qh.get('cost')
+        if _cost:
+            _cw = int(138 * min(1.0, float(_cost) / 10.0))
+            if _qh.get('affordable'):
+                _cx = _rx + (138 - rw if mirror else max(0, rw - _cw))
+                fill((255, 240, 255), (_cx, ry + 31, min(_cw, rw), 3))
+            else:
+                _cx = _rx + (138 - _cw if mirror else rw)
+                _mw = max(1, _cw - rw)
+                fill((255, 190, 90, 190), (_cx, ry + 31, _mw, 3))
+                pygame.draw.rect(ui, (255, 190, 90), (_cx, ry + 30, _mw, 5), 1)
+        for _tick in range(1, 10):       # 1-RAM-Teilung: Kosten sind abzaehlbar
+            _tx = _rx + int(138 * _tick / 10.0)
+            fill((10, 8, 22, 210), (_tx, ry + 31, 1, 3))
+    _il = _item_line(p)
+    if _il:
+        _is = _render(_il[0], _il[2], _il[1], True)
+        blit(_is, (X(8, _is.get_width()), y0 + 128))
 
 
 def draw_hud(ui, hud, t):
@@ -2193,6 +3395,8 @@ def draw_hud(ui, hud, t):
     players = hud.get('players') or ()
     seat = hud.get('seat') or (0, 1)                  # option 'Sitzplatz': seat[0] = index of the brother sitting left
     fade = hud.get('fade') or {}
+    _ban=hud.get('banner')
+    if _ban and _ban[2]<3.5: _letterbox(ui,0.62*min(1.0,_ban[2]/0.5,(3.5-_ban[2])/0.8))
     pcols = hud.get('pcolors') or ()
     for slot in range(min(2, len(players))):
         i = seat[slot] if (len(players) == 2 and len(seat) == 2 and 0 <= seat[slot] < 2) else slot
@@ -2211,69 +3415,95 @@ def draw_hud(ui, hud, t):
             _hud_player(ui, players[i], slot, t)
             if i < len(pcols):                        # strip in the brother's marker colour (same as his split half)
                 fill(tuple(pcols[i])[:3] + (235,), (x0, y0 - 4, PW, 3))
-    # ---- missions (top-left)
+    # ---- missions + lift (top-left): progress, distance, reward and
+    # the real reason the lift is closed / who is still missing.
     ms = hud.get('missions') or ()
     exit_open = hud.get('exit_open')
-    if ms:
-        all_done = True
-        nd = 0
-        for m in ms:
-            if not m.get('done'):
-                all_done = False
-                nd += 1
+    ex = hud.get('mission_exit') or {}
+    if ms or exit_open or ex:
         dlines = ()
-        if not all_done:
-            for m in ms:
-                if (not m.get('done')) and m.get('desc'):
-                    dlines = _wrap(m['desc'], 13, 252)[:2]      # the hint of the next open mission, never cut off
-                    break
-        h = 12 + 22 * len(ms) + ((2 + 16 * len(dlines)) if dlines else 0) + (28 if all_done and exit_open else 0)
+        for m in ms:
+            if m.get('state', 'done' if m.get('done') else 'open') == 'open' and m.get('desc'):
+                dlines = _wrap(m['desc'], 13, 282)[:2]
+                break
+        h = 12 + 36 * len(ms) + ((2 + 16 * len(dlines)) if dlines else 0) + 34
         mfa = fade.get('missions', 1.0)
+        panel = _panel_surf(340, h, PANEL, _hud_panel_alpha(205, bool(exit_open)),
+                            (90, 150, 100) if exit_open else (70, 90, 130))
         if mfa < 0.97:
-            _blit_a(ui, _panel_surf(300, h, PANEL, 205, (70, 90, 130)), (12, 12), int(255 * mfa))
+            _blit_a(ui, panel, (12, 12), int(255 * mfa))
         else:
-            blit(_panel_surf(300, h, PANEL, 205, (70, 90, 130)), (12, 12))
+            blit(panel, (12, 12))
         y = 18
         shown = False
         for m in ms:
-            if m.get('done'):
-                fill((70, 200, 110), (22, y + 4, 12, 12))
-                pygame.draw.lines(ui, (10, 40, 20), False, ((24, y + 10), (27, y + 13), (32, y + 6)), 2)
-                s = _render(m.get('title', ''), 15, (120, 200, 140), False)
-                blit(s, (42, y), (0, 0, 258, 24))
-                fill((110, 220, 140, 220), (42, y + 10, min(258, s.get_width()), 1))
-                y += 22
+            state = m.get('state', 'done' if m.get('done') else 'open')
+            if state == 'done':
+                fill((70, 200, 110), (22, y + 3, 13, 13))
+                pygame.draw.lines(ui, (10, 40, 20), False,
+                                  ((24, y + 10), (27, y + 13), (33, y + 5)), 2)
+                title_col, detail_col = (120, 200, 140), (105, 175, 125)
+            elif state == 'failed':
+                fill((150, 45, 45), (22, y + 3, 13, 13))
+                pygame.draw.lines(ui, (255, 225, 225), False,
+                                  ((24, y + 5), (33, y + 14)), 2)
+                pygame.draw.lines(ui, (255, 225, 225), False,
+                                  ((33, y + 5), (24, y + 14)), 2)
+                title_col, detail_col = (255, 150, 140), (230, 130, 120)
             else:
-                pygame.draw.rect(ui, (200, 210, 235), (22, y + 4, 12, 12), 1)
-                blit(_render(m.get('title', ''), 15, WHITE, True), (42, y), (0, 0, 258, 24))
-                y += 22
-                if not shown and m.get('desc'):
-                    shown = True
-                    for ln in dlines:
-                        blit(_render(ln, 13, DIM, False), (42, y - 3), (0, 0, 258, 20))
-                        y += 16
-                    y += 2
-        if all_done and exit_open:
-            k = 0.5 + 0.5 * math.sin(t * 6)
-            s = _render('→ Zum Aufzug!', 19, (255, int(170 + 60 * k) // 10 * 10, 90), True)
-            blit(s, (22 + int(k * 4), y + 2))
-    elif exit_open:
-        blit(_panel_surf(300, 34, PANEL, 150, (70, 90, 130)), (12, 12))
-        blit(_render('→ Zum Aufzug!', 19, AMBER, True), (22, 18))
+                pygame.draw.rect(ui, (255, 220, 90), (22, y + 3, 13, 13), 2)
+                pygame.draw.circle(ui, (255, 220, 90), (28, y + 9), 2)
+                title_col, detail_col = WHITE, DIM
+            s = _render_fit(m.get('title', ''), 298, 15, title_col, True, min_size=11)
+            blit(s, (42, y), (0, 0, 298, 22))
+            if state == 'done':
+                fill((110, 220, 140, 220), (42, y + 10, min(298, s.get_width()), 1))
+            bits = [m['detail']] if m.get('detail') else []
+            if m.get('dist_m') is not None:
+                bits.append('%dm' % m['dist_m'])
+            if m.get('reward_text'):
+                bits.append(m['reward_text'])
+            if bits:
+                blit(_render_fit(' · '.join(bits), 298, 12, detail_col, False, min_size=9),
+                     (42, y + 19), (0, 0, 298, 18))
+            y += 36
+            if not shown and state == 'open' and dlines:
+                shown = True
+                for ln in dlines:
+                    blit(_render(ln, 13, DIM, False), (42, y - 3), (0, 0, 298, 20))
+                    y += 16
+                y += 2
+        line = ex.get('line') or ('→ Zum Aufzug!' if exit_open else '')
+        if line:
+            fy = y + 3
+            if exit_open:
+                pygame.draw.polygon(ui, (90, 255, 140),
+                                    ((24, fy + 12), (30, fy + 2), (36, fy + 12)))
+                fill((90, 255, 140), (28, fy + 10, 4, 7))
+                col = (150, 255, 180)
+            else:
+                pygame.draw.rect(ui, (170, 180, 205), (23, fy + 7, 14, 10), 2)
+                pygame.draw.arc(ui, (170, 180, 205), (25, fy, 10, 12), 0, 3.15, 2)
+                col = (190, 200, 225)
+            blit(_render(line, 14, col, True), (44, fy), (0, 0, 296, 20))
+            if ex.get('holding'):
+                fill((35, 55, 45), (44, fy + 21, 292, 5))
+                fill((90, 255, 140), (44, fy + 21,
+                                      int(292 * max(0.0, min(1.0, ex.get('frac', 0.0)))), 5))
     # ---- district / floor (top-centre)
     head = _render('%s · Ebene %d/%d' % (hud.get('district', ''), hud.get('floor', 1), TOTAL_FLOORS), 16, (215, 222, 245), True)
     ln = hud.get('level_name')
     sub = _render(ln, 13, DIM, False) if ln else None
-    if split:
-        blit(head, (628 - head.get_width(), 8))
-        if sub:
-            blit(sub, (628 - sub.get_width(), 28))
-    else:
-        blit(head, (640 - head.get_width() // 2, 8))
-        if sub:
-            blit(sub, (640 - sub.get_width() // 2, 28))
+    _ban0=hud.get('banner')
+    if not (_ban0 and _ban0[2] < 3.5):
+        if split:
+            blit(head, (628 - head.get_width(), 8))
+            if sub: blit(sub, (628 - sub.get_width(), 28))
+        else:
+            blit(head, (640 - head.get_width() // 2, 8))
+            if sub: blit(sub, (640 - sub.get_width() // 2, 28))
     # ---- credits / continues (top-right)
-    blit(_panel_surf(170, 58, PANEL, 205, (120, 100, 50)), (W - 182, 10))
+    blit(_panel_surf(170, 58, PANEL, _hud_panel_alpha(205), (120, 100, 50)), (W - 182, 10))
     blit(_icon('credits'), (W - 46, 13))
     cs = _render(str(hud.get('credits', 0)), 20, AMBER, True)
     blit(cs, (W - 52 - cs.get_width(), 15))
@@ -2284,20 +3514,52 @@ def draw_hud(ui, hud, t):
     if boss:
         bw, bx = (290, 334) if split else (520, 380)
         by = 78
+        # Dark plate: name, numeric health, state and next threshold stay
+        # readable over the arena instead of floating over bright neon.
+        blit(_panel_surf(bw + 16, 88, PANEL, _hud_panel_alpha(218, True),
+                         (150, 70, 80)), (bx - 8, by - 30))
         ns = _render(boss.get('name', ''), 19, (255, 110, 110), True)
-        blit(ns, (bx + bw // 2 - ns.get_width() // 2, by - 24) if not split else (bx + bw - ns.get_width(), by - 22))
+        blit(ns, (bx, by - 25), (0, 0, bw - 118, 24))
+        hs = _render(boss.get('hp_text', ''), 14, (255, 220, 220), True)
+        blit(hs, (bx + bw - hs.get_width(), by - 23))
         fill((20, 8, 12, 230), (bx - 2, by - 2, bw + 4, 18))
-        fr = max(0.0, min(1.0, boss.get('hp', 0) / (boss.get('maxhp') or 1)))
-        fill((225, 40, 60), (bx, by, int(bw * fr), 14))
+        fr = boss.get('frac')
+        if fr is None:
+            fr = boss.get('hp', 0) / (boss.get('maxhp') or 1)
+        fr = max(0.0, min(1.0, fr))
+        for _seg in range(0,int(bw*fr),5): fill((225,40+int(45*_seg/max(1,bw)),60),(bx+_seg,by,min(4,int(bw*fr)-_seg),14))
         fill((255, 130, 140), (bx, by, int(bw * fr), 3))
         for k in range(1, 10):
             fill((20, 8, 12), (bx + bw * k // 10, by, 1, 14))
+        # Real thresholds as shapes, not only colour: amber diamond =
+        # summon, orange bar = rage, blue shield tick = phase 3.
+        for th in boss.get('thresholds') or ():
+            tx = bx + int(bw * max(0.0, min(1.0, th.get('frac', 0.0))))
+            if th.get('kind') == 'summon':
+                pygame.draw.polygon(ui, (255, 190, 70),
+                                    ((tx, by + 1), (tx + 5, by + 7),
+                                     (tx, by + 13), (tx - 5, by + 7)))
+                fill((255, 190, 70), (tx, by, 1, 14))
+            elif th.get('kind') == 'phase3':
+                fill((110, 170, 255), (tx - 1, by - 5, 3, 23))
+                pygame.draw.polygon(ui, (110, 170, 255),
+                                    ((tx - 5, by - 8), (tx + 5, by - 8),
+                                     (tx, by - 2)))
+            else:
+                fill((255, 120, 50), (tx - 1, by - 4, 3, 22))
         pygame.draw.rect(ui, (255, 90, 100), (bx - 2, by - 2, bw + 4, 18), 1)
+        _bcol = {'guard': (140, 190, 255), 'rest': (140, 255, 180),
+                 'attack': (255, 180, 110), 'stun': (210, 170, 255)}.get(
+                     boss.get('state'), (235, 220, 220))
+        blit(_render(boss.get('line', ''), 14, _bcol, True),
+             (bx, by + 19), (0, 0, bw, 20))
+        blit(_render(boss.get('next', ''), 13, (190, 200, 225), False),
+             (bx, by + 38), (0, 0, bw, 18))
     # ---- toasts
     msgs = hud.get('messages')
     if msgs:
         y = (H - PH - 22) if split else (H - 14)
-        for k in range(len(msgs) - 1, max(-1, len(msgs) - 5), -1):
+        for k in range(len(msgs) - 1, max(-1, len(msgs) - 4), -1):
             txt, col, age = msgs[k]
             if age >= 4.0:
                 continue
@@ -2311,10 +3573,10 @@ def draw_hud(ui, hud, t):
             w = max(_render(ln, 16, col, True).get_width() for ln in lines)
             h = 20 * len(lines)
             cw = min(w, lim)
-            x = 22 if split else 640 - cw // 2
+            x = (22 if split else 640 - cw // 2) + int((1-_ease_out(age/0.28))*18)
             y -= h + 6
             a = 255 if age < 3.0 else int(255 * (4.0 - age))
-            bg = _panel_surf(cw + 20, h + 4, PANEL, 150, None)
+            bg = _panel_surf(cw + 20, h + 4, PANEL, _hud_panel_alpha(188), None)
             if a < 255:
                 bg.set_alpha(a)
                 s.set_alpha(a)
@@ -2325,18 +3587,40 @@ def draw_hud(ui, hud, t):
             else:
                 blit(bg, (x - 10, y - 2))
                 for li, ln in enumerate(lines): blit(_render(ln, 16, col, True), (x, y + li * 20))
-    # ---- banner
+    # ---- Geraeusch-Hinweise (Barrierefreiheit): unten mittig, ueber den Panels
+    caps = hud.get('captions')
+    if caps:
+        cy = H - PH - 34
+        for txt, age in reversed(caps[-3:]):
+            if age >= 2.6:
+                continue
+            s = _render(txt, 15, (220, 235, 255), True)
+            cw = s.get_width() + 18
+            a = 255 if age < 2.0 else int(255 * (2.6 - age) / 0.6)
+            bg = _panel_surf(cw, 24, (8, 12, 24), 200, (90, 140, 190))
+            bg.set_alpha(a); s.set_alpha(a)
+            blit(bg, (640 - cw // 2, cy - 24)); blit(s, (640 - s.get_width() // 2, cy - 20))
+            bg.set_alpha(255); s.set_alpha(255)
+            cy -= 28
+    # ---- banner: cinematic lower-third language, scene stays visible
     ban = hud.get('banner')
     if ban:
         title, subt, age = ban
         if age < 3.5:
-            a = int(255 * min(1.0, age / 0.35, (3.5 - age) / 0.7))
+            a = int(255 * min(1.0, age / 0.45, (3.5 - age) / 0.8))
             cx = 320 if split else 640
-            ts = _render(title, 40 if split else 58, WHITE, True)
-            bw = min(600 if split else 1100, max(ts.get_width() + 80, 360))
-            bg = _panel_surf(bw, 112 if not split else 92, (6, 8, 18), 150, CYAN)
-            _blit_a(ui, bg, (cx - bw // 2, 140), a)
-            _blit_a(ui, ts, (cx - ts.get_width() // 2, 148), a)
-            if subt:
-                ss = _render(subt, 18 if split else 22, AMBER, True)
-                _blit_a(ui, ss, (cx - ss.get_width() // 2, 198 if split else 216), a)
+            bw = 600 if split else 980
+            by = 118 if split else 104
+            band=_cinematic_band(bw,150 if not split else 124,248)
+            _blit_a(ui,band,(cx-bw//2,by),a); _blit_a(ui,band,(cx-bw//2,by),int(a*0.55))
+            # district as tracked eyebrow, level name as the authored title
+            eyebrow=title.upper()
+            _tracked(ui,eyebrow,(cx,by+28),15 if not split else 13,(150,220,255),5,True)
+            main=(subt or title)
+            ts=_render(main,54 if not split else 38,WHITE,True)
+            if ts.get_width()>bw-90:
+                ts=_scaled(ts,(bw-90,ts.get_height()*(bw-90)/ts.get_width()),True)
+            rise=int((1-_ease_out(age/0.65))*14)
+            _blit_a(ui,ts,(cx-ts.get_width()//2,by+48+rise),a)
+            line_w=int(230*_ease_out(age/0.8)); yy=by+(122 if not split else 104)
+            ui.fill(CYAN+(int(a*0.9),),(cx-line_w,yy,line_w,2)); ui.fill(MAGENTA+(int(a*0.8),),(cx,yy,line_w,2))

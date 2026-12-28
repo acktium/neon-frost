@@ -86,8 +86,10 @@ def _src_key(src, melee):
 
 # --------------------------------------------------------------------------------------------- hits
 @_safe
-def on_hit(g, n, dmg, mult, dtype, src, kx, ky, melee):
-    """an NPC was hit (not damage over time): number, particles, stagger, sound, hit-stop"""
+def on_hit(g, n, dmg, mult, dtype, src, kx, ky, melee, shield=0.0):
+    """an NPC was hit (not damage over time): number, particles, stagger, sound, hit-stop.
+    dmg is the TOTAL before the shield, shield the part the shield ate --
+    the number must not pretend the shield part never happened."""
     srcp = src is not None and getattr(src, 'is_player', False)
     k = math.hypot(kx, ky)
     if k > 1:
@@ -102,26 +104,31 @@ def on_hit(g, n, dmg, mult, dtype, src, kx, ky, melee):
     # ---- damage number: crit / weak spot / resisted look clearly different
     if rapid and not crit:
         n._dn_acc = getattr(n, '_dn_acc', 0.0) + dmg
+        n._dn_shield = getattr(n, '_dn_shield', 0.0) + shield
         if g.time - getattr(n, '_dn_at', -9.0) > 0.3 or n.hp <= 0:
             n._dn_at = g.time
             dmg_show, n._dn_acc = n._dn_acc, 0.0
+            shield_show, n._dn_shield = n._dn_shield, 0.0
         else:
-            dmg_show = 0.0
+            dmg_show = shield_show = 0.0
     else:
-        dmg_show = dmg
+        dmg_show, shield_show = dmg, shield
     if dmg_show >= 1:
         dmg, dmg_keep = dmg_show, dmg
+        suffix = ' (%d Schild)' % round(shield_show) if shield_show >= 1 else ''
         if crit:
-            g.float_text(n.x, n.y - 50, 'KRIT %d!' % round(dmg), (255, 150, 60), 19)
+            g.float_text(n.x, n.y - 50, 'KRIT %d!%s' % (round(dmg), suffix), (255, 150, 60), 19)
         elif mult > 1.25:
-            g.float_text(n.x, n.y - 46, '%d!' % round(dmg), (255, 235, 90), 17)
+            g.float_text(n.x, n.y - 46, '%d!%s' % (round(dmg), suffix), (255, 235, 90), 17)
         elif mult < 0.75:
-            g.float_text(n.x, n.y - 42, '%d' % round(dmg), (135, 140, 155), 11)
+            g.float_text(n.x, n.y - 42, '%d%s' % (round(dmg), suffix), (135, 140, 155), 11)
         else:
-            g.float_text(n.x, n.y - 44, '%d' % round(dmg), (255, 255, 255), 14)
+            g.float_text(n.x, n.y - 44, '%d%s' % (round(dmg), suffix), (255, 255, 255), 14)
         dmg = dmg_keep
     elif mult < 0.75 and not rapid:
-        g.float_text(n.x, n.y - 42, 'ABGEPRALLT', (135, 140, 155), 11)
+        # Widerstand, nicht Abpraller: die Kugel ist angekommen, der
+        # Koerper hat nur fast nichts davon genommen.
+        g.float_text(n.x, n.y - 42, 'WIDERSTAND', (135, 140, 155), 11)
     # ---- impact particles by body type
     x, y = n.x, n.y - 18
     big = dmg >= 24
@@ -198,6 +205,7 @@ def pre_kill(g, n, src, melee):
         if n.body == 'armor':
             spray(g, n.x, n.y - 16, ang + math.pi, 6, (255, 225, 150), 280, 1.2, 0.25, 2, True)
     if srcp:
+        g.ring(n.x,n.y-12,30,(255,235,170)); g.light_flash(n.x,n.y-14,120,(255,220,150),0.1,0.8)
         g.sfx('kill_confirm', n.x, n.y, 0.5 if not rapid else 0.38)
         if not rapid:
             stop(g, 0.05 if (melee or key in HEAVY or n.affixes or n.psycho) else 0.03)
@@ -221,6 +229,11 @@ def on_fire(g, owner, key, ox, oy, ang, col):
     if n:
         spray(g, ox + math.cos(ang) * 8, oy + math.sin(ang) * 8, ang, n, (255, 235, 170), 420 if key in HEAVY else 300,
               0.32 if key != 'shotgun' else 0.5, 0.11, 3 if key in HEAVY else 2, True)
+    if isp:
+        # Mündungsstern: kurze, lesbare Linien statt nur Partikelwolke
+        for _da,_ln in ((0,26),(-0.45,15),(0.45,15)):
+            _a=ang+_da; g.beams.append([ox,oy,ox+math.cos(_a)*_ln,oy+math.sin(_a)*_ln,(255,225,150),0.055,0.055,3])
+        g.light_flash(ox,oy,95,col,0.06,0.9)
     if isp and key in CASING and (key != 'minigun' or random.random() < 0.5):
         a = ang + math.pi / 2 * random.choice((-1, 1)) + random.uniform(-0.4, 0.4)
         s = random.uniform(70, 130)
@@ -232,13 +245,63 @@ def on_fire(g, owner, key, ox, oy, ang, col):
         g.shake(5 if key in ('rocket', 'railgun') else 4.2)
         owner.knock(-math.cos(ang) * (70 if key != 'railgun' else 110), -math.sin(ang) * (70 if key != 'railgun' else 110))
     w = D.WEAPONS[key]
-    # a loud fight inside a restricted building calls the house alarm once per floor, with reinforcements
-    if w['noise'] >= 380 and g.world.restricted_px(owner.x, owner.y):
-        g._loud += min(1.0, 1.5 / max(0.5, w['rate']))      # about 8 s of sustained loud fire
-        if g._loud >= 6.0 and not g._reinf_done and not getattr(g, 'boss', None):
-            g._reinf_done = True            # one wave per floor, never more
-            g.alarm_on(owner.x, owner.y, 'Schüsse im Sperrbereich - ALARM! Verstärkung ist unterwegs.')
-            g._reinf_wait = [8.0, owner]    # calm pass: it arrives after a readable delay, through a door
+    # a loud fight inside a restricted building calls the house
+    # alarm once per floor, with reinforcements (Verstaerkung
+    # ehrlich: gemeldeter Ort eingefroren, ETA angesagt)
+    if w['noise'] >= D.BAL['reinf_loud_noise'] \
+            and g.world.restricted_px(owner.x, owner.y):
+        loud_add(g, owner.x, owner.y,
+                 min(D.BAL['reinf_shot_cap'],
+                     D.BAL['reinf_shot_mult'] / max(0.5, w['rate'])))
+
+
+def reinf_count(g):
+    """Wie viele kommen: Basis, auf spaeten Ebenen einer mehr."""
+    n = int(D.BAL['reinf_count_base'])
+    if getattr(g, 'floor', 1) >= D.BAL['reinf_count_late_floor']:
+        n += 1
+    return n
+
+
+def loud_add(g, x, y, amount):
+    """Laerm im Sperrbereich zaehlen; bei Schwelle Welle rufen.
+
+    Der gemeldete Ort ist der Laerm-Ort bei Ausloesung und bleibt
+    eingefroren -- die Welle sucht dort, nie telepathisch an der
+    aktuellen Position der Brueder. Anzahl und ETA werden ehrlich
+    angesagt. Rueckgabe True, wenn die Welle gerufen wurde."""
+    if getattr(g, '_reinf_done', False) or getattr(g, 'boss', None):
+        return False
+    try:
+        amount = float(amount)
+    except Exception:
+        return False
+    if not math.isfinite(amount) or amount <= 0:
+        return False
+    g._loud = getattr(g, '_loud', 0.0) + amount
+    if g._loud < D.BAL['reinf_loud_need']:
+        return False
+    g._reinf_done = True            # one wave per floor, never more
+    g._loud = 0.0
+    eta = float(D.BAL['reinf_eta_s'])
+    g.alarm_on(x, y, 'Laerm im Sperrbereich - ALARM!')
+    g._reinf_wait = {'eta': eta, 'x': float(x), 'y': float(y),
+                     'warned': False, 'retries': 0,
+                     'alarm_seen': getattr(g, 'alarm', 0.0) > 0}
+    g.toast('Verstärkung gerufen: %d Mann in %d s - sie suchen '
+            'am gemeldeten Ort.' % (reinf_count(g), round(eta)),
+            (255, 150, 110))
+    return True
+
+
+def _reinf_direction(dx, dy):
+    """Himmelsrichtung des Eingangs relativ zum gemeldeten Ort."""
+    if abs(dx) < 60 and abs(dy) < 60:
+        return 'in der Nähe'
+    names = ('Osten', 'Südosten', 'Süden', 'Südwesten',
+             'Westen', 'Nordwesten', 'Norden', 'Nordosten')
+    return 'aus dem ' + names[int(round(
+        math.atan2(dy, dx) / (math.pi / 4))) % 8]
 
 
 @_safe
@@ -252,44 +315,78 @@ def on_swing(g, owner, ang, reach, half, col):
 
 
 @_safe
-def reinforce(g, p):
+def reinforce(g, pos):
+    """Welle am gemeldeten Ort suchen lassen. Rueckgabe: Anzahl.
+
+    pos ist der eingefrorene Melde-Ort (x, y) -- ein Spieler-Objekt
+    wird nur noch als dessen momentane Position gelesen (Alt-
+    Aufrufer), gesucht wird nie an der Live-Position. Eingang ist
+    eine Tuer ausser Sicht der Brueder oder ein ungesehener Punkt;
+    gibt es keinen, kommt niemand (0) statt vor ihren Augen zu
+    erscheinen -- der Aufrufer versucht es ehrlich erneut."""
     from actors import NPC
-    n = 2 + (1 if g.floor >= 6 else 0)
+    bal = D.BAL
+    if hasattr(pos, 'x'):
+        px, py = float(pos.x), float(pos.y)
+    else:
+        px, py = float(pos[0]), float(pos[1])
+    n = reinf_count(g)
     w = g.world
-    # entry point: a door out of sight, 400-800 px away (reinforcements walk in, they do not appear next to the brothers)
+    players = getattr(g, 'players', []) or []
     doors = []
-    cx, cy = int(p.x // T), int(p.y // T)
-    for ty in range(cy - 20, cy + 21):
-        for tx in range(cx - 20, cx + 21):
+    cx, cy = int(px // T), int(py // T)
+    span = int(bal['reinf_door_max'] // T) + 1
+    for ty in range(cy - span, cy + span + 1):
+        for tx in range(cx - span, cx + span + 1):
             if w.tile(tx, ty) in (C.T_DOOR, C.T_DOOR_LOCKED):
                 x, y = tx * T + T / 2, ty * T + T / 2
-                d = math.hypot(x - p.x, y - p.y)
-                if 400 < d < 800 and all(math.hypot(x - q.x, y - q.y) > 380 and not w.los(q.x, q.y, x, y) for q in g.players):
+                d = math.hypot(x - px, y - py)
+                if bal['reinf_door_min'] < d < bal['reinf_door_max'] and all(
+                        math.hypot(x - q.x, y - q.y)
+                        > bal['reinf_player_clear']
+                        and not w.los(q.x, q.y, x, y)
+                        for q in players):
                     doors.append((d, x, y))
     doors.sort()
     spots = []
     if doors:
         _, dx_, dy_ = doors[0]
         for i in range(n):
-            spots.append(w.free_spot_near(dx_ + random.uniform(-30, 30), dy_ + random.uniform(-30, 30), 10))
+            spots.append(w.free_spot_near(
+                dx_ + random.uniform(-30, 30),
+                dy_ + random.uniform(-30, 30), 10))
     else:
-        for i in range(16):
+        for i in range(24):
             if len(spots) >= n:
                 break
             a = random.random() * TAU
-            d = random.uniform(480, 680)
-            x, y = w.free_spot_near(p.x + math.cos(a) * d, p.y + math.sin(a) * d, 10)
-            if math.hypot(x - p.x, y - p.y) < 400 or any(w.los(q.x, q.y, x, y) for q in g.players):
+            d = random.uniform(bal['reinf_fallback_min'],
+                               bal['reinf_fallback_max'])
+            x, y = w.free_spot_near(px + math.cos(a) * d,
+                                    py + math.sin(a) * d, 10)
+            if math.hypot(x - px, y - py) < bal['reinf_door_min'] \
+                    or any(w.los(q.x, q.y, x, y) for q in players):
                 continue
             spots.append((x, y))
-    for made, (x, y) in enumerate(spots):
-        kind = 'guard' if made % 3 != 2 else ('heavy' if g.floor >= 4 else 'drone')
-        q = NPC(g, {'kind': kind, 'x': x / T, 'y': y / T, 'behavior': 'wander'})
+    made = 0
+    for x, y in spots:
+        kind = 'guard' if made % 3 != 2 else (
+            'heavy' if g.floor >= bal['reinf_heavy_floor']
+            else 'drone')
+        q = NPC(g, {'kind': kind, 'x': x / T, 'y': y / T,
+                    'behavior': 'wander'})
         q.alerted = q.provoked = True
-        q.state, q.goal, q.search_t = 'search', (p.x, p.y), 16.0
+        q.start_search((px, py), bal['reinf_search_s'])
         g.npcs.append(q)
-    if spots:
-        g.toast('Verstärkung ist eingetroffen.', (255, 150, 110))
+        made += 1
+    if made:
+        sx = sum(x for x, y in spots) / len(spots)
+        sy = sum(y for x, y in spots) / len(spots)
+        g.toast('Verstärkung eingetroffen: %d Mann %s - sie '
+                'suchen am gemeldeten Ort.'
+                % (made, _reinf_direction(sx - px, sy - py)),
+                (255, 150, 110))
+    return made
 
 
 @_safe
@@ -305,7 +402,7 @@ def locked(g, tx, ty, who=None):
     spray(g, x, y - 10, 0, 3, (255, 220, 150), 160, math.pi, 0.2, 2, True)
     if who is not None and not getattr(g, '_lock_tip', False):
         g._lock_tip = True
-        g.toast('Verriegelt: Schlüsselkarte, Hack, Sprengstoff, Türöffner, Abrissbirne - oder lange und laut aufbrechen.', (255, 190, 150))
+        g.toast('Verriegelt: E halten knackt das Schloss leise in 6 s - oder Schlüsselkarte, Hack, Sprengstoff, Türöffner, Abrissbirne.', (255, 190, 150))
 
 
 @_safe
@@ -317,6 +414,13 @@ def on_explode(g, x, y, radius):
     if radius > 100:
         g.flash(0.1, (1.0, 0.85, 0.6))
         stop(g, 0.04)
+    # Explosion im Sperrbereich ist Laerm wie Dauerfeuer: zwei
+    # davon (oder eine plus Schuesse) rufen die Welle am Ort.
+    try:
+        if g.world.restricted_px(x, y):
+            loud_add(g, x, y, D.BAL['reinf_explode_loud'])
+    except Exception:
+        pass
 
 
 # --------------------------------------------------------------------------------------------- hooks
@@ -379,14 +483,50 @@ def _early_weapon(g):
 
 
 def _update(g, dt):
-    if g._loud > 0:
-        g._loud = max(0.0, g._loud - dt * 0.8)
+    if getattr(g, '_loud', 0.0) > 0:
+        g._loud = max(0.0, g._loud - dt * D.BAL['reinf_loud_decay'])
     rw = getattr(g, '_reinf_wait', None)
+    if isinstance(rw, (list, tuple)):      # Alt-Format [eta, owner]
+        rw = g._reinf_wait = {'eta': float(rw[0]),
+                              'x': float(rw[1].x), 'y': float(rw[1].y),
+                              'warned': False, 'retries': 0,
+                              'alarm_seen': True}
     if rw:
-        rw[0] -= dt
-        if rw[0] <= 0:
+        if getattr(g, 'alarm', 0.0) > 0 or getattr(g, 'wanted', 0.0) > 0:
+            rw['alarm_seen'] = True
+        elif rw.get('alarm_seen'):
+            # Alarm geloescht, bevor sie da ist: abbestellt.
+            # Ehrlicher Gegenweg statt unaufhaltbarer Welle; der
+            # Laerm-Zaehler startet neu, eine zweite Welle braucht
+            # neuen Dauerlaerm (und der Lautlos-Bonus ist weg).
             g._reinf_wait = None
-            reinforce(g, rw[1])
+            g._reinf_done = False
+            g._loud = 0.0
+            g.toast('Alarm gelöscht - Verstärkung abbestellt.',
+                    (150, 255, 200))
+            rw = None
+    if rw:
+        rw['eta'] -= dt
+        if not rw.get('warned') and rw['eta'] <= D.BAL['reinf_eta_s'] / 2:
+            rw['warned'] = True
+            g.toast('Verstärkung in %d s - weg vom gemeldeten Ort!'
+                    % max(1, round(rw['eta'])), (255, 170, 110))
+        if rw['eta'] <= 0:
+            made = reinforce(g, (rw['x'], rw['y']))
+            if made:
+                g._reinf_wait = None
+            elif rw.get('retries', 0) < D.BAL['reinf_retry_max']:
+                rw['retries'] = rw.get('retries', 0) + 1
+                rw['eta'] = float(D.BAL['reinf_retry_s'])
+                rw['warned'] = True
+                g.toast('Verstärkung findet keinen Eingang ausser '
+                        'Sicht - sie sucht weiter.', (255, 190, 150))
+            else:
+                g._reinf_wait = None
+                g._reinf_done = False
+                g._loud = 0.0
+                g.toast('Verstärkung kommt nicht durch - kein '
+                        'Eingang frei.', (150, 255, 200))
     if g.alarm > 0 or g.wanted > 0:
         g._alarm_seen = True
     done = sum(1 for m in g.missions if m.get('done'))
@@ -456,6 +596,11 @@ def _draw_tells(g, v):
             continue
         wm = max(0.05, getattr(n, 'windup_max', 0.4) or 0.4)
         f = max(0.0, min(1.0, 1 - n.windup / wm))           # 0 = just announced, 1 = now
+        try:
+            import settings as _st
+            _shapes = int(_st.access().get('marker_level', 1)) > 0
+        except Exception:
+            _shapes = True
         if w['melee']:
             reach = w['reach'] + n.r + 14
             half = math.radians(w['arc']) / 2
@@ -465,7 +610,18 @@ def _draw_tells(g, v):
             for i in range(9):
                 a = n.ang - half + 2 * half * i / 8
                 pts.append((x + math.cos(a) * r, y + math.sin(a) * r * 0.9))
-            pygame.draw.polygon(gl, col, pts, 3)
+            if _shapes:
+                # Form statt nur Rot: weisse Kante + Striche am Bogenrand,
+                # die mit dem Fortschritt dichter am Ziel stehen.
+                pygame.draw.polygon(gl, (245, 248, 255), pts, 5)
+                pygame.draw.polygon(gl, col, pts, 3)
+                for i in range(5):
+                    a = n.ang - half + 2 * half * i / 4
+                    pygame.draw.line(gl, (245, 248, 255),
+                                     (x + math.cos(a) * (r - 10), y + math.sin(a) * (r - 10) * 0.9),
+                                     (x + math.cos(a) * r, y + math.sin(a) * r * 0.9), 3)
+            else:
+                pygame.draw.polygon(gl, col, pts, 3)
         else:
             t = n.target
             ln = 300
@@ -473,7 +629,21 @@ def _draw_tells(g, v):
                 ln = max(90.0, min(520.0, math.hypot(t.x - n.x, t.y - n.y) + 50))
             col = (int(90 + 150 * f), 30, 30)
             sx, sy = x + math.cos(n.ang) * 22, y - 22 + math.sin(n.ang) * 22
-            pygame.draw.line(gl, col, (sx, sy), (sx + math.cos(n.ang) * ln, sy + math.sin(n.ang) * ln), 2 if f < 0.6 else 3)
+            ex, ey = sx + math.cos(n.ang) * ln, sy + math.sin(n.ang) * ln
+            if _shapes:
+                pygame.draw.line(gl, (245, 248, 255), (sx, sy), (ex, ey), 5)
+                pygame.draw.line(gl, col, (sx, sy), (ex, ey), 3)
+                # Fortschritt als gefuellter Teil + Pfeilspitze am Ende:
+                # Richtung und Zeitpunkt ohne Farbe lesbar.
+                pygame.draw.line(gl, (255, 70, 80), (sx, sy),
+                                 (sx + (ex - sx) * f, sy + (ey - sy) * f), 5)
+                ca, sa = math.cos(n.ang), math.sin(n.ang)
+                pygame.draw.polygon(gl, (245, 248, 255),
+                    [(ex + ca * 14, ey + sa * 14),
+                     (ex - ca * 8 - sa * 9, ey - sa * 8 + ca * 9),
+                     (ex - ca * 8 + sa * 9, ey - sa * 8 - ca * 9)])
+            else:
+                pygame.draw.line(gl, col, (sx, sy), (ex, ey), 2 if f < 0.6 else 3)
             pygame.draw.circle(gl, (255, 90, 70), (sx, sy), int(3 + 4 * f))
     b = getattr(g, 'boss', None)
     if b is None or b.dead or not b.aggro:

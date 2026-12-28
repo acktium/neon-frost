@@ -8,7 +8,8 @@ from collections import Counter
 import const as C
 import levelgen
 
-WALKABLE = ('elevator', 'gift', 'chair', 'camera', 'neon_sign', 'cell_door', 'plant')
+# streetlamp/hydrant: exact small footprints (10x10/16x16), tile stays passable - same as levelgen.WALKABLE_PROPS
+WALKABLE = ('elevator', 'gift', 'chair', 'camera', 'neon_sign', 'cell_door', 'plant', 'streetlamp', 'hydrant')
 HOSTILE = ('thug', 'gunner', 'guard', 'heavy', 'ninja', 'drone', 'elfbot', 'krampus', 'nikolaus')
 DOORS = (C.T_DOOR, C.T_DOOR_LOCKED, C.T_DOOR_OPEN)
 PASS = set(C.FLOOR_TILES) | set(DOORS)
@@ -47,7 +48,7 @@ def check(L, floor, n_players):
                 E.append('border')
     if L['floor'] != floor or L['district'] != (floor - 1) // 2:
         E.append('floor/district')
-    if not (50 <= w <= 70 and 38 <= h <= 52):
+    if not (35 <= w <= 85 and 36 <= h <= 75):  # arch layouts: tall tower/street floors
         E.append('size')
     # rooms
     kinds = Counter(r['kind'] for r in L['rooms'])
@@ -134,10 +135,8 @@ def check(L, floor, n_players):
         E.append('exit != elevator')
     sx, sy = L['start']
     st = (int(sx), int(sy))
-    if t[st[1]][st[0]] != C.T_SIDEWALK or st in blocked:
+    if t[st[1]][st[0]] not in C.FLOOR_TILES or st in blocked:
         E.append('start tile')
-    if not (st[0] <= 2 or st[0] >= w - 3 or st[1] <= 2 or st[1] >= h - 3):
-        E.append('start not at edge')
     if math.hypot(L['exit'][0] - sx, L['exit'][1] - sy) < 0.45 * math.hypot(w, h):
         E.append('exit near start')
     for r in L['rooms']:
@@ -211,17 +210,17 @@ def check(L, floor, n_players):
                                  for n in L['npcs']):
         E.append('reindeer')
     tot = len(L['npcs'])
-    if not (22 <= tot <= 64):
+    if not (21 <= tot <= 64):  # fewer, stronger enemies
         E.append('npc total %d' % tot)
     if floor < 3 and nk['drone']:
         E.append('drone too early')
-    if floor < 4 and nk['heavy']:
+    if floor < 3 and nk['heavy']:  # heavy earlier, fewer total
         E.append('heavy too early')
-    if floor < 7 and nk['ninja']:
+    if floor < 6 and nk['ninja']:
         E.append('ninja too early')
     if floor < 9 and nk['elfbot']:
         E.append('elfbot too early')
-    if floor >= 9 and nk['elfbot'] < 4:
+    if floor >= 9 and nk['elfbot'] < 2:
         E.append('few elfbots')
     if nk['cop'] < 1 or nk['civilian'] < 4:
         E.append('cop/civ count')
@@ -281,7 +280,7 @@ def check(L, floor, n_players):
             else:
                 r = L['rooms'][npcs[0]['room']]
                 bg = [n for n in L['npcs'] if n['room'] == r['id'] and n['kind'] in HOSTILE and n is not npcs[0]]
-                if len(bg) < 2 or not r['restricted']:
+                if len(bg) < 1 or not r['restricted']:  # 1-2 strong bodyguards
                     E.append('kill bodyguards %d' % len(bg))
         elif m['type'] == 'destroy':
             if not 2 <= len(props) <= 3 or any(p['kind'] != 'generator' for p in props):
