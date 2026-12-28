@@ -997,9 +997,46 @@ def load_memory(path=None):
     return _parse_memory(d) if d is not None else _fresh()
 
 
+_SAVE_TIMER = None
+_SAVE_PENDING = None
+
+
+def flush_memory():
+    """Ausstehendes Stadtgedaechtnis sofort schreiben (Quit/Ebenenwechsel)."""
+    global _SAVE_TIMER, _SAVE_PENDING
+    if _SAVE_TIMER is not None:
+        _SAVE_TIMER.cancel()
+        _SAVE_TIMER = None
+    if _SAVE_PENDING is None:
+        return True
+    mem, _SAVE_PENDING = _SAVE_PENDING, None
+    return persist.write_dict(MEMORY_PATH, mem)
+
+
 def save_memory(mem, path=None):
-    """Atomar + Backup ueber persist.py (wie alle Spielstaende)."""
-    return persist.write_dict(path or MEMORY_PATH, mem)
+    """Atomar + Backup ueber persist.py. Im Spiel (Standardpfad) gebuendelt:
+    Ereignisse setzen nur den neuesten Stand, geschrieben wird nach 1 s Ruhe
+    statt JSON+fsync mitten im Kampf (Hitch). Expliziter Pfad = sofort."""
+    global _SAVE_TIMER, _SAVE_PENDING
+    if path is not None:
+        return persist.write_dict(path, mem)
+    if not isinstance(mem, dict):
+        return False
+    _SAVE_PENDING = mem
+    if _SAVE_TIMER is not None:
+        _SAVE_TIMER.cancel()
+    import threading
+    _SAVE_TIMER = threading.Timer(1.0, flush_memory)
+    _SAVE_TIMER.daemon = True
+    _SAVE_TIMER.start()
+    return True
+
+
+try:
+    import atexit as _atexit
+    _atexit.register(flush_memory)
+except Exception:
+    pass
 
 def _gfx():
     try:

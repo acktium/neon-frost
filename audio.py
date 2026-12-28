@@ -420,7 +420,7 @@ def _build_sfx():
     d = 0.36
     add("door_open", mix(F(ns(d), 1500, 6000) * hump(d, 0.15, 1.5) * 0.6, 0.5 * sw(180, 420, d) * hump(d, 0.3)), 0.38)
     b = F(sw(140, 140, 0.09, "sq"), None, 1800) * _env(int(0.09 * SR), 0.004, 0.02)
-    add("door_locked", mix(b, at(0.13, b)), 0.42)
+    add("door_locked", mix(b, at(0.13, b)), 0.26)
     d = 0.32
     add("door_bash", mix(sw(130, 45, d) * ex(d, 0.06), 0.6 * F(ns(d), 150, 2500) * ex(d, 0.04),
                          0.25 * sw(830, 800, d) * ex(d, 0.03)), 0.75, 2)
@@ -445,7 +445,7 @@ def _build_sfx():
         0.58)
     a1 = F(sw(880, 880, 0.15, "sq"), None, 3500) * _env(int(0.15 * SR), 0.005, 0.02)
     a2 = F(sw(659, 659, 0.15, "sq"), None, 3500) * _env(int(0.15 * SR), 0.005, 0.02)
-    add("alarm", mix(a1, at(0.16, a2), at(0.32, a1), at(0.48, a2)), 0.42)
+    add("alarm", mix(a1, at(0.16, a2), at(0.32, a1), at(0.48, a2)), 0.26)
     add("hack_tick", sw(1800, 1700, 0.035) * ex(0.035, 0.01), 0.3, 3)
     add("hack_done", F(seq([(0, 76, 0.07), (0.07, 80, 0.07), (0.14, 83, 0.07), (0.21, 88, 0.2)], "sq", 0.12),
                        None, 5000), 0.42)
@@ -536,7 +536,7 @@ def _build_sfx():
         parts.append(at(i * 0.035, 0.4 * sw(f, f * 0.7, 0.2) * ex(0.2, 0.05)))
     add("freeze", mix(*parts), 0.45)
     d = 0.045
-    add("speech_blip", F(sw(520, 500, d, "sq"), None, 3000) * _env(int(d * SR), 0.004, 0.012), 0.22, 3)
+    add("speech_blip", F(sw(520, 500, d, "sq"), None, 3000) * _env(int(d * SR), 0.004, 0.012), 0.18, 3)
 
     out = {}
     for name, (y, peak, var) in S.items():
@@ -1934,7 +1934,7 @@ def play(name, volume=1.0, pan=0.0, muffle=0.0):
         if not vs:
             return
         now = time.perf_counter()
-        gap = 0.09 if name == "step_snow" else 0.08 if name.startswith("explosion") else 0.03
+        gap = 0.12 if name in ("flame", "melee_swing", "katana") else 0.09 if name == "step_snow" else 0.08 if name.startswith("explosion") else 0.03
         if now - _last.get(name, -1.0) < gap:
             return
         v = max(0.0, min(1.0, float(volume))) * _vol_sfx

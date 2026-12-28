@@ -423,7 +423,7 @@ BAL = dict(
     # ---- early floors: a little more ammo from kills, one free weapon near the start
     early_floors=3, early_ammo=0.27,
 )
-CALM.update(elite_late=0.10)
+CALM.update(elite_late=0.02)  # + Hauptwurf in game.py: spaet ~18 % Elites, nicht ~42 %
 NPCS['krampus'].update(hp=2500)                  # was 2100: the fight was over in half a minute against a late build
 # Polarstern: still one line of light through everything - but it has to charge, holds two shots and reloads slowly;
 # every further body and every wall on the line takes power out of the beam.
@@ -1582,3 +1582,11 @@ TIPS.append('Kamera-Neigung: Mittlere Maustaste halten und hoch/runter '
             'sieht man sich um. Bild hoch/runter neigt auch, Pos1 '
             'setzt auf Normal zurueck. In den Optionen unter '
             'Bild & Split einstellbar.')
+
+# Polishing-Balance (28.12., gerechnet statt gefuehlt): Minigun dominierte
+# Tier 3 (DPS + groesster Pool), Katana Tier 2 schlug Tier-3-Nahkampf,
+# Rakete/Schneekanone lagen unter der Startpistole. Gezielt, nicht langweilig.
+WEAPONS['minigun'].update(dmg=7, mag=90)
+WEAPONS['katana'].update(rate=2.4)
+WEAPONS['rocket'].update(dmg=80, ammo=12)
+WEAPONS['snowgun'].update(dmg=8)

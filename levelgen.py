@@ -1894,6 +1894,34 @@ class _Gen:
             for n in [n for n in self.npcs if n['kind'] == 'civilian' and n['room'] is None][:extra]:
                 self.npcs.remove(n)
                 self.npc_occ.discard((int(n['x']), int(n['y'])))
+        # Feind-Budget: ruhige Zielkurve statt Viertel-Spitzen, Solo weniger
+        # statt nur weniger HP. Missionsziele, Bosse und Schluesselkarten bleiben.
+        _hostile = ('thug', 'gunner', 'heavy', 'ninja', 'guard', 'cop', 'drone', 'elfbot')
+        _budget = int((9 + fl) if self.np >= 2 else (7 + 0.8 * fl))
+        _foes = [n for n in self.npcs if n['kind'] in _hostile]
+        if len(_foes) > _budget:
+            # Nur Strassen-Feinde ohne Auftrag/Schluessel: Innenwachen sind
+            # Bodyguards/Missionslogik, Cops/Elfbots haben Mindestzahlen.
+            _drop = [n for n in _foes if not n.get('tag') and not n.get('drops')
+                     and n.get('room') is None]
+            rng.shuffle(_drop)
+            _removed = 0
+            for n in _drop:
+                if len(_foes) - _removed <= _budget:
+                    break
+                if n['kind'] == 'cop' and sum(1 for q in self.npcs if q['kind'] == 'cop') <= 1:
+                    continue
+                if n['kind'] == 'elfbot' and fl >= 9 and \
+                        sum(1 for q in self.npcs if q['kind'] == 'elfbot') <= 2:
+                    continue
+                self.npcs.remove(n)
+                self.npc_occ.discard((int(n['x']), int(n['y'])))
+                _removed += 1
+            while len(self.npcs) < 24:   # Stadt bleibt belebt, nicht leer
+                _before = len(self.npcs)
+                civ()
+                if len(self.npcs) == _before:
+                    break
 
     def loot(self):
         rng = self.rng

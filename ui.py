@@ -86,20 +86,26 @@ _TEXT = {}
 _PANELS = {}
 _WRAP = {}
 _GLYPH_OK = {}
-_GLYPH_FB = {'←': '<', '→': '->', '∞': 'oo', '✓': 'ok', '–': '-', '…': '...', '▲': '^', '▼': 'v'}
+_GLYPH_FB = {'←': '<', '→': '->', '↑': '^', '↓': 'v', '∞': 'oo', '✓': 'ok', '–': '-', '…': '...', '▲': '^', '▼': 'v'}
 
 
 def _font_path(mono):
     if mono not in _FONT_PATH:
-        names = ('consolas', 'lucidaconsole', 'couriernew') if mono else ('bahnschrift', 'segoeui', 'verdana', 'arial', 'consolas')
-        p = None
-        for n in names:
-            try:
-                p = pygame.font.match_font(n)
-            except Exception:
-                p = None
-            if p:
-                break
+        # Mitgelieferte OFL-Schriften zuerst: gleiches Schriftbild auf
+        # Windows, Linux und Web statt Zufall durch Systemschriften.
+        _name = 'mono.ttf' if mono else 'ui.ttf'
+        p = next((q for q in (os.path.join(ROOT, 'fonts', _name),
+                              os.path.join(ROOT, 'web', 'fonts', _name))
+                  if os.path.isfile(q)), None)
+        if p is None:
+            names = ('consolas', 'lucidaconsole', 'couriernew') if mono else ('bahnschrift', 'segoeui', 'verdana', 'arial', 'consolas')
+            for n in names:
+                try:
+                    p = pygame.font.match_font(n)
+                except Exception:
+                    p = None
+                if p:
+                    break
         _FONT_PATH[mono] = p
     return _FONT_PATH[mono]
 
@@ -165,7 +171,12 @@ def _render_raw(string, size, color, bold=False, shadow=True, mono=False):
 
 
 def _render(string, size, color, bold=False, shadow=True, mono=False):
-    key = (string, size, color, bold, shadow, mono)
+    try:
+        import settings as _settings
+        _eff = _settings.text_size(size)
+    except Exception:
+        _eff = size
+    key = (string, _eff, color, bold, shadow, mono)
     s = _TEXT.get(key)
     if s is None:
         if len(_TEXT) > 3500:
@@ -254,7 +265,12 @@ def _backdrop(frame, glow, rect, color=(6, 8, 18), alpha=170, border=None):
 
 
 def _wrap(string, size, maxw, bold=False):
-    key = (string, size, maxw, bold)
+    try:
+        import settings as _settings
+        _eff = _settings.text_size(size)
+    except Exception:
+        _eff = size
+    key = (string, _eff, maxw, bold)
     out = _WRAP.get(key)
     if out is None:
         if len(_WRAP) > 800:
@@ -3082,6 +3098,7 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
     buffs = p.get('buffs')
     if buffs:  # Buff-Chips mit Restsekunden + Balken statt nur Namen (Ablauf war unsichtbar)
         _bx0 = 62 + nw + 8
+        _shown = 0
         for _b in buffs:
             _bn, _bs, _bf = (_b[0], _b[1], _b[2]) if isinstance(_b, (tuple, list)) else (_b, None, None)
             _bc = {'Glühwein': (255, 130, 130), 'Stim': AMBER, 'Getarnt': (180, 160, 255),
@@ -3097,7 +3114,12 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
             _bsurf = _render(_bt, 11, _bc, True)
             _bw2 = _bsurf.get_width() + 4
             if _bx0 + _bw2 > 338:
+                _rest = len(buffs) - _shown
+                if _rest > 0:
+                    _os = _render('+%d' % _rest, 11, DIM, True)
+                    blit(_os, (X(338 - _os.get_width(), _os.get_width()), y0 + 7))
                 break
+            _shown += 1
             blit(_bsurf, (X(_bx0 + 2, _bsurf.get_width()), y0 + 7))
             if _bf is not None:
                 fill(_BARBG, (X(_bx0, _bw2), y0 + 21, _bw2, 3))
@@ -3113,6 +3135,9 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
         for k, mk in enumerate(mods[:8]):
             mc = M.get(mk)
             fill(mc['color'] if mc else DIM, (X(8 + (k % 4) * 12, 10), y0 + 60 + (k // 4) * 12, 10, 10))
+        if len(mods) > 8:
+            _os = _render('+%d' % (len(mods) - 8), 10, DIM, True)
+            blit(_os, (X(8, _os.get_width()), y0 + 84))
     maxhp = p.get('maxhp') or 1
     hp = p.get('hp', 0)
     bw = 272
@@ -3134,7 +3159,7 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
             fill((230, 40, 50), (bx + bw - fw if mirror else bx, y0 + 60, fw, 14))
         if _di.get('hp_frac') is not None:
             s = _render('%d%% Leben' % round(_di['hp_frac'] * 100), 11, (255, 255, 255), True)
-            blit(s, (bx + bw - s.get_width() - 4 if not mirror else bx + 4, y0 + 61))
+            blit(s, (bx + (bw - s.get_width()) // 2, y0 + 61))
         s = _render(_di.get('line') or 'Interagieren halten zum Aufhelfen', 13, DIM, False)
         blit(s, (X(62, s.get_width()), y0 + 82))
         _wl = _waerme_line(p)
@@ -3207,7 +3232,9 @@ def _hud_player(ui, p, i, t, dx=0, dy=0):
             _ss = _render(_state_txt[0], 12, _state_txt[1], True)
             _sx = X(96, gs.get_width()) + (gs.get_width() + 6 if not mirror
                                            else -6 - _ss.get_width())
-            if x0 <= _sx and _sx + _ss.get_width() <= x0 + 344:
+            # nie unter die Magazin-Zahl rechts (gespiegelt: links) laufen
+            _fits = (_sx + _ss.get_width() <= x0 + 230) if not mirror else (_sx >= x0 + 114)
+            if x0 <= _sx and _sx + _ss.get_width() <= x0 + 344 and _fits:
                 blit(_ss, (_sx, ry + 8))
         ammo = p.get('ammo')
         mag = p.get('mag')

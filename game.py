@@ -875,13 +875,32 @@ def font(size, bold=True):
     k = (size, bold)
     if k not in _fonts:
         try:
-            _fonts[k] = pygame.font.SysFont('consolas,couriernew,dejavusansmono', size, bold=bold)
+            # Gleiche mitgelieferte Monoschrift wie ui.font(mono=True),
+            # damit Welt, Karte und HUD nicht je Rechner anders aussehen.
+            import os as _os
+            _root = _os.path.dirname(_os.path.abspath(__file__))
+            _p = next((q for q in (_os.path.join(_root, 'fonts', 'mono.ttf'),
+                                   _os.path.join(_root, 'web', 'fonts', 'mono.ttf'))
+                       if _os.path.isfile(q)), None)
+            if _p:
+                _fonts[k] = pygame.font.Font(_p, int(size))
+                if bold:
+                    _fonts[k].set_bold(True)
+            else:
+                _fonts[k] = pygame.font.SysFont(
+                    'consolas,couriernew,dejavusansmono', size, bold=bold)
         except Exception:
             _fonts[k] = pygame.font.Font(None, size + 4)
     return _fonts[k]
 
 
 def text_surf(s, size=14, color=(255, 255, 255)):
+    # Mitgelieferte Monoschrift hat keine Pfeil-/Haken-Glyphen: lesbar
+    # ersetzen statt ??-Tofu auf Karte, Wegweisern und Prompts.
+    for _a, _b in (('↑', '^'), ('↓', 'v'), ('←', '<'), ('→', '->'),
+                   ('▲', '^'), ('▼', 'v'), ('✓', 'ok')):
+        if _a in s:
+            s = s.replace(_a, _b)
     # Cache-Schluessel mit echter Groesse, aber font() bekommt die Basis
     # und skaliert selbst -- sonst wuerde doppelt skaliert.
     try:
@@ -2957,7 +2976,7 @@ class Game:
                     n_.hp = n_.maxhp
                     n_.name = 'Ziel: ' + n_.name
                     n_.add_affix(random.choice(['schild', 'panzer', 'tarn']))
-            elif n_.kind in COMBAT_KINDS and n_.kind not in ('cop', 'elfbot') and random.random() < 0.08 + 0.025 * n:
+            elif n_.kind in COMBAT_KINDS and n_.kind not in ('cop', 'elfbot') and random.random() < 0.04 + 0.012 * n:
                 n_.add_affix(random.choice(list(D.AFFIXES)))
             if n_.boss:
                 self.boss = n_
@@ -3009,10 +3028,11 @@ class Game:
         self.update_objectives()
         if not self.missions:
             self.exit_open = True
-        self.toast('%s, Jahr %d - %s' % (Weather.SEASON_NAMES[self.season],self.year,'die Stadt hat sich verändert' if self.season_mode=='dynamic' else 'eine lange Nacht in dieser Jahreszeit'),(170,225,255))
-        if self.solo and n==1:
-            self.toast('Singleplayer: 3 Klon-Chips, kleinere Festungen, Hacking schneller und sicherer.',(160,255,190))
+        if n > 1:
+            self.toast('%s, Jahr %d - %s' % (Weather.SEASON_NAMES[self.season],self.year,'die Stadt hat sich verändert' if self.season_mode=='dynamic' else 'eine lange Nacht in dieser Jahreszeit'),(170,225,255))
         if n == 1:
+            # Onboarding statt Toast-Flut: erst Kern, dann Auftrag, dann Faehigkeit.
+            self.toast('Bewegen WASD / Stick · Schießen Maus / RT · Interagieren E / A.', (190, 240, 255))
             self.toast('Aufträge stehen oben links - gelbe Pfeile zeigen den Weg.', (255, 230, 140))
             self.toast('Klassen-Fähigkeit: F oder Shift (Tastatur), LT (Controller).', (160, 255, 190))
         for hook in list(getattr(self, 'floor_hooks', ())):
@@ -3430,7 +3450,10 @@ class Game:
 
     def float_text(self, x, y, s, color=(255, 255, 255), size=14):
         if len(self.floats) < 60:
-            self.floats.append([x + random.uniform(-8, 8), y, s, color, 0.0, size])
+            # Gleichzeitige Meldungen am selben Ort stapeln statt ueberlagern.
+            _stack = sum(1 for f in self.floats
+                         if abs(f[0] - x) < 90 and abs(f[1] - y) < 34 and f[4] < 0.45)
+            self.floats.append([x + random.uniform(-8, 8), y - _stack * 17, s, color, 0.0, size])
 
     def near_player(self, x, y, r):
         for p in self.players:
@@ -6662,9 +6685,8 @@ class Game:
             # Strahl/Blitz (kein Projektil) bleiben ehrlich unveraendert.
             bounces = int(D.BAL['ricochet_bounces'])
         n_pel = w['pellets']
-        if not isp and n_pel > 1:           # calm pass: enemy shotguns throw 4 heavy pellets instead of 7 light ones
+        if not isp and n_pel > 1:           # calm pass: 4 Pellets, kein Schadensbonus obendrauf (kein One-Volley-Down)
             n_pel = (n_pel + 1) // 2
-            dmg *= 1.4
             spread *= 0.75
         for _ in range(n_pel):
             a = ang + math.radians(random.uniform(-spread, spread))
@@ -11284,9 +11306,11 @@ class Game:
         blink = int(self.time * 3) % 2
         showbig = getattr(self, 'show_map', False)
         if showbig:
-            sc = min(5, int(min(1000 / mini.get_width(), 470 / mini.get_height()) * 2) / 2) or 1
+            # Platz fuer Titel oben, Legende unten und HUD-Panels lassen:
+            # die Karte darf nie unter den Spieler-Panels verschwinden.
+            sc = min(5, int(min(1000 / mini.get_width(), 360 / mini.get_height()) * 2) / 2) or 1
             mw, mh = int(mini.get_width() * sc), int(mini.get_height() * sc)
-            mx, my = (W - mw) // 2, (H - mh) // 2 - 14
+            mx, my = (W - mw) // 2, max(58, (H - 170 - mh) // 2)
             ui.fill((2, 4, 10, 205), (0, 0, W, H))
             ui.fill((0, 0, 0, 150), (mx - 14, my - 42, mw + 28, mh + 122))
             for _yy in range(mh + 116):

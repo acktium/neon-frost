@@ -633,3 +633,7 @@ Der Agent liest zuerst AGENTS.md; alles Weitere steht in docs/gedaechtnis/ (für
   Pflanzen, Kisten, Lampen und Neon als Deckung und Massstab.
   Gebaeudeecken sind abgeschraegt, Eingaenge haben Schwelle,
   Matte und Markise, Raeume zeigen ihre Funktion im Boden.
+- Polishing: gleiche Schrift auf jedem Rechner (mitgelieferte
+  Fonts), Karte ohne HUD-Kollision, ruhigere Gegnerzahlen
+  (Solo weniger, Elites selten), kein Shotgun-One-Volley,
+  Alarm/Tuer leiser, Ebene 1 erklaert erst den Kern.
