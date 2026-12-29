@@ -1601,26 +1601,26 @@ class _Gen:
     # ------------------------------------------------------------ outdoors
     def outdoors(self):
         rng, w, h, t = self.rng, self.w, self.h, self.t
-        # streetlamps
+        # streetlamps: ruhiger Rhythmus, Licht ist Akzent kein Raster
         for sx in self.vstreets:
-            for y in range(4, h - 3, 6):
+            for y in range(4, h - 3, 9):
                 if t[y][sx] == C.T_SIDEWALK:
                     self.put('streetlamp', sx, y)
                 gp = self.sg.get(('v', sx), 5) - 1
                 if gp >= 4 and y + 3 < h - 1 and t[y + 3][sx + gp] == C.T_SIDEWALK:     # narrow lane: one side only
                     self.put('streetlamp', sx + gp, y + 3)
         for sy in self.hstreets:
-            for x in range(5, w - 3, 7):
+            for x in range(5, w - 3, 10):
                 if t[sy][x] == C.T_SIDEWALK:
                     self.put('streetlamp', x, sy)
                 gp = self.sg.get(('h', sy), 5) - 1
                 if gp >= 4 and x + 3 < w - 1 and t[sy + gp][x + 3] == C.T_SIDEWALK:
                     self.put('streetlamp', x + 3, sy + gp)
-        for x in range(6, w - 4, 9):
+        for x in range(6, w - 4, 13):
             for y in (1, h - 2):
                 if t[y][x] == C.T_SIDEWALK:
                     self.put('streetlamp', x, y)
-        for y in range(6, h - 4, 9):
+        for y in range(6, h - 4, 13):
             for x in (1, w - 2):
                 if t[y][x] == C.T_SIDEWALK:
                     self.put('streetlamp', x, y)

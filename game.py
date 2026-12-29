@@ -3032,9 +3032,9 @@ class Game:
             self.toast('%s, Jahr %d - %s' % (Weather.SEASON_NAMES[self.season],self.year,'die Stadt hat sich verändert' if self.season_mode=='dynamic' else 'eine lange Nacht in dieser Jahreszeit'),(170,225,255))
         if n == 1:
             # Onboarding statt Toast-Flut: erst Kern, dann Auftrag, dann Faehigkeit.
-            self.toast('Bewegen WASD / Stick · Schießen Maus / RT · Interagieren E / A.', (190, 240, 255))
-            self.toast('Aufträge stehen oben links - gelbe Pfeile zeigen den Weg.', (255, 230, 140))
-            self.toast('Klassen-Fähigkeit: F oder Shift (Tastatur), LT (Controller).', (160, 255, 190))
+            self.toast('Bewegen WASD / Stick · Schießen Maus / RT · Interagieren E / A.', (190, 240, 255), delay=3.6)
+            self.toast('Aufträge stehen oben links - gelbe Pfeile zeigen den Weg.', (255, 230, 140), delay=7.2)
+            self.toast('Klassen-Fähigkeit: F oder Shift (Tastatur), LT (Controller).', (160, 255, 190), delay=10.8)
         for hook in list(getattr(self, 'floor_hooks', ())):
             try:
                 hook(self)
@@ -3407,10 +3407,10 @@ class Game:
         except Exception:
             pass
 
-    def toast(self, text, color=(255, 255, 255)):
+    def toast(self, text, color=(255, 255, 255), delay=0.0):
         key = text.split(':',1)[0][:28]
         self.toasts = [t for t in self.toasts if t[0].split(':',1)[0][:28] != key]
-        self.toasts.append([text, color, 0.0])
+        self.toasts.append([text, color, -max(0.0, float(delay))])  # age<0: wartet, ein Hinweis zur Zeit
         if len(self.toasts) > 5:
             self.toasts.pop(0)
 
@@ -5466,6 +5466,19 @@ class Game:
         Bruder dicht dahinter? Weit dahinter ist keine Deckung,
         daneben auch nicht."""
         bal = D.BAL
+        # Memo je Frame: viele Beobachter fragen dieselbe Lage ab.
+        _ck = (ox, oy, p.x, p.y, id(p), id(exclude),
+               tuple((id(_pr), bool(getattr(_pr, 'dead', False)))
+                     for _pr in (getattr(self, 'props', ()) or ())
+                     if getattr(_pr, 'kind', None) in D.COVER_HIGH
+                     or getattr(_pr, 'kind', None) in D.COVER_LOW))
+        _cache = getattr(self, '_cover_memo', None)
+        if _cache is None:
+            _cache = self._cover_memo = {}
+        _hit = _cache.get(_ck)
+        _now = float(getattr(self, 'time', 0.0) or 0.0)
+        if _hit is not None and abs(_now - _hit[0]) < 0.08:
+            return _hit[1]
         best = None
         for pr in getattr(self, 'props', ()) or ():
             if getattr(pr, 'dead', False) or pr is exclude:
@@ -5486,8 +5499,14 @@ class Game:
             if hit is None or not (0.03 < hit[0] < 0.97):
                 continue
             if state == 'high':
+                if len(_cache) > 512:
+                    _cache.clear()
+                _cache[_ck] = (_now, 'high')
                 return 'high'
             best = 'low'
+        if len(_cache) > 512:
+            _cache.clear()
+        _cache[_ck] = (_now, best)
         return best
 
     def cover_hidden(self, ox, oy, p, exclude=None):
@@ -10040,6 +10059,16 @@ class Game:
             snow = rain = storm = clouds = sun = 0.0
             fog = min(fog, 0.10)
             wind = 0.0
+        else:
+            # Niederschlag ehrlich dosiert: steht ein Bruder im Raum,
+            # faellt drinnen sichtbar weniger statt voller Schnee in der Wohnung.
+            try:
+                _out = [1.0 if self.world.outdoor_px(q.x, q.y) else 0.25
+                        for q in self.players if not q.downed] or [1.0]
+                _share = sum(_out) / len(_out)
+            except Exception:
+                _share = 1.0
+            snow *= _share; rain *= _share; storm *= _share
         season_tint={'winter':(0.92,1.0,1.12),'spring':(0.95,1.08,1.0),'summer':(1.12,1.02,0.88),'autumn':(1.08,0.92,0.82)}.get(getattr(self,'season','winter'),(1,1,1))
         atmo=gfx.get('atmosphere_mult',0.8)
         amb = tuple(min(1.0, amb[i] * k * (1+(season_tint[i]-1)*atmo) + (sun * (0.12 if i==0 else 0.08 if i==1 else 0))) for i in range(3))
@@ -10521,24 +10550,30 @@ class Game:
             if _fade<1.0: s=s.copy(); s.set_alpha(int(255*_fade))
             _fx_, _fy_ = self.proj_ui(v, f[0], f[1] - _age * 18)
             ui.blit(s, (_fx_ - s.get_width() // 2, _fy_))
+        _prompt_shown = False
         for p in self.players:
-            if p.prompt and (not self.split or p.idx == v.vid or v.vid == -1):
+            if p.prompt and getattr(self, 'banner_t', 9.0) >= 3.5 and (not self.split or p.idx == v.vid or v.vid == -1):
+                if _prompt_shown and not self.split:
+                    continue  # gemeinsames Bild: ein Prompt, keine Ueberlagerung
+                _prompt_shown = True
                 label, px, py, prog, desc = p.prompt
                 btn = 'E' if p.dev == 'kb' else 'A'
-                max_w = max(80, svw - 16)
+                max_w = max(80, min(svw - 16, 560))  # Prompt bleibt Karte, kein Bildschirmband
                 label_surfs = [text_surf(t, 14, (255, 255, 255))
                                for t in prompt_lines('[%s] %s' % (btn, label), max_w, 14)]
-                desc_surfs = [text_surf(t, 12, (190, 215, 235))
-                              for t in prompt_lines(desc, max_w, 12)] if desc else []
+                _dl = prompt_lines(desc, max_w, 12) if desc else []
+                if len(_dl) > 3:
+                    _dl = _dl[:3]; _dl[-1] = _dl[-1].rstrip(' .') + ' …'
+                desc_surfs = [text_surf(t, 12, (190, 215, 235)) for t in _dl]
                 width = max([q.get_width() for q in label_surfs + desc_surfs] or [0])
                 height = sum(q.get_height() for q in label_surfs + desc_surfs)
                 _ppx, _ppy = self.proj_ui(v, px, py)
                 bx = int(_ppx) - width // 2
                 bx = max(sox + 4, min(sox + svw - width - 4, bx))
-                by = max(4, int(_ppy) - 18 - height)
+                by = max(4, min(int(_ppy) - 18 - height, H - height - 168))
                 ui.fill((8, 12, 24, 190), (bx - 4, by - 2, width + 8, height + 4))
                 yy = by
-                for q in desc_surfs + label_surfs:
+                for q in label_surfs + desc_surfs:  # Label zuerst: was, dann Detail
                     ui.blit(q, (bx + (width - q.get_width()) // 2, yy))
                     yy += q.get_height()
                 if prog > 0:
@@ -10783,7 +10818,7 @@ class Game:
                 pygame.draw.rect(surf, (120, 150, 200, 160), (tx_, 0, tw, 3))
                 for wx_ in range(tx_ + 8, tx_ + tw - 12, 18):
                     for wy_ in range(7, tier - 8, 16):
-                        lit = ((wx_ * 31 + wy_ * 17 + tx0 * 7 + ty * 13) % 100) < 46
+                        lit = ((wx_ * 31 + wy_ * 17 + tx0 * 7 + ty * 13) % 100) < 30
                         pygame.draw.rect(surf, (255, 205, 130, 235) if lit else (36, 50, 74, 255),
                                          (wx_, wy_, 11, 13))
             # Hauptfassade mit abgeschraegten oberen Ecken
@@ -10799,8 +10834,8 @@ class Game:
                                  (12 + Wd + 10, fy0 + extra), (12 + Wd, fy0 + extra)])
             for wx_ in range(12 + 9, 12 + Wd - 14, 19):
                 for wy_ in range(fy0 + 9, fy0 + extra - 14, 20):
-                    lit = ((wx_ * 37 + wy_ * 19 + tx0 * 11 + ty * 7) % 100) < 48
-                    col = (255, 205, 130, 240) if lit else (40, 56, 82, 255)
+                    lit = ((wx_ * 37 + wy_ * 19 + tx0 * 11 + ty * 7) % 100) < 30
+                    col = (235, 190, 120, 225) if lit else (36, 48, 70, 255)
                     if lit and (wx_ + wy_) % 5 == 0:
                         col = (140, 220, 255, 240)
                     pygame.draw.rect(surf, col, (wx_, wy_, 11, 15))
@@ -10845,7 +10880,7 @@ class Game:
         v.frame.blit(s, (x, y))
         if p.flash > 0:
             v.glow.fill((120, 120, 120), (x + p.w // 4, y + p.h // 4, p.w // 2, p.h // 2))
-        g_ = gfx.prop_glow(p.kind, p.variant)
+        g_ = gfx.prop_glow(p.kind, p.variant) if p.kind != 'neon_sign' else None  # Text nie in Glow: lesbar statt doppelt
         if g_ is not None and p.disabled <= 0 \
                 and not getattr(p, 'lamp_off', False):
             if p.kind == 'xmas_tree' and not (self.power_on or p.used) and int(self.time * 2) % 2:

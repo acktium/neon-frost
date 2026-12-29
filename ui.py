@@ -1408,7 +1408,7 @@ def _num(v):
         return '?'
     return ('%g' % f).replace('.', ',')
 
-def weapon_truth(key):
+def weapon_truth(key, kurz=False):
     """Echte Startwaffen-Werte als eine Zeile (Schaden/Tempo/Magazin/
     Munition/Reichweite/Geraeusch), statt nur des Namens auf der Karte."""
     w = data.WEAPONS.get(key)
@@ -1434,6 +1434,11 @@ def weapon_truth(key):
                  dtype, noise]
     if special:
         parts.append(special)
+    if kurz:
+        # Karten-Hierarchie: Schaden, Tempo, Magazin/Reichweite, Spezial.
+        # Volle Wahrheit bleibt weapon_truth(key) ohne kurz.
+        keep = parts[:3] + ([special] if special else [])
+        return ' · '.join(x for x in keep if x)
     return ' · '.join(x for x in parts if x)
 
 def class_card_plan(cls, w=580):
@@ -1461,7 +1466,7 @@ def class_card_plan(cls, w=580):
     for wf in (12, 11):
         weapons = []
         for key in entries:
-            lines = _wrap(weapon_truth(key), wf, colw)
+            lines = _wrap(weapon_truth(key, kurz=True), wf, colw)
             weapons.append({'key': key, 'name': data.WEAPONS[key]['name'],
                             'lines': lines, 'colw': colw})
         weapon_lines = max([len(x['lines']) for x in weapons] or [0])
@@ -3444,17 +3449,27 @@ def draw_hud(ui, hud, t):
                 fill(tuple(pcols[i])[:3] + (235,), (x0, y0 - 4, PW, 3))
     # ---- missions + lift (top-left): progress, distance, reward and
     # the real reason the lift is closed / who is still missing.
-    ms = hud.get('missions') or ()
+    ms_all = hud.get('missions') or ()
+    # Hierarchie: offene Auftraege zuerst, max. 2 Zeilen, Rest als Zaehler.
+    _rank = {'open': 0, 'failed': 1, 'done': 2}
+    ms_sorted = sorted(ms_all, key=lambda m: _rank.get(m.get('state', 'done' if m.get('done') else 'open'), 0))
+    ms = ms_sorted[:2]
+    ms_hidden = len(ms_sorted) - len(ms)
     exit_open = hud.get('exit_open')
     ex = hud.get('mission_exit') or {}
-    if ms or exit_open or ex:
+    if (ms_all or exit_open or ex) and not (_ban and _ban[2] < 3.5):  # Banner zuerst, Panel danach
         dlines = ()
         for m in ms:
             if m.get('state', 'done' if m.get('done') else 'open') == 'open' and m.get('desc'):
-                dlines = _wrap(m['desc'], 13, 282)[:2]
+                _dl = _wrap(m['desc'], 13, 282)
+                dlines = _dl[:2]
+                if len(_dl) > 2:
+                    dlines[-1] = dlines[-1].rstrip(' .') + ' …'
                 break
-        h = 12 + 36 * len(ms) + ((2 + 16 * len(dlines)) if dlines else 0) + 34
+        h = 12 + 36 * len(ms) + ((2 + 16 * len(dlines)) if dlines else 0) + (18 if ms_hidden else 0) + 34
         mfa = fade.get('missions', 1.0)
+        if _ban and _ban[2] < 3.5:
+            mfa = min(mfa, 0.30)  # Banner spricht zuerst, Panel tritt zurueck
         panel = _panel_surf(340, h, PANEL, _hud_panel_alpha(205, bool(exit_open)),
                             (90, 150, 100) if exit_open else (70, 90, 130))
         if mfa < 0.97:
@@ -3500,6 +3515,9 @@ def draw_hud(ui, hud, t):
                     blit(_render(ln, 13, DIM, False), (42, y - 3), (0, 0, 298, 20))
                     y += 16
                 y += 2
+        if ms_hidden:
+            blit(_render('+ %d weitere Aufträge' % ms_hidden, 12, DIM, False), (42, y - 2), (0, 0, 298, 18))
+            y += 18
         line = ex.get('line') or ('→ Zum Aufzug!' if exit_open else '')
         if line:
             fy = y + 3
@@ -3538,7 +3556,7 @@ def draw_hud(ui, hud, t):
     blit(ks, (W - 20 - ks.get_width(), 44))
     # ---- boss
     boss = hud.get('boss')
-    if boss:
+    if boss and not (_ban and _ban[2] < 3.5):  # kein Doppel mit dem Ebenen-Banner
         bw, bx = (290, 334) if split else (520, 380)
         by = 78
         # Dark plate: name, numeric health, state and next threshold stay
@@ -3588,7 +3606,7 @@ def draw_hud(ui, hud, t):
         y = (H - PH - 22) if split else (H - 14)
         for k in range(len(msgs) - 1, max(-1, len(msgs) - 4), -1):
             txt, col, age = msgs[k]
-            if age >= 4.0:
+            if age < 0 or age >= 4.0:  # age<0: gestaffelter Hinweis wartet noch
                 continue
             if type(col) is not tuple:
                 col = tuple(col)[:3]

@@ -125,7 +125,7 @@ def facade_extra(building_h, tilt):
     Gebaeudehoehe: Die Suedfassade waechst mit dem Schwenken, statt
     dass nur das fertige Bild verzerrt wird.
     """
-    return max(0.0, float(building_h)) * 1.15 * math.sqrt(clamp_tilt(tilt))
+    return max(0.0, float(building_h)) * 0.85 * math.sqrt(clamp_tilt(tilt))  # gedaempft: Fassade darf Gehweg/Interieur nicht fressen
 
 
 def building_height(tx, ty, run_len=1):

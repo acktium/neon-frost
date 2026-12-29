@@ -146,7 +146,7 @@ def sector_hits_rect(ox, oy, ang, reach, half, rect):
     return False
 MINI_COL = {C.T_STREET: (40, 44, 58), C.T_SIDEWALK: (66, 70, 86), C.T_SNOW: (130, 140, 160), C.T_ICE: (110, 150, 180),
             C.T_WALL: (170, 170, 200), C.T_WALL_STEEL: (120, 130, 170), C.T_WINDOW: (120, 210, 240), C.T_DOOR: (90, 230, 120),
-            C.T_DOOR_LOCKED: (240, 90, 90), C.T_DOOR_OPEN: (60, 150, 90), C.T_RUBBLE: (90, 80, 70), C.T_VOID: (0, 0, 0)}
+            C.T_DOOR_LOCKED: (240, 90, 90), C.T_DOOR_OPEN: (60, 150, 90), C.T_RUBBLE: (90, 80, 70), C.T_VOID: (18, 22, 36)}
 
 
 _VOID_CACHE = {}
@@ -162,7 +162,7 @@ def _void_tile(look, x, y):
     rnd = random.Random(hash(key) & 0xffff)
     s = pygame.Surface((T, T))
     if look == 'water':
-        s.fill((7, 16, 30))
+        s.fill((12, 26, 46))
         for _ in range(5):
             wx, wy, wl = rnd.randrange(T), rnd.randrange(4, T - 2), rnd.randrange(5, 14)
             pygame.draw.line(s, (16, 34, 56), (wx, wy), (wx + wl, wy))
@@ -173,7 +173,7 @@ def _void_tile(look, x, y):
             pygame.draw.polygon(s, (58, 84, 108), pts)
             pygame.draw.polygon(s, (92, 122, 146), pts, 1)
     elif look == 'sky':
-        s.fill((3, 4, 12))
+        s.fill((8, 10, 24))
         for _ in range(3):
             s.set_at((rnd.randrange(T), rnd.randrange(T)), rnd.choice(((90, 100, 140), (140, 150, 190), (60, 70, 110))))
         if v in (1, 4, 6):                                # lights of the city far below
@@ -181,17 +181,19 @@ def _void_tile(look, x, y):
                 px, py = rnd.randrange(2, T - 4), rnd.randrange(2, T - 4)
                 pygame.draw.rect(s, rnd.choice(((70, 40, 80), (30, 60, 90), (90, 60, 30))), (px, py, 2, 1))
     else:
-        s.fill((13, 13, 20))
-        pygame.draw.line(s, (20, 20, 30), (0, 0), (T - 1, 0))
-        pygame.draw.line(s, (8, 8, 13), (0, T - 1), (T - 1, T - 1))
+        s.fill((24, 28, 42))
+        pygame.draw.line(s, (38, 44, 64), (0, 0), (T - 1, 0))
+        pygame.draw.line(s, (14, 16, 26), (0, T - 1), (T - 1, T - 1))
+        for _ in range(4):  # lit windows of the city mass below
+            pygame.draw.rect(s, rnd.choice(((150, 110, 60), (70, 130, 160), (150, 80, 120))), (rnd.randrange(3, T - 6), rnd.randrange(3, T - 5), 3, 2))
         if v in (0, 3, 6):
-            pygame.draw.line(s, (20, 20, 30), (0, 0), (0, T - 1))
+            pygame.draw.line(s, (38, 44, 64), (0, 0), (0, T - 1))
         if v in (1, 5):                                   # roof vent
             px, py = rnd.randrange(6, 22), rnd.randrange(6, 22)
-            pygame.draw.rect(s, (24, 25, 36), (px, py, 18, 14))
-            pygame.draw.rect(s, (9, 9, 14), (px + 3, py + 3, 12, 8))
+            pygame.draw.rect(s, (40, 44, 62), (px, py, 18, 14))
+            pygame.draw.rect(s, (18, 20, 32), (px + 3, py + 3, 12, 8))
         elif v == 2:                                      # snow patch
-            pygame.draw.ellipse(s, (30, 33, 46), (rnd.randrange(4, 14), rnd.randrange(8, 20), 26, 12))
+            pygame.draw.ellipse(s, (52, 60, 82), (rnd.randrange(4, 14), rnd.randrange(8, 20), 26, 12))
         elif v == 7:
             pygame.draw.line(s, (22, 22, 32), (rnd.randrange(8, 40), 0), (rnd.randrange(8, 40), T - 1))
     _VOID_CACHE[key] = s

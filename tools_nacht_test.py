@@ -8182,7 +8182,7 @@ assert _TI.horizon_y(533, 1.0) > 60 and _TI.horizon_y(533, 0.0) == 0.0
 assert _TI.project(474, 533, 948, 533, 1.0)[1] > 500
 # Hoehe schiebt nach oben, mehr Neigung = mehr Wirkung.
 assert _TI.project(474, 300, 948, 533, 1.0, height=100)[1] < _TI.project(474, 300, 948, 533, 1.0)[1] - 20
-assert _TI.facade_extra(100, 0.0) == 0.0 and abs(_TI.facade_extra(100, 1.0) - 115.0) < 0.01
+assert _TI.facade_extra(100, 0.0) == 0.0 and abs(_TI.facade_extra(100, 1.0) - 85.0) < 0.01
 # Inverse ist echt: Rundreise Boden -> Bild -> Boden.
 for _t in (0.25, 0.45, 0.7, 1.0):
     for _pt in ((100, 120), (474, 300), (800, 480), (300, 520)):
