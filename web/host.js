@@ -130,6 +130,7 @@ NF.gl = (() => {
         gl.uniform4f(u.u_ph, v[29], v[30], v[31], v[32]);
         gl.uniform1f(u.u_depth, v[34]); gl.uniform1f(u.u_prebaked, v[35]);
         gl.uniform1f(u.u_post, v[36]); gl.uniform1f(u.u_neon, v[37]);
+        gl.uniform4f(u.u_cam, v[38], v[39], v[40], v[41]); gl.uniform1f(u.u_tilt, v[42]);
       });
       const b = layout();
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);

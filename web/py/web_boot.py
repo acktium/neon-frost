@@ -17,7 +17,7 @@ from js import NF
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FONT_UI = os.path.join(ROOT, 'fonts', 'ui.ttf')
 FONT_MONO = os.path.join(ROOT, 'fonts', 'mono.ttf')
-PERSIST = ('settings.json', 'profile.json', 'savegame.json', 'stadtgedaechtnis.json', 'direktor.json', os.path.join('.cache', 'save.json'))
+PERSIST = tuple(n + suf for n in ('settings.json', 'profile.json', 'savegame.json', 'stadtgedaechtnis.json', 'direktor.json', os.path.join('.cache', 'save.json')) for suf in ('', '.bak', '.bad'))
 
 
 # ================================================================ pygame platform parts
@@ -397,6 +397,9 @@ class WebRenderer:
                          float(kwargs.get('prebaked', 0.85) or 0.0),
                          float(kwargs.get('post', 0.8) if kwargs.get('post') is not None else 0.8),
                          float(kwargs.get('neon', 1.0) or 0.0))
+        _cam = kwargs.get('cam') or (0.0, 0.0, 0.0, 0.0)
+        self.buf[38:43] = (float(_cam[0]), float(_cam[1]), float(_cam[2]), float(_cam[3]),
+                           max(0.0, min(1.0, float(kwargs.get('tilt', 0.55) or 0.0))))
         NF.gl.render(self.buf.ctypes.data, frame._pixels_address, glow._pixels_address, ui._pixels_address, occ._pixels_address)
 
 
