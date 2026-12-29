@@ -1735,6 +1735,7 @@ class SelectScreen:
 
     def draw(self, frame, glow, ui, t):
         self.sky.draw(frame, glow, t)
+        ui.fill((4, 6, 14, 120), (0, 0, W, H))  # Menue-Hierarchie: Stadt tritt zurueck
         text(ui, 'SINGLEPLAYER ODER KOOP?', (W // 2, 44), 38, WHITE, 'center', bold=True)
         ui.fill(CYAN + (160,), (W // 2 - 250, 72, 250, 2))
         ui.fill(MAGENTA + (160,), (W // 2, 72, 250, 2))

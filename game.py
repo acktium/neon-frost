@@ -3411,8 +3411,10 @@ class Game:
         key = text.split(':',1)[0][:28]
         self.toasts = [t for t in self.toasts if t[0].split(':',1)[0][:28] != key]
         self.toasts.append([text, color, -max(0.0, float(delay))])  # age<0: wartet, ein Hinweis zur Zeit
-        if len(self.toasts) > 5:
-            self.toasts.pop(0)
+        while len(self.toasts) > 5:
+            # Wartende Hinweise (Onboarding) nie fuer neue Toasts opfern.
+            _i = next((i for i, t in enumerate(self.toasts) if t[2] >= 0), 0)
+            self.toasts.pop(_i)
 
     def shake(self, v, dx=0.0, dy=0.0):
         import settings as _st
@@ -9283,6 +9285,7 @@ class Game:
             if want != self.music_cur:
                 self.music_cur = want
                 music.play(want, self.district)
+            music.duck(0.72 if want in ('combat', 'boss') else 1.0)
         return None
 
     def update_props(self, dt):
@@ -11562,7 +11565,12 @@ class Game:
                 fade['missions'] = self._hud_fade('missions', (12, 12, 340, 76 + 38 * nm))
         except Exception:
             seat = (0, 1)
-        _mh = mission_hud(self)
+        _mhc = getattr(self, '_mission_hud_cache', None)
+        if _mhc is not None and abs(self.time - _mhc[0]) < 0.25 and _mhc[1] == len(self.missions):
+            _mh = _mhc[2]
+        else:
+            _mh = mission_hud(self)
+            self._mission_hud_cache = (self.time, len(self.missions), _mh)
         return {'seat': seat, 'fade': fade, 'pcolors': [p.color for p in self.players],
                 'players': ps, 'credits': self.credits, 'continues': self.continues, 'floor': self.floor,
                 'district': C.DISTRICTS[self.district][0], 'level_name': self.level_name,

@@ -26,6 +26,7 @@ DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'music')
 DISTRICT_FILES = ('unterstadt', 'neonbasar', 'frosthafen', 'konzern', 'nordpol')
 VOLUME = 0.55
 _current = None        # ('file', path) or ('synth', name) or None
+_duck = 1.0            # Kampf-Ducking: Musik tritt hinter SFX zurueck
 _cache = {}
 
 
@@ -98,9 +99,19 @@ def apply_volume():
     (Synth-Tracks laufen ueber audio.set_volume)."""
     try:
         if _current and _current[0] == 'file':
-            pygame.mixer.music.set_volume(VOLUME * _gain(_current[1]) * _vol_factor())
+            pygame.mixer.music.set_volume(VOLUME * _gain(_current[1]) * _vol_factor() * _duck)
     except Exception:
         pass
+
+
+def duck(factor):
+    """Kampf-Ducking glatt nachziehen (0.72 im Kampf, 1.0 sonst)."""
+    global _duck
+    target = max(0.4, min(1.0, float(factor)))
+    if abs(target - _duck) < 0.005:
+        return
+    _duck += (target - _duck) * 0.12
+    apply_volume()
 
 
 def _synth(name):
@@ -121,7 +132,7 @@ def _play(kind, value):
             _remember()
             pygame.mixer.music.stop()      # never start a track while another one is still fading out: SDL_mixer blocks until the fade ends (0.5-0.9 s freeze)
             pygame.mixer.music.load(value)
-            pygame.mixer.music.set_volume(VOLUME * _gain(value) * _vol_factor())
+            pygame.mixer.music.set_volume(VOLUME * _gain(value) * _vol_factor() * _duck)
             start = _resume.get(value, 0.0)
             try:
                 pygame.mixer.music.play(-1, start=start, fade_ms=1500)
