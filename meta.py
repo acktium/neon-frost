@@ -16,6 +16,8 @@ import math
 import copy
 import functools
 
+import persist
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PROFILE_PATH = os.path.join(ROOT, 'profile.json')
 SAVE_PATH = os.path.join(ROOT, 'savegame.json')
@@ -34,42 +36,13 @@ MAPS = ('bosses', 'weapon_kills')
 
 
 # ------------------------------------------------------------------ files
-def _read(path):
-    """dict from a JSON file; None if missing; a broken file is moved aside as *.bad"""
-    try:
-        if not os.path.exists(path):
-            return None
-        with open(path, 'r', encoding='utf-8') as fh:
-            d = json.load(fh)
-        if not isinstance(d, dict):
-            raise ValueError('not a dict')
-        return d
-    except Exception:
-        try:
-            os.replace(path, path + '.bad')
-        except Exception:
-            pass
-        return None
+def _read(path, validator=None):
+    """dict aus JSON (Hauptdatei oder .bak); Korruptes wird als .bad aufgehoben"""
+    return persist.load_dict(path, validator)
 
 
 def _write(path, d):
-    tmp = path + '.tmp'
-    try:
-        with open(tmp, 'w', encoding='utf-8') as fh:
-            json.dump(d, fh, ensure_ascii=False, indent=1)
-            fh.flush()
-            try:
-                os.fsync(fh.fileno())
-            except Exception:
-                pass
-        os.replace(tmp, path)
-        return True
-    except Exception:
-        try:
-            os.remove(tmp)
-        except Exception:
-            pass
-        return False
+    return persist.write_dict(path, d)
 
 
 # ------------------------------------------------------------------ profile
@@ -84,13 +57,23 @@ def _fresh():
     return d
 
 
+def _clean_finite(v):
+    if isinstance(v, float):
+        return v if math.isfinite(v) else 0
+    if isinstance(v, dict):
+        return {k: _clean_finite(w) for k, w in v.items()}
+    if isinstance(v, list):
+        return [_clean_finite(w) for w in v]
+    return v
+
+
 def get():
     """the profile dict (loaded once; always complete and of the right shape)"""
     global _profile
     if _profile is None:
         base = _fresh()
         try:
-            d = _read(PROFILE_PATH) or {}
+            d = _clean_finite(_read(PROFILE_PATH) or {})
             for k, v in base.items():
                 w = d.get(k, v)
                 if v is None:
@@ -150,11 +133,33 @@ def get_opt(key, default=None):
 
 
 def set_opt(key, value):
+    """Profil-Option nur uebernehmen, wenn sie auf Platte ist.
+
+    Rueckgabe True/False; bei Schreibfehler rollt auch der Speicherstand
+    zurueck, damit Auswahl-Bildschirm und profile.json nicht auseinander-
+    laufen und ein spaeterer Save die Aenderung nicht heimlich nachholt."""
+    opts = None
+    had = False
+    old = None
     try:
-        get()['opts'][key] = value
-        save_profile()
+        opts = get()['opts']
+        if not isinstance(opts, dict):
+            return False
+        had = key in opts
+        old = opts.get(key)
+        if had and old == value:
+            return True
+        opts[key] = value
+        if save_profile():
+            return True
     except Exception:
         pass
+    if isinstance(opts, dict):
+        if had:
+            opts[key] = old
+        else:
+            opts.pop(key, None)
+    return False
 
 
 def fmt_time(sec):
@@ -279,60 +284,70 @@ def has_save():
     return save_info() is not None
 
 
-def load_save():
-    """the saved run state (dict) or None"""
+def _valid_save(d):
+    """Bedeutung pruefen, nicht nur JSON: sonst gilt die Datei als korrupt
+    und persist faellt auf das .bak zurueck statt den Lauf zu verlieren."""
     try:
-        d = _read(SAVE_PATH)
-        if not d:
-            return None
         st = d.get('state')
         if not isinstance(st, dict) or not isinstance(st.get('players'), list) or not st['players']:
-            raise ValueError('savegame incomplete')
+            return False
+        int(st.get('floor', 1))
+        if not math.isfinite(float(st.get('total_time', 0.0))):
+            return False
         import data
+        return all(isinstance(q, dict) and q.get('cls') in data.CLASSES
+                   and q.get('brother') in data.BROTHERS for q in st['players'])
+    except Exception:
+        return False
+
+
+def load_save():
+    """the saved run state (dict) or None (Hauptdatei oder .bak-Backup)"""
+    try:
+        d = _read(SAVE_PATH, _valid_save)
+        if not d:
+            return None
+        st = d['state']
         import const
         st['floor'] = max(1, min(int(const.TOTAL_FLOORS), int(st.get('floor', 1))))
-        for q in st['players']:
-            if q.get('cls') not in data.CLASSES or q.get('brother') not in data.BROTHERS:
-                raise ValueError('savegame names an unknown class')
         return st
     except Exception:
-        try:
-            if os.path.exists(SAVE_PATH):
-                os.replace(SAVE_PATH, SAVE_PATH + '.bad')
-        except Exception:
-            pass
         return None
 
 
 def save_info():
     """{'floor', 'names', 'classes', 'time', 'label'} of the savegame for the title screen, or None"""
     try:
-        if not os.path.exists(SAVE_PATH):
+        stamp = persist.stamp(SAVE_PATH)
+        if stamp is None:
             _info_cache[0] = _info_cache[1] = None
             return None
-        mt = os.path.getmtime(SAVE_PATH)
-        if _info_cache[0] == mt and _info_cache[1] is not None:
+        if _info_cache[0] == stamp and _info_cache[1] is not None:
             return _info_cache[1]
         st = load_save()
         if st is None:
+            _info_cache[0] = _info_cache[1] = None
             return None
         import data
         names = [data.BROTHERS[q['brother']]['name'] for q in st['players']]
+        def _int(key):
+            v = st.get(key, 0)
+            return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)) else 0
+        ws = st.get('wanted_state') if isinstance(st.get('wanted_state'), dict) else {}
         info = {'floor': st['floor'], 'names': names, 'classes': [q['cls'] for q in st['players']],
-                'time': float(st.get('total_time', 0.0)), 'heat': int(st.get('heat', 0) or 0), 'players': st['players']}
+                'time': float(st.get('total_time', 0.0)), 'heat': int(st.get('heat', 0) or 0), 'players': st['players'],
+                'credits': _int('credits'), 'continues': _int('continues'), 'total_kills': _int('total_kills'),
+                'wanted_stars': max(0, min(6, int(ws.get('stars', 0) or 0))) if isinstance(ws.get('stars', 0), (int, float)) else 0,
+                'fortress_pending': bool(ws.get('fortress_pending'))}
         info['label'] = 'Ebene %d, %s, %s' % (info['floor'], ' + '.join(names), fmt_time(info['time']))
-        _info_cache[0], _info_cache[1] = mt, info
+        _info_cache[0], _info_cache[1] = persist.stamp(SAVE_PATH), info
         return info
     except Exception:
         return None
 
 
 def delete_save():
-    try:
-        if os.path.exists(SAVE_PATH):
-            os.remove(SAVE_PATH)
-    except Exception:
-        pass
+    persist.delete(SAVE_PATH)      # auch .bak, sonst ersteht der Lauf wieder auf
     _info_cache[0] = _info_cache[1] = None
 
 
@@ -424,6 +439,292 @@ def continue_game(Game, mgr, devices):
         return None
 
 
+def overwrite_preview(info=None):
+    """Exakte Folgen von Titel > Neues Spiel bei vorhandenem Spielstand.
+
+    Geloescht wird nicht schon im Dialog: erst new_game() nach Intro und
+    Klassenwahl ruft delete_save() -- Abbrechen in der Klassenwahl behaelt
+    den Stand. delete_save() entfernt Hauptdatei UND .bak, danach gibt es
+    keine Wiederherstellung. Profil-Statistik, Einstellungen und das
+    Stadtgedaechtnis liegen in anderen Dateien und bleiben.
+    """
+    def num(v, default=0.0):
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) \
+            and math.isfinite(float(v)) else float(default)
+    if info is None:
+        info = save_info()
+    if not isinstance(info, dict) or not info.get('floor'):
+        return {'ok': True, 'saved': None,
+                'lines': ['Kein Spielstand vorhanden.',
+                          'Der neue Lauf beginnt auf Ebene 1.']}
+    import data
+    saved = {'floor': max(1, int(num(info.get('floor'), 1))),
+             'time': max(0.0, num(info.get('time', 0.0))),
+             'credits': int(num(info.get('credits', 0))),
+             'continues': int(num(info.get('continues', 0))),
+             'total_kills': int(num(info.get('total_kills', 0))),
+             'heat': max(0, int(num(info.get('heat', 0))))}
+    lines = ['Gespeichert: Ebene %d · Zeit %s · %d Cr · %d Klon-Chips · %d Ausgeschaltet%s' % (
+        saved['floor'], fmt_time(saved['time']), saved['credits'], saved['continues'],
+        saved['total_kills'], ' · Heiligabend +%d' % saved['heat'] if saved['heat'] else '')]
+    for q in (info.get('players') or [])[:2]:
+        if not isinstance(q, dict):
+            continue
+        bro = data.BROTHERS.get(q.get('brother'), {}).get('name', str(q.get('brother', '?')))
+        cls = data.CLASSES.get(q.get('cls'), {}).get('name', str(q.get('cls', '?')))
+        guns = [data.WEAPONS[g['key']]['name'] for g in (q.get('guns') or [])
+                if isinstance(g, dict) and g.get('key') in data.WEAPONS]
+        if q.get('melee') in data.WEAPONS:
+            guns.append(data.WEAPONS[q['melee']]['name'])
+        lines.append('%s (%s): LP %d/%d · %d Implantate%s' % (
+            bro, cls, int(round(num(q.get('hp', 0)))), int(round(num(q.get('maxhp', 0)))),
+            len(q.get('mods') or []), ' · ' + ', '.join(guns) if guns else ''))
+    lines.append('Gelöscht wird erst beim Start nach der Klassenwahl; Abbrechen dort behält ihn.')
+    lines.append('Dann sind Lauf und Backup weg – keine Wiederherstellung.')
+    lines.append('Profil-Statistik, Einstellungen und Stadtgedächtnis bleiben.')
+    lines.append('Der neue Lauf beginnt auf Ebene 1, gespeichert wird ab Ebene 2.')
+    return {'ok': True, 'saved': saved, 'lines': lines}
+
+
+def continue_preview(info=None):
+    """Exakte Wahrheit fuer Titel > Fortsetzen (ContinueScreen).
+
+    continue_game() baut die gespeicherte Ebene mit frischem Layout neu
+    (Seed wird nicht wiederhergestellt): Auftraege und Beute sind frisch.
+    Leben: Player.restore_state klemmt auf [1, maxhp], load_floor hebt
+    auf mindestens die Haelfte, Game.restore_state nimmt das Maximum --
+    Start-LP ist also max(gespeichert, halbes Maximum), nie weniger als
+    gespeichert. Schild, Waffen, Items, Implantate, Credits, Chips,
+    Spielzeit, Heiligabend-Stufe und Fahndung (Sterne/Festung aus
+    wanted_state) kommen aus dem Spielstand. Trace, Hack-Sperre und
+    Buffs stehen in keiner Sicherung (events.reset / _SAVE_SKIP) und
+    sind zurueckgesetzt. Der Spielstand selbst bleibt, bis das naechste
+    Lagerfeuer ihn ueberschreibt (_saved_floor = gespeicherte Ebene).
+    """
+    def num(v, default=0.0):
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) \
+            and math.isfinite(float(v)) else float(default)
+    if info is None:
+        info = save_info()
+    if not isinstance(info, dict) or not info.get('floor'):
+        return {'ok': False, 'saved': None, 'players': [], 'header': '',
+                'lines': ['Kein Spielstand vorhanden.']}
+    saved = {'floor': max(1, int(num(info.get('floor'), 1))),
+             'time': max(0.0, num(info.get('time', 0.0))),
+             'credits': int(num(info.get('credits', 0))),
+             'continues': int(num(info.get('continues', 0))),
+             'total_kills': int(num(info.get('total_kills', 0))),
+             'heat': max(0, int(num(info.get('heat', 0)))),
+             'wanted_stars': max(0, min(6, int(num(info.get('wanted_stars', 0))))),
+             'fortress_pending': bool(info.get('fortress_pending'))}
+    players = []
+    for q in (info.get('players') or [])[:2]:
+        if not isinstance(q, dict):
+            players.append(None)
+            continue
+        maxhp = max(1.0, num(q.get('maxhp', 0), 1.0))
+        hp = max(1.0, min(maxhp, num(q.get('hp', 0), maxhp)))
+        max_shield = max(0.0, num(q.get('max_shield', 0)))
+        items = q.get('items') if isinstance(q.get('items'), dict) else {}
+        players.append({'hp': int(round(hp)), 'maxhp': int(round(maxhp)),
+                        'start_hp': int(round(max(hp, maxhp * 0.5))),
+                        'shield': int(round(max(0.0, min(max_shield or 999.0, num(q.get('shield', 0)))))),
+                        'max_shield': int(round(max_shield)),
+                        'mods': len(q.get('mods') or []),
+                        'items': int(sum(max(0, int(num(v))) for v in items.values()))})
+    header = 'Ebene %d   ·   Spielzeit %s   ·   %d Cr   ·   %d Klon-Chips   ·   %d Ausgeschaltet%s' % (
+        saved['floor'], fmt_time(saved['time']), saved['credits'], saved['continues'],
+        saved['total_kills'], '   ·   Heiligabend +%d' % saved['heat'] if saved['heat'] else '')
+    wanted = ('Fahndung bleibt: %d Sterne' % saved['wanted_stars']) if saved['wanted_stars'] else 'Keine Fahndung'
+    if saved['fortress_pending']:
+        wanted += ' · Festung wartet'
+    lines = ['Ebene %d wird neu gebaut: neues Layout, Aufträge und Beute frisch · %s' % (saved['floor'], wanted),
+             'Trace, Hack-Sperre und Buffs zurückgesetzt · Spielstand bleibt bis zum nächsten Lagerfeuer']
+    return {'ok': True, 'saved': saved, 'players': players, 'header': header, 'lines': lines}
+
+
+def retry_preview(g=None, cfg=None, heat_next=None):
+    """Exakte Wahrheit fuer Game Over > Neuer Lauf.
+
+    'Nochmal' ist kein Ebenen-Retry: end_run() hat den Lauf schon
+    gebucht (Niederlage, Profil, Stadtgedaechtnis finish_run) und
+    Spielstand samt .bak geloescht, bevor der Bildschirm erscheint --
+    Hauptmenue stellt nichts wieder her. Retry ruft start_run(cfg),
+    also new_game() mit denselben Bruedern/Klassen/Geraeten: Ebene 1,
+    neues Layout, START_CREDITS, volle Klon-Chips (solo 3, sonst
+    CHIPS_MAX), nur Startwaffen. Die Heiligabend-Stufe kommt dabei
+    aus der Profil-Option (Auswahl-Bildschirm), nicht aus dem
+    verlorenen Lauf -- sie kann abweichen und wird dann genannt.
+    """
+    def num(v, default=0.0):
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) \
+            and math.isfinite(float(v)) else float(default)
+    import data
+    entries = []
+    for q in (cfg or []):
+        if isinstance(q, dict) and q.get('brother'):
+            entries.append((q.get('brother'), q.get('cls')))
+    if not entries:
+        for p in (getattr(g, 'players', ()) or ()):
+            entries.append((getattr(p, 'brother', None), getattr(p, 'cls', None)))
+    players = [{'brother': b, 'cls': c,
+                'name': data.BROTHERS.get(b, {}).get('name', str(b or '?')),
+                'class_name': data.CLASSES.get(c, {}).get('name', str(c or '?'))}
+               for b, c in entries[:2] if b]
+    solo = len(players) == 1
+    chips = 3 if solo else int(getattr(data, 'CHIPS_MAX', 2))
+    credits = int(getattr(data, 'START_CREDITS', 30))
+    heat_lost = max(0, min(HEAT_MAX, int(num(getattr(g, 'heat', 0)))))
+    if heat_next is None:
+        heat_next = get_opt('heat', 0)
+    heat_next = max(0, min(HEAT_MAX, int(num(heat_next))))
+    lost = None
+    lines = []
+    if g is not None:
+        lost = {'floor': max(1, int(num(getattr(g, 'floor', 1), 1))),
+                'time': max(0.0, num(getattr(g, 'total_time', 0.0))),
+                'credits': int(num(getattr(g, 'credits', 0))),
+                'continues': int(num(getattr(g, 'continues', 0))),
+                'heat': heat_lost}
+        lines.append('Verloren auf Ebene %d · Zeit %s · %d Cr · %d Klon-Chips übrig%s' % (
+            lost['floor'], fmt_time(lost['time']), lost['credits'], lost['continues'],
+            ' · Heiligabend +%d' % heat_lost if heat_lost else ''))
+    lines.append('Spielstand und Backup sind schon gelöscht – Hauptmenü stellt nichts wieder her.')
+    if players:
+        who = ' + '.join('%s (%s)' % (p['name'], p['class_name']) for p in players)
+        lines.append('Neuer Lauf: Ebene 1, neues Layout, gleiche Brüder/Klassen/Geräte: %s' % who)
+    else:
+        lines.append('Neuer Lauf: Ebene 1, neues Layout.')
+    heat_txt = ''
+    if heat_next and heat_next != heat_lost:
+        heat_txt = ' · Heiligabend +%d statt +%d im verlorenen Lauf' % (heat_next, heat_lost)
+    elif heat_next:
+        heat_txt = ' · Heiligabend +%d' % heat_next
+    lines.append('Start: %d Cr · %d Klon-Chips · nur Startwaffen, keine Implantate/Items von vorher%s' % (
+        credits, chips, heat_txt))
+    lines.append('Profil-Statistik und Stadtgedächtnis bleiben – die Stadt erinnert sich an diesen Lauf.')
+    return {'ok': bool(players), 'lines': lines, 'lost': lost, 'players': players,
+            'start': {'credits': credits, 'chips': chips, 'solo': solo,
+                      'heat': heat_next, 'heat_lost': heat_lost}}
+
+
+def victory_preview(run=None, before=None, after=None):
+    """Exakte Wahrheit fuer den Sieg-Bildschirm.
+
+    end_run() hat den Lauf schon gebucht (Sieg, Profil, Stadtgedaechtnis
+    finish_run) und Spielstand samt .bak geloescht, bevor der Bildschirm
+    erscheint -- 'Zurueck zum Hauptmenue' setzt nichts fort, ein neuer
+    Lauf startet auf Ebene 1. Bestzeit und Boden-Rekord werden gegen den
+    Stand VOR diesem Sieg verglichen (before), nicht gegen sich selbst;
+    die Heiligabend-Freischaltung haengt an der Siegzahl (heat_unlocked
+    = Siege, gedeckelt HEAT_MAX, Gegner +HEAT_HP Leben je Stufe).
+    """
+    def num(v, default=0.0):
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) \
+            and math.isfinite(float(v)) else float(default)
+    run = run if isinstance(run, dict) else {}
+    before = before if isinstance(before, dict) else {}
+    after = after if isinstance(after, dict) else {}
+    wins_after = max(1, int(num(after.get('wins'), num(before.get('wins')) + 1)))
+    floor = max(1, int(num(run.get('floor'), 1)))
+    t = max(0.0, num(run.get('time')))
+    credits = int(num(run.get('credits')))
+    chips = int(num(run.get('continues')))
+    heat = max(0, min(HEAT_MAX, int(num(run.get('heat')))))
+    downs = max(0, int(num(run.get('downs'))))
+    best_before = before.get('best_time')
+    best_before = max(0.0, num(best_before)) if isinstance(best_before, (int, float)) \
+        and not isinstance(best_before, bool) and math.isfinite(float(best_before)) else None
+    heat_after = max(0, min(HEAT_MAX, int(num(after.get('heat_unlocked'), wins_after))))
+    lines = ['Sieg Nr. %d gebucht · Ebene %d · Zeit %s · %d Cr und %d Klon-Chips übrig%s' % (
+        wins_after, floor, fmt_time(t), credits, chips,
+        ' · Heiligabend +%d' % heat if heat else '')]
+    if best_before is None:
+        best = {'status': 'first', 'before': None, 'after': t, 'diff': None}
+        lines.append('Erste Bestzeit: %s' % fmt_time(t))
+    elif t < best_before:
+        best = {'status': 'new', 'before': best_before, 'after': t, 'diff': best_before - t}
+        lines.append('Neue Bestzeit: %s (%s schneller als %s)' % (
+            fmt_time(t), fmt_time(best_before - t), fmt_time(best_before)))
+    elif t > best_before:
+        best = {'status': 'slower', 'before': best_before, 'after': t, 'diff': t - best_before}
+        lines.append('Bestzeit bleibt %s · dieser Lauf %s langsamer' % (
+            fmt_time(best_before), fmt_time(t - best_before)))
+    else:
+        best = {'status': 'equal', 'before': best_before, 'after': t, 'diff': 0.0}
+        lines.append('Bestzeit eingestellt: %s' % fmt_time(t))
+    downs_before = before.get('downs_win')
+    downs_before = max(0, int(num(downs_before))) if isinstance(downs_before, (int, float)) \
+        and not isinstance(downs_before, bool) and math.isfinite(float(downs_before)) else None
+    if downs_before is None:
+        lines[-1] += ' · Boden-Rekord: %d-mal am Boden' % downs
+    elif downs < downs_before:
+        lines[-1] += ' · neuer Boden-Rekord: %d statt %d-mal am Boden' % (downs, downs_before)
+    lines.append('Spielstand und Backup sind gelöscht – dieser Lauf lässt sich nicht fortsetzen.')
+    if heat_after:
+        lines.append('Heiligabend-Modus frei bis +%d (Auswahl-Bildschirm, Gegner +%d%% Leben je Stufe)' % (
+            heat_after, int(round(HEAT_HP * 100))))
+    lines.append('Weiter im Hauptmenü: Neuer Lauf startet auf Ebene 1 · Profil und Stadtgedächtnis bleiben.')
+    return {'ok': True, 'lines': lines, 'wins': wins_after, 'best': best,
+            'heat_unlocked': heat_after,
+            'run': {'floor': floor, 'time': t, 'credits': credits,
+                    'continues': chips, 'heat': heat, 'downs': downs}}
+
+
+def quit_preview(g, info=None):
+    """Exakte Folgen von 'Zum Hauptmenue' / Fenster schliessen.
+
+    Gespeichert wird nur am Lagerfeuer (erster Moment der naechsten
+    Ebene). Verlassen behaelt genau diesen Stand; alles seitdem --
+    Auftraege, Beute, Waffen/Items/Mods, Leben, Credits/Chips und die
+    Spielzeit -- faellt auf ihn zurueck. Fortsetzen baut dieselbe Ebene
+    mit neuem Layout. Ohne Spielstand (Ebene 1 vor dem ersten Feuer
+    oder Schreibfehler) geht der ganze Lauf verloren. Die Profil-
+    Statistik wird in beiden Faellen gebucht (quit_run/commit).
+    """
+    def num(v, default=0.0):
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) \
+            and math.isfinite(float(v)) else float(default)
+    if info is None:
+        info = save_info()
+    players = list(getattr(g, 'players', ()) or ())
+    cur = {'floor': max(1, int(num(getattr(g, 'floor', 1), 1))),
+           'time': max(0.0, num(getattr(g, 'total_time', 0.0))),
+           'credits': int(num(getattr(g, 'credits', 0))),
+           'continues': int(num(getattr(g, 'continues', 0)))}
+    hp = [(str(getattr(p, 'name', '?')), int(round(num(getattr(p, 'hp', 0)))),
+           int(round(num(getattr(p, 'maxhp', 0))))) for p in players]
+    missions = list(getattr(g, 'missions', ()) or ())
+    done = sum(1 for m in missions if isinstance(m, dict) and (m.get('done') or m.get('failed')))
+    both_down = bool(players) and all(getattr(p, 'downed', False) for p in players)
+    lines = ['Jetzt: Ebene %d · Zeit %s · %d Cr · %d Klon-Chips' % (
+        cur['floor'], fmt_time(cur['time']), cur['credits'], cur['continues'])]
+    if hp:
+        lines.append('Leben jetzt: ' + ' · '.join('%s %d/%d' % h for h in hp))
+    saved = None
+    if isinstance(info, dict) and info.get('floor'):
+        saved = {'floor': max(1, int(num(info.get('floor'), 1))),
+                 'time': max(0.0, num(info.get('time', 0.0))),
+                 'credits': int(num(info.get('credits', 0))),
+                 'continues': int(num(info.get('continues', 0)))}
+        lines.append('Gespeichert: Ebene %d · Zeit %s · %d Cr · %d Klon-Chips' % (
+            saved['floor'], fmt_time(saved['time']), saved['credits'], saved['continues']))
+        lines.append('Fortsetzen startet Ebene %d am gespeicherten Stand, mit neuem Layout.' % saved['floor'])
+        lines.append('Alles seitdem geht verloren: Aufträge (%d/%d vorbei), Beute, Waffen, Items, Mods und Leben.' % (
+            done, len(missions)))
+        lines.append('Profil-Statistik wird gebucht, der Spielstand bleibt.')
+    else:
+        lines.append('Kein Spielstand vorhanden.')
+        lines.append('Gespeichert wird erst nach dem ersten Lagerfeuer (Ebene 2).')
+        lines.append('Der ganze Lauf geht verloren, auch Aufträge (%d/%d vorbei), Beute und Ausrüstung.' % (
+            done, len(missions)))
+        lines.append('Profil-Statistik wird gebucht.')
+    if both_down:
+        lines.append('Nicht möglich, solange niemand steht.')
+    return {'ok': not both_down, 'lines': lines, 'saved': saved, 'current': cur,
+            'hp': hp, 'missions': (done, len(missions)), 'both_down': both_down}
+
+
 def quit_run(g):
     """leaving through the pause menu: book the lifetime totals, keep the last campfire save. Returns a note for the title."""
     try:
@@ -480,6 +781,8 @@ def end_run(g, result):
                 r[key] = val
         heat = int(getattr(g, 'heat', 0) or 0)
         before_heat = heat_unlocked()
+        _before = {'wins': int(p.get('wins', 0)), 'best_time': p.get('best_time'),
+                   'heat_unlocked': before_heat, 'downs_win': r.get('downs_win')}
         if won:
             if p.get('best_time') is None or rs['time'] < p['best_time']:
                 rec['time'] = int(p.get('wins', 0)) > 0
@@ -516,6 +819,13 @@ def end_run(g, result):
                 out['unlocks'].append('Freigeschaltet: Sieg-Stern und Goldspur für die Brüder')
             if heat_unlocked() > before_heat:
                 out['unlocks'].append('Freigeschaltet: Heiligabend-Modus +%d (Auswahl-Bildschirm)' % heat_unlocked())
+        if won:
+            out['victory'] = victory_preview(
+                {'floor': g.floor, 'time': rs['time'], 'credits': getattr(g, 'credits', 0),
+                 'continues': getattr(g, 'continues', 0), 'heat': heat, 'downs': rs['downs']},
+                _before,
+                {'wins': p['wins'], 'best_time': p.get('best_time'),
+                 'heat_unlocked': heat_unlocked(), 'downs_win': r.get('downs_win')})
         bt = p.get('best_time')
         out['profile'] = 'Siege %d   ·   Läufe %d   ·   Bestzeit %s' % (p['wins'], max(p['runs_started'], p['wins'] + p['losses']),
                                                                          fmt_time(bt) if bt is not None else '-')
@@ -701,12 +1011,14 @@ def attach(Game, Player=None, NPC=None):
 
             @functools.wraps(o_mod)
             def add_mod(self, g, mod):
-                try:
-                    if getattr(g, '_prof_run', False):
-                        _stats(g)['implants'] += 1
-                except Exception:
-                    pass
-                return o_mod(self, g, mod)
+                r = o_mod(self, g, mod)
+                if r is not False:      # Doppel/Unbekannt zaehlt nicht
+                    try:
+                        if getattr(g, '_prof_run', False):
+                            _stats(g)['implants'] += 1
+                    except Exception:
+                        pass
+                return r
             Player.add_mod = add_mod
         except Exception:
             pass

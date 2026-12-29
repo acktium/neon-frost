@@ -152,20 +152,25 @@ def attach(Game, Player=None):
         return o_take(self, p, pk)
 
     def use_ability(self, p):
+        used = o_abil(self, p)
         try:
+            # Blockierte Faehigkeiten (keine Wirkung) sind kein Verbrauch.
             st = _s.get(id(self))
-            if st is not None:
+            if used and st is not None:
                 st['abil'] = st.get('abil', 0) + 1
         except Exception:
             pass
-        return o_abil(self, p)
+        return used
 
     def use_item(self, p, key):
+        used = o_item(self, p, key)
         try:
-            log('item', who=_who(p), item=key, floor=self.floor, at=round(self.time, 1))
+            # Blockierte Items (volles Leben, Buff laeuft) sind kein Verbrauch.
+            log('item', who=_who(p), item=key, used=bool(used),
+                floor=self.floor, at=round(self.time, 1))
         except Exception:
             pass
-        return o_item(self, p, key)
+        return used
 
     def update(self, dt):
         w0 = time.perf_counter()
@@ -221,8 +226,10 @@ def attach(Game, Player=None):
             o_mod = Player.add_mod
 
             def add_mod(self, g, mod):
-                log('mod', who=_who(self), mod=mod, floor=getattr(g, 'floor', None))
-                return o_mod(self, g, mod)
+                r = o_mod(self, g, mod)
+                if r is not False:      # Doppel/Unbekannt wird nicht geloggt
+                    log('mod', who=_who(self), mod=mod, floor=getattr(g, 'floor', None))
+                return r
             Player.add_mod = add_mod
         except Exception:
             pass

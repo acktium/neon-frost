@@ -48,3 +48,8 @@ CLAUDE.local.md
 # Web-Fassung: erzeugt von web/build.py
 /web/dist/
 /web/.cache/
+__pycache__/
+_preview_*.png
+direktor.json
+stadtgedaechtnis.json
+*.pyc

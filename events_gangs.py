@@ -151,11 +151,7 @@ class Gangs:
         g = self.g
         tx, ty = int(x // T), int(y // T)
         p = GM.Prop({'kind': kind, 'x': tx + 0.5, 'y': ty + 0.5})
-        g.props.append(p)
-        if p.blocking and not g.world.solid(tx, ty):
-            g.world.block[ty][tx] += 1
-            g.prop_at[(tx, ty)] = p
-            p.cells.append((tx, ty))
+        g.register_prop(p, nudge=True)
         g.add_prop_light(p)
         return p
 
@@ -297,6 +293,21 @@ class Gangs:
 
     def war_possible(self):
         return not self.war_done and self.war is None and len(self.gangs) >= 1 and not getattr(self.g, 'indoor', False)
+
+    def preview(self, n, p):
+        gang = getattr(n, 'gang', None)
+        if gang is None or gang['state'] == 'hostile' or n.state != 'calm' or getattr(n, 'war', False):
+            return ''
+        if not getattr(n, 'gang_leader', False):
+            return 'nur reden, kostet nichts'
+        if gang['state'] == 'friendly':
+            return 'schon freundlich · nur reden, kostet nichts'
+        if self.war_possible() and not self.war_soon:
+            return 'Bandenkrieg gegen %s startet gleich, %d Cr nur bei Sieg · kostet nichts, Reden stoppt ihre Warnung' % (
+                self.rival(gang), self.war_reward())
+        have = max(0, int(getattr(self.g, 'credits', 0) or 0)); toll = self.toll()
+        note = ('fehlen %d Cr (hast %d)' % (toll - have, have)) if have < toll else ('danach %d Cr übrig' % (have - toll))
+        return '%s lassen euch diese Ebene in Ruhe · %s' % (gang['name'], note)
 
     def label(self, n, p):
         gang = getattr(n, 'gang', None)

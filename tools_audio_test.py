@@ -248,7 +248,7 @@ def main():
     audio.ambience("amb_wind", 0)
     audio.ambience("amb_fire", 0)
     audio.music(None)
-    for _ in range(60):
+    for _ in range(90):  # 3 s > _AMB_FADE 2.2 s glide from full gain
         audio.update(1 / 30)
     if audio._ok and any(a["on"] for a in audio._amb.values()):
         errors.append("ambience did not stop")

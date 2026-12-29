@@ -161,8 +161,8 @@ class Atmosphaere:
         params['ambient'] = tuple(amb)
         params['fog'] = _clamp(float(params.get('fog', 0)) * (0.88 + v['wet'] * 0.28) + v['quiet'] * 0.025 * atmo)
         params['prebaked'] = float(params.get('prebaked', 0.85)) * (0.82 + v['wet'] * 0.34 + v['hope'] * 0.12) * (0.75 + 0.25 * atmo)
-        params['neon'] = float(params.get('neon', 1.0)) * (0.84 + v['wet'] * 0.42 + v['tension'] * 0.16 - v['quiet'] * 0.12)
-        params['post'] = float(params.get('post', 0.8)) * (0.92 + v['tension'] * 0.10 + v['quiet'] * 0.04)
+        params['neon'] = float(params.get('neon', 1.0)) * (0.92 + v['wet'] * 0.46 + v['tension'] * 0.18 - v['quiet'] * 0.10 + v['hope'] * 0.08)
+        params['post'] = float(params.get('post', 0.8)) * (0.98 + v['tension'] * 0.12 + v['quiet'] * 0.05 + v['wet'] * 0.05)
         params['clouds'] = _clamp(float(params.get('clouds', 0)) * (0.9 + v['wet'] * 0.2))
         return params
 

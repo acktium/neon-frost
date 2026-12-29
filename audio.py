@@ -47,10 +47,65 @@ SFX_NAMES = (
     "thunder", "bell", "hope",
     "hit_flesh", "hit_armor", "hit_robot", "kill_confirm", "reload", "reload_done",
 )
+# Acoustic profile per sound: (audible radius px, gain kept per wall, priority).
+# A door must not carry as far as an explosion, and bass must survive walls
+# better than speech.  Priority only decides channel stealing under load.
+_ACOUSTIC = (
+    (frozenset(("explosion_big", "thunder", "boss_roar", "boss_stomp")), (1750.0, 0.74, 9)),
+    (frozenset(("explosion", "alarm", "emp", "wall_break", "shoot_rocket")), (1450.0, 0.68, 8)),
+    (frozenset(("shoot_pistol", "shoot_smg", "shoot_shotgun", "shoot_rifle", "shoot_minigun",
+                "enemy_shot", "turret_shot", "glass", "door_bash")), (1150.0, 0.56, 7)),
+    (frozenset(("hurt", "downed", "revive", "death", "npc_death", "robot_death",
+                "alert", "freeze", "flame")), (900.0, 0.52, 6)),
+    (frozenset(("melee_hit", "katana", "hit_flesh", "hit_armor", "hit_robot",
+                "ability_dash", "ability_charge", "ability_grenade")), (700.0, 0.50, 5)),
+    (frozenset(("speech_blip", "hack_tick", "hack_done", "door_open", "door_locked",
+                "melee_swing", "shoot_tranq", "shoot_snow", "reload", "reload_done")), (520.0, 0.44, 4)),
+    (frozenset(("step_snow", "pickup", "credits", "buy", "deny", "empty_click",
+                "heal", "powerup", "ability_heal", "ability_cloak", "ability_gift")), (430.0, 0.42, 3)),
+)
+_ACOUSTIC_DEFAULT = (850.0, 0.55, 5)
+
+
+def acoustic_profile(name):
+    for names, prof in _ACOUSTIC:
+        if name in names:
+            return prof
+    return _ACOUSTIC_DEFAULT
+
+
+def spatial_mix(name, dx, dy, walls=0, windows=0, room_mismatch=False):
+    """(gain, pan, muffle) for a source at (dx, dy) from the listener.
+
+    Distance uses a soft inverse curve with a faded edge instead of the old
+    linear ramp with a 15 % floor at a hard 900 px cut for every sound.
+    Walls/windows/a different room cost gain, narrow the stereo image and
+    raise `muffle`, which play() turns into a real low-pass variant.
+    """
+    radius, wall_keep, _prio = acoustic_profile(name)
+    d = math.hypot(dx, dy)
+    if d >= radius:
+        return 0.0, 0.0, 0.0
+    ref = radius * 0.22
+    gain = 1.0 / (1.0 + (d / ref) ** 1.6)
+    if d > radius * 0.7:                      # soft edge, no audible pop-out
+        gain *= ((radius - d) / (radius * 0.3)) ** 0.7
+    walls = max(0, min(4, int(walls)))
+    windows = max(0, min(3, int(windows)))
+    gain *= wall_keep ** walls * 0.82 ** windows
+    if room_mismatch:
+        gain *= 0.72
+    muffle = min(1.0, walls * 0.38 + windows * 0.15 + (0.25 if room_mismatch else 0.0))
+    pan = 0.85 * dx / (abs(dx) + 220.0)       # direction, never hard-panned
+    pan /= 1.0 + abs(dy) / 700.0              # far north/south reads as centre
+    pan *= 1.0 - 0.45 * muffle                # through a wall: less directional
+    return gain, max(-1.0, min(1.0, pan)), muffle
+
+
 _MUSIC_GAIN = 0.75
 _AMB_GAIN = 0.8
-_FADE = 1.0
-_AMB_FADE = 1.5
+_FADE = 2.4  # premium crossfade: music breathes between states
+_AMB_FADE = 2.2
 _N_SFX_CH = 24
 _N_RES = 2 + len(AMBIENCES)
 
@@ -365,7 +420,7 @@ def _build_sfx():
     d = 0.36
     add("door_open", mix(F(ns(d), 1500, 6000) * hump(d, 0.15, 1.5) * 0.6, 0.5 * sw(180, 420, d) * hump(d, 0.3)), 0.38)
     b = F(sw(140, 140, 0.09, "sq"), None, 1800) * _env(int(0.09 * SR), 0.004, 0.02)
-    add("door_locked", mix(b, at(0.13, b)), 0.42)
+    add("door_locked", mix(b, at(0.13, b)), 0.26)
     d = 0.32
     add("door_bash", mix(sw(130, 45, d) * ex(d, 0.06), 0.6 * F(ns(d), 150, 2500) * ex(d, 0.04),
                          0.25 * sw(830, 800, d) * ex(d, 0.03)), 0.75, 2)
@@ -390,7 +445,7 @@ def _build_sfx():
         0.58)
     a1 = F(sw(880, 880, 0.15, "sq"), None, 3500) * _env(int(0.15 * SR), 0.005, 0.02)
     a2 = F(sw(659, 659, 0.15, "sq"), None, 3500) * _env(int(0.15 * SR), 0.005, 0.02)
-    add("alarm", mix(a1, at(0.16, a2), at(0.32, a1), at(0.48, a2)), 0.42)
+    add("alarm", mix(a1, at(0.16, a2), at(0.32, a1), at(0.48, a2)), 0.26)
     add("hack_tick", sw(1800, 1700, 0.035) * ex(0.035, 0.01), 0.3, 3)
     add("hack_done", F(seq([(0, 76, 0.07), (0.07, 80, 0.07), (0.14, 83, 0.07), (0.21, 88, 0.2)], "sq", 0.12),
                        None, 5000), 0.42)
@@ -481,7 +536,7 @@ def _build_sfx():
         parts.append(at(i * 0.035, 0.4 * sw(f, f * 0.7, 0.2) * ex(0.2, 0.05)))
     add("freeze", mix(*parts), 0.45)
     d = 0.045
-    add("speech_blip", F(sw(520, 500, d, "sq"), None, 3000) * _env(int(d * SR), 0.004, 0.012), 0.22, 3)
+    add("speech_blip", F(sw(520, 500, d, "sq"), None, 3000) * _env(int(d * SR), 0.004, 0.012), 0.18, 3)
 
     out = {}
     for name, (y, peak, var) in S.items():
@@ -1661,8 +1716,11 @@ def _track_path(name):
 _ok = False
 _fmt = (SR, -16, 2)
 _sfx = {}
+_sfx_raw = {}     # name -> [mono arrays], source for lazy muffled variants
+_sfx_muffled = {}  # (name, variant, bucket) -> Sound
 _last = {}
 _sfx_ch = []
+_ch_meta = []     # parallel to _sfx_ch: [priority, start_time]
 _rr = 0
 _slots = []          # music slots: dict(ch, name, gain, target)
 _amb = {}            # ambience name -> dict(ch, gain, target, on)
@@ -1770,7 +1828,7 @@ def pre_init():
 
 
 def init():
-    global _ok, _fmt, _sfx, _sfx_ch, _slots, _amb, _thread
+    global _ok, _fmt, _sfx, _sfx_ch, _ch_meta, _slots, _amb, _thread
     try:
         if _ok or pygame is None:
             return
@@ -1799,6 +1857,7 @@ def init():
         _amb = {nm: dict(ch=pygame.mixer.Channel(2 + i), gain=0.0, on=False,
                          target=old.get(nm, {}).get("target", 0.0)) for i, nm in enumerate(AMBIENCES)}
         _sfx_ch = [pygame.mixer.Channel(i) for i in range(_N_RES, _N_SFX_CH + _N_RES)]
+        _ch_meta = [[0, 0.0] for _ in _sfx_ch]
         if True:
             sfx = {}
             for name, variants in _build_sfx().items():
@@ -1809,6 +1868,7 @@ def init():
                     if snd is not None:
                         lst.append(snd)
                 sfx[name] = lst
+                _sfx_raw[name] = list(variants[:len(lst)])
             _sfx = sfx
         _ok = True
         _thread = threading.Thread(target=_worker, name="neonfrost-audio", daemon=True)
@@ -1831,6 +1891,7 @@ def _build_sfx_async():
                 if snd is not None:
                     lst.append(snd)
             sfx[name] = lst
+            _sfx_raw[name] = list(variants[:len(lst)])
         _sfx = sfx
     except Exception:
         pass
@@ -1842,35 +1903,65 @@ def kick():
         _kick()
 
 
-def play(name, volume=1.0, pan=0.0):
-    global _rr
+def _muffled_sound(name, idx, muffle):
+    """Lazy low-pass variant: a shot through two walls must sound dull, not
+    merely quieter.  Two buckets keep the cache tiny."""
+    bucket = 2 if muffle >= 0.7 else 1
+    key = (name, idx, bucket)
+    snd = _sfx_muffled.get(key)
+    if snd is not None:
+        return snd
+    raw = (_sfx_raw.get(name) or [None] * (idx + 1))[idx]
+    if raw is None:
+        return None
+    x = np.asarray(raw, dtype=np.float64)
+    if x.dtype == np.int16 or (len(x) and np.max(np.abs(x)) > 2.0):
+        x = x / 32768.0
+    y = _filt(x, hi=900.0 if bucket == 2 else 1800.0, order=2)
+    i16 = _to_i16(y)
+    snd = _to_sound(np.stack([i16, i16], axis=1))
+    if snd is not None:
+        _sfx_muffled[key] = snd
+    return snd
+
+
+def play(name, volume=1.0, pan=0.0, muffle=0.0):
     try:
         if not _ok:
             return
-        vs = _sfx.get(name) or _sfx.get(_SFX_ALIAS.get(name))
+        real = name if _sfx.get(name) else _SFX_ALIAS.get(name)
+        vs = _sfx.get(real) if real else None
         if not vs:
             return
         now = time.perf_counter()
-        if now - _last.get(name, -1.0) < 0.03:
+        gap = 0.12 if name in ("flame", "melee_swing", "katana") else 0.09 if name == "step_snow" else 0.08 if name.startswith("explosion") else 0.03
+        if now - _last.get(name, -1.0) < gap:
             return
-        _last[name] = now
         v = max(0.0, min(1.0, float(volume))) * _vol_sfx
         if v <= 0.001:
             return
         pan = max(-1.0, min(1.0, float(pan)))
-        ch = None
-        for c in _sfx_ch:
-            if not c.get_busy():
-                ch = c
-                break
-        if ch is None:
-            ch = _sfx_ch[_rr % len(_sfx_ch)]
-            _rr += 1
-        ch.play(random.choice(vs))
+        prio = acoustic_profile(name)[2]
+        if len(_ch_meta) != len(_sfx_ch):
+            _ch_meta[:] = [[0, 0.0] for _ in _sfx_ch]
+        ci = next((i for i, c in enumerate(_sfx_ch) if not c.get_busy()), None)
+        if ci is None:
+            # Steal the least important, then oldest voice -- but a footstep
+            # never cuts an explosion: low priority is dropped instead.
+            ci = min(range(len(_sfx_ch)), key=lambda i: (_ch_meta[i][0], _ch_meta[i][1]))
+            if prio < _ch_meta[ci][0]:
+                return
+        _last[name] = now
+        idx = random.randrange(len(vs))
+        snd = vs[idx]
+        if muffle >= 0.35:
+            snd = _muffled_sound(real, idx, muffle) or snd
+        ch = _sfx_ch[ci]
+        ch.play(snd)
         ch.set_volume(v * (1.0 - max(0.0, pan) * 0.85), v * (1.0 + min(0.0, pan) * 0.85))
+        _ch_meta[ci] = [prio, now]
     except Exception:
         pass
-
 
 def music(name):
     global _want
@@ -1915,9 +2006,9 @@ def _kick():
 def set_volume(sfx=None, music=None):
     global _vol_sfx, _vol_music
     try:
-        if sfx is not None:
+        if sfx is not None and float(sfx) == float(sfx) and abs(float(sfx)) != float('inf'):
             _vol_sfx = max(0.0, min(1.0, float(sfx)))
-        if music is not None:
+        if music is not None and float(music) == float(music) and abs(float(music)) != float('inf'):
             _vol_music = max(0.0, min(1.0, float(music)))
         if _ok:
             for sl in _slots:
@@ -1992,6 +2083,7 @@ def update(dt):
             lst = [sd for sd in (_to_sound(np.stack([v, v], axis=1)) for v in vs) if sd is not None]
             if lst:
                 _sfx[nm] = lst
+                _sfx_raw[nm] = list(vs[:len(lst)])
         # --- ambience glides
         step = dt / _AMB_FADE
         for name, a in _amb.items():

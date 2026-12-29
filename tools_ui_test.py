@@ -137,7 +137,7 @@ def main():
                    150: [(kb, 'back')], 170: [(kb, 'up')], 175: [(kb, 'up')], 200: [(kb, 'confirm')]})
     r = run('title', ts, script, snaps={10: 'title', 70: 'title_secret', 100: 'title_stats0', 140: 'title_controls'})
     expect('title play', r, 'play')
-    expect('title no save entry', ts.acts, ['play', 'stats', 'controls', 'quit'])
+    expect('title no save entry', ts.acts, ['play', 'settings', 'stats', 'controls', 'quit'])
     expect('title konami', ui.SECRETS['santa'], True)
     r = run('title', ui.TitleScreen(), {20: [(kb, 'up')], 30: [(kb, 'confirm')]})
     expect('title quit', r, 'quit')

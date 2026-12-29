@@ -16,11 +16,209 @@ import warnings
 import pygame
 
 try:
+    import tilt as _tilt
+except Exception:  # pragma: no cover
+    _tilt = None
+
+try:
     from const import W, H
 except Exception:  # pragma: no cover
     W, H = 1280, 720
 
 MAX_LIGHTS = 48
+
+def world_cam_offsets(views):
+    """Camera offsets (internal px) so shader weather lives in the world, not on the screen.
+
+    Returns (x0, y0, x1, y1): world_internal = offset + fragment_px, per split half.
+    The right half subtracts its own width because fragment x already includes it.
+    One shared view -> both halves identical. No views -> zeros (menu: screen weather).
+    """
+    if not views:
+        return (0.0, 0.0, 0.0, 0.0)
+    v = views[0]
+    a = (float(v.camx) * v.z, float(v.camy) * v.z)
+    if len(views) > 1:
+        w = views[1]
+        b = ((float(w.camx) - w.vw) * w.z, float(w.camy) * w.z)
+    else:
+        b = a
+    return (a[0], a[1], b[0], b[1])
+
+def soft_pool(w, h, col, strength):
+    """Elliptical light pool with a true radial falloff (no stepped ellipse bands)."""
+    w, h = max(8, int(w)), max(6, int(h))
+    small = pygame.Surface((48, 24), pygame.SRCALPHA)
+    for yy in range(24):
+        for xx in range(48):
+            d = math.hypot((xx - 23.5) / 24.0, (yy - 11.5) / 12.0)
+            a = max(0.0, 1.0 - d)
+            small.set_at((xx, yy), (255, 255, 255, int(255 * a * a * (3.0 - 2.0 * a))))
+    pool = pygame.transform.smoothscale(small, (w, h))
+    pool.fill((int(col[0]), int(col[1]), int(col[2]), 255), special_flags=pygame.BLEND_RGB_MULT)
+    pool.set_alpha(max(0, min(255, int(255 * strength))))
+    return pool
+
+def soft_reflection(w, h, col, strength):
+    """Wet-ground reflection: soft vertical smear, bright at the source, fading down.
+
+    Replaces the old five hard horizontal lines under lamps/neon signs.
+    """
+    w, h = max(8, int(w)), max(12, int(h))
+    small = pygame.Surface((24, 48), pygame.SRCALPHA)
+    for yy in range(48):
+        v = yy / 47.0
+        for xx in range(24):
+            u = (xx - 11.5) / 12.0
+            a = math.exp(-u * u * (2.2 + 2.6 * v)) * (1.0 - v) ** 1.6
+            # broken water: gentle brightness ripples along the smear, never hard stripes
+            a *= 0.82 + 0.18 * math.sin(v * 21.0 + math.sin(u * 3.0) * 1.4)
+            small.set_at((xx, yy), (255, 255, 255, int(255 * max(0.0, min(1.0, a)))))
+    refl = pygame.transform.smoothscale(small, (w, h))
+    refl.fill((int(col[0]), int(col[1]), int(col[2]), 255), special_flags=pygame.BLEND_RGB_MULT)
+    refl.set_alpha(max(0, min(255, int(255 * strength))))
+    return refl
+
+def _beyond_hash(seed, bx, by):
+    h = (int(seed) * 2654435761 + bx * 40503 + by * 0x9E3779B1) & 0xFFFFFFFF
+    h ^= h >> 15; h = (h * 2246822519) & 0xFFFFFFFF; h ^= h >> 13
+    return h
+
+def _fade(col, fog, k):
+    return tuple(int(c + (f - c) * k) for c, f in zip(col, fog))
+
+_BEYOND_CACHE = {}
+
+def draw_city_beyond(surf, camx, camy, map_w, map_h, seed=1, indoor=False):
+    """The city continues past the playable map: world-anchored rooftops, streets
+    and neon, dimmer and foggier with distance so the playable ground still pops.
+    Replaces the old black void with diagonal stripes and a hard rectangle border.
+    Indoor (tower) floors get the same city far below: tiny lights, no rooftops.
+    Drawn under the floor surface, which covers the playable area. Blocks are
+    cached surfaces; per frame this is a handful of blits."""
+    vw, vh = surf.get_size()
+    surf.fill((13, 17, 28) if not indoor else (7, 10, 19))
+    if len(_BEYOND_CACHE) > 400:
+        _BEYOND_CACHE.clear()
+    if indoor:
+        cell = 96
+        for gy in range(int(camy // cell) - 1, int((camy + vh) // cell) + 2):
+            for gx in range(int(camx // cell) - 1, int((camx + vw) // cell) + 2):
+                key = ('in', seed, gx, gy)
+                blk = _BEYOND_CACHE.get(key)
+                if blk is None:
+                    blk = _BEYOND_CACHE[key] = _beyond_cell_indoor(seed, gx, gy, cell)
+                surf.blit(blk, (gx * cell - camx, gy * cell - camy))
+        return
+    pitch_x, pitch_y = 288, 240
+    for by in range(int(camy // pitch_y) - 1, int((camy + vh) // pitch_y) + 2):
+        for bx in range(int(camx // pitch_x) - 1, int((camx + vw) // pitch_x) + 2):
+            wx, wy = bx * pitch_x + pitch_x // 2, by * pitch_y + pitch_y // 2
+            dx = max(0, -wx, wx - map_w); dy = max(0, -wy, wy - map_h)
+            k = round(min(0.72, math.hypot(dx, dy) / 900.0), 2)
+            key = ('out', seed, bx, by, k)
+            blk = _BEYOND_CACHE.get(key)
+            if blk is None:
+                blk = _BEYOND_CACHE[key] = _beyond_block(seed, bx, by, k, pitch_x, pitch_y)
+            surf.blit(blk, (bx * pitch_x - camx, by * pitch_y - camy))
+
+def _beyond_cell_indoor(seed, gx, gy, cell):
+    """City far below the tower glass: tiny lights and a dim street grid."""
+    blk = pygame.Surface((cell, cell))
+    blk.fill((7, 10, 19))
+    rng = random.Random(_beyond_hash(seed, gx, gy))
+    cx0, cy0 = rng.randrange(cell), rng.randrange(cell)
+    for _ in range(30):
+        if rng.random() < 0.55:      # lights cluster around a block centre
+            lx = max(0, min(cell - 1, cx0 + rng.randrange(-34, 35)))
+            ly = max(0, min(cell - 1, cy0 + rng.randrange(-34, 35)))
+        else:
+            lx, ly = rng.randrange(cell), rng.randrange(cell)
+        warm = rng.random() < 0.72
+        b = rng.randrange(60, 170)
+        col = (b, int(b * 0.72), int(b * 0.38)) if warm else (int(b * 0.45), int(b * 0.8), b)
+        blk.set_at((lx, ly), col)
+        if rng.random() < 0.25 and lx + 1 < cell:
+            blk.set_at((lx + 1, ly), col)
+    return blk
+
+def _beyond_block(seed, bx, by, k, pitch_x, pitch_y):
+    street = 46
+    fog = (9, 13, 24)
+    blk = pygame.Surface((pitch_x, pitch_y))
+    blk.fill(_fade((13, 17, 28), fog, k))
+    rng = random.Random(_beyond_hash(seed, bx, by))
+    neon_cols = [(0, 190, 220), (255, 70, 160), (255, 170, 60), (90, 255, 170), (150, 110, 255)]
+    roof_cols = [(26, 32, 48), (30, 34, 50), (24, 36, 46), (34, 32, 48), (28, 38, 44)]
+    dash = _fade((70, 78, 92), fog, k)
+    for d in range(0, pitch_x, 36):
+        pygame.draw.rect(blk, dash, (d + 6, street // 2 - 1, 16, 2))
+    for d in range(0, pitch_y, 36):
+        pygame.draw.rect(blk, dash, (street // 2 - 1, d + 6, 2, 16))
+    lamp = _fade((255, 196, 110), fog, k)
+    for lx, ly in ((street - 4, 8), (8, street - 4), (pitch_x - 10, street - 4), (street - 4, pitch_y - 10)):
+        pygame.draw.circle(blk, _fade((58, 48, 30), fog, k), (lx, ly), 9)
+        pygame.draw.circle(blk, lamp, (lx, ly), 2)
+    for _ in range(rng.randrange(0, 3)):
+        horiz = rng.random() < 0.5
+        cxp = rng.randrange(60, pitch_x - 60) if horiz else rng.choice((8, street - 22))
+        cyp = rng.choice((6, street - 20)) if horiz else rng.randrange(60, pitch_y - 60)
+        car = _fade(rng.choice([(38, 44, 62), (52, 40, 44), (34, 50, 52), (56, 52, 40)]), fog, k)
+        pygame.draw.rect(blk, car, (cxp, cyp, 34 if horiz else 14, 14 if horiz else 34), border_radius=4)
+        pygame.draw.rect(blk, _fade((16, 22, 34), fog, k),
+                         (cxp + (9 if horiz else 2), cyp + (2 if horiz else 9),
+                          14 if horiz else 10, 10 if horiz else 14), border_radius=3)
+    n = 2 if rng.random() < 0.4 else 1
+    for i in range(n):
+        if n == 1:
+            rx, ry = street + rng.randrange(0, 26), street + rng.randrange(0, 22)
+            rw = pitch_x - street - (rx - street) - rng.randrange(4, 30)
+            rh = pitch_y - street - (ry - street) - rng.randrange(4, 26)
+        elif i == 0:
+            rx, ry = street + rng.randrange(0, 18), street + rng.randrange(0, 16)
+            rw, rh = rng.randrange(96, 140), pitch_y - street - rng.randrange(16, 40)
+        else:
+            rx, ry = street + rng.randrange(150, 176), street + rng.randrange(0, 16)
+            rw, rh = pitch_x - rx - rng.randrange(4, 24), pitch_y - street - rng.randrange(16, 40)
+        roof = _fade(rng.choice(roof_cols), fog, k)
+        pygame.draw.rect(blk, _fade((8, 10, 18), fog, k), (rx + 7, ry + 10, rw, rh), border_radius=3)
+        pygame.draw.rect(blk, roof, (rx, ry, rw, rh), border_radius=3)
+        edge = _fade(tuple(min(255, c + 34) for c in roof), fog, k * 0.5)
+        pygame.draw.rect(blk, edge, (rx, ry, rw, rh), 2, border_radius=3)
+        pygame.draw.rect(blk, _fade(tuple(max(0, c - 7) for c in roof), fog, k),
+                         (rx + 10, ry + 10, max(8, rw - 20), max(8, rh - 20)), border_radius=2)
+        # south facade below the roof edge: a darker band with lit windows = height
+        pygame.draw.rect(blk, _fade(tuple(max(0, c - 13) for c in roof), fog, k), (rx + 2, ry + rh, rw - 4, 13))
+        for wx_ in range(rx + 8, rx + rw - 10, 16):
+            if rng.random() < 0.55:
+                pygame.draw.rect(blk, _fade((255, 205, 130) if rng.random() < 0.8 else (140, 220, 255), fog, k),
+                                 (wx_, ry + rh + 4, 7, 5))
+        for _ in range(rng.randrange(2, 6)):
+            ax = rx + rng.randrange(12, max(14, rw - 34)); ay = ry + rng.randrange(12, max(14, rh - 30))
+            aw, ah = rng.randrange(14, 34), rng.randrange(10, 24)
+            pygame.draw.rect(blk, _fade((44, 52, 70), fog, k), (ax, ay, aw, ah))
+            pygame.draw.rect(blk, _fade((24, 30, 44), fog, k), (ax, ay, aw, 3))
+        for _ in range(rng.randrange(0, 4)):
+            sx = rx + rng.randrange(14, max(16, rw - 30)); sy = ry + rng.randrange(14, max(16, rh - 26))
+            lit = rng.random() < 0.65
+            pygame.draw.rect(blk, _fade((255, 205, 130) if lit else (40, 54, 74), fog, k), (sx, sy, 12, 8))
+        if rng.random() < 0.45:
+            ax, ay = rx + rng.randrange(20, max(22, rw - 20)), ry + rng.randrange(18, max(20, rh - 18))
+            pygame.draw.line(blk, _fade((90, 100, 120), fog, k), (ax, ay), (ax, ay - 16), 2)
+            pygame.draw.circle(blk, _fade((255, 70, 70), fog, k), (ax, ay - 18), 2)
+        if rng.random() < 0.62:
+            ncol = rng.choice(neon_cols)
+            if rng.random() < 0.5:
+                sy = ry + rng.randrange(8, max(10, rh - 70))
+                pygame.draw.rect(blk, _fade(tuple(c // 4 for c in ncol), fog, k), (rx - 9, sy, 7, 62))
+                pygame.draw.rect(blk, _fade(ncol, fog, k * 0.55), (rx - 3, sy, 3, 62))
+            else:
+                sx = rx + rng.randrange(8, max(10, rw - 84))
+                pygame.draw.rect(blk, _fade(tuple(c // 4 for c in ncol), fog, k), (sx, ry - 9, 76, 7))
+                pygame.draw.rect(blk, _fade(ncol, fog, k * 0.55), (sx, ry - 3, 76, 3))
+    return blk
+
+
 CAPTION = "NEON FROST"
 
 # ====================================================================== shaders
@@ -209,6 +407,40 @@ uniform float u_depth;     // 2.5D depth grade (pre-baked look, option-scaled)
 uniform float u_prebaked;  // pre-baked light mood: neon reflections, split tone, light pools
 uniform float u_post;
 uniform float u_neon;
+uniform vec4 u_cam;        // world offset (internal px) per split half: weather is world-anchored
+uniform float u_tilt;      // Kamera-Neigung 0=Draufsicht 1=Fernsicht (tilt.py)
+
+// Inverse Lochkamera-Projektion der Bodenebene (gleiche Mathematik wie
+// tilt.py): Bildschirm-View-Punkt -> Quell-View-Punkt. Ferne rueckt
+// zusammen, Nahe waechst, oben entsteht Horizont statt schwarzer Leere.
+vec2 tiltUnproject(vec2 sp, float vw, float vh, float tilt) {
+    if (tilt <= 0.001) return sp;
+    float alpha = radians(88.5 - 36.5 * pow(tilt, 1.3));
+    float L = 0.95 * vh;
+    float Hh = L * tan(alpha);
+    float R = sqrt(L * L + Hh * Hh);
+    float ca = cos(alpha), sa = sin(alpha);
+    float fy = 0.56 * vh;
+    float r = (sp.y - fy) / R;
+    float den = max(0.02, sa + r * ca);
+    float u = Hh * (ca - r * sa) / den;
+    float y = fy - (u - L);
+    float depth = u * ca + Hh * sa;
+    float scale = R / max(1.0, depth);
+    return vec2(vw * 0.5 + (sp.x - vw * 0.5) / max(0.05, scale), y);
+}
+float tiltHorizon(float vh, float tilt) {
+    if (tilt <= 0.001) return 0.0;
+    float alpha = radians(88.5 - 36.5 * pow(tilt, 1.3));
+    float L = 0.95 * vh;
+    float Hh = L * tan(alpha);
+    float R = sqrt(L * L + Hh * Hh);
+    float fy = 0.56 * vh;
+    float u = L + fy;
+    float depth = u * cos(alpha) + Hh * sin(alpha);
+    float perp = -u * sin(alpha) + Hh * cos(alpha);
+    return fy + perp * (R / max(1.0, depth));
+}
 
 vec2 hash2(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
@@ -275,13 +507,23 @@ float rainLayer(vec2 p, float cw, float ch, float speed, float wd, float seed, f
 void main() {
     vec2 p = v_uv * u_res;                 // internal px, y down
     vec2 wp = p - u_shake;                 // world layers (shaken)
+    vec2 cam = (u_split >= 0.0 && p.x >= u_split) ? u_cam.zw : u_cam.xy;
+    vec2 wpw = wp + cam;                   // world px (wird unten mit Neigung korrigiert)
     vec2 wuv = wp / u_res;
+    // Kamera-Neigung: Quellpunkt dieser Bildschirmstelle in der Welt.
+    float _hw = (u_split >= 0.0) ? u_view.x * 0.5 : u_view.x;
+    float _oxl = (u_split >= 0.0 && p.x >= u_split) ? _hw : 0.0;
+    vec2 _sp = vec2(wp.x / u_res.x * u_view.x - _oxl, wp.y / u_res.y * u_view.y);
+    vec2 _src = tiltUnproject(_sp, _hw, u_view.y, u_tilt);
+    vec2 srcWuv = vec2((_src.x + _oxl) / u_view.x, _src.y / u_view.y);
+    float _horizon = tiltHorizon(u_view.y, u_tilt);
+    wpw = cam + vec2(_src.x + _oxl, _src.y) * (u_res.x / u_view.x);
     vec2 c = v_uv - 0.5;
     float r2 = dot(c, c);
 
     // --- albedo + glow with chromatic aberration
     vec2 ca = c * r2 * 0.007 * u_aberr;
-    vec2 fuv = layerUV(wuv);
+    vec2 fuv = layerUV(srcWuv);
     vec2 fca = ca * u_view / u_res;
     vec2 fmax = (u_view - 0.5) / u_res;
     vec3 alb, g;
@@ -294,7 +536,7 @@ void main() {
 
     vec3 Ld = vec3(0.0);
     vec3 L = vec3(1.0);
-    if (u_lighting > 0.5) { Ld = lightAt(wuv); L = softL(u_ambient + Ld); }
+    if (u_lighting > 0.5) { Ld = lightAt(srcWuv); L = softL(u_ambient + Ld); }
     float lum = dot(L, vec3(0.3, 0.5, 0.2));
     float albl = dot(alb, vec3(0.299, 0.587, 0.114));
     vec3 world = shoulder(alb * L);
@@ -302,7 +544,7 @@ void main() {
     // --- cloud shadows
     float gap = 1.0;
     if (u_clouds > 0.001) {
-        float n = fbm(wp / 430.0 + u_ph.w * vec2(0.9, 0.33));
+        float n = fbm((wp + cam * 0.35) / 430.0 + u_ph.w * vec2(0.9, 0.33));
         gap = smoothstep(0.30, 0.70, n);
         world *= mix(1.0, 0.74 + 0.26 * gap, u_clouds);
         gap = mix(1.0, gap, u_clouds);
@@ -312,7 +554,7 @@ void main() {
     if (u_rain > 0.001) {
         world *= 1.0 - 0.16 * u_rain;
         world += Ld * (0.06 + 0.22 * albl) * 0.5 * u_rain;
-        vec2 rc = wp / 26.0;
+        vec2 rc = wpw / 26.0;
         vec2 rid = floor(rc);
         vec2 rh = hash2(rid + 3.7);
         float tt = u_time * (1.3 + rh.x) + rh.y * 7.0;
@@ -331,7 +573,7 @@ void main() {
     if (u_sun > 0.001) {
         world += alb * warm * (0.36 * u_sun * (0.40 + 0.60 * gap));
         world *= mix(vec3(1.0), vec3(1.06, 1.0, 0.90), u_sun);
-        float sp = step(0.9972, hash1(floor(wp / 2.0) + floor(u_time * 5.0) * 17.0));
+        float sp = step(0.9972, hash1(floor(wpw / 2.0) + floor(u_time * 5.0) * 17.0));
         world += warm * sp * smoothstep(0.55, 0.85, albl) * u_sun * 0.8 * gap;
         float s = dot(p, vec2(0.866, -0.5));      // across the shafts
         float a = dot(p, vec2(0.5, 0.866));       // along the shafts
@@ -343,15 +585,15 @@ void main() {
         rays = warm * ry * u_sun * 0.34 * (0.45 + 0.55 * gap);
     }
 
-    vec3 bloom = texture(u_bloom4, wuv).rgb * 0.55 + texture(u_bloom8, wuv).rgb * 0.60;
+    vec3 bloom = texture(u_bloom4, srcWuv).rgb * 0.55 + texture(u_bloom8, srcWuv).rgb * 0.60;
     vec3 col = world + g + bloom * 0.8 * clamp(u_post,0.0,1.2);
     // Pre-baked mood (no raytracing): vertical neon reflection streaks sampled from the glow layer,
     // warm highlights / cool shadows, and a gentle depth grade. Cheap, stable, option-scaled.
     if (u_prebaked > 0.001) {
         vec3 refl = vec3(0.0);
-        refl += texture(u_glow, layerUV(wuv + vec2(0.0, -18.0 / u_res.y))).rgb * 0.20;
-        refl += texture(u_glow, layerUV(wuv + vec2(0.0, -38.0 / u_res.y))).rgb * 0.13;
-        refl += texture(u_glow, layerUV(wuv + vec2(0.0, -62.0 / u_res.y))).rgb * 0.07;
+        refl += texture(u_glow, layerUV(srcWuv + vec2(0.0, -18.0 / u_res.y))).rgb * 0.20;
+        refl += texture(u_glow, layerUV(srcWuv + vec2(0.0, -38.0 / u_res.y))).rgb * 0.13;
+        refl += texture(u_glow, layerUV(srcWuv + vec2(0.0, -62.0 / u_res.y))).rgb * 0.07;
         float wet = clamp(u_rain + u_fog, 0.0, 1.0);
         col += refl * wet * u_prebaked * clamp(u_neon,0.0,1.5);
         float l0 = dot(col, vec3(0.299, 0.587, 0.114));
@@ -368,7 +610,7 @@ void main() {
     // --- ground fog / haze
     vec3 amb = (u_lighting > 0.5) ? u_ambient : vec3(0.42, 0.46, 0.56);
     if (u_fog > 0.001) {
-        float f = fbm(wp / 300.0 + u_ph.w * vec2(1.7, 0.5) + 11.0);
+        float f = fbm(wpw / 300.0 + u_ph.w * vec2(1.7, 0.5) + 11.0);
         float am = u_fog * (0.20 + 0.62 * f);
         vec3 fc = amb * 1.15 + 0.06 + Ld * 0.35 + bloom * 0.9 + warm * u_sun * 0.12;
         col = mix(col, fc, clamp(am, 0.0, 0.85));
@@ -376,8 +618,9 @@ void main() {
 
     // --- storm: fast gusty mist bands
     if (u_storm > 0.001) {
-        float m = vnoise(vec2(p.x / 420.0 - u_ph.z, p.y / 85.0 + u_ph.z * 0.13))
-                * vnoise(vec2(p.x / 1100.0 - u_ph.z * 0.45, p.y / 260.0 + 4.0));
+        vec2 sp2 = wp + cam * 0.6;
+        float m = vnoise(vec2(sp2.x / 420.0 - u_ph.z, sp2.y / 85.0 + u_ph.z * 0.13))
+                * vnoise(vec2(sp2.x / 1100.0 - u_ph.z * 0.45, sp2.y / 260.0 + 4.0));
         m = smoothstep(0.10, 0.60, m);
         vec3 mc = mix(amb * 1.3 + 0.08, vec3(0.75, 0.82, 0.95), 0.30 + 0.45 * u_snow)
                   * (0.35 + 0.6 * clamp(lum, 0.0, 1.2)) + bloom * 0.5;
@@ -388,9 +631,9 @@ void main() {
     if (u_rain > 0.001) {
         float dn = u_rain * (1.0 + 0.5 * u_storm);
         float rr = 0.0;
-        rr += rainLayer(p, 13.0, 170.0,  950.0, 0.9, 1.0, min(0.95, 0.60 * dn)) * 0.36;
-        rr += rainLayer(p, 21.0, 250.0, 1400.0, 1.2, 2.0, min(0.95, 0.55 * dn)) * 0.34;
-        rr += rainLayer(p, 38.0, 370.0, 1900.0, 1.8, 3.0, min(0.95, 0.50 * dn)) * 0.28;
+        rr += rainLayer(wp + cam * 0.55, 13.0, 170.0,  950.0, 0.9, 1.0, min(0.95, 0.60 * dn)) * 0.36;
+        rr += rainLayer(wp + cam * 0.8, 21.0, 250.0, 1400.0, 1.2, 2.0, min(0.95, 0.55 * dn)) * 0.34;
+        rr += rainLayer(wpw, 38.0, 370.0, 1900.0, 1.8, 3.0, min(0.95, 0.50 * dn)) * 0.28;
         vec3 rcol = vec3(0.60, 0.70, 0.86) * (0.22 + 0.55 * clamp(lum, 0.0, 1.3)) + bloom * 0.6 + Ld * 0.15;
         col += rcol * rr;
         col = mix(col, amb * 1.1 + 0.05 + bloom * 0.5, smoothstep(0.5, 1.0, u_rain) * 0.14);
@@ -403,9 +646,9 @@ void main() {
         tint += bloom * 0.6 + L * 0.10 + warm * u_sun * 0.35;
         float dn = u_snow * (1.0 + 0.7 * u_storm);
         float s = 0.0;
-        s += snowLayer(p, 30.0,  55.0, 1.7, 1.0, min(0.95, 0.50 * dn)) * 0.75;
-        s += snowLayer(p, 52.0, 100.0, 2.6, 2.0, min(0.95, 0.42 * dn)) * 0.90;
-        s += snowLayer(p, 110.0, 185.0, 4.8, 3.0, min(0.95, 0.30 * dn)) * 0.60;
+        s += snowLayer(wp + cam * 0.45, 30.0,  55.0, 1.7, 1.0, min(0.95, 0.50 * dn)) * 0.75;
+        s += snowLayer(wp + cam * 0.7, 52.0, 100.0, 2.6, 2.0, min(0.95, 0.42 * dn)) * 0.90;
+        s += snowLayer(wpw, 110.0, 185.0, 4.8, 3.0, min(0.95, 0.30 * dn)) * 0.60;
         col = mix(col, max(col, tint), clamp(s, 0.0, 1.0) * 0.85);
         col += vec3(0.010, 0.014, 0.022) * u_snow;   // faint haze
     }
@@ -414,12 +657,49 @@ void main() {
     col = mix(col, 0.82 + (1.0 - exp(-(max(col, 0.82) - 0.82) / 0.18)) * 0.18, step(0.82, col));
     float luma = dot(col, vec3(0.299, 0.587, 0.114));
     col = mix(col, col * vec3(0.94, 1.0, 1.08) + vec3(0.0, 0.004, 0.014), 0.6 * (1.0 - 0.8 * u_sun));
-    col = mix(vec3(luma), col, 1.08);
+    col = mix(vec3(luma), col, 1.05);
+    col = mix(col, col*col*(3.0-2.0*col), 0.16*clamp(u_post,0.0,1.0)); // filmic S-curve, no crushed blacks
     col = mix(col, vec3(luma) * vec3(0.92, 0.98, 1.08), clamp(u_desat, 0.0, 1.0));
+
+    // --- Horizont: ferne Stadt statt schwarzer Leere ueber dem Boden
+    if (u_tilt > 0.02 && _sp.y < _horizon) {
+        float f = clamp(_sp.y / max(1.0, _horizon), 0.0, 1.0);
+        vec3 sky = mix(vec3(0.03, 0.05, 0.11), vec3(0.10, 0.14, 0.24), f);
+        sky += amb * 0.25 * f;
+        float wxw = _src.x + cam.x / max(0.5, u_res.x / u_view.x);
+        for (int layer = 0; layer < 2; layer++) {
+            float bw = layer == 0 ? 54.0 : 34.0;
+            float bid = floor(wxw / bw + float(layer) * 17.0);
+            float bh = (26.0 + hash1(vec2(bid, float(layer) * 3.1)) * 86.0) * u_tilt
+                       * (layer == 0 ? 1.0 : 0.62);
+            float top = _horizon - bh;
+            if (_sp.y > top) {
+                vec3 bcol = layer == 0 ? vec3(0.07, 0.09, 0.16) : vec3(0.04, 0.05, 0.10);
+                sky = bcol + amb * 0.18;
+                vec2 cell = vec2(floor(wxw / 9.0), floor(_sp.y / 11.0));
+                float lit = step(0.58, hash1(cell + float(layer) * 7.0));
+                vec2 cf = vec2(fract(wxw / 9.0), fract(_sp.y / 11.0));
+                float win = lit * step(cf.x, 0.45) * step(cf.y, 0.5);
+                sky += win * (hash1(cell.yx) > 0.25 ? vec3(0.55, 0.42, 0.22) : vec3(0.25, 0.45, 0.60));
+                if (hash1(vec2(bid, 9.0)) > 0.72 && abs(fract(wxw / bw) - 0.08) < 0.03)
+                    sky += vec3(0.0, 0.35, 0.45) * u_neon;
+            }
+        }
+        float edge = 1.0 - smoothstep(_horizon - 26.0, _horizon, _sp.y);
+        col = mix(col, sky, max(edge, step(_sp.y, _horizon - 2.0)));
+    }
+    // Ferne Seitenraender: Quelle endet, Nebel statt gestreckter Pixel.
+    if (u_tilt > 0.02) {
+        float excess = max(max(-_src.x, _src.x - _hw), 0.0);
+        if (excess > 0.0) {
+            vec3 fogc = amb * 0.9 + vec3(0.02, 0.03, 0.06) + bloom * 0.4;
+            col = mix(col, fogc, clamp(excess / 90.0, 0.0, 0.82));
+        }
+    }
 
     // --- vignette
     float vig = smoothstep(0.95, 0.25, sqrt(r2) * 1.25);
-    col *= mix(0.62, 1.0, vig);
+    col *= mix(0.72, 1.0, vig);
 
     // --- split-screen divider
     if (u_split >= 0.0) {
@@ -444,8 +724,8 @@ void main() {
 
     // --- grain + scanlines
     float n = hash1(p + fract(u_time * 7.31) * 311.7);
-    col += (n - 0.5) * 0.028;
-    col *= 1.0 - 0.035 * step(1.0, mod(p.y, 2.0));
+    col += (n - 0.5) * 0.014;
+    col *= 1.0 - 0.010 * step(1.0, mod(p.y, 2.0));
     f_col = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 """
@@ -822,6 +1102,9 @@ class GLRenderer(_Base):
         setu(self.p_light, "u_shadow", float(kwargs.get('shadow', 0.8) or 0.0))
         setu(p, "u_post", float(kwargs.get('post', 0.8) if kwargs.get('post') is not None else 0.8))
         setu(p, "u_neon", float(kwargs.get('neon', 1.0) or 0.0))
+        _cam = kwargs.get('cam') or (0.0, 0.0, 0.0, 0.0)
+        setu(p, "u_cam", tuple(float(_cam[i]) for i in range(4)))
+        setu(p, "u_tilt", max(0.0, min(1.0, float(kwargs.get('tilt', 0.55) or 0.0))))
         self.v_comp.render(TRI, 3)
 
         # 4) present
@@ -958,6 +1241,22 @@ class SoftRenderer(_Base):
                     split_x = split_x * z
             except Exception:
                 pass
+        # Kamera-Neigung auch ohne GPU: echte Projektion der Weltflaeche.
+        _tiltv = max(0.0, min(1.0, float(kwargs.get('tilt', 0.55) or 0.0)))
+        if _tilt is not None and _tiltv > 0.001:
+            if not hasattr(self, '_twf'):
+                self._twf = pygame.Surface((W, H)); self._twg = pygame.Surface((W, H))
+            _sx = int(split_x) if split_x is not None else None
+            frame = _tilt.warp_surface(frame, self._twf, _tiltv, _sx)
+            glow = _tilt.warp_surface(glow, self._twg, _tiltv, _sx)
+            _nl = []
+            for l in lights:
+                _hw = (int(split_x) if split_x is not None else W)
+                _ox = _hw if (split_x is not None and l[0] >= split_x) else 0
+                _px, _py = _tilt.project(l[0] - _ox, l[1], _hw, H, _tiltv)
+                _sc = _tilt.scale_at(l[1], H, _tiltv)
+                _nl.append((_px + _ox, _py, l[2] * _sc) + tuple(l[3:]))
+            lights = _nl
         off = (int(shake[0]), int(shake[1]))
         if off != (0, 0):
             scr.fill((0, 0, 0))
@@ -1002,28 +1301,40 @@ class SoftRenderer(_Base):
             scr.blit(self._tmp, (0, 0))
             self._tmp.set_alpha(None)
         weff = wind * (1.0 + 1.5 * storm)
-        # rain
-        if rain > 0.01:
-            n = int(len(self._flakes) * min(1.0, rain * (1.0 + 0.5 * storm)))
-            sl = weff * (0.3 + 0.5 * storm)
-            for i in range(n):
-                fx_, fy, sz, sp, ph = self._flakes[i]
-                y = (fy + time * (900 + sp * 6) * (1.0 + storm)) % (H + 40) - 20
-                x = (fx_ * 1.3 + y * sl) % W
-                ln = 10 + sz * 6
-                pygame.draw.line(scr, (110, 125, 150), (int(x), int(y)), (int(x - sl * ln), int(y - ln)))
-        # snow
-        if snow > 0.01:
-            n = int(len(self._flakes) * min(1.0, snow))
-            for i in range(n):
-                fx_, fy, sz, sp, ph = self._flakes[i]
-                x = (fx_ + time * sp * weff * 1.4 + math.sin(time * 1.3 + ph) * 8) % W
-                y = (fy + time * sp * (1.0 + storm)) % H
-                v = 120 + sz * 30
-                if sz <= 1:
-                    scr.set_at((int(x), int(y)), (v, v, v + 20))
-                else:
-                    pygame.draw.circle(scr, (v, v, min(255, v + 20)), (int(x), int(y)), sz - 1)
+        # weather lives in the world (same cam offsets as the GL path), per split half:
+        # moving the camera must move flakes with the world, never stick them to the screen.
+        _cam = kwargs.get('cam') or (0.0, 0.0, 0.0, 0.0)
+        _halves = [(0, W, _cam[0], _cam[1])]
+        if split_x is not None:
+            _sx = int(split_x)
+            _halves = [(0, _sx, _cam[0], _cam[1]), (_sx, W, _cam[2], _cam[3])]
+        for _x0, _x1, _cx, _cy in _halves:
+            _hw = max(1, _x1 - _x0)
+            scr.set_clip((_x0, 0, _hw, H))
+            if rain > 0.01:
+                n = int(len(self._flakes) * min(1.0, rain * (1.0 + 0.5 * storm)))
+                sl = weff * (0.3 + 0.5 * storm)
+                for i in range(n):
+                    fx_, fy, sz, sp, ph = self._flakes[i]
+                    par = 0.55 + 0.15 * sz          # far drops parallax less than near ones
+                    y = (fy - _cy * par + time * (900 + sp * 6) * (1.0 + storm)) % (H + 40) - 20
+                    x = _x0 + (fx_ * 1.3 - _cx * par + y * sl) % _hw
+                    ln = 10 + sz * 6
+                    pygame.draw.line(scr, (110, 125, 150), (int(x), int(y)), (int(x - sl * ln), int(y - ln)))
+            if snow > 0.01:
+                n = int(len(self._flakes) * min(1.0, snow))
+                for i in range(n):
+                    fx_, fy, sz, sp, ph = self._flakes[i]
+                    par = 0.45 + 0.18 * sz
+                    x = _x0 + (fx_ - _cx * par + time * sp * weff * 1.4 + math.sin(time * 1.3 + ph) * 8) % _hw
+                    y = (fy - _cy * par + time * sp * (1.0 + storm)) % H
+                    v = 120 + sz * 30
+                    if sz <= 1:
+                        if _x0 <= int(x) < _x1 and 0 <= int(y) < H:
+                            scr.set_at((int(x), int(y)), (v, v, v + 20))
+                    else:
+                        pygame.draw.circle(scr, (v, v, min(255, v + 20)), (int(x), int(y)), sz - 1)
+        scr.set_clip(None)
         if desaturate > 0.02 and hasattr(pygame.transform, "grayscale"):
             try:
                 g = pygame.transform.grayscale(scr, self._tmp)

@@ -42,8 +42,109 @@ SERVICE = ('barkeeper', 'dj', 'fixer', 'merc', 'streetdoc', 'dealer', 'drunk_san
 PRICE = dict(wine=(30, 6), heal=(40, 10), ammo=(25, 6), plates=(90, 20), gun2=(160, 40), gun3=(380, 60), implant=(600, 70),
              merc=(200, 40), info=(50, 12), keycard=(70, 14), guard=(100, 20), cop=(60, 15), chip=(600, 80), bless=(100, 20))
 SLOT_STAKE, SLOT_PLAYS = 25, 8      # gambling machine: stake and plays per floor
+BLESS_REVIVE_FRAC = 0.5             # tree blessing: ONE downed brother, this floor only
 SLOT_TABLE = ((0.48, 0, 'Niete'), (0.27, 1, 'Einsatz zurück'), (0.18, 2, 'Doppelt!'), (0.06, 4, 'VIERFACH!'), (0.01, 10, 'JACKPOT x10!'))
+# Terminal-Hack truth: preview and do_hack share these numbers/targets.
+HACK_LOOT_CREDITS = (12, 30)       # only on success, only once per terminal
+HACK_FAIL_LOCK_SECONDS = 18.0
+HACK_FAIL_TRACE = 25.0
+HACK_FAIL_HEAT = 1.2
+HACK_TRACE_PER_RISK = 0.35         # trace added before the success roll
+HACK_COOLDOWN = {'hacker': 7.0, 'other': 13.0, 'solo_mult': 0.75}
+HACK_BLIND_RADIUS, HACK_BLIND_SECONDS = 850.0, 45.0
+HACK_DECOY_SECONDS = 35.0
+HACK_DOOR_RADIUS, HACK_DOOR_LOCK_SECONDS = 520.0, 25.0
+HACK_TURRET_RADIUS = 750.0
+# Eine Quelle (data.BAL): Vorschau, Ausfuehrung und Statuszeile lesen dieselbe Dauer.
+HACK_TURRET_SECONDS = D.BAL['ally_turret_life']
+HACK_DRONE_SECONDS = D.BAL['ally_terminal_drone_life']
+HACK_BLACKOUT_RADIUS, HACK_BLACKOUT_SECONDS, HACK_BLACKOUT_STUN = 950.0, 28.0, 2.5
+HACK_CELL_RADIUS = 900.0
+
+
+def _slot_num(value, default=0):
+    try:
+        v = float(value)
+    except Exception:
+        return default
+    return int(v) if math.isfinite(v) else default
+
+
+def slot_expected_return():
+    """Mean payout per play in credits (24.25 of the 25 Cr stake)."""
+    return SLOT_STAKE * sum(ch * mult for ch, mult, _ in SLOT_TABLE)
+
+
+def slot_net(mult):
+    """Profit after the stake, not the gross payout the machine flashes."""
+    return SLOT_STAKE * (_slot_num(mult) - 1)
+
+
+def slot_odds_text():
+    """Every outcome with its real chance and net result, before paying."""
+    parts = []
+    for ch, mult, _word in SLOT_TABLE:
+        net = slot_net(mult)
+        parts.append('%d%% %s' % (round(ch * 100),
+                                  '±0' if net == 0 else '%+d' % net))
+    return ', '.join(parts) + ' netto'
+
+
+def slot_preview(credits, plays_left):
+    """Prompt truth for the gambling machine: odds, mean, empty/missing."""
+    plays = max(0, _slot_num(plays_left))
+    if plays <= 0:
+        return 'für diese Ebene leer · Zerstören gibt 0 Cr'
+    have = max(0, _slot_num(credits))
+    mean_net = slot_expected_return() - SLOT_STAKE
+    mean = ('%.2f' % mean_net).replace('.', ',').rstrip('0').rstrip(',')
+    # Short enough for one split-screen half: odds, mean, plays, smash.
+    if have < SLOT_STAKE:
+        return ('fehlen %d Cr (hast %d) · %s · Schnitt %s'
+                % (SLOT_STAKE - have, have, slot_odds_text(), mean))
+    return ('%s · Schnitt %s · %d Spiele · Zerstören 0'
+            % (slot_odds_text(), mean, plays))
+
+
+def slot_result_text(mult, word):
+    """Result with gross payout AND net, so x1 never reads as a win."""
+    mult = max(0, _slot_num(mult))
+    win, net = SLOT_STAKE * mult, slot_net(mult)
+    if mult == 0:
+        return '%s · netto %d Cr (Einsatz weg)' % (word, net)
+    if net == 0:
+        return '%s · netto ±0 Cr' % word
+    return '%s · +%d Cr Auszahlung, netto %+d Cr' % (word, win, net)
+
+
+def bless_preview(credits, price, downed_names=()):
+    """Spendenbox-Wahrheit vor dem Zahlen: einmal, 50 %, nur diese Ebene.
+
+    Frueher stand nur 'ein gefallener Bruder steht von selbst auf' da --
+    nicht die 50 % Leben, nicht dass der Segen am Ebenenende verfaellt,
+    und nicht, dass bei zwei Liegenden nur der erste aufsteht.  Liegt
+    schon jemand, wirkt der Kauf sofort statt zu warten.
+    """
+    have = max(0, _slot_num(credits))
+    cost = max(0, _slot_num(price))
+    pct = round(BLESS_REVIVE_FRAC * 100)
+    names = [str(n) for n in (downed_names or ()) if n]
+    if len(names) >= 2:
+        wirkung = ('nur %s steht sofort mit %d%% Leben auf, %s bleibt '
+                   'liegen' % (names[0], pct, names[1]))
+    elif names:
+        wirkung = '%s steht sofort mit %d%% Leben auf' % (names[0], pct)
+    else:
+        wirkung = ('erster gefallener Bruder steht einmal mit %d%% '
+                   'Leben auf' % pct)
+    note = ('fehlen %d Cr (hast %d)' % (cost - have, have)
+            if have < cost else 'danach %d Cr übrig' % (have - cost))
+    return '%s · verfällt am Ebenenende · %s' % (wirkung, note)
+
+
 PLATES_SHIELD, PLATES_CAP = 60, 120
+WINE_HEAL, WINE_SECONDS, WINE_DMG_MULT = 25, 30.0, 1.4  # barkeeper: heal cap, buff refresh (no stack), aim wobble while active
+SINGER_PRICE, SINGER_HEAL = 10, 12
 _cache = {}
 
 
@@ -112,6 +213,167 @@ def _star(filled):
         pygame.draw.polygon(s, (255, 240, 160) if filled else (110, 100, 70), pts, 1)
         _cache[k] = s
     return _cache[k]
+
+
+def _finite(v, default=0.0):
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return default
+    return v if math.isfinite(v) else default
+
+
+def wanted_hud(stars, heat, wanted_t, seen_now, reason=None, now=0.0, knowledge=None):
+    """Ehrliche Fahndungs-Anzeige: Verdacht vor Stern 1, Fortschritt zum naechsten Stern,
+    echte Sekunden bis ein Stern faellt - oder ehrlich 'laeuft nicht ab', solange die
+    Polizei die Brueder sieht (update_knowledge frischt wanted dann staendig auf) bzw.
+    ab 5 Sternen die Position immer bekannt ist. Kein Balken mit falscher Skala."""
+    stars = 0 if isinstance(stars, bool) else max(0, min(6, int(_finite(stars))))
+    heat = max(0.0, min(STAR_HEAT[-1] + 4.0, _finite(heat)))
+    wanted_t = max(0.0, _finite(wanted_t))
+    lo = 0.0 if stars == 0 else STAR_HEAT[stars - 1]
+    hi = STAR_HEAT[stars] if stars < 6 else None
+    progress = 1.0 if hi is None else max(0.0, min(1.0, (heat - lo) / max(0.01, hi - lo)))
+    suspicion = stars == 0 and heat > 0.05
+    if stars == 0 and not suspicion:
+        return None
+    frozen = bool(seen_now) or stars >= 5
+    drop_s = None if (stars == 0 or frozen) else int(math.ceil(wanted_t))
+    if suspicion:
+        status, detail = 'VERDACHT', 'Wache Zeugen mit Sichtlinie melden'
+    elif stars >= 6:
+        status, detail = 'MAXTAC JAGT EUCH', 'Verstecken hilft nicht mehr'
+    elif stars >= 5:
+        status, detail = 'POSITION BEKANNT', 'Polizei weiß immer, wo ihr seid'
+    elif seen_now:
+        status, detail = 'GESICHTET', 'Gesehen: Zeit läuft nicht ab'
+    else:
+        status = knowledge[0] if knowledge else 'SUCHE AM LETZTEN ORT'
+        where = knowledge[1] if knowledge else 'letzter Ort'
+        detail = 'Stern fällt in %ds · %s · weiter %d%%' % (drop_s, where, round(progress * 100))
+    why = None
+    if reason and len(reason) >= 2 and _finite(reason[1], -1.0) > _finite(now):
+        why = str(reason[0])
+    return {'stars': stars, 'heat': heat, 'progress': progress, 'suspicion': suspicion,
+            'status': status, 'detail': detail, 'drop_s': drop_s, 'frozen': frozen,
+            'reason': why}
+
+
+def _wanted_label(text, size, col):
+    k = ('wanted', text, size, col)
+    if k not in _cache:
+        _cache[k] = _txt(text, size, col)
+    return _cache[k]
+
+
+def draw_wanted(gl, vw, hud, top=74):
+    """Fahndungs-Panel oben rechts unter den Credits (kein Boss-Balken-Konflikt in der Mitte)."""
+    if not hud:
+        return False
+    w, h = 300, 96 + (18 if hud.get('reason') else 0)
+    x, y = max(8, vw - w - 10), top
+    panel = pygame.Surface((w, h), pygame.SRCALPHA)
+    panel.fill((10, 8, 16, 208))
+    border = (255, 90, 90) if hud['stars'] >= 5 else (255, 170, 90) if hud['stars'] else (190, 160, 90)
+    pygame.draw.rect(panel, border + (235,), (0, 0, w, h), 1)
+    for i in range(6):
+        panel.blit(_star(i < hud['stars']), (10 + i * 20, 7))
+    scol = (255, 120, 120) if hud['stars'] >= 5 else (255, 214, 90)
+    s = _wanted_label(hud['status'], 14, scol)
+    panel.blit(s, (10, 42), (0, 0, w - 20, 20))
+    # Fortschritt zum naechsten Stern (bzw. Verdacht bis Stern 1), ehrlich im Band gerechnet
+    panel.fill((46, 38, 30, 235), (10, 30, w - 20, 7))
+    fw = int((w - 20) * hud['progress'])
+    if fw > 0:
+        panel.fill((255, 70, 70, 255) if hud['stars'] >= 5 else (255, 176, 66, 255), (10, 30, fw, 7))
+    pygame.draw.rect(panel, (120, 100, 70, 235), (10, 30, w - 20, 7), 1)
+    d = _wanted_label(hud['detail'], 13, (225, 230, 245))
+    panel.blit(d, (10, 60), (0, 0, w - 20, 20))
+    if hud.get('reason'):
+        r = _wanted_label('Grund: ' + hud['reason'], 13, (255, 214, 90))
+        panel.blit(r, (10, 78), (0, 0, w - 20, 20))
+    gl.blit(panel, (x, y))
+    return True
+
+
+TRACE_DECAY = 1.4          # Trace-Punkte je Sekunde (update_hacking); Netzgeist senkt zusaetzlich
+TRACE_RISK_PER = 0.2       # jeder Trace-Punkt erhoeht das naechste Terminal-Risiko um 0,2 Prozentpunkte
+TRACE_RISK_CAP = 75.0      # harte Obergrenze des echten Rueckverfolgungs-Risikos
+
+
+def trace_risk_add(trace):
+    """Prozentpunkte, die der aktuelle Trace aufs Terminal-Risiko legt (vor der 75er-Kappe)."""
+    return max(0.0, min(100.0, _finite(trace))) * TRACE_RISK_PER
+
+
+def trace_hud(trace, hack_cd=0.0, hack_lock_t=0.0, sensor_blind_t=0.0,
+              blackout_t=0.0, decoy_t=0.0):
+    """Ehrliche Trace-/Hack-Anzeige statt unsichtbarem Risiko.
+
+    Trace erhoehte bisher still das naechste Terminal-Risiko (Prompt zeigte nur das
+    Basis-Risiko ohne Trace), und Sperre/Abklingzeit/Sensorblindheit/Stromausfall/
+    falsches Signal liefen ohne Restzeit.  Rueckgabe None, wenn nichts davon laeuft.
+    Die Sink-Sekunden sind eine Obergrenze: der Netzgeist-Trait senkt Trace schneller,
+    neue Hacks koennen ihn wieder erhoehen - deshalb 'spätestens' statt Countdown-Luege.
+    """
+    trace = max(0.0, min(100.0, _finite(trace)))
+    timers = {'hack_cd': max(0.0, _finite(hack_cd)),
+              'hack_lock_t': max(0.0, _finite(hack_lock_t)),
+              'sensor_blind_t': max(0.0, _finite(sensor_blind_t)),
+              'blackout_t': max(0.0, _finite(blackout_t)),
+              'decoy_t': max(0.0, _finite(decoy_t))}
+    if trace < 0.5 and not any(v > 0 for v in timers.values()):
+        return None
+    add = trace_risk_add(trace)
+    if timers['hack_lock_t'] > 0:
+        status = 'HACK GESPERRT · %ds' % int(math.ceil(timers['hack_lock_t']))
+    elif timers['hack_cd'] > 0:
+        status = 'HACK BEREIT IN %ds' % int(math.ceil(timers['hack_cd']))
+    elif trace >= 0.5:
+        status = 'TRACE %d%%' % int(math.ceil(trace))
+    else:
+        status = 'HACK WIRKT'
+    lines = []
+    if trace >= 0.5:
+        lines.append('+%d%% Risiko beim nächsten Hack' % int(math.ceil(add)))
+        lines.append('Trace weg in spätestens %ds'
+                     % int(math.ceil(trace / TRACE_DECAY - 1e-9)))
+    for key, label in (('sensor_blind_t', 'Sensoren blind'),
+                       ('blackout_t', 'Stromausfall'),
+                       ('decoy_t', 'Falsches Signal')):
+        if timers[key] > 0:
+            lines.append('%s: noch %ds' % (label, int(math.ceil(timers[key]))))
+    return {'trace': trace, 'frac': trace / 100.0, 'risk_add': add,
+            'status': status, 'lines': lines, 'timers': timers,
+            'locked': timers['hack_lock_t'] > 0}
+
+
+def draw_trace(gl, vw, hud, top=74):
+    """Trace-Panel oben rechts, unter dem Fahndungs-Panel (gleiche Breite/Kante)."""
+    if not hud:
+        return False
+    w = 300
+    h = 58 + 18 * len(hud['lines'])
+    x, y = max(8, vw - w - 10), top
+    panel = pygame.Surface((w, h), pygame.SRCALPHA)
+    panel.fill((12, 8, 22, 208))
+    border = (255, 90, 90) if hud['locked'] else (220, 120, 255) if hud['trace'] >= 50 \
+        else (170, 130, 230)
+    pygame.draw.rect(panel, border + (235,), (0, 0, w, h), 1)
+    s = _wanted_label(hud['status'], 14, (255, 150, 150) if hud['locked'] else (235, 190, 255))
+    panel.blit(s, (10, 6), (0, 0, w - 20, 20))
+    # Trace-Balken auf echter 0..100-Skala, Spur dahinter
+    panel.fill((44, 34, 58, 235), (10, 28, w - 20, 7))
+    fw = int((w - 20) * hud['frac'])
+    if fw > 0:
+        panel.fill((255, 80, 200, 255) if hud['trace'] >= 50 else (190, 110, 255, 255),
+                   (10, 28, fw, 7))
+    pygame.draw.rect(panel, (120, 90, 160, 235), (10, 28, w - 20, 7), 1)
+    for i, line in enumerate(hud['lines']):
+        d = _wanted_label(line, 13, (225, 230, 245))
+        panel.blit(d, (10, 42 + i * 18), (0, 0, w - 20, 20))
+    gl.blit(panel, (x, y))
+    return True
 
 
 class Events:
@@ -478,10 +740,7 @@ class Events:
                 continue
             p = GM.Prop({'kind': 'vending', 'x': tx + 0.5, 'y': ty + 0.5, 'variant': 1, 'room': r.get('id')})
             p.ev_use = 'slot'
-            g.props.append(p)
-            w.block[ty][tx] += 1
-            g.prop_at[(tx, ty)] = p
-            p.cells.append((tx, ty))
+            g.register_prop(p, nudge=True)
             g.add_prop_light(p)
             self.signs.append((p.x, p.y - 34, 'GLÜCK', (255, 110, 220)))
             return p
@@ -495,22 +754,136 @@ class Events:
     def hack_mode(self,p):
         i=getattr(p,'hack_mode_i',0)%len(self.HACK_MODES); return self.HACK_MODES[i]
     def cycle_hack_mode(self,p):
+        # X ist kontextabhaengig und nie doppelt belegt: Am Terminal wechselt es den
+        # taktischen Terminal-Modus, abseits davon beim Netzlaeufer den Quickhack.
+        # Frueher teilten sich beide denselben Index (7 Terminal- vs. 4 Quickhack-Modi).
+        near_terminal=any(q.kind=='terminal' and not q.dead and math.hypot(q.x-p.x,q.y-p.y)<120 for q in self.g.props)
+        if getattr(p,'cls','')=='hacker' and not near_terminal:
+            p.quickhack_i=(int(getattr(p,'quickhack_i',0))+1)%len(D.QUICKHACKS)
+            q=D.QUICKHACKS[p.quickhack_i]
+            _ram=('%.1f'%max(0.0,min(10.0,float(getattr(p,'ram',10.0))))).replace('.',',').removesuffix(',0')
+            self.g.toast('Quickhack: %s - %s RAM %s/10. Die Klammer zeigt Ziel, Kosten und Folge vor F.'%(q[1],q[2],_ram),(220,140,255))
+            return q
         p.hack_mode_i=(getattr(p,'hack_mode_i',0)+1)%len(self.HACK_MODES)
-        m=self.hack_mode(p); self.g.toast('Hack-Modus: %s (%d Cr, Risiko %d%%). X / Steuerkreuz ↑↓ wechselt.'%(m[1],m[2],self.hack_risk(p,m)),(220,140,255)); return m
+        m=self.hack_mode(p); self.g.toast('Terminal-Modus: %s (%d Cr, %s). X / Steuerkreuz ↑↓ wechselt.'%(m[1],m[2],self.hack_risk_text(p,m)),(220,140,255)); return m
     def hack_risk(self,p,mode=None):
         mode=mode or self.hack_mode(p); risk=mode[3]+self.stars*4+(8 if self.fortresses and any(math.hypot(p.x-f['x'],p.y-f['y'])<650 for f in self.fortresses) else 0)
         if p.cls=='hacker': risk-=14
         if getattr(self.g,'solo',False): risk-=8
         if any(q is not p and not q.downed and math.hypot(q.x-p.x,q.y-p.y)<260 for q in self.g.players): risk-=8  # Bruder deckt
         return max(2,min(75,risk))
+    def hack_risk_effective(self,p,mode=None):
+        # Das echte Risiko in do_hack: Basis + Trace, gedeckelt. Prompt/Toast zeigen
+        # genau diesen Wert statt nur die Basis (frueher log die Anzeige um Trace*0,2).
+        return min(TRACE_RISK_CAP, self.hack_risk(p,mode) + trace_risk_add(getattr(self,'trace',0.0)))
+    def hack_risk_text(self,p,mode=None):
+        eff=self.hack_risk_effective(p,mode); add=trace_risk_add(getattr(self,'trace',0.0))
+        # Aufgerundet anzeigen: die Anzeige darf das echte Risiko nie kleiner machen.
+        if add >= 0.5:
+            return 'Risiko %d%% (davon +%d Trace)' % (int(math.ceil(eff)), int(math.ceil(add)))
+        return 'Risiko %d%%' % int(math.ceil(eff))
+    def hack_cooldown(self,p):
+        cd=HACK_COOLDOWN['hacker' if getattr(p,'cls','')=='hacker' else 'other']
+        return cd*HACK_COOLDOWN['solo_mult'] if getattr(self.g,'solo',False) else cd
+    def hack_target_state(self,p,x,y,mode=None):
+        """Exact targets/effect for a terminal mode; preview and do_hack share it."""
+        g=self.g; mode=mode or self.hack_mode(p); key=mode[0]
+        props=[q for q in getattr(g,'props',()) if not getattr(q,'dead',False)]
+        npcs=[q for q in getattr(g,'npcs',()) if not getattr(q,'dead',False)]
+        def near(q,r): return math.hypot(q.x-x,q.y-y)<r
+        if key=='blind':
+            targets=[q for q in props if q.kind in ('camera','turret') and not getattr(q,'ally',False) and near(q,HACK_BLIND_RADIUS)]
+            return {'ok':bool(targets),'targets':targets,
+                    'effect':'%d Sensoren %d s blind'%(len(targets),HACK_BLIND_SECONDS),
+                    'missing':'keine Kamera/Geschütz in %d px'%HACK_BLIND_RADIUS}
+        if key=='decoy':
+            # Nur wache, nicht kämpfende Polizisten lassen sich umleiten.
+            # Ab 5 Sternen ist die Position immer bekannt: ein falsches
+            # Signal wuerde nichts aendern und darf nichts kosten.
+            targets=[q for q in npcs if q.faction=='law' and self._awake(q)
+                     and getattr(q,'state','')!='combat'
+                     and not getattr(q,'ev_prisoner',False)]
+            stars=int(getattr(self,'stars',0) or 0)
+            ok=bool(stars<5 and (targets or stars>0))
+            effect=('%d Streifen %d s falsch suchen'%(len(targets),HACK_DECOY_SECONDS) if targets
+                    else 'Fahndung %d s abgelenkt'%HACK_DECOY_SECONDS)
+            return {'ok':ok,'targets':targets,'effect':effect,
+                    'missing':('ab 5 Sternen Position bekannt, falsches Signal wirkt nicht'
+                               if stars>=5 else 'keine Polizei/Fahndung für falsches Signal')}
+        if key=='doors':
+            opened=[]; locked=[]; w=g.world
+            for ty in range(int(y//T)-8,int(y//T)+9):
+                for tx in range(int(x//T)-8,int(x//T)+9):
+                    if math.hypot(tx*T-x,ty*T-y)>HACK_DOOR_RADIUS: continue
+                    tile=w.tile(tx,ty)
+                    if tile==C.T_DOOR_LOCKED: opened.append((tx,ty))
+                    elif tile==C.T_DOOR and any(n.faction=='law' and math.hypot(n.x-tx*T,n.y-ty*T)<180 for n in npcs):
+                        locked.append((tx,ty))
+            return {'ok':bool(opened or locked),'opened':opened,'locked':locked,
+                    'effect':'%d Türen auf, %d zu · Wachen %d s ausgesperrt'%(len(opened),len(locked),HACK_DOOR_LOCK_SECONDS),
+                    'missing':'keine Tür, die sich hier ändert'}
+        if key=='turret':
+            # Schon verbündete Geschütze/Drohnen zaehlen nicht als neue
+            # Uebernahme und werden nicht still verlaengert: sonst war
+            # ein bezahlter Hack an nur eigenen Einheiten ein Leer-Hack
+            # mit falscher Zielzahl in der Vorschau.
+            turrets=[q for q in props if q.kind=='turret' and not getattr(q,'ally',False) and near(q,HACK_TURRET_RADIUS)]
+            drones=[q for q in npcs if q.kind in ('drone','elfbot') and getattr(q,'faction',None)!='ally' and near(q,HACK_TURRET_RADIUS)]
+            bits=[]
+            if turrets: bits.append('%d Geschütze %d s für euch (danach %d s aus)'%(len(turrets),HACK_TURRET_SECONDS,int(D.BAL['ally_turret_rest'])))
+            if drones: bits.append('%d Drohnen %d s für euch (brennen dann durch)'%(len(drones),HACK_DRONE_SECONDS))
+            return {'ok':bool(turrets or drones),'turrets':turrets,'drones':drones,
+                    'effect':', '.join(bits),'missing':'keine Drohne/Geschütz in %d px'%HACK_TURRET_RADIUS}
+        if key=='alarm':
+            stars=max(0,min(6,int(getattr(self,'stars',0) or 0)))
+            heat=(STAR_HEAT[stars-2]-0.01 if stars>=2 else 0.0)
+            after=sum(1 for edge in STAR_HEAT if heat>=edge)
+            return {'ok':bool(stars>0 or getattr(g,'alarm',0)>0),'stars_after':after,'heat_after':heat,
+                    'effect':'Alarm aus · Ort vergessen · Sterne %d→%d'%(stars,after),
+                    'missing':'keine Fahndung/Alarm zum Löschen'}
+        if key=='blackout':
+            forts=list(getattr(self,'fortresses',()) or ())
+            targets=[q for q in props if q.kind in ('camera','turret') and not getattr(q,'ally',False) and near(q,HACK_BLACKOUT_RADIUS)]
+            guards=[n for f in forts for n in f.get('guards',()) if not getattr(n,'dead',False)]
+            return {'ok':bool(forts),'targets':targets,'guards':guards,
+                    'effect':'Festung %d s dunkel · %d Sensoren aus · Wachen 2,5 s betäubt'%(HACK_BLACKOUT_SECONDS,len(targets)),
+                    'missing':'keine Polizei-Festung auf dieser Ebene'}
+        if key=='cell':
+            fort=None; prisoners=[]
+            for f in getattr(self,'fortresses',()) or ():
+                if math.hypot(x-f['x'],y-f['y'])<HACK_CELL_RADIUS:
+                    prisoners=[n for n in f.get('prisoners',()) if not getattr(n,'dead',False) and not getattr(n,'ev_freed',False)]
+                    if prisoners: fort=f; break
+            return {'ok':bool(fort),'fortress':fort,'prisoners':prisoners,
+                    'effect':'%d Cyberpsychos leise frei'%len(prisoners),
+                    'missing':'kein Knast-Schloss in %d px'%HACK_CELL_RADIUS}
+        return {'ok':False,'effect':'','missing':'unbekannter Modus'}
+    def terminal_preview(self,pr,p):
+        """What E at this terminal really does, before the hold starts."""
+        mode=self.hack_mode(p); _key,_label,cost,_base=mode
+        state=self.hack_target_state(p,pr.x,pr.y,mode)
+        if not state['ok']:
+            return 'Kein Ziel: %s · kostet nichts · X wechselt Modus'%state['missing']
+        wait=max(float(getattr(self,'hack_cd',0.0) or 0.0),float(getattr(self,'hack_lock_t',0.0) or 0.0))
+        if wait>0:
+            return 'Hack noch %d s gesperrt · kostet nichts · danach %s'%(math.ceil(wait),state['effect'])
+        have=max(0,_slot_num(getattr(self.g,'credits',0)))
+        if have<cost:
+            return 'fehlen %d Cr (hast %d) · kostet nichts · X wechselt Modus'%(cost-have,have)
+        risk=self.hack_risk_effective(p,mode)
+        loot=('Daten weg (0 Cr)' if getattr(pr,'hack_looted',False)
+              else '+%d-%d Cr einmal'%HACK_LOOT_CREDITS)
+        trace=int(math.ceil(risk*HACK_TRACE_PER_RISK))
+        return ('%s · %s · Trace +%d · Fehlschlag Sperre %d s/Alarm'
+                %(state['effect'],loot,trace,HACK_FAIL_LOCK_SECONDS))
     def terminal_action(self,pr,p):
         if getattr(pr,'ev_use',None)=='fortress_cell':
             # cell terminal is also the tactical fortress terminal; mode decides quiet cell vs systems
             m=self.hack_mode(p)
-            if m[0]!='cell': return ('Festungs-Terminal: %s (%d Cr, Risiko %d%%, X / Steuerkreuz ↑↓ Modus)'%(m[1],m[2],self.hack_risk(p,m)),0.7 if p.cls=='hacker' else 1.8)
+            if m[0]!='cell': return ('Festungs-Terminal: %s (%d Cr, %s, X / Steuerkreuz ↑↓ Modus)'%(m[1],m[2],self.hack_risk_text(p,m)),0.7 if p.cls=='hacker' else 1.8)
             return None
         m=self.hack_mode(p)
-        return ('Terminal hacken: %s (%d Cr, Risiko %d%%, X / Steuerkreuz ↑↓ Modus)'%(m[1],m[2],self.hack_risk(p,m)),0.5 if p.cls=='hacker' else 1.6)
+        return ('Terminal hacken: %s (%d Cr, %s, X / Steuerkreuz ↑↓ Modus)'%(m[1],m[2],self.hack_risk_text(p,m)),0.5 if p.cls=='hacker' else 1.6)
     def terminal_hack(self,pr,p):
         return self.do_hack(p,pr.x,pr.y,terminal=pr)
     def tactical_hack(self,p):
@@ -520,98 +893,84 @@ class Events:
         return self.do_hack(p,p.x,p.y,remote=True)
     def do_hack(self,p,x,y,terminal=None,remote=False):
         g=self.g; mode=self.hack_mode(p); key,label,cost,base=mode
-        # Zielprüfung vor Kosten: kein bezahlter Leer-Hack.
-        if key=='blind' and not any(q.kind in ('camera','turret') and not q.dead and math.hypot(q.x-x,q.y-y)<850 for q in g.props):
-            g.toast('Hack: keine Kamera und kein Geschütz in Reichweite.',(255,190,120)); return True
-        if key=='turret' and not (any(q.kind=='turret' and not q.dead and math.hypot(q.x-x,q.y-y)<750 for q in g.props) or any(q.kind in ('drone','elfbot') and not q.dead and math.hypot(q.x-x,q.y-y)<750 for q in g.npcs)):
-            g.toast('Hack: keine Drohne und kein Geschütz in Reichweite.',(255,190,120)); return True
-        if key=='cell' and not any(math.hypot(x-f['x'],y-f['y'])<900 and any(not n.dead and not getattr(n,'ev_freed',False) for n in f['prisoners']) for f in self.fortresses):
-            g.toast('Hack: kein Knast-Schloss in Reichweite. Modus mit X wechseln.',(255,190,120)); return True
-        if key=='blackout' and not self.fortresses:
-            g.toast('Hack: Stromausfall braucht eine Polizei-Festung auf dieser Ebene.',(255,190,120)); return True
-        if key=='decoy' and self.stars<=0 and not any(n.faction=='law' and not n.dead for n in g.npcs):
-            g.toast('Hack: keine Polizei für ein falsches Signal.',(255,190,120)); return True
-        if key=='doors' and not any(g.world.tile(tx,ty) in (C.T_DOOR_LOCKED,C.T_DOOR) for ty in range(int(y//T)-8,int(y//T)+9) for tx in range(int(x//T)-8,int(x//T)+9) if math.hypot(tx*T-x,ty*T-y)<=520):
-            g.toast('Hack: keine Tür in Reichweite.',(255,190,120)); return True
-        if key=='alarm' and self.stars<=0 and g.alarm<=0:
-            g.toast('Hack: keine Fahndung und kein Alarm zum Löschen.',(255,190,120)); return True
+        state=self.hack_target_state(p,x,y,mode)
+        # Zielprüfung vor Kosten: kein bezahlter Leer-Hack. Vorschau und
+        # Ausführung lesen dieselbe Zielmenge aus hack_target_state.
+        if not state['ok']:
+            g.toast('Hack: %s. Modus mit X wechseln.'%state['missing'],(255,190,120)); return True
         if self.hack_cd>0 or self.hack_lock_t>0:
             g.toast('Hack noch gesperrt: %.0f s Abklingzeit.'%max(self.hack_cd,self.hack_lock_t),(255,190,120)); p.acd=min(getattr(p,'acd',2),2.0); return True
         if g.credits<cost:
             g.toast('Hack braucht %d Credits für falsche IDs und Relais.'%cost,(255,190,120)); p.acd=min(getattr(p,'acd',2),2.0); return True
-        g.credits-=cost; self.hack_cd=7 if p.cls=='hacker' else 13
-        if getattr(g,'solo',False): self.hack_cd*=0.75
-        risk=min(75,self.hack_risk(p,mode)+self.trace*0.2); self.trace=min(100,self.trace+risk*0.35)
+        g.credits-=cost; self.hack_cd=self.hack_cooldown(p)
+        risk=self.hack_risk_effective(p,mode); self.trace=min(100,self.trace+risk*HACK_TRACE_PER_RISK)
         g.sfx('hack_done',x,y,0.6); g.ring(x,y,220,(220,90,255))
         if random.random()*100<risk:
-            self.hack_lock_t=18; self.trace=min(100,self.trace+25)
-            self.heat=min(STAR_HEAT[-1],self.heat+1.2); self.stars=max(self.stars,self.star_level()); g.wanted_stars=self.stars
-            self.known_pos=(x,y); self.known_t=max(self.known_t,10); g.alarm_on(x,y,'Hack zurückverfolgt! Wachen prüfen das Terminal.')
+            self.hack_lock_t=HACK_FAIL_LOCK_SECONDS; self.trace=min(100,self.trace+HACK_FAIL_TRACE)
+            self.heat=min(STAR_HEAT[-1],self.heat+HACK_FAIL_HEAT); self.stars=max(self.stars,self.star_level()); g.wanted_stars=self.stars
+            self.set_known((x,y),10.0); g.alarm_on(x,y,'Hack zurückverfolgt! Wachen prüfen das Terminal.')
             for n in g.npcs:
-                if n.faction=='law' and not n.dead and math.hypot(n.x-x,n.y-y)<900:
+                if n.faction=='law' and self._awake(n) and math.hypot(n.x-x,n.y-y)<900:
                     n.state='search'; n.goal=(x,y); n.search_t=14
             return True
         # success: real tactical choices, not a minigame
         if key=='blind':
-            self.sensor_blind_t=45; n=0
-            for q in g.props:
-                if q.kind in ('camera','turret') and not getattr(q,'ally',False) and math.hypot(q.x-x,q.y-y)<850: q.disabled=max(q.disabled,45); n+=1
-            g.toast('Sensoren blind für 45 s: %d Kameras/Geschütze sehen euch nicht.'%n,(170,255,220))
+            self.sensor_blind_t=max(getattr(self,'sensor_blind_t',0.0),HACK_BLIND_SECONDS)
+            for q in state['targets']: q.disabled=max(q.disabled,HACK_BLIND_SECONDS)
+            g.toast('Sensoren blind für %d s: %d Kameras/Geschütze sehen euch nicht.'%(HACK_BLIND_SECONDS,len(state['targets'])),(170,255,220))
         elif key=='decoy':
             pos=self.out_spot(650,1100,(C.T_SIDEWALK,C.T_STREET,C.T_SNOW)) or (x+700,y)
-            self.decoy_pos=pos; self.decoy_t=35; self.known_pos=pos; self.search_anchor=pos; self.known_t=35; self.seen_now=False
-            for n in g.npcs:
-                if n.faction=='law' and not n.dead and n.state!='combat': n.state='search'; n.goal=pos; n.search_t=22
+            self.decoy_pos=pos; self.decoy_t=HACK_DECOY_SECONDS; self.known_pos=pos; self.search_anchor=pos; self.known_t=HACK_DECOY_SECONDS; self.seen_now=False
+            for n in state['targets']:
+                if n.state!='combat': n.state='search'; n.goal=pos; n.search_t=22
             g.toast('Falsches Signal gesetzt: Patrouillen suchen am falschen Ort.',(170,255,220))
         elif key=='doors':
-            opened=locked=0; w=g.world
-            for ty in range(int(y//T)-8,int(y//T)+9):
-                for tx in range(int(x//T)-8,int(x//T)+9):
-                    if math.hypot(tx*T-x,ty*T-y)>520: continue
-                    if w.tile(tx,ty)==C.T_DOOR_LOCKED: w.set_tile(tx,ty,C.T_DOOR); opened+=1
-                    elif w.tile(tx,ty)==C.T_DOOR and any(n.faction=='law' and not n.dead and math.hypot(n.x-tx*T,n.y-ty*T)<180 for n in g.npcs):
-                        w.set_tile(tx,ty,C.T_DOOR_LOCKED); locked+=1
-            self.door_lock_t=25; g.toast('Türen: %d geöffnet, %d hinter Wachen verriegelt.'%(opened,locked),(170,255,220))
+            w=g.world
+            for tx,ty in state['opened']: w.set_tile(tx,ty,C.T_DOOR)
+            for tx,ty in state['locked']: w.set_tile(tx,ty,C.T_DOOR_LOCKED)
+            self.door_lock_t=HACK_DOOR_LOCK_SECONDS
+            g.toast('Türen: %d geöffnet, %d hinter Wachen verriegelt.'%(len(state['opened']),len(state['locked'])),(170,255,220))
         elif key=='turret':
-            n=0
-            for q in g.props:
-                if q.kind=='turret' and math.hypot(q.x-x,q.y-y)<750: q.ally=True; q.ally_t=25.0; q.disabled=0; n+=1
-            for q in g.npcs:
-                if q.kind in ('drone','elfbot') and not q.dead and math.hypot(q.x-x,q.y-y)<750:
-                    q.faction='ally'; q.follow=p; q.target=None; q.state='calm'; q.ally_life=30; n+=1
-            g.toast('Übernommen: %d Drohnen/Geschütze kämpfen kurz für euch.'%n,(170,255,220))
+            for q in state['turrets']: q.ally=True; q.ally_t=HACK_TURRET_SECONDS; q.disabled=0
+            for q in state['drones']:
+                q.faction='ally'; q.follow=p; q.target=None; q.state='calm'; q.ally_life=HACK_DRONE_SECONDS
+                try:
+                    import game as _gm
+                    _gm.record_mission_damage(q,'hack',max(0.0,float(getattr(q,'hp',0) or 0))+max(0.0,float(getattr(q,'shield',0) or 0)))
+                except Exception: pass
+            _bits=[]
+            if state['turrets']: _bits.append('%d Geschütze %d s'%(len(state['turrets']),HACK_TURRET_SECONDS))
+            if state['drones']: _bits.append('%d Drohnen %d s, brennen dann durch'%(len(state['drones']),HACK_DRONE_SECONDS))
+            g.toast('Übernommen: '+', '.join(_bits)+'.',(170,255,220))
         elif key=='alarm':
-            g.alarm=0; self.known_pos=None; self.search_anchor=None; self.known_t=0; self.seen_now=False
-            self.heat=max(0.0,(STAR_HEAT[self.stars-2]-0.01 if self.stars>=2 else 0.0)); self.stars=self.star_level(); g.wanted_stars=self.stars
+            g.alarm=0; self.clear_knowledge()
+            if not getattr(self,'cop_sent',False):
+                self.cop_warn=0.0; self.next_cops=max(getattr(self,'next_cops',0.0),PATROL_EVERY[0])
+            self.heat=state['heat_after']; self.stars=self.star_level(); g.wanted_stars=self.stars
             if self.stars==0: g.wanted=0
             g.toast('Alarm gelöscht, Fahndungsdaten beschädigt. Sterne jetzt: %d.'%self.stars,(170,255,220))
         elif key=='blackout':
-            self.blackout_t=28; self.sensor_blind_t=max(self.sensor_blind_t,28)
-            for q in g.props:
-                if q.kind in ('camera','turret') and not getattr(q,'ally',False) and math.hypot(q.x-x,q.y-y)<950: q.disabled=max(q.disabled,28)
+            self.blackout_t=HACK_BLACKOUT_SECONDS; self.sensor_blind_t=max(self.sensor_blind_t,HACK_BLACKOUT_SECONDS)
+            for q in state['targets']: q.disabled=max(q.disabled,HACK_BLACKOUT_SECONDS)
             for f in self.fortresses:
                 for n in f['guards']:
-                    if not n.dead: n.stun=max(n.stun,2.5); n.state='search'; n.goal=(f['x'],f['y'])
+                    if not n.dead: n.stun=max(n.stun,HACK_BLACKOUT_STUN); n.state='search'; n.goal=(f['x'],f['y'])
             g.toast('Stromausfall: Festung dunkel, Sensoren aus, Wachen orientierungslos. Jetzt rein oder raus.',(255,220,150))
         elif key=='cell':
-            done=False
-            for f in self.fortresses:
-                if math.hypot(x-f['x'],y-f['y'])<900 and any(not n.dead and not getattr(n,'ev_freed',False) for n in f['prisoners']):
-                    self.release_prisoners(f); done=True; break
-            if not done: g.toast('Kein Knast-Schloss in Reichweite. Modus mit X / Steuerkreuz ↑↓ wechseln.',(255,190,120))
+            self.release_prisoners(state['fortress'])
         if terminal is not None and not getattr(terminal,'hack_looted',False):
-            terminal.hack_looted=True; g.drop_credits(terminal.x,terminal.y+30,random.randint(12,30))
+            terminal.hack_looted=True; g.drop_credits(terminal.x,terminal.y+30,random.randint(*HACK_LOOT_CREDITS))
         return True
     def update_hacking(self,dt):
         g=self.g
         for a in ('hack_cd','sensor_blind_t','blackout_t','decoy_t','hack_lock_t','door_lock_t'):
             setattr(self,a,max(0,getattr(self,a,0)-dt))
-        self.trace=max(0,self.trace-dt*1.4)
+        self.trace=max(0,self.trace-dt*TRACE_DECAY)
         for q in g.props:  # hacked turrets are temporary, like hacked robots
             if getattr(q,'ally',False) and getattr(q,'ally_t',0)>0:
                 q.ally_t-=dt
                 if q.ally_t<=0:
-                    q.ally=False; q.disabled=max(getattr(q,'disabled',0),3.0)
+                    q.ally=False; q.disabled=max(getattr(q,'disabled',0),D.BAL['ally_turret_rest'])
                     g.float_text(q.x,q.y-54,'ÜBERNAHME ENDET',(220,90,255),12)
         if self.blackout_t>0: g.horror_dark=max(getattr(g,'horror_dark',0),0.75)
         # X / Steuerkreuz ↑↓ cycles hack mode; in co-op each brother has his own mode, solo needs no cover partner
@@ -625,15 +984,21 @@ class Events:
         """(label, hold seconds) for props the events own, else None"""
         if getattr(pr, 'ev_use', None) == 'slot':
             if self.slot_left <= 0:
-                return ('Glücksautomat: für heute leer', -1)
+                return ('Glücksautomat: für diese Ebene leer', -1)
+            have = max(0, _slot_num(getattr(self.g, 'credits', 0)))
+            if have < SLOT_STAKE:
+                return ('Glücksautomat: fehlen %d Cr (hast %d)'
+                        % (SLOT_STAKE - have, have), -1)
             return ('Glücksautomat (%d Cr) - noch %d Spiele' % (SLOT_STAKE, self.slot_left), 0)
         if pr.kind == 'xmas_tree' and pr.used and not self.blessed and not self.boss_floor:
             return ('Spendenbox (%d Cr): Weihnachtssegen für diese Ebene' % self.price('bless'), 0)
         if getattr(pr, 'ev_use', None) == 'fortress_cell':
+            if self.hack_mode(p)[0]!='cell':
+                return None  # terminal_action labels the selected mode truthfully
             f = getattr(pr, 'ev_fortress', None)
             if f and any(not n.dead and not getattr(n, 'ev_freed', False) for n in f['prisoners']):
-                return ('Knast leise hacken: Cyberpsychos befreien (%d Cr, Risiko %d%%, X = anderer Hack)'%(self.hack_mode(p)[2] if self.hack_mode(p)[0]=='cell' else 20, self.hack_risk(p,self.HACK_MODES[-1])), 1.2 if p.cls=='hacker' else 2.4)
-            return ('Hochsicherheits-Knast: leer', -1)
+                return ('Knast leise hacken: Cyberpsychos befreien (%d Cr, %s, X = anderer Hack)'%(self.HACK_MODES[-1][2], self.hack_risk_text(p,self.HACK_MODES[-1])), 1.2 if p.cls=='hacker' else 2.4)
+            return ('Hochsicherheits-Knast: leer · X = anderer Hack', -1)
         return None
 
     def prop_interact(self, pr, p):
@@ -653,22 +1018,174 @@ class Events:
                 win = SLOT_STAKE * mult
                 if win:
                     g.credits += win
+                    # 'Credits verdient' counts the net profit, not the
+                    # gross payout that includes the stake coming back.
+                    g.total_credits = getattr(g, 'total_credits', 0) + max(0, slot_net(mult))
                     g.sfx('credits' if mult < 4 else 'jingle', pr.x, pr.y, 0.7)
                     g.puff(pr.x, pr.base - 40, (255, 220, 120), 6 + 4 * mult, glow=True, up=True)
-                g.float_text(pr.x, pr.base - 70, '%s%s' % (word, ' +%d' % win if win else ''), (255, 220, 120) if win else (170, 170, 190), 13)
+                g.float_text(pr.x, pr.base - 70, slot_result_text(mult, word),
+                             (255, 220, 120) if slot_net(mult) > 0 else (170, 170, 190), 13)
                 if mult >= 10:
-                    g.toast('JACKPOT am Glücksautomaten: %d Credits!' % win, (255, 220, 120))
+                    g.toast('JACKPOT am Glücksautomaten: %d Cr Auszahlung, netto %+d Cr!'
+                            % (win, slot_net(mult)), (255, 220, 120))
             return True
         if pr.kind == 'xmas_tree' and pr.used and not self.blessed and not self.boss_floor:
             if self.pay(p, self.price('bless')):
                 self.blessed = 1
                 g.sfx('jingle', None, None, 0.8)
                 g.puff(pr.x, pr.base - 60, (255, 230, 150), 24, glow=True, up=True, speed=120, life=1.0)
-                g.toast('Weihnachtssegen: ein gefallener Bruder steht einmal von selbst auf.', (255, 220, 140))
+                g.toast('Weihnachtssegen: erster gefallener Bruder steht einmal mit %d%% Leben auf (nur diese Ebene).'
+                        % round(BLESS_REVIVE_FRAC * 100), (255, 220, 140))
             return True
         return False
 
     # ------------------------------------------------------------------------------------------ talking / buying
+    # --- NPC services: preview and execution share these numbers ---
+    def fixer_terms(self):
+        return 4 + self.g.floor // 2, 90 + 35 * self.g.floor
+
+    def info_target(self):
+        return next((q for q in self.g.npcs if getattr(q, 'target_mark', False)
+                     and not q.dead and not getattr(q, 'boss', False)), None)
+
+    def ammo_gain(self, p):
+        """[(weapon name, rounds)] give_ammo would really add (cap 2x magazine)."""
+        out = []
+        for gun in getattr(p, 'guns', []) or []:
+            w = D.WEAPONS.get(gun.get('key'), {})
+            mx, ammo = w.get('ammo'), gun.get('ammo')
+            if ammo is None or not mx or ammo >= mx * 2:
+                continue
+            add = int(mx * (0.6 if p.has('ammo') else 0.4))
+            gain = min(mx * 2, ammo + add) - ammo
+            if gain > 0:
+                out.append((w.get('name', gun.get('key')), gain))
+        return out
+
+    def plates_gain(self, p):
+        if getattr(p, 'shield', 0) >= PLATES_CAP - 5:
+            return 0
+        return max(0.0, min(PLATES_CAP, p.shield + PLATES_SHIELD) - p.shield)
+
+    def wine_tip_pending(self, n):
+        tips = [t for t in getattr(self, 'near_tips', []) if 'Bar' not in t[2]]
+        return bool((tips and not getattr(n, 'told', False)) or
+                    (self.gangs is not None and not getattr(n, 'told_g', False)))
+
+    def wine_worth(self, n, p):
+        return (p.hp < p.maxhp - 0.5 or getattr(p, 'buff_wine', 0) < WINE_SECONDS - 1
+                or self.wine_tip_pending(n))
+
+    def locked_doors_near(self, x, y, radius=420):
+        w = self.g.world; cnt = 0
+        tr = int(radius // T) + 1; cx, cy = int(x // T), int(y // T)
+        for ty in range(cy - tr, cy + tr + 1):
+            for tx in range(cx - tr, cx + tr + 1):
+                if w.tile(tx, ty) != C.T_DOOR_LOCKED:
+                    continue
+                dx = max(tx * T - x, 0, x - (tx * T + T))
+                dy = max(ty * T - y, 0, y - (ty * T + T))
+                if math.hypot(dx, dy) < radius:
+                    cnt += 1
+        return cnt
+
+    def _pay_note(self, price):
+        have = max(0, _slot_num(getattr(self.g, 'credits', 0)))
+        if have < price:
+            return 'fehlen %d Cr (hast %d)' % (price - have, have)
+        return 'danach %d Cr übrig' % (have - price)
+
+    def npc_preview(self, n, p, label=''):
+        """What E really does at a person: effect, cap/waste, duration, price.
+
+        Labels used to show only a price (the fixer not even target/reward);
+        capped heals, a full magazine, an already-known secret room or a
+        buff that only refreshes were learned after paying.
+        """
+        g = self.g; k = n.kind; role = getattr(n, 'role', None)
+        if k in ('cop', 'swat') and g.wanted > 0 and 0 < self.stars <= 2:
+            return '%d Sterne und Verdacht weg, Streifen ziehen ab · %s' % (
+                self.stars, self._pay_note(self.cop_price()))
+        if getattr(n, 'state', 'calm') != 'calm':
+            return ''
+        if self.gangs is not None and getattr(n, 'gang', None) is not None:
+            return self.gangs.preview(n, p)
+        if k in ('guard', 'heavy') and n.faction == 'corp' and not n.hostile_to_players(g) and not n.target_mark:
+            return '%d verschlossene Türen im Umkreis auf, er wird Zivilist und sieht weg · %s' % (
+                self.locked_doors_near(n.x, n.y), self._pay_note(self.price('guard')))
+        if k == 'barkeeper':
+            heal = round(min(WINE_HEAL, max(0.0, p.maxhp - p.hp)))
+            buff = getattr(p, 'buff_wine', 0)
+            parts = ['+%d LP für dich%s' % (heal, ' (voll)' if heal < WINE_HEAL else ''),
+                     '+%d%% Schaden %d s%s, Zielen wackelt leicht' % (
+                         round((WINE_DMG_MULT - 1) * 100), WINE_SECONDS,
+                         ' (frischt nur auf, stapelt nicht)' if buff > 0 else '')]
+            if self.wine_tip_pending(n):
+                parts.append('dazu ein Weg-Tipp')
+            if not self.wine_worth(n, p):
+                parts.append('nichts davon wirkt: kein Kauf')
+            else:
+                parts.append(self._pay_note(self.price('wine')))
+            return ' · '.join(parts)
+        if role == 'informant':
+            if not getattr(n, 'told', False):
+                tgt = self.info_target()
+                if getattr(g, 'secret_shown', False) and tgt is None:
+                    return 'Geheimraum schon markiert, kein Ziel offen: kein Kauf, danach Schlüsselkarten'
+                parts = ['Geheimraum auf Karte (M)%s' % (' (schon markiert)' if getattr(g, 'secret_shown', False) else '')]
+                if tgt is not None:
+                    parts.append('Ziel-Richtung dazu')
+                parts.append(self._pay_note(self.price('info')))
+                return ' · '.join(parts)
+            have = int((getattr(p, 'items', {}) or {}).get('keycard', 0) or 0)
+            return '+1 Schlüsselkarte (hast %d) · %s' % (have, self._pay_note(self.price('keycard')))
+        if k == 'fixer':
+            if self.job is None:
+                need, reward = self.fixer_terms()
+                return '%d Gang-Mitglieder ausschalten, dann %d Cr automatisch · kostet nichts, kein Zeitlimit auf dieser Ebene' % (need, reward)
+            if not self.job['paid']:
+                return 'noch %d von %d, Belohnung %d Cr bei Fertigstellung' % (
+                    max(0, self.job['need'] - self.job['n']), self.job['need'], self.job['reward'])
+            return 'Auftrag bezahlt · nur reden, kostet nichts'
+        if k == 'merc':
+            return 'kämpft diese Ebene an deiner Seite, Leben %d→%d · %s' % (
+                round(n.hp), round(n.maxhp + 20 * g.floor), self._pay_note(self.price('merc')))
+        if k == 'streetdoc':
+            hurt = [q for q in g.players if q.hp < q.maxhp - 1 and not q.downed]
+            if hurt:
+                names = ', '.join('%s %d→%d' % (q.name, round(q.hp), round(q.maxhp)) for q in hurt)
+                down = [q.name for q in g.players if q.downed]
+                return 'heilt %s%s · %s' % (names,
+                    (' · %s liegt und bleibt liegen' % ', '.join(down)) if down else '',
+                    self._pay_note(self.price('heal')))
+            if self.chip_ok():
+                cmax = getattr(g, 'chips_max', getattr(D, 'CHIPS_MAX', 2))
+                return 'Klon-Chips %d→%d, nur einer pro Lauf · %s' % (
+                    g.continues, g.continues + 1, self._pay_note(self.price('chip')))
+            return 'alle gesund, kein Chip offen · nur reden, kostet nichts'
+        if k == 'dealer':
+            gain = self.ammo_gain(p)
+            if not gain:
+                return 'alle Magazine am Limit (2× Magazin) oder endlos: kein Kauf'
+            return '%s · %s' % (', '.join('%s +%d Schuss' % x for x in gain),
+                                 self._pay_note(self.price('ammo')))
+        if k == 'armorer':
+            gain = self.plates_gain(p)
+            if not gain:
+                return 'Schild %d/%d, fast voll: kein Kauf' % (round(p.shield), PLATES_CAP)
+            return 'Schild %d→%d%s · %s' % (round(p.shield), round(p.shield + gain),
+                ' (gedeckelt)' if gain < PLATES_SHIELD else '', self._pay_note(self.price('plates')))
+        if k == 'drunk_santa':
+            return ('schon geholfen · nur reden, kostet nichts' if getattr(n, 'told', False)
+                    else 'einmalig: zufälliges Item + %d Cr fallen hier · kostet nichts' % (20 + 6 * g.floor))
+        if role == 'singer':
+            hurt = [q for q in g.players if not q.downed and q.hp < q.maxhp - 0.5]
+            if not hurt:
+                return 'alle Stehenden voll: keine Spende nötig'
+            names = ', '.join('%s +%d' % (q.name, round(min(SINGER_HEAL, q.maxhp - q.hp))) for q in hurt)
+            return '%s · %s' % (names, self._pay_note(SINGER_PRICE))
+        return ''
+
     def npc_label(self, n, p, lab):
         g = self.g
         k = n.kind
@@ -682,14 +1199,14 @@ class Events:
         if k in ('guard', 'heavy') and n.faction == 'corp' and not n.hostile_to_players(g) and not n.target_mark:
             return 'Bestechen (%d Cr): Türen auf, Augen zu' % self.price('guard')
         if k == 'barkeeper':
-            return 'Glühwein-Spezial (%d Cr): +25 LP, +Schaden 30 s' % self.price('wine')
+            return 'Glühwein-Spezial (%d Cr): +%d LP, +%d%% Schaden %d s' % (self.price('wine'), WINE_HEAL, round((WINE_DMG_MULT-1)*100), WINE_SECONDS)
         if role == 'informant':
             if not getattr(n, 'told', False):
                 return 'Info kaufen (%d Cr): Geheimraum auf Karte, falls vorhanden' % self.price('info')
             return 'Schlüsselkarte kaufen (%d Cr)' % self.price('keycard')
         if k == 'fixer':
             if self.job is None:
-                return 'Auftrag annehmen'
+                need, reward = self.fixer_terms(); return 'Auftrag: %d Gang-Mitglieder für %d Cr' % (need, reward)
             return 'Auftrag: %d/%d Gang-Mitglieder' % (min(self.job['n'], self.job['need']), self.job['need']) if not self.job['paid'] else 'Reden'
         if k == 'merc':
             return 'Anheuern (%d Cr): kämpft diese Ebene für euch' % self.price('merc')
@@ -700,13 +1217,14 @@ class Events:
                 return 'Klon-Chip (%d Cr) - nur einer pro Lauf' % self.price('chip')
             return 'Reden'
         if k == 'dealer':
-            return 'Munition auffüllen (%d Cr)' % self.price('ammo')
+            return 'Munition auffüllen (%d Cr)' % self.price('ammo') if self.ammo_gain(p) else 'Munition voll (nichts zu kaufen)'
         if k == 'armorer':
-            return 'Panzerplatten (%d Cr): +%d Schild' % (self.price('plates'), PLATES_SHIELD)
+            gain = self.plates_gain(p)
+            return ('Panzerplatten (%d Cr): +%d Schild' % (self.price('plates'), gain)) if gain else 'Schild fast voll (nichts zu kaufen)'
         if k == 'drunk_santa':
             return 'Reden' if getattr(n, 'told', False) else 'Dem Weihnachtsmann aufhelfen'
         if role == 'singer':
-            return 'Zuhören: 10 Cr spenden, +12 LP für alle'
+            return 'Zuhören: %d Cr spenden, +%d LP für Stehende' % (SINGER_PRICE, SINGER_HEAL)
         if k in ('dj', 'bouncer', 'dealer', 'sani', 'fireman') or role == 'guest':
             return 'Reden'
         return lab
@@ -733,10 +1251,14 @@ class Events:
                 g.toast('Wache bestochen: %d Türen offen, er sieht weg.' % cnt, (120, 255, 200))
             return True
         if k == 'barkeeper':
+            if not self.wine_worth(n, p):
+                self.say(n, 'Du bist voll und schon warm. Spar dir die Credits.')
+                return True
             if self.pay(p, self.price('wine')):
-                p.hp = min(p.maxhp, p.hp + 25)
-                p.buff_wine = max(p.buff_wine, 30.0)
-                g.float_text(p.x, p.y - 60, 'Prost! +25', (255, 200, 120))
+                healed = min(WINE_HEAL, max(0.0, p.maxhp - p.hp))
+                p.hp = min(p.maxhp, p.hp + WINE_HEAL)
+                p.buff_wine = max(p.buff_wine, WINE_SECONDS); p.buff_wine_max = WINE_SECONDS
+                g.float_text(p.x, p.y - 60, 'Prost! +%d' % round(healed), (255, 200, 120))
                 tips = [t for t in self.near_tips if 'Bar' not in t[2]]
                 if tips and not getattr(n, 'told', False):
                     n.told = True
@@ -753,11 +1275,15 @@ class Events:
             return True
         if role == 'informant':
             if not getattr(n, 'told', False):
+                if getattr(g, 'secret_shown', False) and not self.info_target():
+                    n.told = True
+                    self.say(n, 'Den Raum kennt ihr schon. Mehr hab ich nicht.')
+                    return True
                 if self.pay(p, self.price('info')):
                     n.told = True
                     g.secret_shown = True
                     msg = 'Info: Geheimraum auf der Karte markiert (M).'
-                    tgt = next((q for q in g.npcs if q.target_mark and not q.dead and not q.boss), None)
+                    tgt = self.info_target()
                     if tgt is not None:
                         msg += ' Euer Ziel "%s" steckt %s.' % (tgt.name.replace('Ziel: ', ''), self.compass(p, tgt.x, tgt.y))
                         tgt.alert_mark = 0.0
@@ -770,8 +1296,8 @@ class Events:
             return True
         if k == 'fixer':
             if self.job is None:
-                need = 4 + g.floor // 2
-                self.job = {'need': need, 'n': 0, 'paid': False, 'reward': 90 + 35 * g.floor}
+                need, reward = self.fixer_terms()
+                self.job = {'need': need, 'n': 0, 'paid': False, 'reward': reward}
                 self.say(n, 'Die Gang nervt. Räumt %d von denen weg.' % need, 4.0)
                 g.toast('Nebenauftrag: %d Gang-Mitglieder ausschalten - %d Credits.' % (need, self.job['reward']), (255, 220, 120))
             else:
@@ -819,8 +1345,9 @@ class Events:
             if p.shield >= PLATES_CAP - 5:
                 self.say(n, 'Mehr Platten und du kippst um.')
             elif self.pay(p, self.price('plates')):
+                gain = self.plates_gain(p)
                 p.shield = min(PLATES_CAP, p.shield + PLATES_SHIELD)
-                g.float_text(p.x, p.y - 60, 'Panzerplatten +%d' % PLATES_SHIELD, (150, 200, 255))
+                g.float_text(p.x, p.y - 60, 'Panzerplatten +%d' % round(gain), (150, 200, 255))
                 g.puff(p.x, p.y - 20, (150, 200, 255), 8, glow=True)
                 n.say('armorer', 1, True)
             return True
@@ -828,20 +1355,23 @@ class Events:
             if not getattr(n, 'told', False):
                 n.told = True
                 self.say(n, 'Hohoho ... hier, für euch. Hick.', 4.0)
-                g.add_pickup(random.choice(['gluehwein', 'cookie', 'medkit', 'shield', 'stim']), n.x + 20, n.y + 24)
+                g.add_pickup(random.choice(['gluehwein', 'cookie', 'medkit', 'shield', 'stim']), n.x + 20, n.y + 24, sure=True)
                 g.drop_credits(n.x - 16, n.y + 24, 20 + 6 * g.floor)
                 g.sfx('jingle', n.x, n.y, 0.6)
             else:
                 n.say('drunk_santa', 1, True)
             return True
         if role == 'singer':
-            if g.credits >= 10:
-                g.credits -= 10
+            if not any(not q.downed and q.hp < q.maxhp - 0.5 for q in g.players):
+                self.say(n, 'Ihr steht schon aufrecht. Hebt euch die Credits auf.')
+            elif g.credits >= SINGER_PRICE:
+                g.credits -= SINGER_PRICE
                 for q in g.players:
-                    q.hp = min(q.maxhp, q.hp + 12)
+                    if not q.downed:
+                        q.hp = min(q.maxhp, q.hp + SINGER_HEAL)
                 n.say('singer', 1, True)
                 g.sfx('jingle', n.x, n.y, 0.5)
-                g.float_text(p.x, p.y - 60, 'Warm ums Herz: +12', (255, 220, 140))
+                g.float_text(p.x, p.y - 60, 'Warm ums Herz: +%d' % SINGER_HEAL, (255, 220, 140))
             else:
                 g.sfx('deny', p.x, p.y)
             return True
@@ -854,12 +1384,52 @@ class Events:
         return False
 
     # ------------------------------------------------------------------------------------------ wanted
+    @staticmethod
+    def _awake(n):
+        # Fesseln ehrlich: Gefesselte melden/sehen nichts wie Schlafende.
+        return (not getattr(n,'dead',False) and max(
+            _finite(getattr(n,'sleep',0)), _finite(getattr(n,'stun',0)),
+            _finite(getattr(n,'freeze',0)),
+            _finite(getattr(n,'bound_t',0))) <= 0)
+
+    def set_known(self, pos, seconds):
+        # Echte Sichtung/Tatort: Suchanker sofort derselbe Ort, ein
+        # falsches Signal ist damit ehrlich beendet statt weiter aktiv.
+        self.known_pos=(float(pos[0]),float(pos[1]))
+        self.search_anchor=self.known_pos
+        self.known_t=max(_finite(getattr(self,'known_t',0.0)),_finite(seconds))
+        self.decoy_t=0.0; self.decoy_pos=None
+
+    def clear_knowledge(self):
+        self.known_pos=None; self.search_anchor=None; self.known_t=0.0
+        self.seen_now=False; self.decoy_t=0.0; self.decoy_pos=None
+
+    def knowledge_label(self):
+        # (Status, Ortstext) fuer HUD/Ansagen: nie 'letzter Sichtungsort'
+        # behaupten, wenn es gar keine Sichtung gab.
+        if int(getattr(self,'stars',0) or 0)>=5:
+            return ('POSITION BEKANNT','Position bekannt')
+        if _finite(getattr(self,'decoy_t',0.0))>0 and getattr(self,'decoy_pos',None) is not None:
+            return ('FALSCHES SIGNAL','sie suchen am falschen Ort')
+        if getattr(self,'known_pos',None) is not None and _finite(getattr(self,'known_t',0.0))>0:
+            return ('SUCHE AM LETZTEN ORT','letzter echter Ort')
+        if getattr(self,'search_anchor',None) is not None:
+            return ('SUCHE AM ALTEN ORT','alter Suchbereich')
+        return ('KEINE SICHTUNG','kein Ort bekannt, breite Suche')
+
     def witnesses(self, x, y):
+        # Zeugen ehrlich: nur wach (kein Schlaf/Betäubung/Einfrieren),
+        # Zivilist oder Polizist, echte Sichtlinie, begrenzte Reichweite.
+        # Rudi (Rentier) und Gefangene melden nie; Tote melden nichts.
         g=self.g; out=[]
         for n in g.npcs:
             if n.dead or n.faction not in ('civil','law') or getattr(n,'ev_prisoner',False):
                 continue
-            if math.hypot(n.x-x,n.y-y)<560 and g.world.los(n.x,n.y,x,y):
+            if getattr(n,'kind',None) in ('reindeer','hostage'):
+                continue
+            if not self._awake(n):
+                continue
+            if math.hypot(n.x-x,n.y-y)<D.BAL['witness_range'] and g.world.los(n.x,n.y,x,y):
                 out.append(n)
         return out
 
@@ -881,19 +1451,32 @@ class Events:
         if dead and recent:
             pts=max(0.0,pts-(0.6 if law_victim else 0.25))  # Treffer wurde schon gezählt, Kill zählt nur den Rest
         if not wit and not law_victim:
-            pts*=0.2       # no witness: rumour only, police does not learn the place
-        elif len(wit)>=3:
-            pts*=1.25
+            pts*=D.BAL['crime_unseen_mult']   # kein Zeuge: nur Gerücht, Ort bleibt unbekannt
+        elif len(wit)>=D.BAL['witness_many']:
+            pts*=D.BAL['witness_many_mult']
         self.heat=min(STAR_HEAT[-1]+4,self.heat+pts)
         self.last_crime_t=g.time
         old=self.stars; new=self.star_level()
-        if wit or law_victim or self.stars>=5:
-            p=min(g.players,key=lambda q:math.hypot(q.x-src.x,q.y-src.y))
-            self.known_pos=(p.x,p.y); self.known_t=max(self.known_t,10.0)
+        if wit:
+            # Zeugen verraten den Tatort, nicht die aktuelle Bruder-Position
+            # (getarnt oder längst weg = Polizei sucht am falschen Ort).
+            self.set_known((src.x,src.y),D.BAL['crime_known_s'])
+            w0=min(wit,key=lambda n:math.hypot(n.x-src.x,n.y-src.y))
+            g.float_text(w0.x,w0.y-62,'ZEUG·IN MELDET!',(255,190,120),12)
+        # Polizist als Opfer: Funk/Dispatch gibt volle Punkte, ohne Zeugen
+        # aber keinen Ort. Ab 5 Sternen kennt die Polizei die Position
+        # ohnehin (update_knowledge), hier nichts vortäuschen.
         if old==0 and new==0:
             fresh=g.time-self.warn_t>20; self.warn_t=g.time
             if fresh:
-                g.toast('Zeugen haben etwas gesehen. Noch ist es nur ein Verdacht.' if wit else 'Niemand hat es gesehen.',(255,190,120))
+                if wit:
+                    msg=('%d Zeugen haben es gesehen. Noch ist es nur ein Verdacht.'%len(wit)
+                         if len(wit)>1 else 'Ein Zeuge hat es gesehen. Noch ist es nur ein Verdacht.')
+                elif law_victim:
+                    msg='Polizei-Funk meldet den Angriff. Euren Ort kennt sie nicht.'
+                else:
+                    msg='Niemand hat es gesehen. Nur Gerüchte: Verdacht steigt ein wenig.'
+                g.toast(msg,(255,190,120))
             return
         self.stars=max(old,new); self.peak_stars=max(self.peak_stars,self.stars)
         g.wanted=max(g.wanted,40.0+7*self.stars); g.wanted_stars=self.stars
@@ -937,8 +1520,8 @@ class Events:
             self.leavers.append(n)
 
     def clear_wanted(self,msg):
-        g=self.g; self.stars=0; self.heat=0.0; self.cop_warn=0.0; self.reason=None
-        self.known_pos=None; self.known_t=0.0; g.wanted=0.0; g.wanted_stars=0
+        g=self.g; self.stars=0; self.heat=0.0; self.cop_warn=0.0; self.cop_sent=False
+        self.reason=None; self.clear_knowledge(); g.wanted=0.0; g.wanted_stars=0
         g.toast(msg,(160,220,255)); self.stand_down()
 
     def stand_down(self,only=None):
@@ -992,17 +1575,24 @@ class Events:
             self.known_pos=(p.x,p.y); self.known_t=999; self.seen_now=True
             g.wanted=max(g.wanted,35.0); return
         for n in g.active:
-            if n.dead or n.faction!='law' or getattr(n,'ev_prisoner',False):
+            if n.faction!='law' or getattr(n,'ev_prisoner',False) or not self._awake(n):
+                continue
+            sight=_finite(getattr(n,'sight',0.0))
+            if sight<=0:
                 continue
             for q in g.players:
-                if not q.downed and q.cloak<=0 and math.hypot(n.x-q.x,n.y-q.y)<n.sight and g.world.los(n.x,n.y,q.x,q.y):
-                    self.known_pos=(q.x,q.y); self.search_anchor=self.known_pos; self.known_t=9.0+self.stars; self.seen_now=True
-                    if self.stars>0: g.wanted=max(g.wanted,32.0+5*self.stars)
+                if not q.downed and _finite(getattr(q,'cloak',0.0))<=0 and math.hypot(n.x-q.x,n.y-q.y)<sight and g.world.los(n.x,n.y,q.x,q.y):
+                    self.set_known((q.x,q.y),D.BAL['police_known_base_s']+D.BAL['police_known_per_star_s']*self.stars)
+                    self.seen_now=True
+                    if self.stars>0:
+                        g.wanted=max(g.wanted,D.BAL['police_seen_wanted_base_s']+D.BAL['police_seen_wanted_per_star_s']*self.stars)
                     return
-        self.known_t=max(0.0,self.known_t-dt)
+        self.known_t=max(0.0,_finite(getattr(self,'known_t',0.0))-dt)
         if self.known_t<=0 and self.stars<5:
             if self.known_pos is not None: self.search_anchor=self.known_pos
             self.known_pos=None
+            if _finite(getattr(self,'decoy_t',0.0))<=0:
+                self.decoy_pos=None
 
     def ambient_patrol(self):
         g=self.g
@@ -1029,7 +1619,7 @@ class Events:
             n=self.spawn(kind,spot[0]+random.uniform(-35,35),spot[1]+random.uniform(-35,35),'wander',ev_cop=True,ev_patrol=True,ev_raid=True,ev_origin=spot,ev_speed=1.0)
             n.ev_goal=(pos[0]+random.uniform(-180,180),pos[1]+random.uniform(-180,180)); crew.append(n)
         if crew:
-            g.toast('Razzia: Polizei durchsucht das Gebiet um den letzten Sichtungsort.',(255,150,120))
+            g.toast('Razzia: Polizei durchsucht das Gebiet: %s.'%self.knowledge_label()[1],(255,150,120))
             g.sfx('siren_far',None,None,0.5)
 
     def update_wanted(self,dt):
@@ -1074,7 +1664,7 @@ class Events:
             self.next_cops=random.uniform(*PATROL_EVERY)*(0.75 if self.stars>=5 else 1.0)
             self.cop_warn=PATROL_WARN; self.cop_sent=False
             what=('Streife','Zwei Streifenwagen','SEK-Kolonne','SEK mit Straßensperre','MaxTac-Vorauskommando','MAXTAC mit Terminator-Polizei')[self.stars-1]
-            where='eure Position ist bekannt' if self.stars>=5 else 'sie suchen am letzten Sichtungsort'
+            where=self.knowledge_label()[1]
             g.toast('Fahndung: %s in %d s, %s.'%(what,PATROL_WARN,where),(255,150,120))
             g.sfx('siren_far',None,None,0.5)
 
@@ -1665,7 +2255,7 @@ class Events:
             for q in g.players:
                 if q.downed:
                     self.blessed = 2
-                    g.do_revive(q, 0.5)
+                    g.do_revive(q, BLESS_REVIVE_FRAC)
                     g.sfx('jingle', None, None, 0.8)
                     g.puff(q.x, q.y - 20, (255, 230, 150), 20, glow=True, up=True, speed=120, life=1.0)
                     g.toast('Ein Weihnachtswunder: %s steht wieder auf!' % q.name, (255, 220, 140))
@@ -1722,7 +2312,7 @@ class Events:
                 for kind in ('cell_door','locker','terminal') if r['horror'].endswith('Knast') else ('terminal','locker','crate'):
                     pos=self.room_spot(r)
                     if pos:
-                        pr=GM.Prop({'kind':kind,'x':pos[0]/T,'y':pos[1]/T,'room':r['id']}); pr.ev_horror=True; g.props.append(pr)
+                        pr=GM.Prop({'kind':kind,'x':pos[0]/T,'y':pos[1]/T,'room':r['id']}); pr.ev_horror=True; g.register_prop(pr, nudge=True)
                 cx=(r['rect'][0]+r['rect'][2]/2)*T; cy=(r['rect'][1]+r['rect'][3]/2)*T
                 self.signs.append((cx,cy-50,r['horror'].upper(),(255,70,70) if 'Folter' in r['horror'] or 'Knast' in r['horror'] else (90,170,255)))
             self.signs.append((f['x'],f['y']-80,'POLIZEI-FESTUNG',(90,150,255)))
@@ -1748,7 +2338,7 @@ class Events:
                 import game as GM; pos=self.room_spot(f['rooms'][0])
                 if pos:
                     pr=GM.Prop({'kind':'terminal','x':pos[0]/T,'y':pos[1]/T,'room':f['rooms'][0]['id']})
-                    pr.ev_use='fortress_cell'; pr.ev_fortress=f; g.props.append(pr)
+                    pr.ev_use='fortress_cell'; pr.ev_fortress=f; g.register_prop(pr, nudge=True)
             self.fortresses.append(f)
         if chosen:
             g.toast('Wegen der Großfahndung: %d Polizei-Festung%s auf dieser Ebene. Beute lohnt sich, Wachen sind Terminator-Polizei.'%(len(chosen),'en' if len(chosen)>1 else ''),(120,170,255))
@@ -1794,8 +2384,8 @@ class Events:
                 if not f['rewarded']:
                     f['rewarded']=True
                     reward=260+55*g.floor; g.credits+=reward; g.total_credits+=reward
-                    g.add_pickup('mod',f['x']-40,f['y']+40); g.add_pickup('medkit',f['x']+40,f['y']+40)
-                    g.add_pickup('shield',f['x'],f['y']+70); g.add_pickup(g.random_weapon(3),f['x']+70,f['y'])
+                    g.add_pickup('mod',f['x']-40,f['y']+40,sure=True); g.add_pickup('medkit',f['x']+40,f['y']+40,sure=True)
+                    g.add_pickup('shield',f['x'],f['y']+70,sure=True); g.add_pickup(g.random_weapon(3),f['x']+70,f['y'])
                     if self.stars>0:
                         self.stars-=1; self.heat=STAR_HEAT[self.stars-1] if self.stars else 0; g.wanted_stars=self.stars
                     g.toast('Polizei-Festung übernommen: +%d Credits, Cyber-Mod, Waffe, Heilung. Ein Stern weniger.'%reward,(140,255,190))
@@ -1836,7 +2426,7 @@ class Events:
             self.last_crime_t=g.time
             self.stars=max(old,self.star_level()); self.peak_stars=max(self.peak_stars,self.stars)
             g.wanted_stars=self.stars; g.wanted=max(g.wanted,38.0+6*self.stars)
-        self.known_pos=(psycho.x,psycho.y); self.known_t=max(self.known_t,12.0)
+        self.set_known((psycho.x,psycho.y),12.0)
         g.toast('Cyberpsycho tötet Bewohner! Polizei und MaxTac reagieren auf ihn.',(255,80,80))
         g.sfx('siren_far',None,None,0.6)
         self.psycho_response_t=min(self.psycho_response_t,4.0)
@@ -1874,7 +2464,7 @@ class Events:
             self.last_crime_t=g.time
             old=self.stars; self.stars=max(old,self.star_level()); self.peak_stars=max(self.peak_stars,self.stars)
             g.wanted_stars=self.stars; g.wanted=max(g.wanted,36.0+6*self.stars)
-            n=rampaging[0]; self.known_pos=(n.x,n.y); self.known_t=max(self.known_t,10.0)
+            n=rampaging[0]; self.set_known((n.x,n.y),10.0)
             if self.stars>old:
                 g.toast('Befreite Cyberpsychos erhöhen die Fahndung auf %d Sterne.'%self.stars,(255,120,120))
         if self.psycho_response_t<=0 and not self.boss_floor:
@@ -2249,14 +2839,16 @@ class Events:
         for (sx_, sy_, txt, col) in self.signs:               # neon signs: where money can be spent, readable from across the screen
             px, py = sx_ - cx, sy_ - cy
             if -60 < px < v.vw + 60 and 60 < py < v.vh + 120:
-                s = _cache.get(('sign', txt))
+                s = _cache.get(('sign2', txt, col))
                 if s is None:
                     t_ = _txt(txt, 12, col)
-                    s = pygame.Surface((t_.get_width() + 12, t_.get_height() + 6), pygame.SRCALPHA)
-                    pygame.draw.rect(s, (10, 10, 20, 215), s.get_rect(), 0, 4)
-                    pygame.draw.rect(s, col, s.get_rect(), 1, 4)
-                    s.blit(t_, (6, 3))
-                    _cache[('sign', txt)] = s
+                    s = pygame.Surface((t_.get_width() + 18, t_.get_height() + 10), pygame.SRCALPHA)
+                    for yy in range(s.get_height()):
+                        aa=int(205*(1-abs(yy/s.get_height()-0.5)*0.9)); s.fill((5,7,16,aa),(0,yy,s.get_width(),1))
+                    pygame.draw.line(s,col+(235,),(8,s.get_height()-3),(s.get_width()-8,s.get_height()-3),2)
+                    pygame.draw.line(s,(255,255,255,120),(8,2),(s.get_width()-8,2),1)
+                    s.blit(t_, (9, 3))
+                    _cache[('sign2', txt, col)] = s
                 bob = math.sin(tm * 1.6 + sx_) * 2
                 fr.blit(s, (px - s.get_width() // 2, py - 108 + bob))
                 gl.blit(s, (px - s.get_width() // 2, py - 108 + bob))
@@ -2269,22 +2861,23 @@ class Events:
                     if s is None:
                         s = self.labels[nm] = _txt(nm, 11, (150, 200, 190))
                     gl.blit(s, (px - s.get_width() // 2, py - 78))
-        if self.stars > 0:                                    # wanted stars, top centre of every view
-            x0 = v.vw // 2 - 60
-            for i in range(6):
-                gl.blit(_star(i < self.stars), (x0 + i * 20, 56))
-            wbar = int(120 * max(0.0, min(1.0, g.wanted / 80.0)))
-            gl.fill((255, 70, 70) if self.stars >= 6 else (120, 100, 40), (x0, 75, wbar, 2))
-            status = 'MAXTAC JAGT EUCH' if self.stars >= 6 else 'POSITION BEKANNT' if self.stars >= 5 else 'GESICHTET' if self.seen_now else 'SUCHE AM LETZTEN ORT'
-            s = self.labels.get(status)
-            if s is None:
-                s = self.labels[status] = _txt(status, 11, (255, 120, 120) if self.stars >= 5 else (255, 214, 90))
-            gl.blit(s, (v.vw // 2 - s.get_width() // 2, 96))
-            if self.reason and self.reason[1] > tm:
-                s = self.labels.get(self.reason[0])
-                if s is None:
-                    s = self.labels[self.reason[0]] = _txt(self.reason[0], 11, (255, 214, 90))
-                gl.blit(s, (v.vw // 2 - s.get_width() // 2, 110))
+        # Fahndung ehrlich: auch Verdacht vor Stern 1, Fortschritt im echten Heat-Band,
+        # Sekunden bis zum Sternverlust nur, wenn die Zeit wirklich ablaeuft (nicht gesehen).
+        _boss = getattr(g, 'boss', None)
+        _top = 118 if (_boss is not None and getattr(_boss, 'aggro', False)
+                       and not getattr(_boss, 'dead', True)) else 74
+        _wh = wanted_hud(self.stars, self.heat, getattr(g, 'wanted', 0.0),
+                         self.seen_now, self.reason, tm,
+                         knowledge=self.knowledge_label())
+        draw_wanted(gl, v.vw, _wh, top=_top)
+        # Trace ehrlich: unsichtbares Hack-Risiko und laufende Hack-Wirkungen mit Restzeit,
+        # direkt unter der Fahndung statt nirgends (oder ueber ihr zu stapeln).
+        draw_trace(gl, v.vw, trace_hud(getattr(self, 'trace', 0.0), getattr(self, 'hack_cd', 0.0),
+                                       getattr(self, 'hack_lock_t', 0.0),
+                                       getattr(self, 'sensor_blind_t', 0.0),
+                                       getattr(self, 'blackout_t', 0.0),
+                                       getattr(self, 'decoy_t', 0.0)),
+                   top=_top + (102 + (18 if _wh.get('reason') else 0) if _wh else 0))
 
 
 def attach(game):

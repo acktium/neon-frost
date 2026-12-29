@@ -45,7 +45,7 @@ HOPE_SHOTS = (
     (('church_bell', 2, 0.28), ('pa_chime', 3, 0.35)),
     (('church_bell', 3, 0.3), ('toy_jingle', 2, 0.3)),
 )
-GAP = (9.0, 25.0)
+GAP = (7.0, 19.0)  # dichter, aber weiterhin ruhig; Kampf pausiert One-Shots
 
 
 class Soundscape:
@@ -113,10 +113,10 @@ class Soundscape:
         power = bool(getattr(g, 'power_on', False))
         # --- district bed: audio glides the volumes, so setting targets cross-fades
         district = int(getattr(g, 'district', 0))
-        duck = 1.0 - (1.0 - INDOOR_DUCK) * inside
+        duck = (1.0 - (1.0 - INDOOR_DUCK) * inside) * (0.52 if getattr(g,'combat_t',0)>0 else 1.0)  # combat ducking: SFX/music own the foreground
         for i, name in enumerate(BEDS):
             mood = getattr(g, 'atmo_values', {}) or {}
-            bed_k = 0.82 + 0.28 * float(mood.get('quiet', 0.3)) - 0.18 * float(mood.get('tension', 0.0))
+            bed_k = 0.88 + 0.30 * float(mood.get('quiet', 0.3)) - 0.16 * float(mood.get('tension', 0.0)) + 0.08 * float(mood.get('wet', 0.0))
             audio.ambience(name, BED_VOL[i] * duck * bed_k * (HOPE_BED if power else 1.0) if i == district else 0.0)
         audio.ambience('amb_indoor', INDOOR_VOL * inside)
         # --- positional loops

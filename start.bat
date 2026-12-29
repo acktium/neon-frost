@@ -1,3 +1,4 @@
 @echo off
 cd /d "%~dp0"
-".venv\Scripts\python.exe" main.py %*
+if exist "runtime\python\python.exe" (set "PY=runtime\python\python.exe") else (set "PY=.venv\Scripts\python.exe")
+"%PY%" main.py %*

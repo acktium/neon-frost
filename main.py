@@ -43,7 +43,7 @@ def main():
     pygame.font.init()
     import fx
     renderer = fx.create(fullscreen=not windowed, vsync="--vsync" in sys.argv)
-    pygame.mouse.set_visible(False)
+    pygame.mouse.set_visible(True)   # Titel/Menues: Cursor sichtbar, im Spiel Fadenkreuz (s. Schleife)
     import gfx
     gfx.init()
     snd('init')
@@ -94,6 +94,11 @@ def main():
     occ = pygame.Surface((C.W // 4, C.H // 4))
     clock = pygame.time.Clock()
 
+    try:
+        import settings as _settings
+        _settings.apply_audio()      # gespeicherte Lautstaerke ab dem ersten Ton
+    except Exception:
+        pass
     state = 'title'
     screen = ui.TitleScreen()
     game = None
@@ -105,6 +110,7 @@ def main():
     fps_show = False
     running = True
     grabbed = False
+    cursor_shown = True
     import settings
     demo = '--demo' in sys.argv
     if demo:
@@ -114,7 +120,7 @@ def main():
         fps_show = True
         acc = []
     while running:
-        dt = min(0.05, clock.tick(C.FPS) / 1000.0)
+        dt = min(0.05, clock.tick(settings.frame_cap()) / 1000.0)
         t += dt
         if demo:
             acc.append(clock.get_rawtime())
@@ -127,7 +133,18 @@ def main():
         events = pygame.event.get()
         for e in events:
             if e.type == pygame.QUIT:
-                running = False
+                # Fenster schliessen im Lauf ist kein stiller Verlust:
+                # erst der Verlassen-Dialog mit den exakten Folgen
+                # (Abbrechen vorausgewaehlt). Beide unten / Demo / Menues
+                # schliessen wie bisher sofort.
+                if (not demo and state == 'play' and game is not None
+                        and not all(p.downed for p in game.players)):
+                    if pause is None:
+                        pause = ui.PauseMenu(game)
+                    if not (pause.state == 'confirm_menu' and pause.leave_target == 'quit'):
+                        pause.open_leave('quit')
+                else:
+                    running = False
             elif e.type == pygame.KEYDOWN:
                 if e.key == pygame.K_F11 or (e.key == pygame.K_RETURN and e.mod & pygame.KMOD_ALT):
                     try:
@@ -149,8 +166,11 @@ def main():
                         zd = -1
                     if zd:
                         try:
-                            game.zoom = settings.zoom_step(game.zoom, zd)
-                            settings.set('zoom', game.zoom)
+                            _zoom, _saved = settings.zoom_step_saved(game.zoom, zd)
+                            game.zoom = _zoom
+                            if not _saved:
+                                game.toast('Zoom nicht gespeichert, bleibt wie vorher.',
+                                           (255, 200, 120))
                         except Exception:
                             pass
             elif e.type in (pygame.VIDEORESIZE, getattr(pygame, 'WINDOWRESIZED', -1), getattr(pygame, 'WINDOWSIZECHANGED', -1)):
@@ -159,7 +179,21 @@ def main():
                 except Exception:
                     pass
         mgr.update(events, dt)
+        if (not demo and game is not None and inputs.should_auto_pause(
+                state, pause is not None, events, mgr.pad_disconnected,
+                [p.dev for p in game.players])):
+            # Alt-Tab/Minimieren/Controller-Abzug: ehrlich pausieren statt
+            # die Brueder ohne Spieler sterben zu lassen.
+            pause = ui.PauseMenu(game)
+            try:
+                game.toast('Automatisch pausiert.', (255, 220, 150))
+            except Exception:
+                pass
         snd('update', dt)
+        want_cursor = inputs.cursor_visible(state, pause is not None)
+        if want_cursor != cursor_shown:
+            pygame.mouse.set_visible(want_cursor)
+            cursor_shown = want_cursor
         # mouse stays inside the window while playing (two monitors!); free in menus, pause and without focus
         try:
             grab = (state == 'play' and pause is None and game is not None and not demo and pygame.key.get_focused()
@@ -169,8 +203,11 @@ def main():
                 grabbed = grab
             if state == 'play' and game is not None:
                 if pause is None and any(mgr.get(p.dev).zoom_p for p in game.players):
-                    game.zoom = settings.zoom_step(game.zoom, 0)
-                    settings.set('zoom', game.zoom)
+                    _zoom, _saved = settings.zoom_step_saved(game.zoom, 0)
+                    game.zoom = _zoom
+                    if not _saved:
+                        game.toast('Zoom nicht gespeichert, bleibt wie vorher.',
+                                   (255, 200, 120))
                 elif pause is not None and game.zoom != settings.get('zoom'):
                     game.zoom = settings.get('zoom')          # changed in the pause menu 'Optionen'
         except Exception:
@@ -188,14 +225,15 @@ def main():
                     pause = None; game.season_mode=settings.get('season','dynamic')  # Jahreszeit wirkt ab nächster Ebene
                 elif r == 'restart':
                     pause = None
-                    if not all(p.downed for p in game.players):     # nobody standing: no free way out - the chip / setback rule in Game.update decides
-                        game.load_floor(game.floor)
-                    else:
+                    # Ehrlicher Neustart: Rollback auf den Anfangsstand der
+                    # Ebene (Dialog hat die Folgen gezeigt). Beide unten =
+                    # kein freier Ausweg, Chip/Setback-Regel entscheidet.
+                    if not game.restart_floor():
                         try:
                             game.toast('Kein Neustart, solange niemand mehr steht.', (255, 200, 120))
                         except Exception:
                             pass
-                elif r == 'menu':
+                elif r in ('menu', 'quit'):
                     pause = None
                     if all(p.downed for p in game.players):     # nobody standing: no free way out via the menu either
                         try:
@@ -211,17 +249,20 @@ def main():
                         except Exception:
                             pass
                     game = None
+                    if r == 'quit':
+                        running = False
+                        continue
                     state, screen = 'title', ui.TitleScreen(note)
                     music.play('menu')
                     continue
             else:
                 res = game.update(dt)
                 if res is None and (any(mgr.get(p.dev).pause_p for p in game.players) or mgr.get('kb').pause_p):
-                    pause = ui.PauseMenu()
+                    pause = ui.PauseMenu(game)
                 if res == 'level_done':
                     done = game.floor
                     dlg = D.CAMPFIRE[(done - 1) % len(D.CAMPFIRE)]
-                    pl = [{'dev': p.dev, 'brother': p.brother, 'cls': p.cls, 'name': p.name, 'hp': p.hp, 'maxhp': p.maxhp, 'mods': list(p.mods)}
+                    pl = [{'dev': p.dev, 'brother': p.brother, 'cls': p.cls, 'name': p.name, 'hp': p.hp, 'maxhp': p.maxhp, 'shield': p.shield, 'mods': list(p.mods)}
                           for p in game.players]
                     lst = game.stats()
                     lst['Ebene'] = '%d / %d' % (done, C.TOTAL_FLOORS)
@@ -234,18 +275,25 @@ def main():
                         b=game.players[0].brother; other='Lian' if b=='big' else 'Lemar'
                         dlg=[(b,'%s würde jetzt sagen, ich soll langsamer machen.'%other),(b,'Er hätte recht. Aber die Stadt wartet nicht.'),(b,'Ein Feuer, ein Atemzug. Dann weiter.')]
                     pending_rest=(done,pl,dlg,game.offers(),lst,getattr(game,'direktor_entscheidung',None))
-                    nxt=(done)%4; seasons=('winter','spring','summer','autumn')
-                    next_season=seasons[nxt] if getattr(game,'season_mode','dynamic')=='dynamic' else getattr(game,'season','winter')
-                    state, screen = 'season', ui.SeasonCutscene(done,next_season,(done)//4+1,getattr(game,'solo',False))
+                    from game import Weather as _W
+                    next_season=_W.journey_season(done+1) if getattr(game,'season_mode','dynamic')=='dynamic' else getattr(game,'season','winter')
+                    state, screen = 'season', ui.SeasonCutscene(done,next_season,1,getattr(game,'solo',False))
                     music.play('campfire')
                     hush(game, wind=True)
                     snd('ambience', 'amb_fire', 0.6)
                 elif res == 'gameover':
-                    state, screen = 'gameover', ui.GameOverScreen(game.stats(), end_summary(game, 'gameover'))
+                    _summary = end_summary(game, 'gameover')   # bucht Lauf, loescht Spielstand+Backup
+                    _preview = None
+                    if prof is not None:
+                        try:
+                            _preview = prof.retry_preview(game, cfg)
+                        except Exception:
+                            traceback.print_exc()
+                    state, screen = 'gameover', ui.GameOverScreen(game.stats(), _summary, _preview)
                     music.play('gameover')
                     hush(game, wind=True)
                 elif res == 'victory':
-                    state, screen = 'victory', ui.VictoryScreen(game.stats(), D.OUTRO, end_summary(game, 'victory'))
+                    state, screen = 'victory', ui.VictoryScreen(game.stats(), ([getattr(game, 'direktor_ending', ('', ''))[0] + ': ' + getattr(game, 'direktor_ending', ('', ''))[1]] if getattr(game, 'direktor_ending', None) else []) + list(D.OUTRO), end_summary(game, 'victory'))
                     music.play('xmas')
                     hush(game)
             if state == 'play' and game is not None:

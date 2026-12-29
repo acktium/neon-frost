@@ -7,6 +7,7 @@ import math
 import random
 
 import const as C
+import stadtform
 
 HOSTILE = ('thug', 'gunner', 'guard', 'heavy', 'ninja', 'drone', 'elfbot', 'krampus', 'nikolaus')
 WALKABLE_PROPS = ('elevator', 'gift', 'chair', 'camera', 'neon_sign', 'cell_door', 'plant', 'streetlamp', 'hydrant')
@@ -55,6 +56,19 @@ MTEXT = {
 }
 
 
+# Missions-Wege: nur Wege, die es im Spiel wirklich gibt (W-19 Text=Versprechen).
+# Sie stehen in der Beschreibung, damit Koop-Planung vor der Tuer passieren kann:
+# laut/leise, Hack/Nahkampf, Vorbereitung - Entscheidung statt Zwangsweg.
+MISSION_WAYS = {
+ 'steal': ('Schlüsselkarte vom Manager', 'Netzläufer-Scan auf den Safe', 'Tresorraum stürmen (Alarm)'),
+ 'kill': ('Nahkampf-Combo leise (Rechtsklick)', 'Quickhack Systemreset + Frostbund', 'Offener Kampf mit Deckung'),
+ 'destroy': ('Generatoren beschießen', 'EMP-Granate: 65 Schaden + 20 s aus', 'Quickhack-Überhitzung oder explosive Fässer'),
+ 'rescue': ('Zellentür mit Keycard', 'Terminal-Hack: Schlösser leise öffnen', 'Wachen ablenken, dann rein'),
+ 'hack': ('Mainframe direkt hacken', 'Netzläufer-Scan: Kameras zuerst blenden', 'Hacking-Vorbereitung nutzen'),
+ 'boss': ('Deckung und Telegraphen lesen', 'Bei 55% Leben mit E verhandeln (Deal)', 'Bei 18% Leben vertreiben statt töten'),
+}
+
+
 class _Fail(Exception):
     pass
 
@@ -65,6 +79,9 @@ class _Fail(Exception):
 # cw/rh = block size range in tiles, gap/vgaps/hgaps = lane width (5 = street, 3-4 = pedestrian lane),
 # mirror/flip = random mirroring allowed. USE_ARCH = False gives the classic grid generator on every floor.
 USE_ARCH = True
+# Handdesign: festes Skelett je Ebene aus stadtform.COMPOSITIONS.
+# Die alte ARCH-Tabelle bleibt als Referenz der Motive; grid_arch nutzt
+# Maske/Breiten/Gassen fest aus der Komposition (kein Zufalls-Layout).
 ARCH = {
     1: dict(name='Die Gasse', gap=3, cw=(10, 12), rh=(8, 9), flip=True,
             masks=(('S##.', '..#.', '.###'), ('S#..', '.##.', '..##'), ('S###', '...#', '.###'))),
@@ -133,6 +150,10 @@ class _Gen:
         self.sg = {}                    # ('v', sx) / ('h', sy) -> lane width (5 = street with two pavements)
         self.forced_plaza = self.forecourt = None
         self.indoor_rects = []
+        self.notches = []          # abgeschraegte Gebaeudeecken (Stadtform)
+        self.entrance_meta = []    # Eingangs-Vorplaetze (Stadtform)
+        self.stadtform_shapes = []
+        self.stadtform_prop_count = 0
 
     # ------------------------------------------------------------ helpers
     def inb(self, x, y):
@@ -368,25 +389,16 @@ class _Gen:
         """Block grid from the floor's archetype (ARCH): own map size, block sizes, lane widths and an outline mask.
         Everything outside the outline becomes solid city mass / water (T_VOID). Fills the same fields as grid()."""
         A, rng = self.arch, self.rng
-        mask = list(rng.choice(A['masks']))
-        vg_spec, hg_spec = A.get('vgaps'), A.get('hgaps')
+        comp = stadtform.composition(self.floor)
+        mask = list(comp['mask'])
         nrows, ncols = len(mask), len(mask[0])
-        g = A.get('gap', 5)
-        vg = list(vg_spec or [g] * (ncols - 1))
-        hg = list(hg_spec or [g] * (nrows - 1))
-        if A.get('mirror', True) and rng.random() < 0.5:
-            mask = [r[::-1] for r in mask]
-            vg.reverse()
-        if A.get('flip', False) and rng.random() < 0.5:
-            mask = mask[::-1]
-            hg.reverse()
-        lo, hi = A.get('cw', (10, 12))
-        cw = [rng.randint(lo, hi) for _ in range(ncols)]
-        lo, hi = A.get('rh', (8, 9))
-        rh = [rng.randint(lo, hi) for _ in range(nrows)]
+        vg = list(comp['vgaps'])
+        hg = list(comp['hgaps'])
+        cw = list(comp['cw'])
+        rh = list(comp['rh'])
         for r, row in enumerate(mask):
             if 'A' in row:
-                rh[r] = A.get('arena_h', 14)
+                rh[r] = max(rh[r], A.get('arena_h', 14))
             elif 'M' in row:
                 rh[r] = max(rh[r], A.get('plaza_h', rh[r]))
             elif 'F' in row:
@@ -801,6 +813,9 @@ class _Gen:
         d = {'pos': (px, py), 'out': (ox, oy), 'room': r, 'kind': kind, 'b': b, 'front': front}
         b['edoors'].append(d)
         self.doors.append(d)
+        self.entrance_meta.append({'pos': [px, py], 'out': [ox, oy],
+                                   'room_kind': r['kind'], 'building': b['type'],
+                                   'front': bool(front), 'locked': kind == C.T_DOOR_LOCKED})
 
     def entrances(self, b):
         rng = self.rng
@@ -820,7 +835,7 @@ class _Gen:
         else:
             kind = C.T_DOOR_LOCKED if rng.random() < (0.65 if b['owner'] == 'gang' else 0.88) else C.T_DOOR
         self.add_entrance(b, k, kind)
-        p2 = 1.0 if b['type'] == 'arena' else (0.45 if b['restricted'] else 0.35)
+        p2 = 1.0 if b['type'] == 'arena' else (0.9 if b.get('mission') else (0.45 if b['restricted'] else 0.35))
         if rng.random() < p2:
             allc = []
             for r in normal:
@@ -843,6 +858,226 @@ class _Gen:
             for px, py, ox, oy, front, _ in self.ext_cands(r):
                 if self.rng.random() < p and (px, py) not in self.reserved:
                     self.t[py][px] = C.T_WINDOW
+
+
+    def chamfer_corners(self):
+        """Stadtform: Gebaeudeecken abschraegen statt reiner Rechtecke.
+
+        Nur die Eckwand selbst wird Aussenboden; die beiden Kantenwaende
+        bleiben stehen, der Innenraum bleibt geschlossen (kein Loch,
+        keine Abkuerzung in gesperrte Raeume). Geprueft wird gegen die
+        fertige Kachelkarte, damit Nachbargebaeude keine Tasche bilden.
+        """
+        for b in self.buildings:
+            if b['type'] == 'arena':
+                continue
+            if any(r['kind'] in ('vault', 'secret') or r['_sp'] for r in b['rooms']):
+                continue
+            x, y, w, h = b['lot']
+            if w < 5 or h < 5:
+                continue
+            corners = [(x, y, 1, 1), (x + w - 1, y, -1, 1),
+                       (x, y + h - 1, 1, -1), (x + w - 1, y + h - 1, -1, -1)]
+            self.rng.shuffle(corners)
+            want = 2 if (w >= 8 and h >= 7) else 1
+            done = 0
+            for cx, cy, dx, dy in corners:
+                if done >= want:
+                    continue
+                if self.t[cy][cx] != C.T_WALL:
+                    continue
+                outs = [(cx - dx, cy), (cx, cy - dy)]
+                edges = [(cx + dx, cy), (cx, cy + dy)]
+                diag = (cx + dx, cy + dy)
+                if not all(self.inb(*c) and self.t[c[1]][c[0]] in OUTDOOR for c in outs):
+                    continue
+                if not all(self.t[c[1]][c[0]] in (C.T_WALL, C.T_WINDOW, C.T_DOOR, C.T_DOOR_LOCKED)
+                           for c in edges):
+                    continue
+                if self.t[diag[1]][diag[0]] not in FLOORSET or self.t[diag[1]][diag[0]] in OUTDOOR:
+                    continue
+                ground = C.T_SIDEWALK if any(self.t[c[1]][c[0]] == C.T_SIDEWALK for c in outs) else C.T_SNOW
+                self.t[cy][cx] = ground
+                self.notches.append({'cell': [cx, cy], 'dir': [dx, dy], 'building': b['type']})
+                done += 1
+
+
+    def _outdoor_route(self, a, b, avoid=()):
+        """Echte Strassenroute (BFS nur Aussenboden), vereinfacht+gerundet.
+
+        Die Hauptachse ist damit ein Weg, den man wirklich laufen kann,
+        keine Diagonale durch Gebaeude. avoid = Zellen mit Aufpreis
+        (fuer die Flankenroute abseits der Hauptachse)."""
+        from collections import deque
+        avoid = set(avoid)
+        def ok(c):
+            return self.inb(c[0], c[1]) and self.t[c[1]][c[0]] in PASSABLE and c not in self.block
+        if not ok(a) or not ok(b):
+            return []
+        # Dijkstra-lite: vermiedene Zellen kosten 6 statt 1.
+        import heapq
+        dist = {a: 0}; prev = {}; pq = [(0, a)]
+        while pq:
+            d, c = heapq.heappop(pq)
+            if c == b:
+                break
+            if d > dist.get(c, 1e9):
+                continue
+            for dx, dy in N4:
+                n = (c[0] + dx, c[1] + dy)
+                if not ok(n):
+                    continue
+                nd = d + (6 if n in avoid else 1) + (0 if self.t[n[1]][n[0]] in OUTDOOR else 7)  # Strasse bevorzugen, Arena/Platz erlaubt
+                if nd < dist.get(n, 1e9):
+                    dist[n] = nd; prev[n] = c; heapq.heappush(pq, (nd, n))
+        if b not in dist:
+            return []
+        path = [b]
+        while path[-1] != a:
+            path.append(prev[path[-1]])
+        path.reverse()
+        # Kollineare Punkte raus, Ecken leicht runden (Chaikin x1).
+        pts = [(x + 0.5, y + 0.5) for x, y in path]
+        simp = [pts[0]]
+        for i in range(1, len(pts) - 1):
+            d1 = (pts[i][0] - simp[-1][0], pts[i][1] - simp[-1][1])
+            d2 = (pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1])
+            if d1[0] * d2[1] != d1[1] * d2[0]:
+                simp.append(pts[i])
+        simp.append(pts[-1])
+        if len(simp) > 2:
+            sm = [simp[0]]
+            for a_, b_ in zip(simp, simp[1:]):
+                sm.append((a_[0] * 0.75 + b_[0] * 0.25, a_[1] * 0.75 + b_[1] * 0.25))
+                sm.append((a_[0] * 0.25 + b_[0] * 0.75, a_[1] * 0.25 + b_[1] * 0.75))
+            sm.append(simp[-1]); simp = sm
+        return simp
+
+    def stadtform_props(self):
+        """Echte Props entlang der Stadtform-Kanten + Eingangs-Vorplaetze.
+
+        Baenke/Kisten sind Deckung, Pflanzen/Lampen/Neon geben Massstab
+        und Licht. Nur auf erreichbarem Aussenboden, nie vor Tueren,
+        nie am Start/Aufzug. Die Formen selbst liefert stadtform.py.
+        """
+        plaza = self.arena_block['rect'] if getattr(self, 'arena_block', None) else (self.plaza['rect'] if getattr(self, 'plaza', None) else None)
+        reach0 = _flood(self.t, self.w, self.h, self.block, self.start_tile)
+        outdoor_reach = [c for c in reach0 if self.t[c[1]][c[0]] in OUTDOOR] or list(reach0)
+        def snap(x, y):
+            cx, cy = min(outdoor_reach, key=lambda c: (c[0] + 0.5 - x) ** 2 + (c[1] + 0.5 - y) ** 2)
+            return (cx + 0.5, cy + 0.5)
+        self._hand_snap = snap
+        self.stadtform_shapes = stadtform.shapes(self.floor, self.w, self.h, plaza,
+                                                 self.start, self.exit, snap)
+        _name, kinds, _role = stadtform.motif(self.floor)
+        # Hauptachse = echte Route Start -> Landmarke -> Aufzug; Flanke =
+        # zweite Route ueber Ruhe/Entdeckung, Hauptzellen verteuert.
+        comp = stadtform.composition(self.floor)
+        lm = snap(plaza[0] + plaza[2] / 2.0, plaza[1] + plaza[3] / 2.0) if plaza else snap(comp['landmark'][0] * self.w, comp['landmark'][1] * self.h)
+        lm_cell = (int(lm[0]), int(lm[1]))
+        exit_cell = (int(self.exit[0]), int(self.exit[1]))
+        if self.t[exit_cell[1]][exit_cell[0]] not in OUTDOOR:
+            exx, eyy = snap(self.exit[0], self.exit[1]); exit_cell = (int(exx), int(eyy))
+        r1 = self._outdoor_route(self.start_tile, lm_cell)
+        r2 = self._outdoor_route(lm_cell, exit_cell)
+        main_route = r1 + r2[1:] if r1 and r2 else (r1 or r2)
+        main_cells = {(int(x), int(y)) for x, y in main_route}
+        q = snap(comp['quiet'][0] * self.w, comp['quiet'][1] * self.h)
+        dsc = snap(comp['discovery'][0] * self.w, comp['discovery'][1] * self.h)
+        wp = max((q, dsc), key=lambda pt: min((abs(pt[0]-x)+abs(pt[1]-y)) for x, y in main_route) if main_route else 0)
+        wp_cell = (int(wp[0]), int(wp[1]))
+        f1 = self._outdoor_route(self.start_tile, wp_cell, avoid=main_cells)
+        f2 = self._outdoor_route(wp_cell, exit_cell, avoid=main_cells)
+        flank_route = f1 + f2[1:] if f1 and f2 else []
+        self.hand_routes = {'main': len(main_route), 'flank': len(flank_route),
+                            'flank_far': sum(1 for x, y in flank_route if (int(x), int(y)) not in main_cells)}
+        if main_route:
+            self.stadtform_shapes = [sh for sh in self.stadtform_shapes if sh.get('layer') != 'axis']
+            self.stadtform_shapes.insert(0, {'kind': 'route', 'points': main_route, 'width': 1.05,
+                'role': 'axis', 'layer': 'axis', 'color': comp['palette'][1], 'alpha': 1.0, 'motif': _name})
+        if flank_route:
+            self.stadtform_shapes.insert(1, {'kind': 'route', 'points': flank_route, 'width': 0.72,
+                'role': 'flank', 'layer': 'flank', 'color': comp['palette'][0], 'alpha': 0.72, 'motif': _name})
+        reach = _flood(self.t, self.w, self.h, self.block, self.start_tile)
+        door_cells = {(d['pos'][0] + dx, d['pos'][1] + dy)
+                      for d in self.doors for dx, dy in N4}
+        placed, ki = 0, 0
+        layer_kinds = {'axis': ('streetlamp', 'neon_sign', 'plant'),
+                       'loop': ('crate', 'bench', 'barrel', 'plant'),
+                       'cover': ('crate', 'bench', 'crate', 'barrel'),
+                       'quiet': ('bench', 'plant', 'streetlamp'),
+                       'discovery': ('plant', 'neon_sign', 'bench'),
+                       'sight': ('neon_sign', 'streetlamp'), 'flank': ('plant', 'bench', 'streetlamp'),
+                       'negative': (),
+                       'motif': kinds}
+        layer_step = {'axis': 5.2, 'loop': 3.6, 'cover': 3.2, 'quiet': 3.6,
+                      'discovery': 3.4, 'sight': 5.0, 'negative': 99, 'motif': 5.4, 'flank': 5.0}
+        # Deckungsring am Platz-/Arena-Rand: echte Kampfdeckung mit
+        # Luecken an den Achsen, statt Zufallsprops an Linien.
+        if plaza:
+            px, py, pw, ph = plaza
+            ring = []
+            for xx in range(px + 1, px + pw - 1, 4):
+                ring += [(xx, py - 1), (xx + 2, py + ph)]
+            for yy in range(py + 1, py + ph - 1, 4):
+                ring += [(px - 1, yy + 2), (px + pw, yy)]
+            ci = 0
+            for x, y in ring:
+                if ci >= 10 or not self.inb(x, y) or self.t[y][x] not in OUTDOOR:
+                    continue
+                if (x, y) not in reach or (x, y) in self.reserved or (x, y) in self.occ or (x, y) in door_cells:
+                    continue
+                if math.hypot(x + 0.5 - self.start[0], y + 0.5 - self.start[1]) < 3.5:
+                    continue
+                if self.put(('crate', 'bench', 'barrel', 'crate')[ci % 4], x, y, None, 'stadtform'):
+                    placed += 1; ci += 1
+                    reach = _flood(self.t, self.w, self.h, self.block, self.start_tile)
+        for shape in self.stadtform_shapes:
+            lk = layer_kinds.get(shape.get('layer', 'motif'), kinds)
+            if not lk:
+                continue
+            for cell in stadtform.edge_cells(shape, step=layer_step.get(shape.get('layer', 'motif'), 3.4)):
+                if placed >= 34:
+                    break
+                x, y = cell
+                if not self.inb(x, y) or self.t[y][x] not in OUTDOOR or self.t[y][x] == C.T_ICE:
+                    continue
+                if cell not in reach or cell in self.reserved or cell in self.occ:
+                    continue
+                if any(r['kind'] == 'arena' and r['rect'][0] <= x < r['rect'][0] + r['rect'][2]
+                       and r['rect'][1] <= y < r['rect'][1] + r['rect'][3] for r in self.rooms):
+                    continue
+                if math.hypot(x + 0.5 - self.start[0], y + 0.5 - self.start[1]) < 3.5:
+                    continue
+                if math.hypot(x + 0.5 - self.exit[0], y + 0.5 - self.exit[1]) < 3.0:
+                    continue
+                kind = lk[ki % len(lk)]
+                ki += 1
+                if kind not in WALKABLE_PROPS and cell in door_cells:
+                    kind = 'plant'
+                if self.put(kind, x, y, None, 'stadtform'):
+                    placed += 1
+                    if kind not in WALKABLE_PROPS:
+                        reach = _flood(self.t, self.w, self.h, self.block, self.start_tile)
+        # Eingangs-Vorplatz: Pflanze seitlich der Schwelle, Bank versetzt.
+        for d in self.doors:
+            if d['b']['type'] not in ('shop', 'bar', 'home'):
+                continue
+            px, py = d['pos']
+            ox, oy = d['out']
+            dx, dy = ox - px, oy - py
+            for side in (-1, 1):
+                cx, cy = ox - dy * side, oy + dx * side
+                if self.inb(cx, cy) and self.t[cy][cx] in OUTDOOR and (cx, cy) in reach:
+                    if self.put('plant', cx, cy, None, 'stadtform'):
+                        placed += 1
+                    break
+            bx, by = ox + dx - dy * 2, oy + dy + dx * 2
+            if self.inb(bx, by) and self.t[by][bx] in OUTDOOR and (bx, by) in reach \
+                    and (bx, by) not in door_cells and (bx, by) not in self.reserved:
+                if self.put('bench', bx, by, None, 'stadtform'):
+                    placed += 1
+        self.stadtform_prop_count = placed
 
     # ------------------------------------------------------------ layout planning
     def split_lot(self, rect, a):
@@ -1045,6 +1280,7 @@ class _Gen:
                           'mission': ('boss', 'm%d' % nm)})
         for p in plans:
             self.make_building(p)
+        self.chamfer_corners()
         for b in self.buildings:
             self.link(b)
         for b in self.buildings:
@@ -1129,8 +1365,8 @@ class _Gen:
                 if not cells or not self.npc(kind, cells[0][0], cells[0][1], room['id'], 'guard', None,
                                              rng.choice((None, 'credits', 'keycard')), tag):
                     raise _Fail('no target')
-                bg = ('thug', 'gunner') if b['owner'] == 'gang' else ('guard', 'guard')
-                for i in range(rng.randint(2, 4)):
+                bg = ('gunner', 'heavy') if b['owner'] == 'gang' and self.floor >= 3 else ('gunner', 'thug') if b['owner'] == 'gang' else ('guard', 'heavy')
+                for i in range(rng.randint(1, 2)):   # Leibwaechter: wenige, aber echte
                     self.spawn(rng.choice(bg), room if i < 2 else rng.choice(normal), 'guard')
             elif mt == 'destroy':
                 fr = [r for r in normal if r['kind'] in ('factory', 'lab')] or normal
@@ -1192,12 +1428,15 @@ class _Gen:
                         if self.boss == 'krampus' else
                         'Die abtrünnige Weihnachts-KI residiert in der Halle. Wart ihr brav? Egal - schaltet sie ab.')
                 self.missions.append({'type': 'boss', 'tag': tag, 'room': room['id'],
-                                      'title': title, 'desc': desc})
+                                      'title': title, 'wege': MISSION_WAYS['boss'],
+                                      'desc': desc + ' Wege: ' + ' · '.join(MISSION_WAYS['boss']) + '.'})
                 continue
             titles, descs = MTEXT[mt]
             self.missions.append({'type': mt, 'tag': tag, 'room': room['id'],
                                   'title': rng.choice(titles).format(n=name),
-                                  'desc': rng.choice(descs).format(n=name)})
+                                  'wege': MISSION_WAYS[mt],
+                                  'desc': rng.choice(descs).format(n=name) +
+                                          ' Wege: ' + ' · '.join(MISSION_WAYS[mt]) + '.'})
         self.missions.sort(key=lambda m: m['tag'])
 
     # ------------------------------------------------------------ furniture
@@ -1534,24 +1773,24 @@ class _Gen:
     def guard_kind(self, owner):
         rng, fl = self.rng, self.floor
         if owner == 'gang':
-            return 'thug' if rng.random() < 0.55 else 'gunner'
+            return 'thug' if rng.random() < 0.35 else 'gunner'   # fewer, more shooters than bat-mass
         if owner == 'law':
             return 'cop'
         q = rng.random()
-        if fl >= 9 and q < 0.45:
-            return 'elfbot'
-        if fl >= 7 and q < 0.6:
+        if fl >= 9 and q < 0.16:
+            return 'elfbot'   # was 0.45: elfbot swarms were pure mass
+        if fl >= 6 and q < 0.62:
             return 'ninja' if rng.random() < 0.5 else 'heavy'
-        if fl >= 4 and q < 0.3 + 0.03 * fl:
+        if fl >= 3 and q < 0.34 + 0.03 * fl:
             return 'heavy'
         return 'guard'
 
     def populate(self):
         rng, fl, d = self.rng, self.floor, self.d
-        target = int(25 + 2.5 * fl + (self.np - 2) * 2)
+        target = int(20 + 1.6 * fl + (self.np - 2) * 2)   # Lian: deutlich weniger Spawn, einzelne staerker
         # buildings
         nres = max(1, sum(1 for b in self.buildings if b['restricted']))
-        per_b = max(2, min(5, int(round(target * 0.36 / nres))))
+        per_b = max(1, min(2, int(round(target * 0.26 / nres))))
         for b in self.buildings:
             normal = [r for r in b['rooms'] if not r['_sp'] and r['kind'] not in ('vault', 'secret', 'arena')]
             if not normal:
@@ -1578,8 +1817,8 @@ class _Gen:
                     elif r['kind'] == 'bar':
                         for _ in range(rng.randint(2, 3)):
                             self.spawn('civilian', r, rng.choice(('wander', 'idle')))
-                        if d <= 1 and rng.random() < 0.4:
-                            self.spawn('thug', r, 'idle')
+                        if d <= 1 and rng.random() < 0.25:
+                            self.spawn('gunner' if rng.random() < 0.5 else 'thug', r, 'idle')
         # hobos
         for c, o in self.fire:
             for dx, dy in rng.sample(N4, 4)[:rng.randint(1, 2)]:
@@ -1622,22 +1861,22 @@ class _Gen:
         ncop = rng.randint(1, 2) + (2 if d == 3 else 1 if d in (1, 4) else 0)
         for _ in range(ncop):
             patrol('cop', list(blocks))
-        for _ in range((4, 3, 1, 0, 0)[d]):
+        for _ in range((2, 2, 1, 0, 0)[d]):
             hostile_out()
         if fl >= 3:
             for _ in range(1 + (1 if d >= 2 else 0) + (1 if d == 3 else 0)):
                 patrol('drone', [b for b in blocks if self.rect_dist(b['rect']) > 16])
         if fl >= 9:
-            for _ in range(2):
+            for _ in range(1):
                 if not snow_far and not side_far:
                     break
                 c = (snow_far or side_far).pop()
                 k = 0
                 for dx, dy in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1), (1, 1)):
-                    if k < 3 and self.npc('elfbot', c[0] + dx, c[1] + dy, None, 'wander'):
+                    if k < 2 and self.npc('elfbot', c[0] + dx, c[1] + dy, None, 'wander'):
                         k += 1
         if rng.random() < 0.5:
-            cells = [c for c in self.plaza_snow if self.free(*c) and c not in self.occ] \
+            cells = [c for c in self.plaza_snow if self.t[c[1]][c[0]] == C.T_SNOW and self.free(*c) and c not in self.occ] \
                 or self.out_cells(C.T_SNOW)
             if cells:
                 c = rng.choice(cells)
@@ -1645,7 +1884,7 @@ class _Gen:
         guard = 0
         while len(self.npcs) < target and guard < 60:
             guard += 1
-            if guard % 3 == 0 or d >= 3 and guard % 2 == 0:
+            if guard % 6 == 0:   # fill with residents, not enemy mass
                 hostile_out()
             else:
                 civ()
@@ -1655,6 +1894,34 @@ class _Gen:
             for n in [n for n in self.npcs if n['kind'] == 'civilian' and n['room'] is None][:extra]:
                 self.npcs.remove(n)
                 self.npc_occ.discard((int(n['x']), int(n['y'])))
+        # Feind-Budget: ruhige Zielkurve statt Viertel-Spitzen, Solo weniger
+        # statt nur weniger HP. Missionsziele, Bosse und Schluesselkarten bleiben.
+        _hostile = ('thug', 'gunner', 'heavy', 'ninja', 'guard', 'cop', 'drone', 'elfbot')
+        _budget = int((9 + fl) if self.np >= 2 else (7 + 0.8 * fl))
+        _foes = [n for n in self.npcs if n['kind'] in _hostile]
+        if len(_foes) > _budget:
+            # Nur Strassen-Feinde ohne Auftrag/Schluessel: Innenwachen sind
+            # Bodyguards/Missionslogik, Cops/Elfbots haben Mindestzahlen.
+            _drop = [n for n in _foes if not n.get('tag') and not n.get('drops')
+                     and n.get('room') is None]
+            rng.shuffle(_drop)
+            _removed = 0
+            for n in _drop:
+                if len(_foes) - _removed <= _budget:
+                    break
+                if n['kind'] == 'cop' and sum(1 for q in self.npcs if q['kind'] == 'cop') <= 1:
+                    continue
+                if n['kind'] == 'elfbot' and fl >= 9 and \
+                        sum(1 for q in self.npcs if q['kind'] == 'elfbot') <= 2:
+                    continue
+                self.npcs.remove(n)
+                self.npc_occ.discard((int(n['x']), int(n['y'])))
+                _removed += 1
+            while len(self.npcs) < 24:   # Stadt bleibt belebt, nicht leer
+                _before = len(self.npcs)
+                civ()
+                if len(self.npcs) == _before:
+                    break
 
     def loot(self):
         rng = self.rng
@@ -1735,6 +2002,7 @@ class _Gen:
         for r in self.rooms:
             self.furnish(r)
         self.outdoors()
+        self.stadtform_props()
         self.populate()
         self.loot()
         self.fix()
@@ -1772,6 +2040,10 @@ class _Gen:
         lvl = {'w': self.w, 'h': self.h, 'tiles': self.t, 'floor': self.floor, 'district': self.d,
                'rooms': rooms, 'props': self.props, 'npcs': self.npcs, 'items': self.items,
                'missions': self.missions, 'start': self.start, 'exit': self.exit, 'name': name,
+               'stadtform': self.stadtform_shapes, 'stadtform_motif': stadtform.motif(self.floor)[0],
+               'handdesign': stadtform.handdesign_meta(self.floor, self.w, self.h, (self.arena_block['rect'] if getattr(self, 'arena_block', None) else (self.plaza['rect'] if getattr(self, 'plaza', None) else None)), getattr(self, '_hand_snap', None)),
+               'hand_routes': getattr(self, 'hand_routes', {}),
+               'notches': self.notches, 'entrances': self.entrance_meta,
                'indoor': self.d == 4}      # Nordpol-Tower: the whole floor is inside the tower
         if self.arch:
             A = self.arch
@@ -1869,7 +2141,13 @@ def validate(level):
                 errs.append('arena not open')
             if sum(1 for c in blocked if x + 2 <= c[0] < x + rw - 2 and y + 2 <= c[1] < y + rh - 2) > 0:
                 errs.append('arena lanes blocked')
+    hd = level.get('handdesign')
     if level.get('arch'):
+        if not hd or not hd.get('landmark'):
+            errs.append('handdesign missing')
+        layers = {sh.get('layer') for sh in level.get('stadtform') or []}
+        if not {'axis', 'loop', 'quiet', 'discovery', 'cover'} <= layers:
+            errs.append('handdesign layers missing')
         if len(reach) < 500:
             errs.append('playable area too small')
         if level.get('streets'):
