@@ -16,7 +16,7 @@ InputReader  ->  GameApp.Update  ->  FrameRenderer  ->  AudioPlayer  ->  Vibrati
 | Welt | `FrameRenderer`, `CameraRig`, `ScreenFrame`, `WorldUnits`, `SpriteStore`, `AtlasPacker`, `SpritePool`, `SpriteSlot`, `HostMaterials`, `Resources/NeonFrostLit.shader` (alle Bilder der Welt: beleuchtet, unbeleuchtet, Leuchten, Trefferblitz), `Resources/NeonFrostLight.hlsl` (Licht an einer Stelle, weich begrenzt) |
 | Licht, Wirkung, Wetter | `LightPool` (auch Umgebungslicht), `PostFx` (Farben aus `Presentation/Frame/PictureGrade`), `WeatherView` mit `Resources/NeonFrostWeather.shader` (Schnee, Regen, Nebel, Sturm), `HostTextures`. Wolken malt der Bildplan (`SkyPainter`) |
 | Oberfläche | `UiCanvas`, `UiRenderer`, `ScreenOverlays` |
-| Bildtest | `Diagnose/`: `PictureScene` (Liste der Szenen), `PictureTest`, `PicturePilot`, `PictureStage`, `FrameMeter`. Die gestellten Inhalte macht `Presentation/Diagnose` (`StartPlaces`, `PictureEdits`) |
+| Bildtest | `Diagnose/`: `PictureTest`, `PictureStage`, `FrameMeter`. Szenenliste, Bedienung und gestellte Inhalte liegen in `Presentation/Diagnose` (`PictureScene`, `PicturePilot`, `StartPlaces`, `PictureEdits`) |
 | Ton | `AudioPlayer`, `MusicPlayer`, `WavFile` |
 | Eingabe | `InputReader`, `KeyMap` |
 
@@ -54,7 +54,7 @@ Ohne Fenster und Ton, aus dem Ordner `unity`; der Ausgabeordner liegt außerhalb
 
 Er spielt 23 feste Szenen und legt je ein PNG ab (1280 x 720, die beiden Messungen 1920 x 1080). Mit `-szene geteilt` nur diese eine. Am Ende des Protokolls steht `BILDTEST OK` oder `BILDTEST GESCHEITERT`; ein leeres Bild zählt als Fehler. Danach die PNGs selbst ansehen: Der Test prüft nicht, ob das Bild richtig ist. Dauer 1 bis 3 Minuten. Nicht mit `-nographics`: Dann zeichnet niemand.
 
-Eine neue Szene ist ein Eintrag in `Host/Diagnose/PictureScene.cs`. Seltene Lagen (Wetter, Strom, Streife) stellt sie über `PictureEdits` her; an den Dateien in `Content/` ändert das nichts. Zum Vergleich: `dotnet run --project dotnet/Tools -- preview ...`. Die Vorschau zeichnet Licht schwächer (`(1 - d)²`) und kennt keine anderen Startpunkte; am Boss vergleicht man darum nur Aufbau und HUD.
+Eine neue Szene ist ein Eintrag in `Presentation/Diagnose/PictureScene.cs`. Seltene Lagen (Wetter, Strom, Streife) stellt sie über `PictureEdits` her; an den Dateien in `Content/` ändert das nichts. Zum Vergleich: `dotnet run --project dotnet/Tools -- preview ...`. Die Vorschau zeichnet Licht schwächer (`(1 - d)²`) und kennt keine anderen Startpunkte; am Boss vergleicht man darum nur Aufbau und HUD.
 
 **Bedienung im Editor:** Menü **NEON FROST > Prüfen** startet `PRUEFEN.bat` ohne Fenster und schreibt den Bericht in die Console, die Schlusszeile als letzte Meldung. Fehlt dotnet, steht das dort auf Deutsch. **NEON FROST > Bauen und prüfen** macht dasselbe wie `BAUEN.bat` außer dem Einrichten; ist das Projekt nicht eingerichtet, sagt es das.
 

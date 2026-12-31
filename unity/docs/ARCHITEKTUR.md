@@ -242,7 +242,7 @@ Presentation/
   Audio/    AudioDirector, MusicDirector, AudioPlan
   Feedback/ FeedbackDirector (Wackeln, Zahlen, Blitze, Vibration)
   Log/      SessionLog (Protokoll einer Partie), LogFile
-  Diagnose/ StartPlaces, PictureEdits: nur für den Bildtest des Hosts, das Spiel benutzt sie nicht
+  Diagnose/ PictureScene, PicturePilot, StartPlaces, PictureEdits: nur für den Bildtest des Hosts, das Spiel benutzt sie nicht
 ```
 
 - **`ISaveStore`**: Der Host bewahrt Texte auf, Presentation entscheidet, was darin steht. Ist ein geladener Text unbrauchbar, legt `TryRecover` ihn beiseite und liefert die Sicherung davor; Falsch heißt, es gibt keine mehr. Nie selbst löschen.
@@ -259,7 +259,7 @@ Presentation/
 
 ## 7. Host (Unity)
 
-Ziel: höchstens etwa 35 Dateien und 3.000 Zeilen (davon rund 500 für den Bildtest in `Diagnose/`), keine Spielregel, keine Handarbeit im Inspector, kein Prefab, kein Szenen-YAML.
+Ziel: höchstens etwa 35 Dateien und 3.000 Zeilen (davon rund 300 für den Bildtest in `Diagnose/`), keine Spielregel, keine Handarbeit im Inspector, kein Prefab, kein Szenen-YAML.
 
 - `Boot.cs` startet per `[RuntimeInitializeOnLoadMethod]`, lädt die Inhalte und baut alles aus Code. `GameHost.Update` ist das **einzige** `Update()` im Projekt: `InputReader.Read → GameApp.Update → FrameRenderer.Apply → AudioPlayer.Apply`.
 - `ContentFolder` (im Editor `unity/Content`, im Build `StreamingAssets/Content`), `SpriteStore` (PNG laden, Atlas packen, Point-Filter, 48 px je Einheit), `SpritePool` (auch für den Boden), `LightPool` (URP `Light2D`), `UiRenderer` (uGUI aus Code, gepoolt), `CameraRig` (zwei Kameras, `camera.rect`), `PostFx`, `WeatherView`, `AudioPlayer` (WAV laden, 24 Quellen, Musik mit Überblendung), `InputReader` (Input System, Geräte direkt), `SaveFiles`, `ErrorScreen`.

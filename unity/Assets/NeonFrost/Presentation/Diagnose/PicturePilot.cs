@@ -4,10 +4,10 @@ using NeonFrost.Core.Model;
 using NeonFrost.Presentation.App;
 using NeonFrost.Presentation.Input;
 
-namespace NeonFrost.Host.Diagnose
+namespace NeonFrost.Presentation.Diagnose
 {
     /// <summary>Bedient das Spiel im Bildtest über dieselben Geräte wie die Brüder: Tastatur und Maus für Kai, Gamepad für Milo.</summary>
-    internal static class PicturePilot
+    public static class PicturePilot
     {
         private const float ShootingRangePx = 400f;
         private const int TapFrames = 4;

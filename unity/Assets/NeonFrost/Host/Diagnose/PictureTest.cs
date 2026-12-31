@@ -50,7 +50,7 @@ namespace NeonFrost.Host.Diagnose
             _waiting = new Queue<PictureScene>(PictureScene.All().FindAll(scene => only == null || scene.Name == only));
             if (_waiting.Count == 0)
             {
-                throw new ArgumentException("Die Szene \"" + only + "\" gibt es nicht. Namen stehen in Diagnose/PictureScene.cs.");
+                throw new ArgumentException("Die Szene \"" + only + "\" gibt es nicht. Namen stehen in Presentation/Diagnose/PictureScene.cs.");
             }
 
             Directory.CreateDirectory(_target);

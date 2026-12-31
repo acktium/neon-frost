@@ -1,5 +1,6 @@
 using NeonFrost.Core.Content;
 using NeonFrost.Core.Tests.Content;
+using NeonFrost.Core.Tests.Support;
 using NeonFrost.Presentation.Diagnose;
 using NUnit.Framework;
 
@@ -37,6 +38,24 @@ namespace NeonFrost.Presentation.Tests.Diagnose
         {
             IContentSource source = StartPlaces.Edit(new DirectoryContentSource(RealContent.ContentFolder), PictureEdits.Weather(weather));
             Assert.That(ContentLoader.Load(source).Db.Tuning.Weather.StartState, Is.EqualTo(weather));
+        }
+
+        [Test]
+        public void ThePictureTestCanChooseTheWeatherOfASeason()
+        {
+            IContentSource source = StartPlaces.Edit(new DirectoryContentSource(RealContent.ContentFolder),
+                PictureEdits.SeasonWeather("summer", "platzregen"));
+            ContentLoadResult loaded = ContentLoader.Load(source);
+            Assert.That(loaded.IsLoaded, Is.True, loaded.Problems.Format());
+        }
+
+        [Test]
+        public void EveryPictureSceneHasItsOwnNameAndAKnownLevel()
+        {
+            ContentDb content = TestContent.Real;
+            var scenes = PictureScene.All();
+            Assert.That(scenes.ConvertAll(scene => scene.Name), Is.Unique);
+            Assert.That(scenes.FindAll(scene => scene.Level.Length > 0 && !content.Levels.Contains(scene.Level)), Is.Empty);
         }
 
         [Test]

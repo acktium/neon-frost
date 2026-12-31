@@ -8,6 +8,12 @@ namespace NeonFrost.Presentation.Diagnose
             return new ContentEdit("tuning/weather.json", "\"startState\": \"\\w+\"", "\"startState\": \"" + state + "\"");
         }
 
+        /// <param name="season">Name aus seasonStarts: spring, summer oder autumn.</param>
+        public static ContentEdit SeasonWeather(string season, string state)
+        {
+            return new ContentEdit("tuning/weather.json", "\"" + season + "\": \"\\w+\"", "\"" + season + "\": \"" + state + "\"");
+        }
+
         /// <summary>Ohne Aufträge hat der Aufzug sofort Strom: So sieht die Ebene am Ende aus.</summary>
         public static ContentEdit NoTasks(string level)
         {

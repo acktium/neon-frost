@@ -2,15 +2,14 @@ using System;
 using System.Collections.Generic;
 using NeonFrost.Core.Math;
 using NeonFrost.Presentation.App;
-using NeonFrost.Presentation.Diagnose;
 using NeonFrost.Presentation.Input;
 
-namespace NeonFrost.Host.Diagnose
+namespace NeonFrost.Presentation.Diagnose
 {
     /// <summary>
     /// Beschreibt eine Szene des Bildtests. Eine neue ist ein Eintrag in All; Zeiten zählen in Bildern, 60 sind eine Sekunde.
     /// </summary>
-    internal sealed class PictureScene
+    public sealed class PictureScene
     {
         /// <summary>Die Bilddatei Name.png entsteht nach Frames Bildern.</summary>
         public string Name;
@@ -71,6 +70,17 @@ namespace NeonFrost.Host.Diagnose
                     Name = "fahrzeug", Frames = 3090, Level = "e05_v01",
                     Edits = new[] { StartPlaces.Move("e05_v01", (1500, 1344), (1560, 1344)), PictureEdits.EarlyIncidents() }
                 },
+                Look("fruehling", "e02_v01", 1512, 1080),
+                Look("sommer", "e03_v01", 1656, 1080),
+                Look("herbst", "e04_v01", 1800, 1080),
+                Look("sommer_regen", "e03_v01", 1656, 1080, PictureEdits.SeasonWeather("summer", "platzregen")),
+                Look("sommer_gewitter", "e03_v01", 1656, 1080, PictureEdits.SeasonWeather("summer", "sommergewitter")),
+                Look("herbst_nebel", "e04_v01", 1800, 1080, PictureEdits.SeasonWeather("autumn", "herbstnebel")),
+                Look("turm_lobby", "e10_lobby_v01", 1150, 300),
+                Look("turm_sicherheit", "e10_security_v01", 1100, 350),
+                Look("turm_panorama", "e10_panorama_v01", 1340, 470),
+                Look("turm_kern", "e10_core_v01", 1150, 350),
+                new PictureScene { Name = "auftritt", Frames = 60, Level = "e06_v01", Edits = At("e06_v01", (1600, 2100), (1560, 1900)) },
                 // Kampf und Bosse halten auf einer Ansage. Trifft ein Bild sie nach neuen Werten nicht mehr: Frames anpassen.
                 new PictureScene
                 {
@@ -108,6 +118,13 @@ namespace NeonFrost.Host.Diagnose
         private static ContentEdit[] At(string level, (int X, int Y) big, (int X, int Y) small)
         {
             return new[] { StartPlaces.Move(level, big, small) };
+        }
+
+        // Beide stehen nebeneinander an diesem Ort und tun nichts; nach vier Sekunden ist das Ebenen-Schild weg.
+        private static PictureScene Look(string name, string level, int x, int y, params ContentEdit[] edits)
+        {
+            var all = new List<ContentEdit>(edits) { StartPlaces.Move(level, (x, y), (x + 60, y)) };
+            return new PictureScene { Name = name, Frames = 240, Level = level, Edits = all.ToArray() };
         }
 
         private static PictureScene Weather(string state)
