@@ -16,6 +16,7 @@ namespace NeonFrost.Core.Defs.Tuning
             Health = r.FloatOr("health", 1f, 5000f, 0f, "Haltbarkeit; fehlt, wenn die Kachel unzerstörbar ist");
             Becomes = r.KeyOr("becomes", ContentKinds.Tiles, "", "Kachelart nach der Zerstörung");
             MinimapColor = r.Color("minimapColor", "Farbe auf der Karte");
+            MinimapColorMild = r.ColorOr("minimapColorMild", MinimapColor, "dieselbe Farbe außerhalb des Winters");
             BreakSound = r.KeyOr("breakSound", ContentKinds.Sounds, "", "Klang beim Zerbrechen; fehlt er, bleibt es still");
         }
 
@@ -28,6 +29,7 @@ namespace NeonFrost.Core.Defs.Tuning
         public bool IsDestructible => Health > 0f;
         public string Becomes { get; }
         public ColorRgb MinimapColor { get; }
+        public ColorRgb MinimapColorMild { get; }
 
         /// <summary>Leer: zerbricht still.</summary>
         public string BreakSound { get; }

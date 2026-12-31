@@ -12,6 +12,7 @@ Stand: 2026-12-31, abends, Runde 1 des Ausbaus. Höchstens 60 Zeilen, wird über
 - Werkzeuge: `PRUEFEN.bat`, Bot, Messungen, Vorschaubilder, Vorlagen (auch Karten), 19 Rezepte.
 
 - Neu in Runde 1: eigene Schrift und gerahmte Menüs, Stadt im Hauptmenü und am Lagerfeuer, Dächer, Licht der Vorlage, vier Hacks, Verstecke, Lichtschalter, lebende Welt (Clubs, Markt, Taxis, Funde), Frage am Lagerfeuer mit Stadtgedächtnis, fünf Funktionen am Terminal, Hilfestufe, Heiligabend-Modus, Goldspur, Grafikstufe und Bildrate. Was fehlt, steht in `ABWEICHUNGEN.md` unter "Fehlt noch".
+- Neu in Runde 2: Reise durchs Jahr (Jahreszeit je Ebene mit eigenem Wetter, Boden, Bäumen und Dächern; Option "Jahreszeiten"), hellere Dächer mit Terrassen, Solarfeldern und Schornsteinen. In Unity noch nicht gebaut oder gesehen.
 
 ## Geprüft, und wie
 - `PRUEFEN` am 31.12.2026 abends mit Namensliste: `ALLES GUT`. Darin 2.198 Tests des Kerns, der Presentation und der Werkzeuge, 46 Tests der Host-Klassen, 50 Karten ohne Fehler, 144 Klangdateien gemessen, letzter Unity-Bau aktuell.

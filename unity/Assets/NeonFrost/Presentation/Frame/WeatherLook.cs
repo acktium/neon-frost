@@ -47,6 +47,9 @@ namespace NeonFrost.Presentation.Frame
         /// <summary>Sonne 0 bis 1: nimmt dem Bild die kühle Tönung.</summary>
         public float Sun;
 
+        /// <summary>Jahreszeit 0 (Winter) bis 1: nimmt dem Bild ebenfalls die kühle Tönung.</summary>
+        public float Warmth;
+
         /// <summary>Aufgelaufene Fallzeit in Sekunden; im Sturm läuft sie schneller. Mal Tempo ergibt sie den Fallweg.</summary>
         public float FallPhase;
 

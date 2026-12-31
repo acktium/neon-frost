@@ -21,7 +21,7 @@ namespace NeonFrost.Core.Tests.Run
         {
             TestWorld world = WithTree(3);
             world.Context.Run.Credits = 1000;
-            Assert.That(OfferOf(world).TextKey, Is.EqualTo("stations.tree"));
+            Assert.That(OfferOf(world).TextKey, Is.EqualTo("stations.tree_mild"), "Ebene 3 ist Sommer.");
             RunWorlds.Use(world);
             int gifts = world.CountEvents(SimEventKind.LootDropped);
             InteractionTarget offer = OfferOf(world);

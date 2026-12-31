@@ -3,6 +3,7 @@
   "name": "Der Campus",
   "districtName": "Konzernviertel",
   "district": "corporate",
+  "season": "winter",
   "track": "konzern",
   "levels": ["e08_v01", "e08_v02", "e08_v03", "e08_v04", "e08_v05"],
   "objectives": ["destroy", "hack", "kill", "rescue", "steal"],

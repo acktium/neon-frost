@@ -3,6 +3,7 @@
   "name": "Der Block",
   "districtName": "Unterstadt",
   "district": "undercity",
+  "season": "spring",
   "track": "unterstadt",
   "levels": ["e02_v01", "e02_v02", "e02_v03", "e02_v04", "e02_v05"],
   "objectives": ["destroy", "kill", "rescue", "steal"],

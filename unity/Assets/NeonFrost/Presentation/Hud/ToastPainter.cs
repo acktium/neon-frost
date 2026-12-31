@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NeonFrost.Core.Math;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Model;
 using NeonFrost.Presentation.Frame;
 
@@ -64,9 +65,17 @@ namespace NeonFrost.Presentation.Hud
             HudStyle.Fade(ui, from, strength);
             ui.Add(TextFit.Line(new RectF(area.X, area.Y, area.Width, 40f),
                 StageLabel.Of(_texts, floor.Def, floor.Stage), 28f, HudStyle.Cyan.Faded(strength), UiAlign.Center, isBold: true));
-            ui.Add(TextFit.Line(new RectF(area.X, area.Y + 40f, area.Width, 26f), StageLabel.Detail(floor), HudStyle.NormalFont,
+            ui.Add(TextFit.Line(new RectF(area.X, area.Y + 40f, area.Width, 26f), PlaceOf(floor), HudStyle.NormalFont,
                 HudStyle.Dim.Faded(strength), UiAlign.Center));
             return area;
+        }
+
+        // Winter ist der Alltag dieser Stadt; nur die anderen Jahreszeiten nennt das Schild beim Namen.
+        private string PlaceOf(FloorState floor)
+        {
+            return floor.Season == Season.Winter
+                ? StageLabel.Detail(floor)
+                : _texts.Fill("hud.district_" + floor.Season.ToString().ToLowerInvariant(), "name", floor.Def.DistrictName);
         }
 
         private static bool HasBoss(FloorState floor)

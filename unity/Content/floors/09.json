@@ -3,6 +3,7 @@
   "name": "Der Eingang",
   "districtName": "Nordpol-Tower",
   "district": "north_tower",
+  "season": "winter",
   "track": "nordpol",
   "levels": ["e09_v01", "e09_v02", "e09_v03", "e09_v04", "e09_v05"],
   "objectives": ["destroy", "hack", "kill", "rescue", "steal"],

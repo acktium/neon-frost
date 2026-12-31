@@ -61,7 +61,7 @@ namespace NeonFrost.Host
             {
                 _bloom[i].intensity.Override(BloomIntensity * plan.Post.Bloom);
                 _colors[i].saturation.Override(saturation);
-                _colors[i].colorFilter.Override(Color.Lerp(Color.white, ColdTint, PictureGrade.Coolness(plan.View(i).Weather.Sun)));
+                _colors[i].colorFilter.Override(Color.Lerp(Color.white, ColdTint, PictureGrade.Coolness(plan.View(i).Weather)));
                 _vignettes[i].intensity.Override(vignette);
             }
         }

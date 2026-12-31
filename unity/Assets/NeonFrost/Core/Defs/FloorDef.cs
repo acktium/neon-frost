@@ -13,6 +13,15 @@ namespace NeonFrost.Core.Defs
         NorthTower
     }
 
+    /// <summary>Nennt die Jahreszeiten.</summary>
+    public enum Season
+    {
+        Winter,
+        Spring,
+        Summer,
+        Autumn
+    }
+
     /// <summary>Beschreibt eine Ebene: Viertel, Bewohner, Aufträge, Level-Varianten, Musik und Licht.</summary>
     public sealed class FloorDef : Def
     {
@@ -33,6 +42,7 @@ namespace NeonFrost.Core.Defs
             Name = r.Text("name", "Name der Ebene");
             DistrictName = r.Text("districtName", "Name des Viertels im Spiel");
             District = ReadDistrict(r);
+            Season = r.EnumOr("season", Season.Winter, "Jahreszeit dieser Ebene auf der Reise durchs Jahr");
             Boss = r.KeyOr("boss", ContentKinds.Bosses, "", "Boss dieser Ebene");
             Track = r.Key("track", ContentKinds.Music, "Musikstück");
             Stages = ReadStages(r);
@@ -54,6 +64,9 @@ namespace NeonFrost.Core.Defs
         public string Name { get; }
         public string DistrictName { get; }
         public District District { get; }
+
+        /// <summary>Gilt nur auf der Reise durchs Jahr; was wirklich herrscht, steht in FloorState.Season.</summary>
+        public Season Season { get; }
 
         /// <summary>Leer, wenn die Ebene keinen Boss hat.</summary>
         public string Boss { get; }

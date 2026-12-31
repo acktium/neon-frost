@@ -4,6 +4,7 @@ using NeonFrost.Core.Content;
 using NeonFrost.Core.Defs;
 using NeonFrost.Core.Math;
 using NeonFrost.Presentation.Frame;
+using NeonFrost.Presentation.World;
 
 namespace NeonFrost.Presentation.Menu.Screens
 {
@@ -14,6 +15,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         private static readonly IReadOnlyList<string> FlameSides = new[] { "left", "up", "right" };
 
         private readonly Dictionary<string, SpriteRef> _figures = new Dictionary<string, SpriteRef>(StringComparer.Ordinal);
+        private readonly SpriteRef[] _trees = new SpriteRef[Enum.GetValues(typeof(Season)).Length];
         private readonly SpriteRef[] _flames = new SpriteRef[FlameColors.Count * FlameSides.Count];
 
         public CampPictures(ContentDb content, SpriteCatalog sprites)
@@ -21,7 +23,11 @@ namespace NeonFrost.Presentation.Menu.Screens
             Ground = sprites.Find("ui/campfire_ground");
             BubbleTail = sprites.Find("ui/bubble_tail");
             Barrel = sprites.Find("props/fire_barrel_0");
-            Tree = sprites.Find("props/xmas_tree_0");
+            for (int i = 0; i < _trees.Length; i++)
+            {
+                _trees[i] = SeasonArt.Find(sprites, (Season)i, "props/xmas_tree_0");
+            }
+
             Light = sprites.Find("fx/light_radial");
             Shadow = sprites.Find("fx/shadow");
             for (int i = 0; i < _flames.Length; i++)
@@ -36,7 +42,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             }
 
             BarrelSize = sprites.SizeOf(Barrel);
-            TreeSize = sprites.SizeOf(Tree);
+            TreeSize = sprites.SizeOf(_trees[0]);
         }
 
         public SpriteRef Ground { get; }
@@ -44,7 +50,6 @@ namespace NeonFrost.Presentation.Menu.Screens
         /// <summary>Zipfel der Sprechblase: dunkel gefüllt, der Rand weiß zum Einfärben.</summary>
         public SpriteRef BubbleTail { get; }
         public SpriteRef Barrel { get; }
-        public SpriteRef Tree { get; }
         public SpriteRef Light { get; }
         public SpriteRef Shadow { get; }
         public Vec2 BarrelSize { get; }
@@ -52,6 +57,12 @@ namespace NeonFrost.Presentation.Menu.Screens
 
         /// <summary>Alle Heldenbilder sind gleich groß.</summary>
         public Vec2 FigureSize { get; private set; }
+
+        /// <summary>Der geschmückte Baum in dieser Jahreszeit; alle sind gleich groß.</summary>
+        public SpriteRef Tree(Season season)
+        {
+            return _trees[(int)season];
+        }
 
         /// <summary>Der stehende Bruder in dieser Klasse, von der Seite.</summary>
         public SpriteRef Figure(int brother, string playableClass, bool looksRight)

@@ -81,6 +81,9 @@ namespace NeonFrost.Core.Api
 
             // Mit Ersatzwert: Spielstände von früher kennen den Heiligabend-Modus nicht.
             run.HolidayLevel = r.IntOr("holidayLevel", 0, 99, 0, "Stufe des Heiligabend-Modus");
+
+            // Läufe von früher begannen im Winter und bleiben darin.
+            run.IsAlwaysWinter = r.BoolOr("alwaysWinter", true, "Winter auf jeder Ebene");
         }
 
         // Ein alter Stand auf einer Ebene, die inzwischen Etagen hat, nennt eine Karte von ganz oben: Er beginnt jetzt ganz unten.

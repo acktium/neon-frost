@@ -46,7 +46,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         {
             _pictures = pictures;
             _tuning = tuning;
-            _snow = new SnowFall(tuning, tuning.SnowFlakes);
+            _snow = new SnowFall(tuning, tuning.SnowFlakes, Rgba.White);
         }
 
         /// <summary>Die Stadt, wie Titel, Heldenwahl und Statistik sie zeigen, unter einem Schleier.</summary>

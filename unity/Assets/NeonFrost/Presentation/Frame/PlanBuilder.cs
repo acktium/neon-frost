@@ -52,6 +52,7 @@ namespace NeonFrost.Presentation.Frame
         private readonly LightStringPainter _strings;
         private readonly SmokePainter _smoke;
         private readonly SkyPainter _sky;
+        private readonly LeafPainter _leaves;
         private readonly GuardLinks _guards;
         private readonly HeadLabels _labels;
         private readonly StreetDecor _decor;
@@ -93,11 +94,12 @@ namespace NeonFrost.Presentation.Frame
             _scene.Roofs = _roofs;
             _power = new PowerLight(scene.Power);
             _lights = new LightPainter(sprites, Effects, scene, _power);
-            _weather = new WeatherPainter(scene.Sky);
+            _weather = new WeatherPainter(scene.Sky, scene.Seasons);
             _districtLights = new DistrictLightPainter(scene, sprites, _power);
-            _strings = new LightStringPainter(scene.Strings, sprites, _power);
+            _strings = new LightStringPainter(scene.Strings, scene.Seasons, sprites, _power);
             _smoke = new SmokePainter(scene.Smoke, sprites, _propArt);
             _sky = new SkyPainter(scene.Sky, sprites);
+            _leaves = new LeafPainter(scene.Seasons, sprites);
             _guards = new GuardLinks(sprites);
             _labels = new HeadLabels(content);
             Mood = new ScreenMood(content.Tuning.Feedback);
@@ -152,6 +154,7 @@ namespace NeonFrost.Presentation.Frame
             _signs.Refresh(floor);
             _power.Update(floor, delta);
             _sky.Update(floor.Weather.Wind, delta);
+            _leaves.Update(floor, delta);
             _looks.Update(floor, alpha, delta);
             _weather.Update(floor, delta);
             Effects.Update(delta);
@@ -205,6 +208,7 @@ namespace NeonFrost.Presentation.Frame
             _decor.Paint(_scene);
             _dance.Paint(_scene);
             _signs.Paint(_scene);
+            _leaves.Paint(_scene);
             _telegraphs.Paint(_scene);
             _guards.Paint(_scene);
             _districtLights.Paint(_scene);

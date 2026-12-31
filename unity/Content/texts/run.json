@@ -22,6 +22,7 @@
     "war_over": ["Der Bandenkrieg ist vorbei, die Polizei rückt an. Die Kriegskasse liegt noch da."],
     "santa": ["In der Nähe lallt jemand Weihnachtslieder. Da braucht einer Hilfe beim Aufstehen."],
     "carol": ["Sternsinger am Weihnachtsbaum! Eine Spende heilt alle, die stehen."],
+    "carol_mild": ["Straßenchor am Stadtbaum! Eine Spende heilt alle, die stehen."],
     "fire": ["Es brennt in der Nähe! Haltet Abstand."],
     "fire_crew": ["Die Feuerwehr ist unterwegs zum Brand."],
     "fire_out": ["Das Feuer ist gelöscht."],

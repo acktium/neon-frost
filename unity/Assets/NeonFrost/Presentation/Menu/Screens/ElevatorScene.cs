@@ -49,7 +49,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             _tuning = services.Content.Tuning.Menu;
             _floor = floor;
             _to = to;
-            _snow = new SnowFall(_tuning, _tuning.SnowFlakes);
+            _snow = new SnowFall(_tuning, _tuning.SnowFlakes, Rgba.White);
             for (int i = 0; i < _figures.Length; i++)
             {
                 BrotherLoadout loadout = run.LoadoutOf((BrotherId)i);

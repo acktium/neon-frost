@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Assets;
 using NeonFrost.Core.Model;
 using NeonFrost.Presentation.Frame;
@@ -52,7 +53,7 @@ namespace NeonFrost.Presentation.World
             string district = _def.Tiles.Districts[floor.Level.DistrictNumber - 1];
             foreach (Prop prop in floor.Props)
             {
-                _looks.Add(Find(prop, district));
+                _looks.Add(Find(prop, district, floor.Season));
             }
         }
 
@@ -62,7 +63,7 @@ namespace NeonFrost.Presentation.World
             return _looks[index];
         }
 
-        private PropLook Find(Prop prop, string district)
+        private PropLook Find(Prop prop, string district, Season season)
         {
             // Nicht jede Bildvariante gibt es in jedem Viertel; Variante 0 gibt es immer.
             string kind = "props/" + prop.Def.Id + "_";
@@ -76,9 +77,14 @@ namespace NeonFrost.Presentation.World
 
             return new PropLook
             {
-                Whole = _sprites.FindOrMissing(def.Id), IsFlat = def.IsFlat, GlowStrength = def.GlowStrength,
-                Broken = def.Destroyed == null ? default : _sprites.FindOrMissing(def.Destroyed)
+                Whole = Dressed(def.Id, season), IsFlat = def.IsFlat, GlowStrength = def.GlowStrength,
+                Broken = def.Destroyed == null ? default : Dressed(def.Destroyed, season)
             };
+        }
+
+        private SpriteRef Dressed(string key, Season season)
+        {
+            return SeasonArt.TryFind(_sprites, season, key, out SpriteRef sprite) ? sprite : _sprites.FindOrMissing(key);
         }
     }
 }

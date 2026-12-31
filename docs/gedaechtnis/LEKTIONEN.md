@@ -330,3 +330,15 @@ schwankte derselbe Bau zwischen 25 und 50 ms. [2026-12-31 L]
 **L-196 Das Punktlicht von URP fällt schneller ab als die Lampen der Vorlage** und macht Straßen
 schwarz. Abhilfe: `Light2D` vom Typ Sprite mit eigenem Lichtbild (`LightPool`). Ob ein Ort überdacht
 ist, sagt `FloorState.IsRoofed`; `TileDef.IsOutdoor` gilt nur je Kachelart. [2026-12-31 L]
+
+**L-197 `calm` mit acht statt zwei Startzahlen messen.** Erst so fiel auf, dass im End Tower bis zu
+acht Gegner zugleich kämpften. "Geschafft" beim Bot sagt nichts über Ruhe. [2026-12-31 L]
+
+**L-198 Wird eine Inhaltsregel strenger, auch `TempProject` in `Tools.Tests` ändern.** Es kürzt die
+Inhalte per Textersetzung; der Fehler zeigt sich nur als "Inhalte laden nicht fehlerfrei". [2026-12-31 L]
+
+**L-199 Karten der Turm-Etagen 1 bis 4 nur über `unity/export/turm` ändern,** nie das JSON: Der
+nächste Lauf des Skripts überschreibt Handarbeit. [2026-12-31 L]
+
+**L-200 Verschneite Bilder brauchen eine Fassung unter `sprites/season/mild/`,** sonst liegt im Sommer
+Schnee. Der Test findet nur Bilder, die schon eine haben. Texte: Endung `_mild`. [2026-12-31 L]

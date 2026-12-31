@@ -109,7 +109,7 @@ namespace NeonFrost.Presentation.Tests.World
         }
 
         [TestCase("e01_v01", true)]
-        [TestCase("e07_v01", true)]
+        [TestCase("e08_v01", true)]
         [TestCase("e10_v01", false)]
         public void SnowLiesOnEveryRoofUnderTheSkyAndOnNoneInTheTower(string level, bool isExpected)
         {

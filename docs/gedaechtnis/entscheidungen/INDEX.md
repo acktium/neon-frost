@@ -44,3 +44,5 @@ Entscheidungen werden nie geändert, sondern durch eine neue abgelöst.
 | 0073 | [Das Remake nutzt Unity 6000.7 LTS mit URP 2D](0073-unity-6000-7-lts.md) | angenommen | 2026-12-30 |
 | 0074 | [Häuser im Remake haben geschlossene Dächer, die beim Betreten verschwinden](0074-daecher-im-remake.md) | angenommen | 2026-12-31 |
 | 0075 | [Das Stadtgedächtnis gilt je Lauf; bei Streit am Lagerfeuer gilt nach Bedenkzeit die linke Karte](0075-stadtgedaechtnis-je-lauf.md) | angenommen | 2026-12-31 |
+| 0076 | [Ebene 10 ist ein Turm mit fünf Etagen, jede ein eigener Speicherpunkt](0076-end-tower-etagen.md) | angenommen | 2026-12-31 |
+| 0077 | [Die Reise führt durch ein Jahr; die Jahreszeit steht je Ebene fest und ist abschaltbar](0077-jahreszeit-je-ebene.md) | angenommen | 2026-12-31 |

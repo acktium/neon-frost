@@ -53,6 +53,9 @@ namespace NeonFrost.Presentation.App
         /// <summary>Stufe des Heiligabend-Modus für den nächsten neuen Lauf.</summary>
         public int HolidayLevel => (int)Value(HolidayOption);
 
+        /// <summary>Winter auf jeder Ebene des nächsten neuen Laufs statt der Reise durchs Jahr.</summary>
+        public bool IsAlwaysWinter => Choice("seasons") == "winter";
+
         /// <summary>Falsch für Stufen, die dieser Rechner nicht kann oder die noch kein Sieg freischaltet.</summary>
         public bool IsOffered(string option, string choice)
         {
