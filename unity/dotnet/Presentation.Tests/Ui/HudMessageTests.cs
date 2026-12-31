@@ -63,6 +63,14 @@ namespace NeonFrost.Presentation.Tests.Ui
         }
 
         [Test]
+        public void SetbackInTheTowerNamesTheStage()
+        {
+            Start("tank", "hacker", 10);
+            string said = ToastAfter(new SimEvent(SimEventKind.FellBack, amount: 10f, amount2: 50f));
+            Assert.That(said, Does.Contain("zurück auf Etage 5").And.Contain("50"));
+        }
+
+        [Test]
         public void SetbackIsAnnouncedOnTheGroundAndExplainedAfterwards()
         {
             Start("tank", "hacker", 3);

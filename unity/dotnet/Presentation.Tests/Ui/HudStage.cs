@@ -37,7 +37,9 @@ namespace NeonFrost.Presentation.Tests.Ui
 
         protected void Start(string big, string small, int floor, bool keepHud = false, ulong seed = 3)
         {
-            _session = GameSession.StartRun(TestContent.Real, new RunSetup(seed, big, small, startFloor: floor));
+            // Im Turm die oberste Etage: dort, wo der Boss wartet.
+            int stage = TestContent.Real.Floors.All[floor - 1].LastStage;
+            _session = GameSession.StartRun(TestContent.Real, new RunSetup(seed, big, small, startFloor: floor, startStage: stage));
             Small.Pos = Big.Pos + new Vec2(-90f, 0f);
             _plan = new FramePlan();
             _plan.View(0).Center = Big.Pos;

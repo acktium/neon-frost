@@ -26,12 +26,13 @@ namespace NeonFrost.Presentation.Menu.Screens
         private const float FrameWidth = 6f;
         private const float FeetY = 486f;
         private const float FigureZoom = 3f;
+        private const float Horizon = 318f;
         private const float RailX = 1092f;
         private const float RailTop = 116f;
         private const float RailBottom = 398f;
 
-        // Dachhöhen der drei Häuserreihen, wenn die Stadt nicht angehoben ist; das Feuer schlägt knapp darüber heraus.
-        private static readonly IReadOnlyList<float> Roofs = new[] { 318f, 372f, 408f };
+        // Knapp unter den niedrigsten Dächern der drei Häuserreihen, ohne Anhebung: So schwebt kein Feuer in einer Lücke.
+        private static readonly IReadOnlyList<float> Roofs = new[] { 356f, 394f, 420f };
 
         private readonly ScreenServices _services;
         private readonly MenuTuning _tuning;
@@ -124,7 +125,7 @@ namespace NeonFrost.Presentation.Menu.Screens
 
         private void PaintFires(List<UiItem> ui, float lift, float fire, float seconds)
         {
-            float horizon = Roofs[0] - lift;
+            float horizon = Horizon - lift;
             Shine(ui, new RectF(Window.X, MathF.Max(0f, horizon - 130f), Window.Width, 300f), new Rgba(255, 84, 30), 0.5f * fire);
             for (int i = 0; i < Fires; i++)
             {

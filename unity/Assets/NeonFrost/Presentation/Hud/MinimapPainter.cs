@@ -39,8 +39,7 @@ namespace NeonFrost.Presentation.Hud
         /// <summary>Fläche der Karte dieser Ebene, auf einer Etage samt der Zeile darunter; rechts oben liegt sie fest.</summary>
         public RectF AreaOf(FloorState floor)
         {
-            RectF map = MapOf(floor);
-            return StageLabel.HasStages(floor.Def) ? new RectF(map.X, map.Y, map.Width, map.Height + StageLabel.Height) : map;
+            return StageLabel.Around(floor, MapOf(floor));
         }
 
         public void Paint(List<UiItem> ui, FloorState floor)

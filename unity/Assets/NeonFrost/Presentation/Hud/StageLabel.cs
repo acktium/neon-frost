@@ -13,8 +13,10 @@ namespace NeonFrost.Presentation.Hud
     public static class StageLabel
     {
         /// <summary>Höhe der Zeile unter der Karte.</summary>
-        public const float Height = 20f;
+        private const float Height = 20f;
 
+        // So viel braucht die Zeile in Lesegröße; eine schmale Karte ist schmaler.
+        private const float MinWidth = 204f;
         private const string Suffix = "_stage";
 
         public static bool HasStages(FloorDef floor)
@@ -48,13 +50,22 @@ namespace NeonFrost.Presentation.Hud
             return floor.Stage > 1 ? key + Suffix : key;
         }
 
+        /// <summary>Fläche der kleinen Karte samt der Zeile darunter; ohne Etagen nur die Karte.</summary>
+        public static RectF Around(FloorState floor, RectF map)
+        {
+            float width = System.MathF.Max(map.Width, MinWidth);
+            return HasStages(floor.Def) ? new RectF(map.Right - width, map.Y, width, map.Height + Height) : map;
+        }
+
         /// <summary>Die Etage als Zeile unter der kleinen Karte; auf Ebenen ohne Etagen nichts.</summary>
-        /// <param name="map">Fläche der Karte samt dieser Zeile.</param>
+        /// <param name="map">Fläche aus Around.</param>
         public static void PaintUnderMap(List<UiItem> ui, UiTexts texts, FloorState floor, RectF map)
         {
             if (HasStages(floor.Def))
             {
-                ui.Add(TextFit.Line(new RectF(map.X, map.Bottom - Height, map.Width, Height), Of(texts, floor.Def, floor.Stage),
+                var line = new RectF(map.X, map.Bottom - Height, map.Width, Height);
+                ui.Add(UiItem.Panel(line, new Rgba(6, 9, 20, 215)));
+                ui.Add(TextFit.Line(new RectF(line.X + 4f, line.Y, line.Width - 8f, Height), Of(texts, floor.Def, floor.Stage),
                     HudStyle.SmallFont, HudStyle.Text, UiAlign.Right));
             }
         }
