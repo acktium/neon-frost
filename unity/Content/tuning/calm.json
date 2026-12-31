@@ -14,6 +14,7 @@
   "shootersPerBrotherByFloor": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
   "shootersTotalByFloor": [2, 2, 2, 2, 2, 2, 3, 3, 3, 3],
   "brawlersPerBrotherByFloor": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+  "maxFighters": 6,
   "rightPauseSeconds": 1.65,
   "brawlerTimeoutSeconds": 4,
   "maxBossHelpers": 4,

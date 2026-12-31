@@ -125,7 +125,7 @@ namespace NeonFrost.Core.Model
         /// <summary>Gelaufener Weg beider Brüder in Pixeln.</summary>
         public float DistancePx { get; internal set; }
 
-        /// <summary>Betretene Geheimräume.</summary>
+        /// <summary>Betretene Geheimräume, je Ebene und Etage höchstens einer.</summary>
         public int SecretRooms { get; internal set; }
 
         /// <summary>Leben, das die Brüder anderen genommen haben, ohne Schild.</summary>
@@ -144,12 +144,27 @@ namespace NeonFrost.Core.Model
         public IReadOnlyList<StatisticCount> WeaponKills => WeaponKillList;
     }
 
+    /// <summary>Hält Ebene und Etage, deren Geheimraum schon gezählt ist.</summary>
+    public readonly struct SecretPlace
+    {
+        internal SecretPlace(int floor, int stage)
+        {
+            Floor = floor;
+            Stage = stage;
+        }
+
+        public int Floor { get; }
+        public int Stage { get; }
+    }
+
     /// <summary>
     /// Hält alles, was einen Lauf lang gilt. Genau das wird gespeichert (SaveCodec); wer ein Feld ergänzt, ergänzt es dort mit.
     /// </summary>
     public sealed class RunState
     {
         public const int BrotherCount = 2;
+
+        internal readonly List<SecretPlace> SecretPlaceList = new List<SecretPlace>();
 
         private readonly BrotherLoadout[] loadouts = new BrotherLoadout[BrotherCount];
 
@@ -199,6 +214,9 @@ namespace NeonFrost.Core.Model
 
         /// <summary>Was sich die Stadt in diesem Lauf merkt.</summary>
         public CityMemory City { get; internal set; } = new CityMemory();
+
+        /// <summary>Wo der Geheimraum in diesem Lauf schon gezählt wurde; zwei Besuche zählen einmal.</summary>
+        public IReadOnlyList<SecretPlace> SecretPlaces => SecretPlaceList;
 
         /// <summary>Kennung des Endes aus tuning/endings.json; leer, solange der Lauf nicht gewonnen ist.</summary>
         public string Ending { get; internal set; } = "";

@@ -55,6 +55,10 @@ namespace NeonFrost.Core.Defs.Tuning
                 "ein Flankierer kommt von der Seite, bis er auf dieses Vielfache seiner Reichweite heran ist");
             StrikeCircleSpeedFactor = r.Float("strikeCircleSpeedFactor", 0f, 2f, "Tempo beim Kreisen auf dem Wartering");
             StrikeApproachSpeedFactor = r.Float("strikeApproachSpeedFactor", 0f, 2f, "Tempo hinter einem Kameraden, der gerade ausholt");
+            HoldBackNearPx = r.Float("holdBackNearPx", 0f, 2000f,
+                "wer auf einen Platz im Kampf wartet, weicht bis auf diesen Abstand zurück");
+            HoldBackFarPx = r.Float("holdBackFarPx", 0f, 2000f, "wer wartet und weiter weg ist, schließt auf");
+            StepForwardPx = r.Float("stepForwardPx", 0f, 2000f, "so nah vor einem Wartenden darf kein Bruder stehen, ohne dass er kämpft");
             StrikeQueueSeconds = r.Float("strikeQueueSeconds", 0f, 5f, "holt schon ein anderer aus, fragt er danach wieder");
             BarkSeconds = r.Float("barkSeconds", 0.5f, 20f, "so lange steht ein Zuruf über dem Kopf");
             SpeechSeconds = r.Float("speechSeconds", 0.5f, 20f, "so lange steht eine Zeile im Gespräch");
@@ -102,6 +106,9 @@ namespace NeonFrost.Core.Defs.Tuning
         public float FlankUntilReachFactor { get; }
         public float StrikeCircleSpeedFactor { get; }
         public float StrikeApproachSpeedFactor { get; }
+        public float HoldBackNearPx { get; }
+        public float HoldBackFarPx { get; }
+        public float StepForwardPx { get; }
         public float StrikeQueueSeconds { get; }
         public float BarkSeconds { get; }
         public float SpeechSeconds { get; }

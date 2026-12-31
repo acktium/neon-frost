@@ -20,6 +20,9 @@ namespace NeonFrost.Core.Model
         /// <summary>Kennung der Figur, gegen die sie kämpft; 0 ohne Ziel.</summary>
         public int TargetId { get; internal set; }
 
+        /// <summary>Kämpft gegen einen Bruder, wartet aber mit Abstand, bis vorn Platz ist (FrontLine).</summary>
+        public bool IsHoldingBack { get; internal set; }
+
         /// <summary>Wo das Ziel zuletzt gesehen oder gehört wurde.</summary>
         public Vec2 LastKnownPos { get; internal set; }
 

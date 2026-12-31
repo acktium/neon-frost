@@ -155,7 +155,7 @@ Jedes System ist eine `static class` mit `internal static void Step(FloorContext
   5. bei Brüdern genau **ein** Herkunftsfaktor: Bruder 0,25 · eigene Explosion 0,45 · gegnerische Explosion 0,45 · sonst 1
   6. Schild vor Leben, dann Status, Rückstoß, Ereignis, Tod oder Niedergang
 - **`MotionService`** ist der einzige Weg, `Pos` zu ändern (Kollision, Rückstoß, Teleport setzt `PrevPos = Pos`).
-- **`AttackDirector`** vergibt alle Angriffsrechte (Schützen, Bedränger, Ansagen) und gibt sie bei Abbruch, Betäubung und Tod sofort frei; Bosse, Psychos und Geschütze zählen mit. Die Grenzen stehen in `Content/tuning/calm.json`. **W-10 liegt damit an einer Stelle.**
+- **`AttackDirector`** vergibt alle Angriffsrechte (Schützen, Bedränger, Ansagen) und gibt sie bei Abbruch, Betäubung und Tod sofort frei; Bosse, Psychos und Geschütze zählen mit. Die Grenzen stehen in `Content/tuning/calm.json`. **W-10 liegt damit an einer Stelle.** Wie viele überhaupt zugleich kämpfen (`maxFighters`), regelt `Brains/FrontLine`; der Rest wartet mit Abstand (`Brain.IsHoldingBack`).
 - **`AttackPlan`**: Form, Richtung, Sperrzeitpunkt und Trefferzone eines angesagten Angriffs. Die Zeichnung der Ansage und der Treffer benutzen dasselbe Objekt; eine Ansage kann nicht lügen.
 - **`StatSheet`** berechnet jeden veränderlichen Wert (Tempo, Schaden, Abklingzeit, Preis) aus Grundwert und benannten Quellen. `Explain` liefert "Tempo 297 = 265 × 1,12 (Reflexbeine)". Mehr als drei Quellenarten je Wert sind ein Fehler.
 - **`Preview`**: reine Funktionen für das HUD; Regeln wie `Refusal` und `PriceOf` benutzt auch die Ausführung; "Wirkungsloses verbraucht nichts" gilt so von selbst. `Preview` würfelt nie und ändert nichts.

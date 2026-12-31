@@ -49,9 +49,6 @@ namespace NeonFrost.Core.Model
         internal readonly List<Noise> NoiseList = new List<Noise>();
         internal readonly List<string> NotProgrammedList = new List<string>();
 
-        // Nummern der Geheimräume, die ein Bruder schon betreten hat; jeder zählt einmal.
-        internal readonly List<int> FoundSecretList = new List<int>();
-
         // Zugänge dieses Schritts; CleanupSystem hängt sie am Ende an. Kennungen wachsen, also bleiben die Listen sortiert.
         internal readonly List<Npc> NewNpcs = new List<Npc>();
         internal readonly List<Projectile> NewProjectiles = new List<Projectile>();

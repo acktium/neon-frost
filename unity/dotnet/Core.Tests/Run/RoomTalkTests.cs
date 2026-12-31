@@ -63,7 +63,8 @@ namespace NeonFrost.Core.Tests.Run
             Assert.That(spoken, Is.SubsetOf(written));
             foreach (string key in written)
             {
-                Assert.That(TestContent.Real.Texts.All(key + "_answer").Count, Is.EqualTo(TestContent.Real.Texts.All(key).Count), key);
+                string answer = key.Replace("_mild", "") + "_answer";
+                Assert.That(TestContent.Real.Texts.All(answer).Count, Is.EqualTo(TestContent.Real.Texts.All(key).Count), key);
             }
         }
 

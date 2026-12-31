@@ -176,7 +176,8 @@ namespace NeonFrost.Core.Tests.Run
                     .Select(e => e.Key));
             }
 
-            Assert.That(notices, Is.EqualTo(new[] { "campfire.power_second_news", "campfire.power_second_price" }));
+            Assert.That(session.Floor.Season, Is.EqualTo(Season.Autumn));
+            Assert.That(notices, Is.EqualTo(new[] { "campfire.power_second_news_mild", "campfire.power_second_price" }));
         }
 
         [Test]

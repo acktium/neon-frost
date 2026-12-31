@@ -8,8 +8,8 @@ using NeonFrost.Core.Systems;
 namespace NeonFrost.Core.Services
 {
     /// <summary>
-    /// Zählt für die Statistik mit, was andere Dienste und Systeme melden. Keine Regel liest diese Zahlen; sie stehen am Ende
-    /// des Laufs auf dem Bildschirm und wandern von dort ins Profil.
+    /// Zählt für die Statistik mit, was andere Dienste und Systeme melden. Die Zahlen stehen am Ende des Laufs auf dem
+    /// Bildschirm und wandern von dort ins Profil. Eine Regel liest nur die Geheimräume: EndingRules für das geheime Ende.
     /// </summary>
     internal static class RunCounters
     {
@@ -71,12 +71,26 @@ namespace NeonFrost.Core.Services
 
                 c.Run.Statistics.DistancePx += Vec2.Distance(player.PrevPos, player.Pos);
                 LevelRoom room = c.Floor.RoomAt(player.Pos);
-                if (room != null && room.Kind == RoomKind.Secret && !c.Floor.FoundSecretList.Contains(room.Id))
+                if (room != null && room.Kind == RoomKind.Secret)
                 {
-                    c.Floor.FoundSecretList.Add(room.Id);
-                    c.Run.Statistics.SecretRooms++;
+                    CountSecret(c.Run);
                 }
             }
+        }
+
+        // Je Ebene und Etage einmal im ganzen Lauf: Nach einem Rückfall ist es wieder derselbe Ort, auch auf einer anderen Karte.
+        private static void CountSecret(RunState run)
+        {
+            foreach (SecretPlace known in run.SecretPlaceList)
+            {
+                if (known.Floor == run.Floor && known.Stage == run.Stage)
+                {
+                    return;
+                }
+            }
+
+            run.SecretPlaceList.Add(new SecretPlace(run.Floor, run.Stage));
+            run.Statistics.SecretRooms++;
         }
 
         // Wer nachträglich verbrennt, fiel der Waffe zum Opfer, die der Bruder gerade hält. Fähigkeiten und Items zählen hier nicht.

@@ -16,7 +16,8 @@ namespace NeonFrost.Core.Interactions
             foreach (Prop prop in c.Floor.PropList)
             {
                 float distance = Vec2.Distance(PropInteraction.EdgeOf(prop, player), player.Pos);
-                if (distance <= best && !prop.IsDestroyed && Devices.IsLamp(prop) && prop.State.OffLeft <= 0f)
+                if (distance <= best && !prop.IsDestroyed && Devices.IsLamp(prop) && prop.State.OffLeft <= 0f
+                    && PropInteraction.IsInArmsReach(c.Floor, prop, player))
                 {
                     nearest = prop;
                     best = distance;

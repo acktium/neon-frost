@@ -84,6 +84,12 @@ namespace NeonFrost.Core.Api
 
             // Läufe von früher begannen im Winter und bleiben darin.
             run.IsAlwaysWinter = r.BoolOr("alwaysWinter", true, "Winter auf jeder Ebene");
+
+            // Spielstände von früher kennen nur die Zahl der Geheimräume; sie steht in der Statistik und bleibt.
+            foreach (FieldReader place in r.ObjectListOrEmpty("secretPlaces", MaxListedCounts, "Orte gezählter Geheimräume"))
+            {
+                run.SecretPlaceList.Add(new SecretPlace(place.Int("floor", 1, 99, "Ebene"), place.Int("stage", 1, 99, "Etage")));
+            }
         }
 
         // Ein alter Stand auf einer Ebene, die inzwischen Etagen hat, nennt eine Karte von ganz oben: Er beginnt jetzt ganz unten.

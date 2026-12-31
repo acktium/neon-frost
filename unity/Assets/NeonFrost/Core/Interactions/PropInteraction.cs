@@ -4,6 +4,7 @@ using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
 using NeonFrost.Core.Objectives;
 using NeonFrost.Core.Systems;
+using NeonFrost.Core.World;
 
 namespace NeonFrost.Core.Interactions
 {
@@ -13,6 +14,9 @@ namespace NeonFrost.Core.Interactions
     /// </summary>
     internal sealed class PropInteraction : Interaction
     {
+        // Der Rand eines Dings an der Wand liegt genau auf der Kachelgrenze; so weit davor beginnt die Hand.
+        private const float EdgeInsetPx = 1f;
+
         public override bool TryFind(FloorContext c, Player player, out InteractionTarget target)
         {
             return TryFind(c, player, c.Tuning.Interaction.PropRangePx, isObjective: false, out target);
@@ -39,6 +43,7 @@ namespace NeonFrost.Core.Interactions
 
                 float distance = Vec2.Distance(EdgeOf(prop, player), player.Pos);
                 if (distance > nearest || isObjective && !ObjectiveTargets.IsOpen(c.Floor, prop.Id)
+                    || !IsInArmsReach(c.Floor, prop, player)
                     || !StationDevices.TryOffer(c, player, prop, out ServiceOffer offer))
                 {
                     continue;
@@ -58,6 +63,14 @@ namespace NeonFrost.Core.Interactions
         internal static Vec2 EdgeOf(Prop prop, Player player)
         {
             return prop.Def.Body == null ? prop.Pos : prop.Body.ClosestPoint(player.Pos);
+        }
+
+        /// <summary>Kommt er mit der Hand heran, ohne Wand, Fenster oder geschlossene Tür dazwischen?</summary>
+        internal static bool IsInArmsReach(FloorState floor, Prop prop, Player player)
+        {
+            Vec2 edge = EdgeOf(prop, player);
+            Vec2 way = player.Pos - edge;
+            return way.Length <= EdgeInsetPx || LineOfSight.IsInArmsReach(floor, player.Pos, edge + way.Normalized * EdgeInsetPx);
         }
 
         public override void Hold(FloorContext c, Player player, in InteractionTarget target)

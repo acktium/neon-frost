@@ -109,6 +109,8 @@
     "guest_mild": ["Prost!", "Der DJ ist heute gut.", "Noch einer geht."],
     "gang_idle_mild": ["Red mit dem Boss.", "Hier bestimmt der Boss.", "Das Fass ist für Mitglieder."],
     "gang_friend_mild": ["Ihr seid in Ordnung.", "Für euch ist die Ecke frei.", "Schönen Abend, ihr zwei."],
+    "barkeeper_mild": ["Was darf's sein?", "Wer redet, erfährt was. Wer zahlt, erfährt mehr.", "Heute Würzwein-Spezial."],
+    "hobo_mild": ["Setz dich ans Feuer, Junge.", "Ein Lebkuchen für einen alten Mann?", "Hinter mancher Wand liegt mehr als Dämmwolle.", "Die im Tower feiern. Wir zählen Kleingeld.", "Ich hab mal ein Rentier mit roter Nase gesehen. Ich schwör."],
     "singer_mild": ["~ Die Gedanken sind frei ... ~", "~ Kein schöner Land ... ~", "~ Der Mond ist aufgegangen ... ~"]
   }
 }

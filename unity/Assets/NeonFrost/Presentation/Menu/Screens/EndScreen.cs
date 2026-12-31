@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NeonFrost.Core.Api;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
@@ -50,8 +51,10 @@ namespace NeonFrost.Presentation.Menu.Screens
             UiTexts texts = services.Texts;
             _ending = services.Content.Tuning.Endings.Find(session.Run.Ending);
             _color = _ending == null ? HudStyle.Danger : EndingLights.ColorOf(_ending);
-            _title = texts.Get(_ending == null ? "menu.over_title" : "endings." + _ending.Id + "_title");
-            _line = _ending == null ? texts.Get("menu.over_text", session.Run.Floor) : texts.Get("endings." + _ending.Id + "_line");
+            Season season = session.Floor == null ? Season.Winter : session.Floor.Season;
+            _title = texts.Get(_ending == null ? texts.KeyOf("menu.over_title", season) : "endings." + _ending.Id + "_title");
+            _line = _ending == null ? texts.Get(texts.KeyOf("menu.over_text", season), session.Run.Floor)
+                : texts.Get("endings." + _ending.Id + "_line");
             if (_ending != null)
             {
                 MenuTuning tuning = services.Content.Tuning.Menu;

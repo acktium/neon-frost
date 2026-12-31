@@ -1,6 +1,7 @@
 {
   "name": "Mainframe",
   "titles": ["Wunschzettel umschreiben", "Frohes Hacken", "Datenpunsch"],
+  "titlesMild": ["Akten umschreiben", "Frohes Hacken", "Datensalat"],
   "descriptions": [
     "Hackt den Mainframe und zieht die Daten ab. Tipp: Kameras mögen keine EMPs.",
     "Der Mainframe weiß, wer brav war. Löscht die Liste - oder kopiert sie.",

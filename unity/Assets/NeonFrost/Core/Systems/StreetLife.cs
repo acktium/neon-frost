@@ -70,6 +70,12 @@ namespace NeonFrost.Core.Systems
         // Er ist kein laufender Vorfall: Er steht einfach da, bis ihm jemand hilft, und bleibt danach.
         private static bool TryPlaceSanta(FloorContext c, IncidentState incident)
         {
+            if (c.Floor.Season != Season.Winter)
+            {
+                // Im Sommer wäre er nur ein Rätsel; dann kommt ein anderer Vorfall an die Reihe.
+                return false;
+            }
+
             CitySanta tuning = c.Tuning.City.Santa;
             foreach (Npc npc in c.Floor.NpcList)
             {

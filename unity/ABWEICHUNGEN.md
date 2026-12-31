@@ -20,6 +20,7 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Fahndungssterne | 6 | 3 | mehr Sterne kommen laut Triage später |
 | Polizei bei Fahndung | Fahrzeugkolonnen | Streifen zu Fuß, angekündigt; die Fahndung endet mit der Ebene | ruhiger und lesbar |
 | Bossangriff | andere Gegner greifen weiter an | währenddessen greift sonst niemand an | immer nur eine Gefahr zu lesen |
+| Gegner, die zugleich gegen die Brüder kämpfen | nicht verglichen | höchstens `maxFighters` (sechs); die übrigen halten Abstand, behalten die Brüder im Blick und rücken nach | in vollen Gang-Ecken waren es im Remake bis zu zehn; wer getroffen wird oder einen Bruder dicht vor sich hat, kämpft sofort |
 | Schläger | Ausfallschritt vor dem Schlag | keiner | Tempo ist kein Mittel der Schwierigkeit |
 
 ## Rechenregeln
@@ -148,7 +149,8 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Terminal | sieben Funktionen, Kosten und Zufallsrisiko | fünf: Sensoren, Türen, Geschütze, Ablenkung, Akte; ohne Kosten und Zufall | Blackout und Zellen brauchen eine Festung; Würfeln wäre nicht lesbar |
 | Hilfestufe Sanft und Stark, Leben nach dem Aufhelfen | feste Werte 50 und 60 % | Faktor auf den Wert der Klasse | gleiche Wirkung, eine Regel |
 | Figuren und Fahrzeuge | laufen teils durch Wagen | der Wagen ist fest; wer im Weg steht, weicht zur Seite | niemand wird überfahren, niemand klemmt |
-| N.I.K.O.L.A.U.S., Spirale und Ringe der letzten Phase | 15 Kugeln je Arm alle 0,16 s, Ringe alle 0,75 s | Phase eins 11 alle 0,22 s, letzte Phase 10 alle 0,28 s, Ringe alle 1,3 s | gemessene Spitze sank von 34 auf 23 Kugeln (W-10); Schaden je Kugel unverändert |
+| N.I.K.O.L.A.U.S., Spirale und Ringe der letzten Phase | 15 Kugeln je Arm alle 0,16 s, Ringe alle 0,75 s | Phase eins 8 alle 0,3 s, letzte Phase 7 alle 0,44 s, Ringe zu 14 Kugeln alle 2,1 s, Reichweite 350 px | höchstens 15 Kugeln zugleich, vorher bis 24 (W-10); dafür mehr Schaden je Kugel (Spirale 18 und 19 statt 14, Ringe 20 statt 18) |
+| N.I.K.O.L.A.U.S., Laser | 32 Schüsse alle 0,07 s, Schaden 13 | 21 Schüsse alle 0,11 s, Schaden 19 | wie oben |
 | Ebene 5, Karte `e05_v04` | acht Leute an einer Gang-Ecke | fünf an der Ecke, drei als eigener Posten im Süden | höchstens sechs statt neun zugleich im Kampf (W-10) |
 | Ebene 5, Karten `e05_v01` und `e05_v05` | acht Leute an einer Gang-Ecke; die zweite Gang gleich neben einem bewachten Haus | fünf an der Ecke, drei als eigener Posten im Süden; die zweite Gang steht südlich des Platzes, weit weg von den Wachen | höchstens sechs statt neun zugleich im Kampf (W-10) |
 
@@ -181,6 +183,7 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Blüten und Laub in der Luft | viele, auch vor Figuren | wenige, unter allen Figuren, nie in Häusern | Lesbarkeit (W-10), Rechenzeit (W-52) |
 | Musik am Stadtbaum, neue Stücke je Jahreszeit | eigene Stücke | Weihnachtslied nur im Winter, sonst die Musik der Ebene | die Rechte an den neuen Stücken sind nicht geklärt |
 | Schritte und Spuren ohne Schnee | eigene Klänge | derselbe Schritt, leiser; Spuren nur bei Regen | es gibt keinen anderen Schrittklang |
+| Betrunkener Weihnachtsmann außerhalb des Winters | nicht verglichen | kommt nur im Winter, sonst ein anderer Vorfall | Lesbarkeit der Jahreszeit |
 | Spielstände von davor | - | laufen im Winter weiter | ein Lauf ändert sich nicht mittendrin |
 
 ## Enden und Aussicht
@@ -206,7 +209,7 @@ etwas weglässt, trägt es ein. Quelle: Abschnitte SPAETER in `docs/vorlage/`. W
 - Verschiedene Fassadenhöhen, abgeschrägte Hausecken, einstellbare Kamera-Neigung, Umsehen mit der Maus.
 - Kleine Stadtdetails: Katze, Figuren hinter Fenstern.
 - Karten entstehen nicht neu, es gibt fünf feste je Ebene.
-- Eigene Klänge und Musik je Jahreszeit; Auftragsnamen ohne Weihnachten außerhalb des Winters.
+- Eigene Klänge und Musik je Jahreszeit.
 
 **Menschen und Geschichten**
 - 15 benannte Bewohner, die die Brüder wiedererkennen.

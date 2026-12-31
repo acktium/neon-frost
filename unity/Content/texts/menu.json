@@ -103,6 +103,12 @@
     "rest_no_money": ["Dafür reichen eure Credits nicht."],
     "summit_title": ["Auf der Spitze"],
     "over_title": ["Durchgefroren"],
+    "over_title_mild": ["Am Boden"],
+    "over_text_mild": [
+      "Die Stadt bleibt dunkel. Heute.",
+      "Die Nacht deckt alles zu. Steht wieder auf.",
+      "N.I.K.O.L.A.U.S. notiert: unartig. Zeigt es ihm."
+    ],
     "over_text": [
       "Die Stadt bleibt dunkel. Heute.",
       "Der Schnee deckt alles zu. Steht wieder auf.",

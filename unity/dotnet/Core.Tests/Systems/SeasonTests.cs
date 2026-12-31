@@ -15,6 +15,8 @@ namespace NeonFrost.Core.Tests.Systems
     {
         private static readonly string[] WinterStates = { "schnee", "bewoelkt", "sonne", "klar", "regen", "sturm", "blizzard" };
 
+        private const string WinterWords = "Schnee|schnei|Eis|Weihnacht|[Ff]rier|Glühwein|Bescherung|Stille Nacht|Advent|Wunschzettel";
+
         private static WeatherTuning Weather => TestContent.Real.Tuning.Weather;
 
         [TestCase(1, Season.Winter)]
@@ -103,9 +105,39 @@ namespace NeonFrost.Core.Tests.Systems
                     key + ": Den Text ohne _mild gibt es nicht.");
                 foreach (string line in TestContent.Real.Texts.All(key).Where(line => !line.Contains("kein Schnee")))
                 {
-                    Assert.That(line, Does.Not.Contain("Schnee").And.Not.Contain("Weihnacht").And.Not.Contain("frier"), key);
+                    Assert.That(line, Does.Not.Match(WinterWords), key);
                 }
             }
+        }
+
+        [Test]
+        public void JobsOutsideWinterNeverMentionSnowOrChristmas([Values(Season.Spring, Season.Summer, Season.Autumn)] Season season)
+        {
+            foreach (ObjectiveDef objective in TestContent.Real.Objectives.All)
+            {
+                foreach (string line in objective.TitlesOf(season).Concat(objective.DescriptionsOf(season)))
+                {
+                    Assert.That(line, Does.Not.Match(WinterWords), objective.Id);
+                }
+
+                Assert.That(objective.TitlesOf(season).Count, Is.EqualTo(objective.TitlesOf(Season.Winter).Count));
+            }
+        }
+
+        [TestCase("menu.over_text")]
+        [TestCase("menu.over_title")]
+        [TestCase("stations.wine")]
+        [TestCase("stations.tip_bar")]
+        [TestCase("stations.donate_singers")]
+        [TestCase("rooms.vault")]
+        [TestCase("barks.hobo")]
+        [TestCase("barks.barkeeper")]
+        [TestCase("campfire.power_second_news")]
+        [TestCase("dialogs.campfire_5")]
+        public void WinterTextsHaveAMildVersion(string key)
+        {
+            Assert.That(TestContent.Real.Texts.Contains(key), Is.True, key);
+            Assert.That(TestContent.Real.Texts.Contains(key + "_mild"), Is.True, key);
         }
 
         private static GameSession Start(int floor, bool isAlwaysWinter)

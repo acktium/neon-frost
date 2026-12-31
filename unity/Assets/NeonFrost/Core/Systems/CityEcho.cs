@@ -53,7 +53,8 @@ namespace NeonFrost.Core.Systems
             if (reason != null)
             {
                 int percent = (int)MathF.Round(MathF.Abs(factor - 1f) * Percent);
-                c.Emit(new Api.SimEvent(Api.SimEventKind.Notice, amount: 1f, amount2: percent, key: KeyOf(reason, "_price")));
+                c.Emit(new Api.SimEvent(Api.SimEventKind.Notice, amount: 1f, amount2: percent,
+                    key: c.TextOfSeason(KeyOf(reason, "_price"))));
             }
         }
 

@@ -36,6 +36,7 @@
     "tree": ["Weihnachtsbaum: +{loot.treeHealth} Leben für jeden, und darunter liegen Geschenke"],
     "tree_mild": ["Stadtbaum: +{loot.treeHealth} Leben für jeden, und darunter liegen Geschenke"],
     "wine": ["Glühwein: +{economy.barWineHealth} Leben, {economy.barWineSeconds} s lang {economy.barWineDamageFactor:bonus} % mehr Schaden"],
+    "wine_mild": ["Würzwein: +{economy.barWineHealth} Leben, {economy.barWineSeconds} s lang {economy.barWineDamageFactor:bonus} % mehr Schaden"],
     "wine_enough": ["Erst austrinken, dann nachbestellen."],
     "doc_heal": ["Zusammenflicken: alle, die stehen, wieder volles Leben"],
     "doc_chip": ["Klon-Chip kaufen"],
@@ -78,6 +79,7 @@
     "sign_weapon_dealer": ["WAFFEN"],
     "sign_armorer": ["RÜSTUNG"],
     "tip_bar": ["Eine Bar: Glühwein heilt und macht eine Weile stärker."],
+    "tip_bar_mild": ["Eine Bar: Würzwein heilt und macht eine Weile stärker."],
     "tip_doc": ["Ein Straßendoc: Er heilt euch. Seid ihr gesund, verkauft er einen Klon-Chip."],
     "tip_weapon_dealer": ["Ein Waffenhändler: Hier gibt es Munition und Waffen."],
     "hint_doc": [
@@ -120,6 +122,7 @@
     ],
     "help_santa": ["Dem Weihnachtsmann aufhelfen"],
     "donate_singers": ["Sternsingern spenden: +{city.carol.health} Leben für alle, die stehen"],
+    "donate_singers_mild": ["Dem Straßenchor spenden: +{city.carol.health} Leben für alle, die stehen"],
     "donate_healthy": ["Ihr steht schon aufrecht. Hebt euch die Credits auf."],
     "bless": ["Segen: Rettet den ersten Gefallenen ({city.blessing.healthFraction:percent} % Leben)"],
     "slot": ["Glücksspiel: zurück {city.slot.backChance:percent} %, ×{city.slot.doubleFactor} {city.slot.doubleChance:percent} %, ×{city.slot.quadFactor} {city.slot.quadChance:percent} %, ×{city.slot.jackpotFactor} {city.slot.jackpotChance:percent} %"]

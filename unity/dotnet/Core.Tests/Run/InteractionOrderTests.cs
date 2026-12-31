@@ -1,5 +1,6 @@
 using System.Linq;
 using NeonFrost.Core.Api;
+using NeonFrost.Core.Defs.Levels;
 using NeonFrost.Core.Interactions;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
@@ -37,6 +38,18 @@ namespace NeonFrost.Core.Tests.Run
             Assert.That(TargetOf(world), Is.Zero);
             RunWorlds.AddObjective(world, "steal", safe.Id);
             Assert.That(TargetOf(world), Is.EqualTo(safe.Id));
+        }
+
+        [Test]
+        public void TheHostageBeatsACloserStranger()
+        {
+            TestWorld world = RunWorlds.Room();
+            Npc barkeeper = RunWorlds.AddNpc(world, "barkeeper", world.Big.Pos + new Vec2(20f, 0f));
+            RunWorlds.AddStation(world, "bar", barkeeper);
+            Npc hostage = RunWorlds.AddNpc(world, "hostage", world.Big.Pos + new Vec2(-40f, 0f), SpawnRole.Hostage);
+            Assert.That(TargetOf(world), Is.EqualTo(barkeeper.Id), "Ohne Auftrag gilt der Nächste.");
+            RunWorlds.AddObjective(world, "rescue", hostage.Id);
+            Assert.That(TargetOf(world), Is.EqualTo(hostage.Id));
         }
 
         [Test]

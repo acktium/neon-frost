@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using NeonFrost.Core.Content;
+using NeonFrost.Core.Defs;
 
 namespace NeonFrost.Presentation.Hud
 {
@@ -27,6 +28,13 @@ namespace NeonFrost.Presentation.Hud
         public bool Contains(string key)
         {
             return _content.Texts.Contains(key);
+        }
+
+        /// <summary>Schlüssel zur Jahreszeit: Außerhalb des Winters geht eine Fassung mit der Endung _mild vor, wenn es sie gibt.</summary>
+        public string KeyOf(string key, Season season)
+        {
+            string mild = season == Season.Winter ? key : key + "_mild";
+            return Contains(mild) ? mild : key;
         }
 
         /// <summary>Erste Fassung eines Textes.</summary>

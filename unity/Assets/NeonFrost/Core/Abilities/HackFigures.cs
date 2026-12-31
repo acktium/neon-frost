@@ -52,6 +52,13 @@ namespace NeonFrost.Core.Abilities
 
         public void Apply(FloorContext c, Player player, Npc npc, HackTargetKind kind, HackProgram program)
         {
+            bool isHarmless = program == HackProgram.Reset || program == HackProgram.Takeover && kind != HackTargetKind.Robot;
+            if (isHarmless && !FactionRules.IsHostileToBrothers(c, npc))
+            {
+                // Die Hacks mit Schaden reizen über den Treffer; diese blieben bei friedlichen Leuten sonst folgenlos.
+                BrainReactions.Provoke(c, npc, player);
+            }
+
             switch (program)
             {
                 case HackProgram.Takeover when kind == HackTargetKind.Robot:

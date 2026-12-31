@@ -73,6 +73,57 @@ namespace NeonFrost.Core.Tests.Run
         }
 
         [Test]
+        public void ARelapseDoesNotCountTheSameSecretRoomAgain()
+        {
+            ContentDb content = TestContent.Real;
+            GameSession session = GameSession.StartRun(content, new RunSetup(3, "tank", "runner"));
+            EnterSecretRoom(session);
+            Assert.That(session.Run.Statistics.SecretRooms, Is.EqualTo(1));
+            session.Context.Floor.Outcome = FloorOutcome.Setback;
+            session.Step(default);
+            Assert.That(session.Run.Floor, Is.EqualTo(1), "Der Rückfall führt auf dieselbe Ebene.");
+            EnterSecretRoom(session);
+            Assert.That(session.Run.Statistics.SecretRooms, Is.EqualTo(1), "Dieselbe Ebene noch einmal.");
+            session.Context.Run.Stage++;
+            EnterSecretRoom(session);
+            Assert.That(session.Run.Statistics.SecretRooms, Is.EqualTo(2), "Eine andere Etage zählt für sich.");
+            session.Context.Run.Stage--;
+
+            session.Context.Floor.Outcome = FloorOutcome.Completed;
+            session.Step(default);
+            string text = session.CreateSave().Text;
+            Assert.That(SaveGame.TryRead(content, text, out SaveGame save, out ProblemList problems), Is.True, problems.Format());
+            Assert.That(GameSession.Resume(content, save).Run.SecretPlaces.Count, Is.EqualTo(2));
+            Assert.That(GameSession.Resume(content, save).CreateSave().Text, Is.EqualTo(text));
+
+            string old = System.Text.RegularExpressions.Regex.Replace(text, "\"secretPlaces\": \\[.*?\\],\\s*", "",
+                System.Text.RegularExpressions.RegexOptions.Singleline);
+            Assert.That(old, Does.Not.Contain("secretPlaces"));
+            Assert.That(SaveGame.TryRead(content, old, out save, out problems), Is.True, problems.Format());
+            Assert.That(GameSession.Resume(content, save).Run.Statistics.SecretRooms, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void EveryChoiceOfMapsHasEnoughSecretRoomsForTheSecretEnding()
+        {
+            ContentDb content = TestContent.Real;
+            Assert.That(content.Levels.All.All(level => level.Rooms.Any(room => room.Kind == RoomKind.Secret)), Is.True);
+            int places = content.Floors.All.Sum(floor => floor.LastStage);
+            Assert.That(content.Tuning.Endings.All.Max(ending => ending.MinSecretRooms), Is.LessThanOrEqualTo(places / 2));
+        }
+
+        private static void EnterSecretRoom(GameSession session)
+        {
+            TileRect tiles = session.Floor.Level.Rooms.First(room => room.Kind == RoomKind.Secret).Tiles;
+            Vec2 middle = new Vec2(tiles.X + tiles.Width / 2f, tiles.Y + tiles.Height / 2f) * session.Floor.Map.TileSize;
+            for (int i = 0; i < 3; i++)
+            {
+                MotionService.Teleport(session.Floor.Players[0], middle);
+                session.Step(default);
+            }
+        }
+
+        [Test]
         public void EveryCounterSurvivesSavingAndOldSavesStillLoad()
         {
             ContentDb content = TestContent.Real;

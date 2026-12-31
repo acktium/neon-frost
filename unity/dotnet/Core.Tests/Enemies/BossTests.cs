@@ -34,6 +34,19 @@ namespace NeonFrost.Core.Tests.Enemies
             Assert.That(boss.BossFight.SummonsDone, Is.EqualTo(boss.Boss.Summons.Count));
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        public void TheLastBossNeverFillsTheAir(int phase)
+        {
+            const int most = 15;
+            var arena = new EnemyArena(10);
+            Npc boss = arena.Spawn("nikolaus", new Vec2(260f, 0f));
+            HealService.Initialize(boss, boss.MaxHealth * (boss.Boss.Phases[phase].FromHealthFraction - 0.02f), boss.MaxHealth);
+            CollectAttacks(arena, boss, 120f);
+            Assert.That(boss.BossFight.Phase, Is.EqualTo(phase));
+            Assert.That(arena.MostBullets, Is.InRange(8, most));
+        }
+
         /// <summary>Spielt weiter und sammelt alle Angriffe; prüft dabei Ansage, Recht, Abwechslung und Erholung.</summary>
         private static HashSet<string> CollectAttacks(EnemyArena arena, Npc boss, float seconds)
         {

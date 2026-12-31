@@ -130,6 +130,18 @@ namespace NeonFrost.Core.Tests.Classes
             }
         }
 
+        [TestCase(HackProgram.Reset)]
+        [TestCase(HackProgram.Takeover)]
+        public void AHarmlessHackStillAngersThePeaceful(HackProgram program)
+        {
+            TestWorld world = GearWorld.Of(Hacker, Hall);
+            Npc npc = GearWorld.AddNpc(world, "thug", world.Big.Pos + Vec2.Right * 200f);
+            Assert.That(FactionRules.IsHostileToBrothers(world.Context, npc), Is.False, "Gegenprobe");
+            Cast(world, program, npc.Pos);
+            Assert.That(npc.Health, Is.EqualTo(npc.MaxHealth));
+            Assert.That(FactionRules.IsHostileToBrothers(world.Context, npc), Is.True);
+        }
+
         [Test]
         public void OnlyTakeoverTurnsARobot([Values] HackProgram program)
         {

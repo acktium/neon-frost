@@ -29,12 +29,12 @@
           "recoverySeconds": 1.8,
           "arms": 2,
           "turnDegreesPerSecond": 85.94,
-          "shotsPerArm": 11,
-          "shotGapSeconds": 0.22,
+          "shotsPerArm": 8,
+          "shotGapSeconds": 0.3,
           "projectileSpeedPxPerSecond": 170,
-          "projectileRangePx": 430,
+          "projectileRangePx": 350,
           "projectileRadiusPx": 7,
-          "damage": 14
+          "damage": 18
         },
         {
           "type": "mortar",
@@ -57,12 +57,12 @@
           "lockSeconds": 0.65,
           "startOffsetDegrees": 45.84,
           "turnDegreesPerSecond": 42.97,
-          "shots": 32,
-          "shotGapSeconds": 0.07,
+          "shots": 21,
+          "shotGapSeconds": 0.11,
           "projectileSpeedPxPerSecond": 285,
           "projectileRangePx": 430,
           "projectileRadiusPx": 5,
-          "damage": 13
+          "damage": 19
         },
         {
           "type": "bullet_ring",
@@ -70,12 +70,12 @@
           "announceSeconds": 0.9,
           "recoverySeconds": 1.7,
           "rings": 2,
-          "ringGapSeconds": 0.75,
-          "bulletsPerRing": 12,
+          "ringGapSeconds": 2.1,
+          "bulletsPerRing": 14,
           "projectileSpeedPxPerSecond": 170,
-          "projectileRangePx": 430,
+          "projectileRangePx": 350,
           "projectileRadiusPx": 7,
-          "damage": 18,
+          "damage": 20,
           "damageType": "energy"
         }
       ]
@@ -92,12 +92,12 @@
           "recoverySeconds": 1.8,
           "arms": 3,
           "turnDegreesPerSecond": 85.94,
-          "shotsPerArm": 10,
-          "shotGapSeconds": 0.28,
+          "shotsPerArm": 7,
+          "shotGapSeconds": 0.44,
           "projectileSpeedPxPerSecond": 170,
-          "projectileRangePx": 430,
+          "projectileRangePx": 350,
           "projectileRadiusPx": 7,
-          "damage": 14
+          "damage": 19
         },
         {
           "type": "mortar",
@@ -120,12 +120,12 @@
           "lockSeconds": 0.65,
           "startOffsetDegrees": 45.84,
           "turnDegreesPerSecond": 42.97,
-          "shots": 32,
-          "shotGapSeconds": 0.07,
+          "shots": 21,
+          "shotGapSeconds": 0.11,
           "projectileSpeedPxPerSecond": 285,
           "projectileRangePx": 430,
           "projectileRadiusPx": 5,
-          "damage": 13
+          "damage": 19
         },
         {
           "type": "bullet_ring",
@@ -133,12 +133,12 @@
           "announceSeconds": 0.9,
           "recoverySeconds": 1.7,
           "rings": 3,
-          "ringGapSeconds": 1.3,
-          "bulletsPerRing": 12,
+          "ringGapSeconds": 2.1,
+          "bulletsPerRing": 14,
           "projectileSpeedPxPerSecond": 170,
-          "projectileRangePx": 430,
+          "projectileRangePx": 350,
           "projectileRadiusPx": 7,
-          "damage": 18,
+          "damage": 20,
           "damageType": "energy"
         },
         {

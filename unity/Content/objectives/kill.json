@@ -1,9 +1,15 @@
 {
   "name": "Zielperson",
   "titles": ["Kein Fest für {target}", "Letzte Runde für {target}", "Rute statt Geschenke"],
+  "titlesMild": ["Kein Feierabend für {target}", "Letzte Runde für {target}", "Die Rechnung, bitte"],
   "descriptions": [
     "Schaltet {target} aus. Die Leibwächter verstehen keinen Spaß - und keinen Weihnachtsfrieden.",
     "{target} steht auf der unartigen Liste. Ganz oben. Vordertür, Hintertür oder frisches Loch in der Wand.",
+    "{target} feiert schwer bewacht. Crasht die Party."
+  ],
+  "descriptionsMild": [
+    "Schaltet {target} aus. Die Leibwächter verstehen keinen Spaß - und keine Ausreden.",
+    "{target} steht auf eurer Liste. Ganz oben. Vordertür, Hintertür oder frisches Loch in der Wand.",
     "{target} feiert schwer bewacht. Crasht die Party."
   ],
   "ways": ["Leise aus dem Hinterhalt", "Ein explosives Fass in der Nähe nutzen", "Offener Kampf mit Deckung"],

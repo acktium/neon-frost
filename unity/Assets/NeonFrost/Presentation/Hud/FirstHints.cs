@@ -53,7 +53,7 @@ namespace NeonFrost.Presentation.Hud
                     && ServiceSigns.TryLocate(input.Floor, station, out Vec2 pos) && IsNear(input.Floor, pos))
                 {
                     _seenStations.Add(station.Level.Kind);
-                    _toasts.Show(_texts.Get(key), 1);
+                    _toasts.Show(_texts.Get(_texts.KeyOf(key, input.Floor.Season)), 1);
                 }
             }
         }

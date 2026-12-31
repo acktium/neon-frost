@@ -28,8 +28,8 @@ Stand: 2026-12-31, abends, Runde 1 des Ausbaus. Höchstens 60 Zeilen, wird über
 - Bildrate ohne Fenster, 1920 x 1080, Intel Arc A350M: rund 20 bis 23 ms (eine Ansicht), 26 bis 29 ms (geteilt), einzelne Ausreißer bis 130 ms und mehr, Ursache offen. Ziel auf diesem Laptop: 30 Bilder je Sekunde, also 33 ms (W-52). Einzelheiten: `docs/unity-host.md`.
 
 ## Bekannte Mängel
-- An vollen Gang-Ecken (sieben bis acht Leute, Ebenen 3, 4, 7, 8 sowie `e05_v02`, `e05_v03`) kämpfen beim Bot zeitweise sieben bis zehn zugleich; `e05_v01`, `e05_v04` und `e05_v05` sind entzerrt.
-- Spitze des Turms: Drehfeuer, Kugelringe und Laser des Bosses halten je für sich rund 20 Kugeln in der Luft (lange Flugzeit), darum schwankt `calm` dort stark.
+- Volle Gang-Ecken: Höchstens sechs kämpfen zugleich, bis zu vier warten mit Abstand (`FrontLine`). In `calm` mit acht Startzahlen waren es einmal kurz sieben (`e07_v01`). Ob die Wartenden im Bild klug wirken, hat niemand gesehen.
+- Krampus (Ebene 6) hält mit seinen Ringen im Mittel einer Sekunde bis zu 18 Kugeln in der Luft; N.I.K.O.L.A.U.S. höchstens 15.
 - Beute in einer Türschwelle kann verdeckt sein.
 - Enge Lücken: Große Gegner kommen nicht überall durch, wo die Brüder durchpassen.
 - Lärm: Der Tannenfäller ruft Verstärkung, der Polarstern nie. Ob das so bleiben soll, zeigt das Spielen.

@@ -17,6 +17,7 @@
     "hideout": ["Versteck. Jemand hat hier auf bessere Tage gewartet.", "Decken, Dosen, ein Ausgang, den man nicht sieht."],
     "hideout_answer": ["Oder auf uns. Hoffen wir auf bessere Tage.", "Kluge Leute. Die Stadt lernt zu überleben."],
     "vault": ["Tresorraum. Kalt wie ein Versprechen vom Tower.", "Hier lagert Geld, während draußen Leute frieren."],
+    "vault_mild": ["Tresorraum. Kühl wie ein Versprechen vom Tower.", "Hier lagert Geld, während draußen Leute hungern."],
     "vault_answer": ["Nimm, was der Stadt gehört. Lass den Rest.", "Dann verteilen wir ein bisschen Gerechtigkeit."],
     "secret": ["Ein Raum, den es offiziell nicht gibt.", "Versteckt und trotzdem gepflegt. Jemand kommt hierher zurück."],
     "secret_answer": ["Die besten Räume der Stadt stehen in keinem Plan.", "Dann hinterlassen wir ihn so, wie wir ihn fanden."],
