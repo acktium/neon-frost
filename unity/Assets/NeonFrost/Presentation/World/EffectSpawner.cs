@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NeonFrost.Core.Api;
 using NeonFrost.Core.Content;
 using NeonFrost.Core.Defs;
@@ -27,6 +28,12 @@ namespace NeonFrost.Presentation.World
         private static readonly Rgba Wood = new Rgba(150, 128, 108);
         private static readonly Rgba Spark = new Rgba(255, 225, 150);
         private static readonly Rgba DoorSpark = new Rgba(255, 220, 150);
+
+        // Papierschnipsel eines Geschenks: alle vier Neonfarben des Spiels.
+        private static readonly IReadOnlyList<Rgba> Wrapping = new[]
+        {
+            new Rgba(255, 70, 180), new Rgba(80, 220, 255), new Rgba(255, 200, 80), new Rgba(140, 255, 150)
+        };
 
         private readonly ContentDb _content;
         private readonly SpriteCatalog _sprites;
@@ -106,6 +113,13 @@ namespace NeonFrost.Presentation.World
                     break;
                 case SimEventKind.Healed:
                     _effects.Particles.Spray(e.Pos - new Vec2(0f, 20f), -MathUtil.Pi / 2f, 0.9f, 5, 70f, 0.7f, 3f, Healing);
+                    break;
+                case SimEventKind.PropUsed when e.Key == "gift":
+                    for (int i = 0; i < Wrapping.Count; i++)
+                    {
+                        _effects.Particles.Spray(e.Pos - new Vec2(0f, 8f), 0f, MathUtil.Pi, 3, 130f, 0.6f, 3f, Wrapping[i], true);
+                    }
+
                     break;
                 case SimEventKind.Revived:
                     Ring(e.Pos, 60f, 0.45f, ReviveLight);

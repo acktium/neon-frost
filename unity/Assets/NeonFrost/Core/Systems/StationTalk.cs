@@ -1,3 +1,4 @@
+using NeonFrost.Core.Api;
 using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Levels;
 using NeonFrost.Core.Defs.Tuning;
@@ -74,10 +75,14 @@ namespace NeonFrost.Core.Systems
         }
     }
 
-    /// <summary>Obdachloser: teilt gegen eine Spende sein Essen und verrät den Geheimraum, wenn ihn noch keiner kennt.</summary>
+    /// <summary>
+    /// Obdachloser: teilt gegen einen Lebkuchen oder eine Spende sein Essen und verrät den Geheimraum, wenn ihn noch keiner
+    /// kennt. Bringt beides nichts, nimmt er auch nichts.
+    /// </summary>
     internal sealed class StationHobo : StationService
     {
         private const string Kind = "hobo";
+        private const string Gift = "cookie";
 
         public override bool TryOffer(FloorContext c, Player player, Npc npc, Station station, out ServiceOffer offer)
         {
@@ -86,22 +91,47 @@ namespace NeonFrost.Core.Systems
                 return Reject(out offer);
             }
 
-            offer = new ServiceOffer("stations.donate", c.Tuning.Interaction.HoboPriceCredits);
+            string refusal = IsAnyHurt(c) || SecretRoomService.CanReveal(c.Floor) ? "" : "stations.donate_useless";
+            offer = player.Inventory.CountOf(Gift) > 0
+                ? new ServiceOffer("stations.donate_cookie", refusal: refusal)
+                : new ServiceOffer("stations.donate", c.Tuning.Interaction.HoboPriceCredits, refusal: refusal);
             return true;
         }
 
         public override void Perform(FloorContext c, Player player, Npc npc, Station station)
         {
+            // Wer einen Lebkuchen hat, bekam ihn als Preis angeboten und hat keine Credits bezahlt.
+            Pockets.TryTake(player, Gift);
             npc.Brain.IsServed = true;
-            HealService.Heal(c, player, c.Tuning.Interaction.HoboHealth, npc.Id);
+            foreach (Player brother in c.Floor.PlayerList)
+            {
+                HealService.Heal(c, brother, c.Tuning.Interaction.HoboHealth, npc.Id);
+            }
+
             if (!SecretRoomService.TryReveal(c) || !StationHints.TryTell(c, npc, HintKind.Secret))
             {
                 Say(c, npc, npc.Enemy.Barks);
             }
         }
+
+        private static bool IsAnyHurt(FloorContext c)
+        {
+            foreach (Player brother in c.Floor.PlayerList)
+            {
+                if (brother.IsStanding && brother.Health < brother.MaxHealth)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 
-    /// <summary>Rudi: kämpft für einen Lebkuchen eine Weile mit und ruht sich danach aus. Zeiten stehen an seinem Verhalten.</summary>
+    /// <summary>
+    /// Rudi: kommt für einen Lebkuchen bis zum Ende der Ebene mit; Kampf und Ruhe wechseln sich ab (PetBrain). Ohne Lebkuchen
+    /// lässt er sich nur streicheln.
+    /// </summary>
     internal sealed class StationReindeer : StationService
     {
         private const string Kind = "reindeer";
@@ -115,20 +145,22 @@ namespace NeonFrost.Core.Systems
                 return Reject(out offer);
             }
 
-            string refusal = npc.Brain.SpecialCooldown > 0f ? "stations.reindeer_tired"
-                : player.Inventory.CountOf(Food) == 0 ? "stations.reindeer_hungry" : "";
-            offer = new ServiceOffer("stations.feed_reindeer", refusal: refusal);
+            offer = new ServiceOffer(player.Inventory.CountOf(Food) > 0 ? "stations.feed_reindeer" : "stations.pet_reindeer");
             return true;
         }
 
         public override void Perform(FloorContext c, Player player, Npc npc, Station station)
         {
-            Pockets.TryTake(player, Food);
-            float fightSeconds = npc.Enemy.Brain.NumberOr("fightSeconds", 0f);
-            npc.AllyLeft = fightSeconds;
-            npc.AllyOf = player.Brother;
-            npc.Brain.SpecialCooldown = fightSeconds + npc.Enemy.Brain.NumberOr("restSeconds", 0f);
             Say(c, npc, npc.Enemy.Barks);
+            if (!Pockets.TryTake(player, Food))
+            {
+                return;
+            }
+
+            npc.AllyLeft = float.PositiveInfinity;
+            npc.AllyOf = player.Brother;
+            c.Emit(new SimEvent(SimEventKind.Sound, npc.Id, pos: npc.Pos, amount: 1f, key: "jingle"));
+            c.Notice("notices.reindeer_joined", importance: 2);
         }
     }
 

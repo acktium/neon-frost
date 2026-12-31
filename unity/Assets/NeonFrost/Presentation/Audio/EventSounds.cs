@@ -185,6 +185,9 @@ namespace NeonFrost.Presentation.Audio
                 case SimEventKind.PropUsed when simEvent.Key == "xmas_tree":
                     Placed("jingle", simEvent.Pos);
                     break;
+                case SimEventKind.PropUsed when simEvent.Key == "gift":
+                    Placed("pickup", simEvent.Pos);
+                    break;
                 case SimEventKind.Lightning when simEvent.Amount <= 0f:
                     Placed("thunder", simEvent.Pos);
                     break;

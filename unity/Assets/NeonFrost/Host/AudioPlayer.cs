@@ -40,8 +40,8 @@ namespace NeonFrost.Host
 
             foreach (SoundDef sound in _sounds.All)
             {
-                // Schleifen sind groß und werden erst geladen, wenn sie gebraucht werden.
-                for (int i = 0; !sound.IsLoop && i < sound.Files.Count; i++)
+                // Auch die großen Schleifen: Erst beim Gebrauch geladen, stockte das Bild beim ersten Schneesturm.
+                for (int i = 0; i < sound.Files.Count; i++)
                 {
                     ClipOf(sound, i);
                 }

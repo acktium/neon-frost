@@ -16,8 +16,8 @@ namespace NeonFrost.Presentation.Log
         /// <summary>Abstand der Momentaufnahmen in Spielsekunden.</summary>
         public const float SnapSeconds = 10f;
 
-        /// <summary>Ein Bild, das länger braucht, ist ein Ruckler.</summary>
-        public const float HitchSeconds = 0.12f;
+        /// <summary>Ein Bild, das länger braucht, ist ein Ruckler: fast zwei Bilder bei 60 je Sekunde.</summary>
+        public const float HitchSeconds = 0.03f;
 
         private const float HitchPauseSeconds = 5f;
         private const float HitchAfterSeconds = 2f;

@@ -24,6 +24,8 @@
   "magnetDelaySeconds": 0.4,
   "magnetSpeedPxPerSecond": 330,
   "treeHealth": 30,
+  "treeItem": "cookie",
+  "treeSecondItems": ["medkit", "shield", "gluehwein"],
   "eliteWeaponRoll": 0.5,
   "eliteModRoll": 0.975,
   "psychoCreditsPerFloor": 15,

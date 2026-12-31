@@ -33,6 +33,9 @@ namespace NeonFrost.Core.Defs.Tuning
             MagnetDelaySeconds = r.Float("magnetDelaySeconds", 0f, 5f, "Zeit nach dem Fallen, bevor etwas heranfliegt");
             MagnetSpeedPxPerSecond = r.Float("magnetSpeedPxPerSecond", 20f, 2000f, "Tempo heranfliegender Funde");
             TreeHealth = r.Float("treeHealth", 0f, 200f, "Leben je Bruder am Weihnachtsbaum, einmal je Ebene");
+            TreeItem = r.Key("treeItem", ContentKinds.Items, "liegt immer unter dem Weihnachtsbaum");
+            TreeSecondItems = r.KeyList("treeSecondItems", ContentKinds.Items, 1, 20,
+                "Auswahl für das Geschenk des zweiten Bruders unter dem Weihnachtsbaum");
             EliteWeaponRoll = r.Float("eliteWeaponRoll", 0f, 1f,
                 "Elite-Gegner: Wurf bis zu dieser Grenze bringt eine Waffe, wenn sonst nichts fiel");
             EliteModRoll = r.Float("eliteModRoll", 0f, 1f, "Elite-Gegner: Wurf ab dieser Grenze bringt ein Implantat");
@@ -75,6 +78,8 @@ namespace NeonFrost.Core.Defs.Tuning
         public float MagnetDelaySeconds { get; }
         public float MagnetSpeedPxPerSecond { get; }
         public float TreeHealth { get; }
+        public string TreeItem { get; }
+        public IReadOnlyList<string> TreeSecondItems { get; }
         public float EliteWeaponRoll { get; }
         public float EliteModRoll { get; }
         public int PsychoCreditsPerFloor { get; }

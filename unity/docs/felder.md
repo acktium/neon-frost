@@ -1110,7 +1110,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `light.openIntensity` | Kommazahl | 0 bis 3 | nein, sonst 0 | Stärke, sobald der Aufzug offen ist |
 | `light.colors` | Text-Liste | 1 bis 12 Texte | ja | Farbe je Variante; eine Farbe gilt für alle als #rrggbb |
 | `interaction` | Objekt | ein Objekt { ... } | nein, sonst nicht vorhanden | was Interagieren bewirkt |
-| `interaction.kind` | Auswahl | lightSwitch, vending, atm, terminal, mainframe, safe, hideout, christmasTree, elevator, cellBarrier, shopDisplay | ja | Art der Interaktion |
+| `interaction.kind` | Auswahl | lightSwitch, vending, atm, terminal, mainframe, safe, hideout, christmasTree, elevator, cellBarrier, shopDisplay, gift | ja | Art der Interaktion |
 | `interaction.holdSeconds` | Kommazahl | 0 bis 20 | nein, sonst 0 | so lange muss Interagieren gehalten werden in Sekunden |
 | `interaction.credits` | ganze Zahl | 0 bis 1000 | ja | Beute beim Aufbrechen |
 | `interaction.hackerCredits` | ganze Zahl | 0 bis 1000 | ja | Beute beim Hacken |
@@ -1132,9 +1132,13 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `camera.forgetSeconds` | Kommazahl | 0,1 bis 20 | ja | Zeit, bis ein halber Verdacht vergessen ist in Sekunden |
 | `interaction.exitHoldSeconds` | Kommazahl | 0 bis 10 | ja | Haltezeit beim Aussteigen in Sekunden |
 | `interaction.radiusPx` | Kommazahl | 10 bis 300 | ja | beide Brüder müssen so nah stehen in Pixeln |
-| `interaction.raisesAlarm` | Ja/Nein | true oder false | ja | löst beim Abschluss Alarm aus |
+| `interaction.radiusPx` | Kommazahl | 5 bis 200 | ja | so nah geht es von selbst auf in Pixeln |
 | `interaction.creditsMin` | ganze Zahl | 0 bis 1000 | ja | wenigste Credits |
 | `interaction.creditsMax` | ganze Zahl | 0 bis 1000 | ja | meiste Credits |
+| `interaction.creditsChance` | Kommazahl | 0 bis 1 | ja | Anteil der Geschenke mit Credits |
+| `interaction.itemChance` | Kommazahl | 0 bis 1 | ja | Anteil der Geschenke mit einem Item |
+| `interaction.weaponChance` | Kommazahl | 0 bis 1 | ja | Anteil der Geschenke mit einer Waffe; in allen übrigen steckt ein Implantat |
+| `interaction.raisesAlarm` | Ja/Nein | true oder false | ja | löst beim Abschluss Alarm aus |
 | `interaction.opensAtHitDamage` | Kommazahl | 1 bis 500 | ja | springt durch einen Treffer mit so viel Schaden auf |
 | `interaction.noiseRadiusPx` | Kommazahl | 0 bis 2000 | ja | Hörweite beim Knacken in Pixeln |
 | `turret.rangePx` | Kommazahl | 50 bis 1000 | ja | Reichweite mit Sichtlinie in Pixeln |
@@ -1965,6 +1969,8 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `magnetDelaySeconds` | Kommazahl | 0 bis 5 | ja | Zeit nach dem Fallen, bevor etwas heranfliegt in Sekunden |
 | `magnetSpeedPxPerSecond` | Kommazahl | 20 bis 2000 | ja | Tempo heranfliegender Funde in Pixeln je Sekunde |
 | `treeHealth` | Kommazahl | 0 bis 200 | ja | Leben je Bruder am Weihnachtsbaum, einmal je Ebene |
+| `treeItem` | Verweis | Kennung aus items | ja | liegt immer unter dem Weihnachtsbaum |
+| `treeSecondItems` | Verweis-Liste | 1 bis 20 Kennungen aus items | ja | Auswahl für das Geschenk des zweiten Bruders unter dem Weihnachtsbaum |
 | `eliteWeaponRoll` | Kommazahl | 0 bis 1 | ja | Elite-Gegner: Wurf bis zu dieser Grenze bringt eine Waffe, wenn sonst nichts fiel |
 | `eliteModRoll` | Kommazahl | 0 bis 1 | ja | Elite-Gegner: Wurf ab dieser Grenze bringt ein Implantat |
 | `psychoCreditsPerFloor` | ganze Zahl | 0 bis 1000 | ja | zusätzliche Credits eines Cyberpsychos ohne Implantat, je Ebene |

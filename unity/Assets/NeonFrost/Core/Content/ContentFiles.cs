@@ -11,7 +11,8 @@ using NeonFrost.Core.Defs.Tuning;
 namespace NeonFrost.Core.Content
 {
     /// <summary>
-    /// Liest alle Inhaltsdateien in fester Reihenfolge: erst tuning (seine Zahlen füllen Platzhalter), dann alles Übrige,
+    /// Liest alle Inhaltsdateien in fester Reihenfolge: erst tuning (seine Zahlen füllen Platzhalter), dann alles Übrige
+    /// (Texte nach den Gegnern, weil sie auch deren Zahlen nennen),
     /// dann Verweise, zuletzt Fachregeln. Sammelt Fehler, statt beim ersten aufzuhören.
     /// </summary>
     internal sealed class ContentFiles
@@ -40,9 +41,9 @@ namespace NeonFrost.Core.Content
         {
             ReadTuning();
             ReadAssets();
-            ReadTexts();
             content.Weapons = ReadFolder(ContentKinds.Weapons, r => new WeaponDef(r));
             content.Enemies = ReadFolder(ContentKinds.Enemies, r => new EnemyDef(r));
+            ReadTexts();
             content.Bosses = ReadFolder(ContentKinds.Bosses, r => new BossDef(r));
             content.Classes = ReadFolder(ContentKinds.Classes, r => new ClassDef(r));
             content.Mods = ReadFolder(ContentKinds.Mods, r => new ModDef(r));
@@ -153,6 +154,10 @@ namespace NeonFrost.Core.Content
                     defs.Add(create(new DefReader(reader, id, blocks, tuningNumbers)));
                     reader.Finish();
                     content.AddFile(kind, id, reader);
+                    if (kind == ContentKinds.Enemies)
+                    {
+                        Placeholders.Collect(reader.Source, kind + "." + id + ".", tuningNumbers);
+                    }
                 }
             }
 

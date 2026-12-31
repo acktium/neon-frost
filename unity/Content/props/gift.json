@@ -8,6 +8,15 @@
   "footprintTilesX": 1,
   "footprintTilesY": 1,
   "destructible": false,
+  "interaction": {
+    "kind": "gift",
+    "radiusPx": 26,
+    "creditsMin": 15,
+    "creditsMax": 40,
+    "creditsChance": 0.3,
+    "itemChance": 0.3,
+    "weaponChance": 0.25
+  },
   "light": {
     "xPx": 0,
     "yPx": -0.8,

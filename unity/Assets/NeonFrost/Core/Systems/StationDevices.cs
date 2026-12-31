@@ -116,6 +116,7 @@ namespace NeonFrost.Core.Systems
                 case PropInteractionKind.ChristmasTree:
                     prop.State.IsUsed = true;
                     HealAll(c, prop);
+                    StationGifts.DropUnderTree(c, prop);
                     break;
             }
         }

@@ -6,6 +6,8 @@
     "nikolaus_guards_down": ["Schild-Wichtel erledigt: N.I.K.O.L.A.U.S. ist wieder verwundbar!"],
     "boss_charge": ["KEIN DURCHKOMMEN!"],
     "chain_pulled": ["HERANGEZOGEN!"],
+    "tree_gifts": ["Frohe Weihnachten! Unter dem Baum liegt etwas für euch."],
+    "reindeer_joined": ["Rudi schließt sich euch an! Er kämpft {enemies.reindeer.brain.fightSeconds} s, ruht {enemies.reindeer.brain.restSeconds} s und kämpft dann weiter."],
     "elevator_open": ["Der Strom ist da. Zum Aufzug!"],
     "elevator_wait": ["Der Aufzug wartet, bis ihr beide steht."],
     "objective_done": ["Auftrag erledigt: {text}"],

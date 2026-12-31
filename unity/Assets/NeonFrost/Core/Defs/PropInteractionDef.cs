@@ -15,7 +15,8 @@ namespace NeonFrost.Core.Defs
         ChristmasTree,
         Elevator,
         CellBarrier,
-        ShopDisplay
+        ShopDisplay,
+        Gift
     }
 
     /// <summary>Hält die Werte einer Interaktion; welche Felder gelten, hängt von der Art ab.</summary>
@@ -58,6 +59,16 @@ namespace NeonFrost.Core.Defs
                 case PropInteractionKind.Elevator:
                     RadiusPx = r.Float("radiusPx", 10f, 300f, "beide Brüder müssen so nah stehen");
                     break;
+                case PropInteractionKind.Gift:
+                    RadiusPx = r.Float("radiusPx", 5f, 200f, "so nah geht es von selbst auf");
+                    ReadCredits(r, out int giftMin, out int giftMax);
+                    CreditsMin = giftMin;
+                    CreditsMax = giftMax;
+                    CreditsChance = r.Float("creditsChance", 0f, 1f, "Anteil der Geschenke mit Credits");
+                    ItemChance = r.Float("itemChance", 0f, 1f, "Anteil der Geschenke mit einem Item");
+                    WeaponChance = r.Float("weaponChance", 0f, 1f,
+                        "Anteil der Geschenke mit einer Waffe; in allen übrigen steckt ein Implantat");
+                    break;
             }
         }
 
@@ -74,6 +85,9 @@ namespace NeonFrost.Core.Defs
         public float OpensAtHitDamage { get; }
         public float NoiseRadiusPx { get; }
         public float RadiusPx { get; }
+        public float CreditsChance { get; }
+        public float ItemChance { get; }
+        public float WeaponChance { get; }
 
         private static void ReadCredits(FieldReader r, out int min, out int max)
         {
