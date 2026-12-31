@@ -184,7 +184,8 @@ def masked(texture, mask, strength=1.0):
 
 
 def slick(number, size=48):
-    """Ölfilm: dunkel, mit schwachen Farbschlieren. So rutschig wie das Eis, an dessen Stelle er liegt."""
+    """Ölfilm mit schwachen Farbschlieren, hell genug, um auch ohne Lampe kein schwarzes Loch zu sein.
+    So rutschig wie das Eis, an dessen Stelle er liegt."""
     rng = random.Random(number)
     image = surface(size, size)
     for x in range(0, size, 2):
@@ -192,7 +193,7 @@ def slick(number, size=48):
             turn = 2 * math.pi / size
             flow = math.sin(turn * (x + y)) + 0.7 * math.sin(turn * (2 * x - y)) + 0.5 * math.sin(turn * (x * 2 + y * 3))
             band = 0.5 + 0.5 * math.sin(flow * 1.6)
-            color = (int(56 + 44 * band), int(66 + 40 * (1 - band)), int(96 + 34 * math.sin(flow) ** 2))
+            color = (int(98 + 20 * band), int(112 + 18 * (1 - band)), int(142 + 14 * math.sin(flow) ** 2))
             image.fill(near(color, 3, rng), (x, y, 2, 2))
     for _ in range(1 if number % 3 == 0 else 0):
         x, y = rng.randrange(6, size - 16, 2), rng.randrange(6, size - 6, 2)
