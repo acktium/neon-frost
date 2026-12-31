@@ -46,3 +46,4 @@ Entscheidungen werden nie geändert, sondern durch eine neue abgelöst.
 | 0075 | [Das Stadtgedächtnis gilt je Lauf; bei Streit am Lagerfeuer gilt nach Bedenkzeit die linke Karte](0075-stadtgedaechtnis-je-lauf.md) | angenommen | 2026-12-31 |
 | 0076 | [Ebene 10 ist ein Turm mit fünf Etagen, jede ein eigener Speicherpunkt](0076-end-tower-etagen.md) | angenommen | 2026-12-31 |
 | 0077 | [Die Reise führt durch ein Jahr; die Jahreszeit steht je Ebene fest und ist abschaltbar](0077-jahreszeit-je-ebene.md) | angenommen | 2026-12-31 |
+| 0078 | [Sechs Ausgänge aus dem Stadtgedächtnis, das geheime Ende muss man sich verdienen](0078-sechs-ausgaenge.md) | angenommen | 2026-12-31 |
