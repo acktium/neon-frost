@@ -63,9 +63,8 @@ namespace NeonFrost.Presentation.Hud
             NeonFrame.Plate(ui, area, HudStyle.Cyan);
             HudStyle.Fade(ui, from, strength);
             ui.Add(TextFit.Line(new RectF(area.X, area.Y, area.Width, 40f),
-                _texts.Fill("hud.floor_banner", "n", _texts.Number(floor.Number), "name", floor.Def.Name), 28f,
-                HudStyle.Cyan.Faded(strength), UiAlign.Center, isBold: true));
-            ui.Add(TextFit.Line(new RectF(area.X, area.Y + 40f, area.Width, 26f), floor.Def.DistrictName, HudStyle.NormalFont,
+                StageLabel.Of(_texts, floor.Def, floor.Stage), 28f, HudStyle.Cyan.Faded(strength), UiAlign.Center, isBold: true));
+            ui.Add(TextFit.Line(new RectF(area.X, area.Y + 40f, area.Width, 26f), StageLabel.Detail(floor), HudStyle.NormalFont,
                 HudStyle.Dim.Faded(strength), UiAlign.Center));
             return area;
         }

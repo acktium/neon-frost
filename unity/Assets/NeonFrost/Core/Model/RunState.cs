@@ -159,6 +159,9 @@ namespace NeonFrost.Core.Model
         /// <summary>Ebene ab 1.</summary>
         public int Floor { get; internal set; } = 1;
 
+        /// <summary>Etage ab 1; nur Ebenen mit Etagen (End Tower) zählen weiter.</summary>
+        public int Stage { get; internal set; } = 1;
+
         /// <summary>Kennung der Karte dieser Ebene; leer, solange keine gewählt ist.</summary>
         public string Level { get; internal set; } = "";
 

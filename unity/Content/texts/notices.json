@@ -23,6 +23,7 @@
     "chip_used": ["Klon-Chip verbraucht. Noch {n}."],
     "chip_bought": ["Klon-Chip gekauft. Jetzt {n}."],
     "setback": ["Kein Klon-Chip mehr: zurück auf Ebene {n}, {m} Credits verloren."],
+    "setback_stage": ["Kein Klon-Chip mehr: zurück auf Etage {n}, {m} Credits verloren."],
     "mod_installed": ["{name} hat jetzt {text}"],
     "wanted_over": ["Die Fahndung ist vorbei."],
     "gamepad_back": ["Gamepad ist wieder da."],

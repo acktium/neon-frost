@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using NeonFrost.Core.Content;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Model;
+using NeonFrost.Core.World;
 
 namespace NeonFrost.Core.Api
 {
@@ -16,6 +18,8 @@ namespace NeonFrost.Core.Api
         public const int FormatVersion = 1;
 
         private const int MaxCount = 1000000;
+        // Ein Spielstand ohne Angabe der Etage: aus der Zeit, als jede Ebene nur eine Karte hatte.
+        private const int OldStage = 0;
         private const float MaxSeconds = 1e7f;
         private const int MaxListedCounts = 1000;
 
@@ -50,6 +54,7 @@ namespace NeonFrost.Core.Api
                 run.SetLoadout(ReadLoadout(brother, run.Rest));
             }
 
+            SettleStage(content, r, run);
             r.Finish();
             context.References.Check(kind => KnownKeys(content, kind), context.Problems);
             return context.Problems.Count == 0 ? run : null;
@@ -64,6 +69,7 @@ namespace NeonFrost.Core.Api
         private static void ReadRun(FieldReader r, RunState run)
         {
             run.Floor = r.Int("floor", 1, 99, "Ebene");
+            run.Stage = r.IntOr("stage", 1, 99, OldStage, "Etage; fehlt in Spielständen aus der Zeit vor den Etagen");
             run.Level = r.Key("level", ContentKinds.Levels, "Karte");
             run.Credits = r.Int("credits", 0, MaxCount, "Credits");
             run.Chips = r.Int("chips", 0, MaxCount, "Klon-Chips");
@@ -71,6 +77,28 @@ namespace NeonFrost.Core.Api
             run.IsChipBought = r.Bool("chipBought", "Rückkauf verbraucht");
             run.Setbacks = r.Int("setbacks", 0, MaxCount, "Rückfälle");
             run.HighestFloorDone = r.Int("highestFloorDone", 0, 99, "höchste geschaffte Ebene");
+        }
+
+        // Ein alter Stand auf einer Ebene, die inzwischen Etagen hat, nennt eine Karte von ganz oben: Er beginnt jetzt ganz unten.
+        private static void SettleStage(ContentDb content, FieldReader r, RunState run)
+        {
+            FloorDef floor = FloorBuilder.FindFloor(content, run.Floor);
+            bool isOld = run.Stage == OldStage;
+            run.Stage = isOld ? 1 : run.Stage;
+            if (floor == null)
+            {
+                return;
+            }
+
+            if (run.Stage > floor.LastStage)
+            {
+                r.ReportRule("stage", "Etage gibt es nicht", run.Stage.ToString(CultureInfo.InvariantCulture),
+                    "1 bis " + floor.LastStage, "Der Lauf lässt sich nicht fortsetzen.", "Beginne einen neuen Lauf.");
+            }
+            else if (isOld && floor.Stages.Count > 0)
+            {
+                run.Level = FloorBuilder.PickLevel(content, run);
+            }
         }
 
         private static void ReadWanted(FieldReader r, WantedState wanted)

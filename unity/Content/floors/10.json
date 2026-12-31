@@ -1,11 +1,17 @@
 {
   "number": 10,
-  "name": "Die Spitze",
+  "name": "End Tower",
   "districtName": "Nordpol-Tower",
   "district": "north_tower",
   "boss": "nikolaus",
   "track": "boss",
-  "levels": ["e10_v01", "e10_v02", "e10_v03", "e10_v04", "e10_v05"],
+  "stages": [
+    { "id": "lobby", "name": "Lobby", "levels": ["e10_lobby_v01"] },
+    { "id": "security", "name": "Sicherheitsring", "levels": ["e10_security_v01"] },
+    { "id": "panorama", "name": "Panorama-Ring", "levels": ["e10_panorama_v01"] },
+    { "id": "core", "name": "Kern-Etage", "levels": ["e10_core_v01"] },
+    { "id": "top", "name": "Spitze", "levels": ["e10_v01", "e10_v02", "e10_v03", "e10_v04", "e10_v05"] }
+  ],
   "objectives": ["boss", "destroy", "hack", "kill", "steal"],
   "enemyMix": {
     "civilian": 42,

@@ -6,7 +6,7 @@
   "theme": "north_tower",
   "seed": 2,
   "checked": true,
-  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 2, "stations": 11, "rooms": 12, "pickups": 11, "spawns": 28, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
+  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 1, "stations": 11, "rooms": 12, "pickups": 11, "spawns": 25, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
   "repairs": [
     {"removed": "chair", "tileX": 35, "tileY": 30, "blocked": "Station vending"},
     {"removed": "chair", "tileX": 52, "tileY": 42, "blocked": "Figur guard"}
@@ -82,7 +82,6 @@
     "___________________________________________________________________________________"
   ],
   "objectives": [
-    {"type": "steal", "tag": "m0", "room": 1, "props": ["p112"], "spawns": []},
     {"type": "boss", "tag": "m1", "room": 12, "props": [], "spawns": ["n1"]}
   ],
   "rooms": [
@@ -200,10 +199,7 @@
     {"id": "n20", "kind": "hobo", "xPx": 2568, "yPx": 1704, "faction": "civil", "behavior": "idle"},
     {"id": "n21", "kind": "drone", "xPx": 2184, "yPx": 1944, "faction": "corp", "behavior": "patrol", "patrolPx": [[2184, 1944], [2760, 1944], [2760, 2424], [2184, 2424]]},
     {"id": "n22", "kind": "guard", "xPx": 2472, "yPx": 2040, "faction": "corp", "behavior": "patrol", "room": 6, "role": "keyholder", "drops": "keycard", "patrolPx": [[2472, 2040], [2616, 2136], [2568, 2136]]},
-    {"id": "n23", "kind": "ninja", "xPx": 2568, "yPx": 2040, "faction": "corp", "behavior": "guard", "room": 6},
     {"id": "n24", "kind": "hobo", "xPx": 456, "yPx": 2136, "faction": "civil", "behavior": "idle"},
-    {"id": "n25", "kind": "heavy", "xPx": 1368, "yPx": 2184, "faction": "corp", "behavior": "patrol", "room": 9, "patrolPx": [[1368, 2184], [1368, 2040]]},
-    {"id": "n26", "kind": "heavy", "xPx": 1560, "yPx": 2232, "faction": "corp", "behavior": "guard", "room": 8},
     {"id": "n27", "kind": "civilian", "xPx": 1848, "yPx": 2472, "faction": "civil", "behavior": "wander"},
     {"id": "n28", "kind": "civilian", "xPx": 2280, "yPx": 2472, "faction": "civil", "behavior": "wander"}
   ],
@@ -334,7 +330,7 @@
     {"id": "p109", "kind": "neon_sign", "xPx": 1800, "yPx": 1416, "rotationDeg": 0, "variant": 0},
     {"id": "p110", "kind": "terminal", "xPx": 3432, "yPx": 1416, "rotationDeg": 0, "variant": 0, "room": 0},
     {"id": "p111", "kind": "lab_tank", "xPx": 3480, "yPx": 1416, "rotationDeg": 0, "variant": 1, "room": 0},
-    {"id": "p112", "kind": "safe", "xPx": 3720, "yPx": 1416, "rotationDeg": 0, "variant": 0, "room": 1, "tag": "m0"},
+    {"id": "p112", "kind": "safe", "xPx": 3720, "yPx": 1416, "rotationDeg": 0, "variant": 0, "room": 1},
     {"id": "p113", "kind": "server", "xPx": 3768, "yPx": 1416, "rotationDeg": 0, "variant": 1, "room": 1},
     {"id": "p114", "kind": "plant", "xPx": 216, "yPx": 1464, "rotationDeg": 0, "variant": 0},
     {"id": "p115", "kind": "shelf", "xPx": 792, "yPx": 1464, "rotationDeg": 0, "variant": 1, "room": 2},

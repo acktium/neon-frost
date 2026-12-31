@@ -46,9 +46,16 @@ namespace NeonFrost.Core.Api
         /// <summary>Beginnt einen neuen Lauf auf der ersten Ebene.</summary>
         public static GameSession StartRun(ContentDb content, RunSetup setup)
         {
+            Defs.FloorDef first = FloorBuilder.FloorOf(content, setup.StartFloor);
+            if (setup.StartStage > first.LastStage)
+            {
+                throw new ArgumentException("Ebene " + first.Number + " hat keine Etage " + setup.StartStage + ".");
+            }
+
             var run = new RunState(setup.Seed, setup.Options)
             {
                 Floor = setup.StartFloor,
+                Stage = setup.StartStage > 0 ? setup.StartStage : first.StageOf(setup.Level),
                 Level = setup.Level,
                 Credits = content.Tuning.Economy.StartCredits
             };
@@ -134,7 +141,13 @@ namespace NeonFrost.Core.Api
                 return CommandResult.Done;
             }
 
-            if (Phase != SessionPhase.Rest)
+            if (command.Kind == RunCommandKind.FinishRide && Phase == SessionPhase.Elevator)
+            {
+                EnterFloor();
+                return CommandResult.Done;
+            }
+
+            if (Phase != SessionPhase.Rest || command.Kind == RunCommandKind.FinishRide)
             {
                 return CommandResult.Refused("");
             }
@@ -157,7 +170,8 @@ namespace NeonFrost.Core.Api
         }
 
         /// <summary>
-        /// Spielstand zum Weiterspielen: der Beginn der laufenden Ebene oder die Rast mit allen Entscheidungen bis jetzt.
+        /// Spielstand zum Weiterspielen: der Beginn der laufenden Ebene oder Etage oder die Rast mit allen Entscheidungen bis
+        /// jetzt. Im Aufzug ist es schon der Beginn der nächsten Etage.
         /// Nach dem Ende des Laufs gibt es keinen; dann ist das Ergebnis null.
         /// </summary>
         public SaveGame CreateSave()
@@ -169,6 +183,8 @@ namespace NeonFrost.Core.Api
                     return Checkpoint.Settle(content, Run, Context.Floor, checkpoint);
                 case SessionPhase.Rest:
                     return SaveCodec.Describe(content, Run, SaveWriter.Write(Run, isResting: true));
+                case SessionPhase.Elevator:
+                    return SaveCodec.Describe(content, Run, SaveWriter.Write(Run, isResting: false));
                 default:
                     return null;
             }
@@ -202,9 +218,7 @@ namespace NeonFrost.Core.Api
             if (outcome == FloorOutcome.Setback)
             {
                 // Was der Rückfall kostet (Credits, Leben), hat ReviveSystem schon verrechnet.
-                Run.Setbacks++;
-                Run.Floor = Setback.FloorAfter(Run);
-                Run.Level = "";
+                Setback.FallBack(content, Run);
                 EnterFloor();
 
                 // Nach einem Rückfall gilt die längere Schutzzeit aus tuning/revive.
@@ -213,6 +227,15 @@ namespace NeonFrost.Core.Api
                     player.InvulnerableLeft = System.MathF.Max(player.InvulnerableLeft, content.Tuning.Revive.SetbackInvulnerableSeconds);
                 }
 
+                return;
+            }
+
+            if (Run.Stage < FloorBuilder.FloorOf(content, Run.Floor).LastStage)
+            {
+                // Eine Etage ist keine Ebene: keine Rast, kein Implantat, kein Sieg.
+                Run.Stage++;
+                Run.Level = FloorBuilder.PickLevel(content, Run);
+                Phase = SessionPhase.Elevator;
                 return;
             }
 
@@ -227,6 +250,7 @@ namespace NeonFrost.Core.Api
             RestService.Begin(content, blocks, Run, new Rng(FloorContext.SeedOf(Run), RestStream));
             Run.HighestFloorDone = System.Math.Max(Run.HighestFloorDone, Run.Floor);
             Run.Floor++;
+            Run.Stage = 1;
 
             // Schon jetzt auslosen, damit auch der in der Rast gespeicherte Lauf auf dieselbe Karte führt.
             Run.Level = FloorBuilder.PickLevel(content, Run);

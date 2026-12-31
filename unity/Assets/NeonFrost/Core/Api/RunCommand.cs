@@ -11,6 +11,9 @@ namespace NeonFrost.Core.Api
         /// <summary>Lagerfeuer zwischen zwei Ebenen.</summary>
         Rest,
 
+        /// <summary>Aufzugfahrt zwischen zwei Etagen; FinishRide beendet sie.</summary>
+        Elevator,
+
         GameOver,
         Victory
     }
@@ -31,7 +34,10 @@ namespace NeonFrost.Core.Api
         SetOptions,
 
         /// <summary>Am Lagerfeuer: Brother nimmt seine Wahl zurück und darf neu wählen.</summary>
-        UndoMod
+        UndoMod,
+
+        /// <summary>Aufzugfahrt zu Ende oder übersprungen: Die nächste Etage beginnt.</summary>
+        FinishRide
     }
 
     /// <summary>Trägt eine seltene Entscheidung, die nicht in den Eingabestrom gehört.</summary>
@@ -58,6 +64,11 @@ namespace NeonFrost.Core.Api
         public static RunCommand FinishRest()
         {
             return new RunCommand(RunCommandKind.FinishRest);
+        }
+
+        public static RunCommand FinishRide()
+        {
+            return new RunCommand(RunCommandKind.FinishRide);
         }
 
         public static RunCommand BuyChip()

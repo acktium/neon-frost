@@ -69,7 +69,7 @@ namespace NeonFrost.Presentation.Tests.Ui
         public void WinCountsForClassesPairAndBestTime()
         {
             var saves = new MemorySaveStore();
-            var game = new AppDriver(saves, new StartOptions { Seed = 5, StartFloor = TestContent.Db.Tuning.Run.FloorCount });
+            var game = new AppDriver(saves, new StartOptions { Seed = 5, StartFloor = TestContent.Db.Tuning.Run.FloorCount, StartStage = 5 });
             game.StartRun();
             game.Session.Floor.Outcome = FloorOutcome.Completed;
             game.Wait(1f);

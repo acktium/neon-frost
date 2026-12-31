@@ -9,7 +9,7 @@ namespace NeonFrost.Tools.Commands
     /// </summary>
     internal sealed class CalmCommand : ICommand
     {
-        private const string Usage = "Aufruf: calm [--ebene n] [--seed s1,s2] [--schritte k] [--klassen big,small] [--build a|b|c]";
+        private const string Usage = "Aufruf: calm [--ebene n] [--etage n] [--seed s1,s2] [--schritte k] [--klassen big,small] [--build a|b|c]";
         private const float PeakShare = 0.9f;
 
         public string Name => "calm";

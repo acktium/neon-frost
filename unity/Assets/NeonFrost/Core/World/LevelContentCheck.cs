@@ -33,6 +33,9 @@ namespace NeonFrost.Core.World
         // Etwa 22 x 22 Kacheln: Darunter treten sich die Gegner auf die Füße, und niemand kann ausweichen.
         private const int MinWalkableTiles = 500;
 
+        // Eine Etage im Turm ist etwa halb so groß wie eine Ebene.
+        private const int MinStageTiles = 250;
+
         // Rund ein Bildschirm: Der Aufzug darf nicht schon am Start zu sehen sein.
         private const int MinElevatorTiles = 16;
 
@@ -49,22 +52,16 @@ namespace NeonFrost.Core.World
         {
             var measure = new LevelMeasure(level, floor.Map);
             var report = new Reporter(level, floor.Map, problems);
-            report.Exactly(measure.Shops, ShopCount, "Laden",
-                "Lege in rooms genau einen Raum mit \"kind\": \"shop\" an, dazu die Station.");
-            report.AtLeast(measure.Wares, MinWares, "Waren im Laden", "Lege Stücke mit \"priceCredits\" in pickups an.");
-            report.Exactly(measure.Trees, TreeCount, "Weihnachtsbaum", "Stelle genau ein Ding der Art xmas_tree auf.");
-            report.AtLeast(measure.Snowmen, MinSnowmen, "Schneemänner", "Stelle Dinge der Art snowman auf.");
-            if (measure.Snowmen > MaxSnowmen)
+            bool isBossFloor = floor.Boss.Length > 0;
+            if (floor.Def.Stages.Count > 0 && !isBossFloor)
             {
-                report.Add("Zu viel auf der Karte", "Schneemänner: " + measure.Snowmen + ", höchstens " + MaxSnowmen,
-                    "Entferne Dinge der Art snowman.");
+                report.AtLeast(measure.WalkableTiles, MinStageTiles, "begehbare Kacheln", "Mach die Etage größer oder nimm Wände weg.");
+            }
+            else
+            {
+                CheckStreet(measure, report);
             }
 
-            report.AtLeast(measure.Presents, MinPresents, "Geschenke", "Stelle Dinge der Art gift auf.");
-            report.AtLeast(measure.Homes, MinHomes, "Wohnungen", "Lege Räume mit \"kind\": \"home\" an.");
-            report.AtLeast(measure.Bars, MinBars, "Bar", "Lege einen Raum mit \"kind\": \"bar\" an.");
-            report.AtLeast(measure.SecretRooms, MinSecretRooms, "Geheimraum", "Lege einen Raum mit \"kind\": \"secret\" an.");
-            report.AtLeast(measure.WalkableTiles, MinWalkableTiles, "begehbare Kacheln", "Mach die Karte größer oder nimm Wände weg.");
             if (measure.Lights == 0)
             {
                 report.Warn("Die Karte hat kein Licht", "Lichter: 0", "Lege Einträge in lights an; fertige Karten haben 55 bis 100.");
@@ -81,7 +78,6 @@ namespace NeonFrost.Core.World
                     "Rücke Start und Aufzug auseinander.");
             }
 
-            bool isBossFloor = !string.IsNullOrEmpty(floor.Def.Boss);
             if (isBossFloor && (measure.ArenaWidthTiles < MinArenaWidthTiles - Rounding
                 || measure.ArenaHeightTiles < MinArenaHeightTiles - Rounding))
             {
@@ -89,6 +85,27 @@ namespace NeonFrost.Core.World
                     + " Kacheln, nötig " + MinArenaWidthTiles + " x " + MinArenaHeightTiles,
                     "Lege in zones ein Gebiet mit \"kind\": \"arena\" dieser Größe an.");
             }
+        }
+
+        // Was zu einer ganzen Ebene gehört. Eine Etage im Turm darf klein sein und muss davon nichts haben.
+        private static void CheckStreet(LevelMeasure measure, Reporter report)
+        {
+            report.Exactly(measure.Shops, ShopCount, "Laden",
+                "Lege in rooms genau einen Raum mit \"kind\": \"shop\" an, dazu die Station.");
+            report.AtLeast(measure.Wares, MinWares, "Waren im Laden", "Lege Stücke mit \"priceCredits\" in pickups an.");
+            report.Exactly(measure.Trees, TreeCount, "Weihnachtsbaum", "Stelle genau ein Ding der Art xmas_tree auf.");
+            report.AtLeast(measure.Snowmen, MinSnowmen, "Schneemänner", "Stelle Dinge der Art snowman auf.");
+            if (measure.Snowmen > MaxSnowmen)
+            {
+                report.Add("Zu viel auf der Karte", "Schneemänner: " + measure.Snowmen + ", höchstens " + MaxSnowmen,
+                    "Entferne Dinge der Art snowman.");
+            }
+
+            report.AtLeast(measure.Presents, MinPresents, "Geschenke", "Stelle Dinge der Art gift auf.");
+            report.AtLeast(measure.Homes, MinHomes, "Wohnungen", "Lege Räume mit \"kind\": \"home\" an.");
+            report.AtLeast(measure.Bars, MinBars, "Bar", "Lege einen Raum mit \"kind\": \"bar\" an.");
+            report.AtLeast(measure.SecretRooms, MinSecretRooms, "Geheimraum", "Lege einen Raum mit \"kind\": \"secret\" an.");
+            report.AtLeast(measure.WalkableTiles, MinWalkableTiles, "begehbare Kacheln", "Mach die Karte größer oder nimm Wände weg.");
         }
 
         private static string Text(float value)

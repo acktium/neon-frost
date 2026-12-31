@@ -6,7 +6,7 @@
   "theme": "north_tower",
   "seed": 3,
   "checked": true,
-  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 2, "stations": 14, "rooms": 12, "pickups": 11, "spawns": 28, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
+  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 1, "stations": 14, "rooms": 12, "pickups": 11, "spawns": 23, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
   "repairs": [
     {"removed": "plant", "tileX": 74, "tileY": 27, "blocked": "Station vending"},
     {"removed": "chair", "tileX": 72, "tileY": 29, "blocked": "Station vending"},
@@ -84,7 +84,6 @@
     "___________________________________________________________________________________"
   ],
   "objectives": [
-    {"type": "kill", "tag": "m0", "room": 1, "target": "Zimt-Zora", "props": [], "spawns": ["n9"]},
     {"type": "boss", "tag": "m1", "room": 12, "props": [], "spawns": ["n3"]}
   ],
   "rooms": [
@@ -194,7 +193,7 @@
     {"id": "n6", "kind": "elfbot", "xPx": 2616, "yPx": 1224, "faction": "corp", "behavior": "wander"},
     {"id": "n7", "kind": "elfbot", "xPx": 2664, "yPx": 1224, "faction": "corp", "behavior": "wander"},
     {"id": "n8", "kind": "drone", "xPx": 3144, "yPx": 1224, "faction": "corp", "behavior": "patrol", "patrolPx": [[3144, 1224], [3864, 1224], [3864, 1752], [3144, 1752]]},
-    {"id": "n9", "kind": "heavy", "xPx": 1320, "yPx": 1320, "faction": "corp", "behavior": "guard", "room": 1, "role": "target", "tag": "m0", "affixes": ["panzer"]},
+    {"id": "n9", "kind": "heavy", "xPx": 1320, "yPx": 1320, "faction": "corp", "behavior": "guard", "room": 1, "affixes": ["panzer"]},
     {"id": "n10", "kind": "heavy", "xPx": 1368, "yPx": 1320, "faction": "corp", "behavior": "guard", "room": 1},
     {"id": "n11", "kind": "heavy", "xPx": 1464, "yPx": 1320, "faction": "corp", "behavior": "patrol", "room": 1, "patrolPx": [[1464, 1320], [1416, 1272]]},
     {"id": "n12", "kind": "civilian", "xPx": 3384, "yPx": 1320, "faction": "civil", "behavior": "wander", "room": 5},
@@ -204,12 +203,7 @@
     {"id": "n16", "kind": "civilian", "xPx": 3336, "yPx": 1368, "faction": "civil", "behavior": "idle", "room": 5},
     {"id": "n17", "kind": "scientist", "xPx": 1368, "yPx": 1416, "faction": "corp", "behavior": "wander", "room": 1},
     {"id": "n18", "kind": "civilian", "xPx": 2136, "yPx": 1416, "faction": "civil", "behavior": "wander"},
-    {"id": "n19", "kind": "cop", "xPx": 2184, "yPx": 1944, "faction": "law", "behavior": "patrol", "patrolPx": [[2184, 1944], [2760, 1944], [2760, 2424], [2184, 2424]]},
-    {"id": "n20", "kind": "heavy", "xPx": 2280, "yPx": 2040, "faction": "corp", "behavior": "guard", "room": 6, "affixes": ["tarn"]},
-    {"id": "n21", "kind": "heavy", "xPx": 1800, "yPx": 2088, "faction": "corp", "behavior": "patrol", "room": 9, "patrolPx": [[1800, 2088], [1800, 2232], [1704, 2232], [1704, 2184]]},
     {"id": "n22", "kind": "hobo", "xPx": 456, "yPx": 2184, "faction": "civil", "behavior": "idle"},
-    {"id": "n23", "kind": "heavy", "xPx": 1416, "yPx": 2184, "faction": "corp", "behavior": "guard", "room": 8},
-    {"id": "n24", "kind": "heavy", "xPx": 2616, "yPx": 2232, "faction": "corp", "behavior": "patrol", "room": 7, "patrolPx": [[2616, 2232], [2616, 2184], [2616, 2136], [2616, 2040]]},
     {"id": "n25", "kind": "civilian", "xPx": 120, "yPx": 2424, "faction": "civil", "behavior": "wander"},
     {"id": "n26", "kind": "civilian", "xPx": 456, "yPx": 2424, "faction": "civil", "behavior": "wander"},
     {"id": "n27", "kind": "civilian", "xPx": 1272, "yPx": 2424, "faction": "civil", "behavior": "wander"},

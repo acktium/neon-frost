@@ -26,12 +26,14 @@ namespace NeonFrost.Core.Run
         OutOfSteps
     }
 
-    /// <summary>Hält das Ergebnis einer Ebene.</summary>
+    /// <summary>Hält das Ergebnis einer Ebene oder Etage.</summary>
     public sealed class BotFloorResult
     {
-        internal BotFloorResult(GameSession session, FloorState floor, int number, string level, BotOutcome outcome, string reason)
+        internal BotFloorResult(GameSession session, FloorState floor, string level, BotOutcome outcome, string reason)
         {
-            Floor = number;
+            Floor = floor.Number;
+            Stage = floor.Def.Stages.Count > 0 ? floor.Stage : 0;
+            IsFloorDone = outcome == BotOutcome.Done && floor.Stage == floor.Def.LastStage;
             Level = level;
             Outcome = outcome;
             Steps = floor.Tick;
@@ -42,6 +44,12 @@ namespace NeonFrost.Core.Run
         }
 
         public int Floor { get; }
+
+        /// <summary>Etage ab 1; 0 auf Ebenen ohne Etagen.</summary>
+        public int Stage { get; }
+
+        /// <summary>Wahr, wenn damit die ganze Ebene geschafft ist, nicht nur eine Etage.</summary>
+        public bool IsFloorDone { get; }
         public string Level { get; }
         public BotOutcome Outcome { get; }
 
@@ -97,14 +105,13 @@ namespace NeonFrost.Core.Run
 
         public GameSession Session => session;
 
-        /// <summary>Spielt die laufende Ebene, bis sie geschafft oder gescheitert ist, höchstens so viele Schritte.</summary>
+        /// <summary>Spielt die laufende Ebene oder Etage, bis sie geschafft oder gescheitert ist, höchstens so viele Schritte.</summary>
         public BotFloorResult PlayFloor(int maxSteps)
         {
-            FinishRest();
+            GoOn();
             big.Forget();
             small.Forget();
             FloorState floor = session.Floor;
-            int number = session.Run.Floor;
             string level = session.Run.Level;
             noWayTicks = 0;
             firstObjective = 0;
@@ -125,16 +132,16 @@ namespace NeonFrost.Core.Run
                 CountHits(floor, events);
                 if (floor.Outcome != FloorOutcome.Running)
                 {
-                    return Result(floor, number, level, OutcomeOf(floor.Outcome));
+                    return Result(floor, level, OutcomeOf(floor.Outcome));
                 }
 
                 if (!HasProgressed(floor))
                 {
-                    return Result(floor, number, level, BotOutcome.Stuck);
+                    return Result(floor, level, BotOutcome.Stuck);
                 }
             }
 
-            return Result(floor, number, level, BotOutcome.OutOfSteps);
+            return Result(floor, level, BotOutcome.OutOfSteps);
         }
 
         private static BotOutcome OutcomeOf(FloorOutcome outcome)
@@ -144,9 +151,10 @@ namespace NeonFrost.Core.Run
                 : BotOutcome.Dead;
         }
 
-        // Am Lagerfeuer nimmt jeder das erste Angebot; ein Klon-Chip wird gekauft, sobald das Geld reicht.
-        private void FinishRest()
+        // Der Aufzug fährt ohne Aussicht. Am Lagerfeuer nimmt jeder das erste Angebot; ein Klon-Chip wird gekauft, sobald das Geld reicht.
+        private void GoOn()
         {
+            session.Execute(RunCommand.FinishRide());
             if (session.Phase != SessionPhase.Rest)
             {
                 return;
@@ -266,9 +274,9 @@ namespace NeonFrost.Core.Run
             return canBreakLoose;
         }
 
-        private BotFloorResult Result(FloorState floor, int number, string level, BotOutcome outcome)
+        private BotFloorResult Result(FloorState floor, string level, BotOutcome outcome)
         {
-            return new BotFloorResult(session, floor, number, level, outcome, outcome == BotOutcome.Done ? "" : ReasonOf(floor));
+            return new BotFloorResult(session, floor, level, outcome, outcome == BotOutcome.Done ? "" : ReasonOf(floor));
         }
 
         private string ReasonOf(FloorState floor)

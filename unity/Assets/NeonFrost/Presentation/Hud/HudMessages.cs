@@ -197,7 +197,11 @@ namespace NeonFrost.Presentation.Hud
         private void ShowSetback(in SimEvent simEvent, GameSession session)
         {
             int left = HudPreview.SetbacksLeft(session);
-            Toasts.Show(_texts.Fill("notices.setback", (int)simEvent.Amount, (int)simEvent.Amount2), ToastQueue.MaxImportance);
+
+            // Die Partie steht hier schon auf dem Boden, auf den es zurückging.
+            FloorState landed = session.Floor;
+            int place = StageLabel.HasStages(landed.Def) ? landed.Stage : (int)simEvent.Amount;
+            Toasts.Show(_texts.Fill(StageLabel.KeyFor(landed, "notices.setback"), place, (int)simEvent.Amount2), ToastQueue.MaxImportance);
             Toasts.Show(left > 0 ? _texts.Fill("notices.setback_left", left) : _texts.Get("notices.setback_last"), 2);
         }
 

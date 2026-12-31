@@ -144,11 +144,25 @@ namespace NeonFrost.Core.Content.Rules
                     "Die Ebene wäre nicht zu finden.", "Benenne die Datei nach der Nummer, zweistellig.");
             }
 
-            for (int i = 0; i < floor.Levels.Count; i++)
+            if (floor.Stages.Count == 0)
             {
-                if (IsSound(ContentKinds.Levels, floor.Levels[i]))
+                CheckLevels(floor, floor.Levels, "", report);
+                return;
+            }
+
+            for (int i = 0; i < floor.Stages.Count; i++)
+            {
+                CheckLevels(floor, floor.Stages[i].Levels, "stages[" + i + "].", report);
+            }
+        }
+
+        private void CheckLevels(FloorDef floor, IReadOnlyList<string> levels, string place, RuleReport report)
+        {
+            for (int i = 0; i < levels.Count; i++)
+            {
+                if (IsSound(ContentKinds.Levels, levels[i]))
                 {
-                    LevelFloorRule.Check(floor, content.Levels[floor.Levels[i]], "levels[" + i + "]", report);
+                    LevelFloorRule.Check(floor, content.Levels[levels[i]], place + "levels[" + i + "]", report);
                 }
             }
         }

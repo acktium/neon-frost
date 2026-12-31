@@ -12,6 +12,9 @@ namespace NeonFrost.Presentation.App
         /// <summary>Erste Ebene, gezählt ab 1.</summary>
         public int StartFloor { get; set; } = 1;
 
+        /// <summary>Erste Etage, gezählt ab 1; 0: die der bestimmten Karte, sonst die unterste.</summary>
+        public int StartStage { get; set; }
+
         /// <summary>Bestimmte Karte, zum Beispiel "e03_v02"; leer: ausgelost.</summary>
         public string Level { get; set; } = "";
 

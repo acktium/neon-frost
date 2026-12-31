@@ -36,13 +36,11 @@ namespace NeonFrost.Presentation.Hud
         private float _pxPerTile;
         private RectF _area;
 
-        /// <summary>Fläche der Karte dieser Ebene; die rechte obere Ecke liegt fest.</summary>
+        /// <summary>Fläche der Karte dieser Ebene, auf einer Etage samt der Zeile darunter; rechts oben liegt sie fest.</summary>
         public RectF AreaOf(FloorState floor)
         {
-            float perTile = MathF.Min(MaxWidth / floor.Map.Width, MaxHeight / floor.Map.Height);
-            float width = perTile * floor.Map.Width;
-            return new RectF(ViewPlan.LogicalWidth - HudStyle.Margin - width, HudLayout.Run.Bottom + 6f, width,
-                perTile * floor.Map.Height);
+            RectF map = MapOf(floor);
+            return StageLabel.HasStages(floor.Def) ? new RectF(map.X, map.Y, map.Width, map.Height + StageLabel.Height) : map;
         }
 
         public void Paint(List<UiItem> ui, FloorState floor)
@@ -142,6 +140,14 @@ namespace NeonFrost.Presentation.Hud
             ui.Add(UiItem.Panel(RectF.FromCenter(place, GoalSize, GoalSize), color));
         }
 
+        private static RectF MapOf(FloorState floor)
+        {
+            float perTile = MathF.Min(MaxWidth / floor.Map.Width, MaxHeight / floor.Map.Height);
+            float width = perTile * floor.Map.Width;
+            return new RectF(ViewPlan.LogicalWidth - HudStyle.Margin - width, HudLayout.Run.Bottom + 6f, width,
+                perTile * floor.Map.Height);
+        }
+
         private Vec2 PlaceOf(TileMap map, Vec2 pos)
         {
             float scale = _pxPerTile / map.TileSize;
@@ -152,7 +158,7 @@ namespace NeonFrost.Presentation.Hud
         {
             _map = floor.Map;
             _version = floor.Map.Version;
-            _area = AreaOf(floor);
+            _area = MapOf(floor);
             _pxPerTile = _area.Width / _map.Width;
             _tiles.Clear();
             var taken = new bool[_map.Width * _map.Height];

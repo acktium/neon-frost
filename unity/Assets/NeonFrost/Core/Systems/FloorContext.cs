@@ -21,6 +21,9 @@ namespace NeonFrost.Core.Systems
         // Eine Ebene nach einem Rückfall soll nicht dieselbe sein wie vorher.
         private const ulong SeedPerSetback = 100003UL;
 
+        // Ebenso die Etagen einer Ebene; die erste ändert nichts, damit alle übrigen Ebenen bleiben, wie sie waren.
+        private const ulong SeedPerStage = 104729UL;
+
         public FloorContext(ContentDb content, BlockLibrary blocks, RunState run, FloorState floor, List<SimEvent> events)
         {
             Content = content;
@@ -98,7 +101,8 @@ namespace NeonFrost.Core.Systems
         /// <summary>Startzahl der Ebene, auf der der Lauf gerade steht.</summary>
         public static ulong SeedOf(RunState run)
         {
-            return run.Seed + (ulong)run.Floor * SeedPerFloor + (ulong)run.Setbacks * SeedPerSetback;
+            return run.Seed + (ulong)run.Floor * SeedPerFloor + (ulong)run.Setbacks * SeedPerSetback
+                + (ulong)(run.Stage - 1) * SeedPerStage;
         }
     }
 }

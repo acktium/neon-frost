@@ -18,7 +18,7 @@ namespace NeonFrost.Tools.Commands
 
         public int Run(string[] args, ToolContext context)
         {
-            if (!BotOptions.TryRead(args, out BotOptions options, out string problem) || options.Floor > 0)
+            if (!BotOptions.TryRead(args, out BotOptions options, out string problem) || options.Floor > 0 || options.Stage > 0)
             {
                 context.Out.WriteLine(problem.Length > 0 ? problem : "Ein ganzer Lauf beginnt immer auf Ebene 1.");
                 context.Out.WriteLine(Usage);
@@ -48,7 +48,7 @@ namespace NeonFrost.Tools.Commands
                     isStuck |= BotPlay.IsStuck(result);
                 }
 
-                int highest = campaign.Value.Where(result => result.Outcome == BotOutcome.Done).Select(result => result.Floor)
+                int highest = campaign.Value.Where(result => result.IsFloorDone).Select(result => result.Floor)
                     .DefaultIfEmpty(0).Max();
                 context.Out.WriteLine("LAUF " + campaign.Key + ": bis einschließlich Ebene " + highest + " geschafft, "
                     + campaign.Value.Count(result => result.Outcome == BotOutcome.Setback) + " Rückfälle.");

@@ -255,7 +255,7 @@ namespace NeonFrost.Presentation.Tests.Ui
         {
             int last = TestContent.Db.Tuning.Run.FloorCount;
             bool isVictory = phase == SessionPhase.Victory;
-            var start = new StartOptions { Seed = 5, StartFloor = isVictory ? last : 1 };
+            var start = new StartOptions { Seed = 5, StartFloor = isVictory ? last : 1, StartStage = isVictory ? 5 : 1 };
             var game = new AppDriver(start: start);
             game.StartRun();
             game.Session.Run.Chips = 0;

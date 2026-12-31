@@ -27,7 +27,7 @@ namespace NeonFrost.Core.Tests.Review
             GameSession unbroken = GameSession.StartRun(Content, setup);
             GameSession reloaded = Reload(GameSession.StartRun(Content, setup));
             var rng = new Math.Rng(seed, 5UL);
-            for (int i = 0; i < Content.Tuning.Run.FloorCount + 3 && unbroken.Phase != SessionPhase.Victory; i++)
+            for (int i = 0; i < Content.Tuning.Run.FloorCount + Content.Floors.All.Sum(floor => floor.LastStage - 1) + 3 && unbroken.Phase != SessionPhase.Victory; i++)
             {
                 string place = "Ebene " + unbroken.Run.Floor + " (" + unbroken.Run.Level + ")";
                 PlayBoth(unbroken, reloaded, seed + (ulong)i, place);
@@ -39,6 +39,12 @@ namespace NeonFrost.Core.Tests.Review
                 {
                     reloaded = Reload(reloaded);
                     Rest(unbroken, reloaded, rng);
+                }
+                else if (unbroken.Phase == SessionPhase.Elevator)
+                {
+                    // Geladen wird mitten in der Fahrt; danach steht der eine schon oben.
+                    reloaded = Reload(reloaded);
+                    unbroken.Execute(RunCommand.FinishRide());
                 }
                 else if (unbroken.Phase == SessionPhase.GameOver)
                 {
