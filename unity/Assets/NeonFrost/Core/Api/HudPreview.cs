@@ -181,7 +181,7 @@ namespace NeonFrost.Core.Api
                 {
                     downed = player;
                 }
-                else if (distance <= radius)
+                else if (distance <= radius && !player.IsHidden)
                 {
                     inside++;
                 }

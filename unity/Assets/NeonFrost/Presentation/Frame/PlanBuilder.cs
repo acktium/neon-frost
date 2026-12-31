@@ -67,7 +67,8 @@ namespace NeonFrost.Presentation.Frame
             _props = new PropPainter(_propArt, sprites);
             _pickups = new PickupPainter(content, sprites);
             _telegraphs = new TelegraphPainter(new ShapePen(sprites), content.Tuning.Weather);
-            _actors = new ActorPainter(content.Tuning.Feedback.HitLook, sprites, art, _looks, new ActorMarks(content, sprites));
+            _actors = new ActorPainter(content.Tuning.Feedback.HitLook, sprites, art, _looks, new ActorMarks(content, sprites),
+                new HideoutPainter(content.Tuning.Hideout, sprites));
             _projectiles = new ProjectilePainter(sprites);
             Effects = new WorldEffects(content, sprites, art, _looks);
             _outbreak = new OutbreakPainter(content, sprites, art, Effects);

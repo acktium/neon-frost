@@ -1,0 +1,22 @@
+{
+  "rangePx": 48,
+  "enterNoiseRadiusPx": 90,
+  "leaveNoiseRadiusPx": 70,
+  "pulledNoiseRadiusPx": 130,
+  "sneakNoiseFactor": 0.55,
+  "seenRangePx": 460,
+  "knownSeconds": 18,
+  "reportRangePx": 760,
+  "openReachPx": 58,
+  "openSeconds": 1.6,
+  "pulledStunSeconds": 0.7,
+  "safeSeconds": 0.35,
+  "discoverRangePx": 96,
+  "discoverSeconds": 2.2,
+  "calmRangePx": 54,
+  "calmDiscoverFactor": 0.35,
+  "discoverNearFactor": 1.3,
+  "discoverFarFactor": 0.7,
+  "discoverDecaySeconds": 3,
+  "suspicionDecayFactor": 2.5
+}

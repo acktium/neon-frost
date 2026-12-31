@@ -50,5 +50,9 @@
   "vehicleNearerEndChance": 0.8,
   "vehicleColumnRunSeconds": 4.2,
   "vehicleForgottenSeconds": 150,
-  "vehicleLongestSeconds": 240
+  "vehicleLongestSeconds": 240,
+  "raidFromStars": 3,
+  "raidGapMinSeconds": 95,
+  "raidGapMaxSeconds": 140,
+  "raidRangePx": 420
 }

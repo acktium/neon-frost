@@ -6,10 +6,11 @@ using NeonFrost.Core.Systems;
 namespace NeonFrost.Core.Interactions
 {
     /// <summary>
-    /// Nennt alle Handlungen der Aktionstaste in der Reihenfolge ihres Vorrangs: Aufhelfen zuerst, dann Funde, Dinge,
-    /// Personen, Türen. Zwei Ausnahmen, bei denen die Nähe entscheidet: Steht man näher an der Tür als am Ding, gilt die Tür;
-    /// sonst wäre ein Schloss neben einem Automaten nie zu öffnen. Und eine Waffe am Boden, die man nur eintauscht, gilt
-    /// erst, wenn man nicht direkt vor etwas anderem steht und ihr am nächsten ist.
+    /// Nennt alle Handlungen der Aktionstaste in der Reihenfolge ihres Vorrangs: Aufhelfen zuerst, dann für Schleichende das
+    /// Versteck, dann Funde, Dinge, Personen, Türen; danach Verstecke für alle und zuletzt Lampen. Zwei Ausnahmen, bei denen
+    /// die Nähe entscheidet: Steht man näher an der Tür als am Ding, gilt die Tür; sonst wäre ein Schloss neben einem
+    /// Automaten nie zu öffnen. Und eine Waffe am Boden, die man nur eintauscht, gilt erst, wenn man nicht direkt vor etwas
+    /// anderem steht und ihr am nächsten ist.
     /// </summary>
     internal static class InteractionList
     {
@@ -19,11 +20,22 @@ namespace NeonFrost.Core.Interactions
         private static readonly PersonInteraction People = new PersonInteraction();
         private static readonly DoorInteraction Doors = new DoorInteraction();
 
+        private static readonly HideoutInteraction SneakyHideout = new HideoutInteraction(needsSneaking: true);
+        private static readonly LampInteraction Lamps = new LampInteraction();
+
         private static readonly IReadOnlyList<Interaction> AfterPickups = new Interaction[] { Things, People, Doors };
+
+        // Wer schon im Versteck steckt, kann damit nur aussteigen.
+        private static readonly HideoutInteraction Hideouts = new HideoutInteraction(needsSneaking: false);
 
         public static bool TryFind(FloorContext c, Player player, out InteractionTarget target)
         {
-            if (Revive.TryFind(c, player, out target))
+            if (player.IsHidden)
+            {
+                return Hideouts.TryFind(c, player, out target);
+            }
+
+            if (Revive.TryFind(c, player, out target) || SneakyHideout.TryFind(c, player, out target))
             {
                 return true;
             }
@@ -41,7 +53,7 @@ namespace NeonFrost.Core.Interactions
                 target = lying;
             }
 
-            return isLying || isOther;
+            return isLying || isOther || Hideouts.TryFind(c, player, out target) || Lamps.TryFind(c, player, out target);
         }
 
         private static bool TryFindOther(FloorContext c, Player player, out InteractionTarget target)

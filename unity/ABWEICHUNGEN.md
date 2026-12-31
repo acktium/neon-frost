@@ -51,7 +51,13 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Rentier | Begleiter ohne eigenen Angriff | hat einen Angriff | kann als Verbündeter mitkämpfen |
 | Gefallene | Leichen bleiben liegen und werden gefunden | nur ein beobachteter Tod alarmiert | erste Fassung |
 | Verkleidung, Fesseln, Verhör, Ergeben | vorhanden | fehlt | erste Fassung |
-| Waffenkisten, Verstecke, Lichtschalter, Razzia | vorhanden | fehlt | erste Fassung |
+| Leichen im Versteck | tragen und in Spind oder Container legen | fehlt | liegende Gefallene findet hier niemand; ohne Wirkung wäre es ein leeres Versprechen (W-19) |
+| Boss und Versteck | sucht sich ein anderes Ziel | greift auch den Versteckten an und zerschlägt das Versteck | sonst stünde der Bosskampf still |
+| Aufzug und Versteck | ein Versteckter zählt nicht | der Aufzug wartet, bis er aussteigt, und nennt ihn | niemand wird zurückgelassen |
+| Lange gedrückte Aktionstaste | - | was mit vollem Halten erledigt ist, beginnt am selben Ding erst nach dem Loslassen neu | sonst stiege man ein und gleich wieder aus |
+| Vorrang von Versteck und Lampe | wie jedes Ding | Verstecke für Schleichende gleich nach dem Aufhelfen, sonst nach den Türen; Lampen zuletzt und nur aus der Nähe | Spinde und Laternen stehen überall |
+| Hell und dunkel | Helligkeit wirkt überall auf die Sicht, helle Orte sind gefährlicher | Dunkelheit hilft nur, wo eine Lampe gelöscht, zerschossen oder durch EMP aus ist | die Sicht auf unberührten Karten bleibt, wie sie abgestimmt ist |
+| Razzia | eigener Trupp zusätzlich zur Streife | die nächste angekündigte Streife wird zur Razzia, niemand kommt dazu; sie sieht zuerst in Verstecken am gemeldeten Ort nach | W-10 |
 | Waffenverkauf beim Laden | gibt es nicht | für 40 % des Preises | neu, Frage an die Brüder |
 | Große Karte, Option Grafik-Stufe | vorhanden | fehlt | keine Taste, keine Wirkung (W-19) |
 | Licht an Wänden | Wände werfen Schatten | Licht scheint durch | erste Fassung |

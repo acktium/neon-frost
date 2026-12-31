@@ -36,7 +36,10 @@ namespace NeonFrost.Core.Model
         Asleep,
 
         /// <summary>Liegt am Boden, bis jemand aufhilft oder ein Klon-Chip greift.</summary>
-        Downed
+        Downed,
+
+        /// <summary>Steckt in Spind oder Müllcontainer: unsichtbar, kann nur wieder aussteigen (HideoutService).</summary>
+        Hidden
     }
 
     /// <summary>Nennt die Handlungen, die ein Modus erlauben oder sperren kann.</summary>

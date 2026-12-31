@@ -39,5 +39,8 @@ namespace NeonFrost.Core.Model
 
         /// <summary>Restliche Sekunden, in denen ein Schuss oder Schlag den Bruder hinter seiner Deckung verrät.</summary>
         public float CoverRevealLeft { get; internal set; }
+
+        /// <summary>Wie dunkel gelöschte Lampen es um ihn machen: 0 wie immer, 1 ganz dunkel (LampService).</summary>
+        public float Darkness { get; internal set; }
     }
 }

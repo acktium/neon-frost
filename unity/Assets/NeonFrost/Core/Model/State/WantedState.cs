@@ -33,6 +33,15 @@ namespace NeonFrost.Core.Model
         /// <summary>Wahr, wenn eine Streife angekündigt und unterwegs ist.</summary>
         public bool IsPatrolComing { get; internal set; }
 
+        /// <summary>Sekunden bis zur nächsten Razzia; ohne HasRaidClock ohne Bedeutung.</summary>
+        public float RaidLeft { get; internal set; }
+
+        /// <summary>Wahr, solange genug Sterne für eine Razzia da sind und ihre Uhr läuft.</summary>
+        public bool HasRaidClock { get; internal set; }
+
+        /// <summary>Die angekündigte Streife ist eine Razzia und sieht in den Verstecken nach.</summary>
+        public bool IsRaidComing { get; internal set; }
+
         /// <summary>
         /// Wo die Polizei sucht: letzte Sichtung, gemeldeter Tatort, sonst die Mitte der Karte. Nie heimlich der Ort der Brüder.
         /// WantedState.KnownLeft sagt, wie lange die Meldung noch frisch ist. Ohne HasSearchPos ohne Bedeutung.

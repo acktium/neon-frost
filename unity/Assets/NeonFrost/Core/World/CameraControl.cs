@@ -29,7 +29,8 @@ namespace NeonFrost.Core.World
 
             state.TargetId = seen.Id;
             state.AimRadians = (seen.Pos - camera.Body.Center).Angle;
-            float seconds = def.DetectSeconds * (seen.Motion.IsSneaking ? c.Tuning.Stealth.SneakDetectFactor : 1f);
+            float seconds = def.DetectSeconds * LampService.DetectFactor(c, seen)
+                * (seen.Motion.IsSneaking ? c.Tuning.Stealth.SneakDetectFactor : 1f);
             state.Detection = MathUtil.Clamp01(state.Detection + c.Dt / seconds);
             if (state.Detection >= 1f)
             {

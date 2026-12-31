@@ -3,6 +3,7 @@ using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
+using NeonFrost.Core.Services;
 using NeonFrost.Core.World;
 
 namespace NeonFrost.Core.Systems
@@ -67,7 +68,8 @@ namespace NeonFrost.Core.Systems
 
                 foreach (Player player in c.Floor.PlayerList)
                 {
-                    if (player.IsStanding && !player.Ability.IsCloaked && Vec2.Distance(npc.Pos, player.Pos) < npc.SightPx
+                    if (player.IsStanding && !player.Ability.IsCloaked && !player.IsHidden
+                        && Vec2.Distance(npc.Pos, player.Pos) < npc.SightPx * LampService.SightFactor(c, player)
                         && LineOfSight.IsClear(c.Floor, npc.Pos, player.Pos) && !PropCover.Hides(c, npc.Pos, player))
                     {
                         return player;

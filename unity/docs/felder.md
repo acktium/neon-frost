@@ -1940,6 +1940,31 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `policeRetrySeconds` | Kommazahl | 0,1 bis 30 | ja | ohne freien Weg wird die Polizei danach neu gesucht in Sekunden |
 | `policeChoosySeconds` | Kommazahl | 0 bis 60 | ja | so lange nur außer Sicht, danach auch im Blickfeld in Sekunden |
 
+## tuning/hideout
+
+| Feld | Art | Erlaubt | Pflicht | Bedeutung |
+|---|---|---|---|---|
+| `rangePx` | Kommazahl | 10 bis 200 | ja | Reichweite bis zur Kante des Verstecks in Pixeln |
+| `enterNoiseRadiusPx` | Kommazahl | 0 bis 1000 | ja | Hörweite beim Einsteigen in Pixeln |
+| `leaveNoiseRadiusPx` | Kommazahl | 0 bis 1000 | ja | Hörweite beim Aussteigen in Pixeln |
+| `pulledNoiseRadiusPx` | Kommazahl | 0 bis 1000 | ja | Hörweite, wenn jemand herausgezogen wird in Pixeln |
+| `sneakNoiseFactor` | Kommazahl | 0 bis 1 | ja | Faktor auf die Hörweite, wer dabei schleicht |
+| `seenRangePx` | Kommazahl | 0 bis 2000 | ja | so weit fällt das Einsteigen auf, mit Sichtlinie in Pixeln |
+| `knownSeconds` | Kommazahl | 0 bis 120 | ja | so lange bleibt ein bekanntes Versteck bekannt in Sekunden |
+| `reportRangePx` | Kommazahl | 0 bis 3000 | ja | so weit kommen Gegner zu einem gemeldeten Versteck in Pixeln |
+| `openReachPx` | Kommazahl | 10 bis 200 | ja | so nah an der Kante beginnt das Herausholen in Pixeln |
+| `openSeconds` | Kommazahl | 0,1 bis 20 | ja | so lange dauert es, einen Bruder herauszuholen in Sekunden |
+| `pulledStunSeconds` | Kommazahl | 0 bis 10 | ja | Betäubung des Herausgezogenen in Sekunden |
+| `safeSeconds` | Kommazahl | 0 bis 10 | ja | Schutzzeit nach jedem Verlassen in Sekunden |
+| `discoverRangePx` | Kommazahl | 0 bis 1000 | ja | so nah bemerkt ein Suchender das Versteck in Pixeln |
+| `discoverSeconds` | Kommazahl | 0,1 bis 60 | ja | so lange braucht er dafür in Sekunden |
+| `calmRangePx` | Kommazahl | 0 bis 1000 | ja | so nah bemerkt es, wer gar nicht sucht in Pixeln |
+| `calmDiscoverFactor` | Kommazahl | 0 bis 1 | ja | Tempofaktor dessen, der gar nicht sucht |
+| `discoverNearFactor` | Kommazahl | 0,1 bis 5 | ja | Tempofaktor direkt davor |
+| `discoverFarFactor` | Kommazahl | 0,1 bis 5 | ja | Tempofaktor am Rand der Reichweite |
+| `discoverDecaySeconds` | Kommazahl | 0,1 bis 60 | ja | Zeit, bis ein voller Verdacht vergeht in Sekunden |
+| `suspicionDecayFactor` | Kommazahl | 1 bis 20 | ja | so viel schneller vergisst ein Gegner den Versteckten |
+
 ## tuning/hud
 
 | Feld | Art | Erlaubt | Pflicht | Bedeutung |
@@ -1985,6 +2010,27 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `hoboPriceCredits` | ganze Zahl | 0 bis 500 | ja | Spende an einen Obdachlosen |
 | `hoboHealth` | Kommazahl | 0 bis 200 | ja | Leben, das er dafür teilt |
 | `elevatorHintPauseSeconds` | Kommazahl | 0 bis 60 | ja | Pause zwischen zwei Hinweisen auf den liegenden Bruder in Sekunden |
+
+## tuning/lamps
+
+| Feld | Art | Erlaubt | Pflicht | Bedeutung |
+|---|---|---|---|---|
+| `rangePx` | Kommazahl | 10 bis 200 | ja | Reichweite bis zur Kante der Lampe in Pixeln |
+| `switchNoiseRadiusPx` | Kommazahl | 0 bis 1000 | ja | Hörweite des Schalters; Gegner drehen nur den Kopf in Pixeln |
+| `breakNoiseRadiusPx` | Kommazahl | 0 bis 2000 | ja | Hörweite einer zerschossenen Lampe; Gegner sehen nach in Pixeln |
+| `ambientLight` | Kommazahl | 0 bis 1 | ja | Resthelligkeit ohne jede Lampe |
+| `darkLight` | Kommazahl | 0 bis 1 | ja | bis zu dieser Helligkeit gilt es als ganz dunkel |
+| `neutralLight` | Kommazahl | 0 bis 1 | ja | ab dieser Helligkeit hilft die Dunkelheit nicht mehr |
+| `darkSightFactor` | Kommazahl | 0,1 bis 1 | ja | Sichtweitenfaktor gegen einen Bruder im Dunkeln |
+| `darkDetectFactor` | Kommazahl | 1 bis 10 | ja | Zeitfaktor bis zur Erkennung im Dunkeln |
+| `fireLightPx` | Kommazahl | 0 bis 1000 | ja | so weit über seinen Rand hinaus leuchtet ein Feuer in Pixeln |
+| `fireLight` | Kommazahl | 0 bis 1 | ja | Helligkeit mitten im Feuer |
+| `traceSeconds` | Kommazahl | 0 bis 600 | ja | so lange fällt eine gelöschte Lampe auf in Sekunden |
+| `traceSightPx` | Kommazahl | 0 bis 2000 | ja | aus dieser Entfernung in Pixeln |
+| `traceDetectSeconds` | Kommazahl | 0,1 bis 60 | ja | so lange muss ein Gegner hinsehen in Sekunden |
+| `traceDecaySeconds` | Kommazahl | 0,1 bis 60 | ja | Zeit, bis er es wieder vergisst in Sekunden |
+| `traceSearchSeconds` | Kommazahl | 0 bis 120 | ja | so lange sucht er dort in Sekunden |
+| `relightRangePx` | Kommazahl | 0 bis 500 | ja | so nah schaltet er sie wieder ein in Pixeln |
 
 ## tuning/loot
 
@@ -2404,6 +2450,10 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `vehicleColumnRunSeconds` | Kommazahl | 0,5 bis 30 | ja | eine Kolonne beginnt höchstens so viele Sekunden Fahrt entfernt in Sekunden |
 | `vehicleForgottenSeconds` | Kommazahl | 10 bis 600 | ja | ein festsitzender Wagen verschwindet danach, wenn niemand in der Nähe ist in Sekunden |
 | `vehicleLongestSeconds` | Kommazahl | 10 bis 900 | ja | spätestens danach verschwindet er in Sekunden |
+| `raidFromStars` | ganze Zahl | 1 bis 6 | ja | ab so vielen Sternen wird ab und zu aus einer Streife eine Razzia |
+| `raidGapMinSeconds` | Kommazahl | 0 bis 900 | ja | kürzester Abstand zweier Razzien in Sekunden |
+| `raidGapMaxSeconds` | Kommazahl | 0 bis 900 | ja | längster Abstand zweier Razzien in Sekunden |
+| `raidRangePx` | Kommazahl | 0 bis 2000 | ja | so weit um den gemeldeten Ort sieht sie in Verstecken nach in Pixeln |
 
 ## tuning/weather
 

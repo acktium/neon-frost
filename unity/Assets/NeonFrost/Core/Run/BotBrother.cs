@@ -88,6 +88,13 @@ namespace NeonFrost.Core.Run
                 return default;
             }
 
+            if (player.IsHidden)
+            {
+                // Er versteckt sich nie selbst; steckt er doch in einem Spind, steigt er aus.
+                bool isDone = player.Interaction.DoneId != 0;
+                return isDone ? default : new PlayerCommand(Vec2.Zero, player.Facing, false, Buttons.Interact, Buttons.None);
+            }
+
             repathLeft -= c.Dt;
             sidestepLeft -= c.Dt;
             NoteSlowness(c, player);
@@ -254,7 +261,9 @@ namespace NeonFrost.Core.Run
             bool isFound = targetId != 0 && InteractionList.TryFind(c, player, out target);
             bool isNear = Vec2.Distance(player.Pos, goal) < NearGoalPx;
             bool isCovered = isFound && isNear && target.Id != targetId && c.Floor.FindPickup(target.Id) != null;
-            bool isUsable = isFound && !isCovered && target.Refusal.Length == 0
+            // Verstecke und Lampen sind keine Hindernisse; er lässt sie links liegen.
+            bool isAside = isFound && (target.Interaction is HideoutInteraction || target.Interaction is LampInteraction);
+            bool isUsable = isFound && !isAside && !isCovered && target.Refusal.Length == 0
                 && (target.Id == targetId || target.PriceCredits == 0 && isNear);
             sidestepLeft = isCovered ? SidestepSeconds : sidestepLeft;
             if (isUsable || player.Interaction.HeldSeconds > 0f)

@@ -14,14 +14,14 @@ Alle 21 Systeme sind gebaut. "Integration" meint `Core.Tests/Integration`: Der B
 | Player | RollTests, MovementTests, PlayerActionTests | Griff an Robotern ohne Test |
 | Weapon, Projectile, Zone | WeaponContractTests (alle 22 Waffen), AttackBlockTests, HitEffectTests, ShootingTests, CombatParityTests | - |
 | Ability | AbilityTests, DashTests, HackTests, HackProgramTests, ItemTests | Server sind nicht hackbar |
-| Interaction | HoldingTests, DoorTests, StationTests, SecretRoomTests, PickupTests, ReviveTests | mehrere Stationen ohne eigenen Test (Baum, Geldautomat, Polizeibestechung) |
-| Perception, Alarm, Brain | PerceptionTests, CoverTests, HostilityTests, AlarmTests, ReinforcementTests, WantedTests, PoliceSearchTests, EveryEnemyTests, SpecialRoleTests, PsychoCounterTests, CalmTests, PeopleTests | niemand findet liegende Leichen; Polizei kommt zu Fuß; Verstärkung ohne Drohnen |
+| Interaction (auch Verstecke und Lampen) | HoldingTests, HideoutTests, HideoutHuntTests, LampTests, DoorTests, StationTests, SecretRoomTests, PickupTests, ReviveTests | mehrere Stationen ohne eigenen Test (Geldautomat, Polizeibestechung) |
+| Perception, Alarm, Brain | PerceptionTests, CoverTests, HostilityTests, AlarmTests, ReinforcementTests, WantedTests, PoliceSearchTests, RaidTests, EveryEnemyTests, SpecialRoleTests, PsychoCounterTests, CalmTests, PeopleTests | niemand findet liegende Leichen; Polizei kommt zu Fuß; Verstärkung ohne Drohnen |
 | Movement | MovementTests, CollisionTests, Integration | - |
 | Door (auch Geschütz und Kamera) | DoorTests, PropTests | Zellenbarriere nur über den Bot geprüft; Ducken hinter niedriger Deckung zählt für Geschütz und Kamera nicht |
 | Death, Beute | LootTests, LootRuleTests, FloorLootTests, EnemyAttackTests | - |
 | Objective, Elevator | ObjectiveTests, RunFlowTests, Integration (Ebene 1 bis zum Aufzug) | - |
 | Revive (Chips, Rückfall) | ReviveTests, RunFlowTests, MenuFlowTests | - |
-| WorldEvent (auch Klon-Ausbruch, Gang-Reviere, Bandenkrieg, Streifenwagen), Weather | WorldEventTests, IncidentLockTests, OutbreakTests, RoofTests, GangCornerTests, GangWarTests, TrafficTests | Waffenkisten, Verstecke, Lichtschalter, Razzia nicht gebaut |
+| WorldEvent (auch Klon-Ausbruch, Gang-Reviere, Bandenkrieg, Streifenwagen), Weather | WorldEventTests, IncidentLockTests, OutbreakTests, RoofTests, GangCornerTests, GangWarTests, TrafficTests | - |
 | Cleanup | FloorBuilderTests | - |
 
 ## Vorfälle und Buchführung
@@ -33,6 +33,9 @@ Kein eigenes System: Sie laufen in den Systemen oben oder nur in Presentation. K
 | Gang-Reviere: Anführer und Leute stehen an ihrer Ecke | `Systems/Gang*` | `tuning/gangs.json` | GangCornerTests |
 | Bandenkrieg: zwei Gangs, bis zu zwölf Kämpfer, danach Streife | `Systems/GangWar*` | `tuning/gangs.json` | GangWarTests |
 | Verkehr: Streifenwagen mit Durchfahrt, Ansage, Aufprall | `Systems/Traffic*` | `tuning/wanted.json` (`vehicle…`) | TrafficTests |
+| Verstecke: einsteigen, Zeugen, Suche, Herausziehen | `Services/Hideout*`, `Interactions/HideoutInteraction` | `tuning/hideout.json`; Haltezeiten am Prop | HideoutTests, HideoutHuntTests, HideoutViewTests |
+| Lampen: Schalter, Dunkelheit, Spur einer gelöschten Lampe | `Services/Lamp*`, `Interactions/LampInteraction` | `tuning/lamps.json` | LampTests |
+| Razzia: Streife sieht in Verstecken nach | `Systems/AlarmRaid` | `tuning/wanted.json` (`raid…`) | RaidTests |
 | Verhalten der Figuren: Umherlaufen, Mitkämpfen, Kreisen, Warten | `Brains` | `tuning/behavior.json` | CalmTests, PeopleTests, HostilityTests |
 | Profil über alle Läufe, geheime Klasse | `Presentation/App/{PlayerProfile,ProfileBook}` | - | ProfileTests |
 | Sitzungsprotokoll `protokoll_1` bis `protokoll_20` | `Presentation/Log` | - | SessionLogTests; auf der Festplatte noch nicht gesehen |

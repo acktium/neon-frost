@@ -15,8 +15,8 @@ namespace NeonFrost.Core.Tests.Run
         // Bewusst nur Kulisse oder Deckung. Wer hier etwas einträgt, sagt damit: Es soll nichts können.
         private static readonly string[] Decoration =
         {
-            "bar_counter", "bed", "bench", "chair", "desk", "dumpster", "fire_barrel", "hydrant", "locker", "neon_sign",
-            "plant", "server", "shelf", "sofa", "streetlamp", "table"
+            "bar_counter", "bed", "bench", "chair", "desk", "fire_barrel", "hydrant", "plant", "server", "shelf",
+            "sofa", "table"
         };
 
         [Test]
@@ -110,10 +110,7 @@ namespace NeonFrost.Core.Tests.Run
             var silent = new List<string>();
             foreach (PropDef prop in TestContent.Db.Props.All)
             {
-                // Verstecke und Lichtschalter stehen zwar als Interaktion in den Daten, StationDevices bietet sie aber nie an.
-                bool isOffered = prop.Interaction != null && prop.Interaction.Kind != PropInteractionKind.Hideout
-                    && prop.Interaction.Kind != PropInteractionKind.LightSwitch;
-                bool acts = isOffered || prop.Turret != null || prop.Camera != null || prop.Explosion != null
+                bool acts = prop.Interaction != null || prop.Turret != null || prop.Camera != null || prop.Explosion != null
                     || prop.Loot.Count > 0 || prop.Id == TestContent.Db.Tuning.Outbreak.Tank;
                 if (!acts)
                 {

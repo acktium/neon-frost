@@ -1,0 +1,18 @@
+{
+  "rangePx": 40,
+  "switchNoiseRadiusPx": 70,
+  "breakNoiseRadiusPx": 240,
+  "ambientLight": 0.15,
+  "darkLight": 0.3,
+  "neutralLight": 0.5,
+  "darkSightFactor": 0.65,
+  "darkDetectFactor": 1.7,
+  "fireLightPx": 150,
+  "fireLight": 0.75,
+  "traceSeconds": 50,
+  "traceSightPx": 340,
+  "traceDetectSeconds": 1.3,
+  "traceDecaySeconds": 3,
+  "traceSearchSeconds": 7,
+  "relightRangePx": 64
+}

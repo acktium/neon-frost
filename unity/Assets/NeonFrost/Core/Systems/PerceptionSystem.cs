@@ -33,6 +33,7 @@ namespace NeonFrost.Core.Systems
                 }
             }
 
+            LampTraces.Step(c);
             AlarmReinforcement.CollectNoise(c);
             c.Floor.NoiseList.Clear();
         }
@@ -51,7 +52,9 @@ namespace NeonFrost.Core.Systems
             if (seen == null)
             {
                 brain.SecondsSinceSeen += isFightingBrother ? c.Dt : 0f;
-                brain.Suspicion = MathF.Max(0f, brain.Suspicion - c.Dt / c.Tuning.Stealth.SuspicionDecaySeconds);
+                float decay = c.Floor.FindActor(brain.SuspectId) is Player suspect && suspect.IsHidden
+                    ? c.Tuning.Hideout.SuspicionDecayFactor : 1f;
+                brain.Suspicion = MathF.Max(0f, brain.Suspicion - c.Dt * decay / c.Tuning.Stealth.SuspicionDecaySeconds);
                 return;
             }
 

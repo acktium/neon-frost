@@ -58,8 +58,9 @@ namespace NeonFrost.Core.Services
             }
 
             prop.Health = 0f;
-            prop.IsDestroyed = true;
+            LampService.OnBroken(c, prop, sourceId);
             prop.State.IsLit = false;
+            prop.IsDestroyed = true;
             AttackDirector.CancelAll(c, prop.Id);
             c.Emit(new SimEvent(SimEventKind.PropDestroyed, sourceId, prop.Id, prop.Pos, key: prop.Def.Id));
             LootService.DropFrom(c, prop);
