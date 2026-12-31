@@ -139,6 +139,9 @@ Chat 31.12.: Beim Spielen fehlten Geschenke, die Stadt im Hauptmenü und die sch
 ### W-51 (gilt, offen) Die Wünsche des Bruders aus der neuen Python-Fassung (Polishing 16 bis 20) kommen sinnvoll ins Remake
 Chat 31.12.: End Tower mit fünf Etagen, vier Enden, Ein-Jahr-Reise durch die Jahreszeiten, friedliche Gangs, ruhigeres Geschehen. Reihenfolge und Zuschnitt: `plaene/stand-20.md`.
 
+### W-52 (gilt, offen) Das Remake läuft auf dem schwächeren Laptop flüssig, notfalls mit weniger Grafik
+Chat 31.12.: Der Entwicklungsrechner hat eher schwache Grafikleistung; dort sind 30 Bilder je Sekunde das Ziel, nicht 60. Grafik und Bildrate sind in den Optionen wählbar.
+
 ## 7 Dauerhafter Geschmack aus den Spielabenden (alles Feedback, keine Zitate)
 
 ### W-36 (gilt) Was den Brüdern gefallen hat, darf bei Umbauten nicht schlechter werden

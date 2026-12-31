@@ -1,0 +1,19 @@
+{
+  "name": "Bilder je Sekunde",
+  "help": "Weniger Bilder laufen auf schwächeren Rechnern gleichmäßiger, mehr sind auf starken flüssiger. Das Tempo bleibt gleich.",
+  "group": "picture",
+  "order": 1,
+  "defaultChoice": "fps30",
+  "choices": [
+    {
+      "id": "fps60",
+      "name": "60",
+      "value": 1
+    },
+    {
+      "id": "fps30",
+      "name": "30",
+      "value": 2
+    }
+  ]
+}

@@ -115,6 +115,29 @@ namespace NeonFrost.Presentation.Tests.Ui
         }
 
         [Test]
+        public void EveryFrameRateFitsTheStepsAndKeepsTheSpeed()
+        {
+            foreach (OptionChoiceDef choice in TestContent.Db.Options["frame_rate"].Choices)
+            {
+                var clock = new StepClock();
+                int steps = 0;
+                for (int frame = 0; frame < 60 / (int)choice.Value; frame++)
+                {
+                    steps += clock.Advance(choice.Value / 60f);
+                }
+
+                Assert.That(steps, Is.EqualTo(60).Within(1), choice.Name + " Bilder: eine Sekunde bleibt eine Sekunde.");
+            }
+        }
+
+        [Test]
+        public void LowerDetailDrawsLessButStaysReadable()
+        {
+            Assert.That(TestContent.Db.Options["detail"].Choices.Select(choice => choice.Value), Is.Ordered.Descending);
+            Assert.That(TestContent.Db.Options["detail"].Choices.All(choice => choice.Value >= 0.5f && choice.Value <= 1f), Is.True);
+        }
+
+        [Test]
         public void TheMenuSkipsHiddenResolutions()
         {
             var game = new AppDriver();

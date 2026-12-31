@@ -186,7 +186,7 @@ etwas weglässt, trägt es ein. Quelle: Abschnitte SPAETER in `docs/vorlage/`. W
 - Geräusch-Hinweise als Text.
 
 **Bedienung**
-- Grafikstufen, Bildrate begrenzen und anzeigen, große Karte.
+- Bildrate anzeigen, große Karte.
 - Textgröße, Größe und Deckkraft der Anzeigen, Feindzeichen wählbar.
 - Zweite Tastaturhälfte für den Mitspieler (W-01 verlangt sie nicht).
 - Vorschau der Folgen in allen Rückfragen; ausführliche Statistik mit letzten Läufen.

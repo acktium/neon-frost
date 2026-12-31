@@ -1,6 +1,6 @@
 # STAND des Unity-Remakes
 
-Stand: 2026-12-31, nach dem Aufräumen. Höchstens 60 Zeilen, wird überschrieben. Einzelheiten je System: `docs/systeme.md`.
+Stand: 2026-12-31, abends, Runde 1 des Ausbaus. Höchstens 60 Zeilen, wird überschrieben. Einzelheiten je System: `docs/systeme.md`.
 
 **Kurz: Das Spiel ist gebaut, geprüft und in Standbildern angesehen. Gespielt, gehört oder im echten Fenster gesehen hat es niemand.**
 
@@ -10,10 +10,10 @@ Stand: 2026-12-31, nach dem Aufräumen. Höchstens 60 Zeilen, wird überschriebe
 - Host für Unity samt `BAUEN.bat`, `SPIELEN.bat`, `AUSPROBIEREN.bat`.
 - Werkzeuge: `PRUEFEN.bat`, Bot, Messungen, Vorschaubilder, Vorlagen (auch Karten), 19 Rezepte.
 
-- Neu: Frage am Lagerfeuer mit Stadtgedächtnis, fünf Funktionen am Terminal, Hilfestufe, Heiligabend-Modus und Goldspur nach einem Sieg, feste Fahrzeuge. Was noch fehlt, steht vollständig in `ABWEICHUNGEN.md` unter "Fehlt noch".
+- Neu in Runde 1: eigene Schrift und gerahmte Menüs, Stadt im Hauptmenü und am Lagerfeuer, Dächer, Licht der Vorlage, vier Hacks, Verstecke, Lichtschalter, lebende Welt (Clubs, Markt, Taxis, Funde), Frage am Lagerfeuer mit Stadtgedächtnis, fünf Funktionen am Terminal, Hilfestufe, Heiligabend-Modus, Goldspur, Grafikstufe und Bildrate. Was fehlt, steht in `ABWEICHUNGEN.md` unter "Fehlt noch".
 
 ## Geprüft, und wie
-- `PRUEFEN` am 31.12.2026 mit Namensliste: `ALLES GUT`. Darin 1.884 Tests des Kerns, der Presentation und der Werkzeuge, 46 Tests der Host-Klassen, 50 Karten ohne Fehler, 144 Klangdateien gemessen, letzter Unity-Bau aktuell.
+- `PRUEFEN` am 31.12.2026 abends mit Namensliste: `ALLES GUT`. Darin 2.198 Tests des Kerns, der Presentation und der Werkzeuge, 46 Tests der Host-Klassen, 50 Karten ohne Fehler, 144 Klangdateien gemessen, letzter Unity-Bau aktuell.
 - `BAUEN.bat` mit Unity 6000.7.1f1: `BAU BESTANDEN` samt Selbsttest.
 - Bot, sechs Startzahlen: sechs ganze Läufe (`campaign`) bis zum Sieg über Ebene 10, kein Rückfall. Jede Ebene einzeln mit Startausrüstung (`bot`): 56 von 60 geschafft; viermal verliert er gegen den Boss auf Ebene 10, nie steckt er fest. Für die Balance zählt das nicht (W-20): Er weicht Ansagen nicht aus und verliert mit gefundener Ausrüstung fast nie.
 
@@ -22,7 +22,7 @@ Stand: 2026-12-31, nach dem Aufräumen. Höchstens 60 Zeilen, wird überschriebe
 
 ## NICHT geprüft
 - Spielgefühl, Schwierigkeit, Lesbarkeit in Bewegung; Ton und Musik; echte Gamepads; das Bild im echten Fenster; der Play-Knopf im Editor.
-- Bildrate ohne Fenster, 1920 x 1080, Intel Arc A350M: allein gestartet im Mittel 12,7 ms (eine Ansicht) und 15,0 ms (geteilt), schlechtestes Hundertstel 23,4 und 26,1 ms. Im Durchlauf aller Szenen auf belastetem Rechner 18,4 und 24,6 ms, schlechtestes Hundertstel 36,6 und 50,3 ms. Ziel ist 16,7. Die Ausreißer sind ungeklärt (`docs/unity-host.md`). Laden: 3 bis 24 Sekunden.
+- Bildrate ohne Fenster, 1920 x 1080, Intel Arc A350M: rund 20 bis 23 ms (eine Ansicht), 26 bis 29 ms (geteilt), einzelne Ausreißer bis 130 ms und mehr, Ursache offen. Ziel auf diesem Laptop: 30 Bilder je Sekunde, also 33 ms (W-52). Einzelheiten: `docs/unity-host.md`.
 
 ## Bekannte Mängel
 - Das Ebenen-Schild verdeckt zu Beginn von Ebene 10 einen Teil des Bildes, auf manchen Karten den Boss (`bannerSeconds` in `tuning/hud.json`).
