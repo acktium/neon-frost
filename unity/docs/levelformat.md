@@ -15,6 +15,7 @@ Stand: 2026-12-30. Gilt für `unity/Content/levels/e<nn>_v<nn>.json` (`e03_v02` 
 |---|---|
 | `formatVersion` | Fassung dieses Formats, zurzeit 1 |
 | `floor` | Ebene 1 bis 10 |
+| `stage`? | Kennung der Turm-Etage auf Ebene 10: `lobby`, `security`, `panorama`, `core`; fehlt bei ganzen Ebenen und an der Spitze |
 | `name` | Anzeigename, z. B. "Neon-Basar - Die Arkaden" |
 | `district`, `theme` | Viertel 1 bis 5 und seine Kennung: `undercity`, `neon_bazaar`, `frost_harbor`, `corporate`, `north_tower` |
 | `seed`? | Seed des Python-Generators (nur Herkunft, in C# nicht nachrechenbar) |
@@ -59,6 +60,7 @@ Stand: 2026-12-30. Gilt für `unity/Content/levels/e<nn>_v<nn>.json` (`e03_v02` 
 - `safe`: Laden, Bar, Club, Klinik, Waffenladen
 - `gangTerritory`: Revier mit `group`, `name`, `color`; Mitglieder sind die `spawns` mit derselben `group`; wie weit sie warnen, steht in `tuning/gangs.json` (`territoryRadiusPx`)
 - `danceFloor`, `arena`, `secret` (Geheimraum ohne Tür), `lobby` (überdachter Teil von Ebene 9)
+- `balcony` (nur Turm-Etagen, immer ein Rechteck): der Balkon. Nördlich seiner Oberkante liegen einige leere Kachelreihen für die Aussicht; er reicht bis an die Fensterwand, und `roofedTileRects` überdacht alles südlich davon. An den Ecken darf das Rechteck Leere enthalten (Panorama-Ring)
 
 **`doors`** `id`, `tileX`, `tileY`, `wall` (`horizontal`: die Wand läuft waagerecht, man geht senkrecht hindurch; `vertical`: umgekehrt), `locked`, `rooms` (angrenzende Räume, 0 bis 2), `outsideTile`? (Kachel davor, nur Außentüren), `front`? (Vorder- oder Hintereingang), `leadsTo`? (nur verriegelt: `vault`, `cell`, `restricted`), `barrierProp`? (Energiebarriere der Zelle; **sie geht mit der Tür auf**, sonst wäre die Geisel nur durch Zerstören erreichbar). Alle verriegelten Türen öffnen sich mit den Mitteln aus `doors.json` (Schlüsselkarte, Hack, Dietrich, Gewalt, Werkzeug).
 
@@ -93,6 +95,8 @@ Stand: 2026-12-30. Gilt für `unity/Content/levels/e<nn>_v<nn>.json` (`e03_v02` 
 **Karte von Hand gebaut:** Die sechs Felder `seed`, `checked`, `check`, `repairs`, `movedSpawns` und `droppedSpawns` weglassen; sie sind nur Herkunft und wirken nicht im Spiel. Gemessen und geprüft wird bei jedem Lauf neu: `dotnet run --project dotnet/Tools -- levels e03_v06` druckt Räume, Stationen, Figuren, Waren, begehbare Kacheln und den Abstand zum Aufzug und nennt jeden Mangel mit Abhilfe.
 
 **Pflichtinhalte jeder Karte:** genau 1 Laden mit mindestens 3 Waren (`priceCredits`), genau 1 `xmas_tree`, 2 bis 4 `snowman`, mindestens 3 `gift`, 2 Wohnungen (`home`), 1 Bar, 1 Geheimraum, 500 begehbare Kacheln und 16 Kacheln Luftlinie vom Start zum Aufzug; auf Bossebenen eine `arena` von mindestens 19 x 12 Kacheln. Die Grenzen stehen in `Core/World/LevelContentCheck.cs`.
+
+**Turm-Etagen** (Karten mit `stage`, Dateiname `e10_<etage>_v01.json`) haben eigene Pflichtinhalte: genau 1 Auftrag, 1 Laden oder Automat (höchstens 1 Laden, dann mindestens 3 Waren), 2 Verstecke, 4 schaltbare Lampen, 1 Geheimraum, genau 1 `balcony`, kein Boss; 500 begehbare Kacheln und 16 Kacheln zum Aufzug gelten auch hier. Baum, Schneemänner, Geschenke, Wohnungen, Bar und Arena sind keine Pflicht. Die Grenzen stehen in `Core/World/StageContentCheck.cs`. Dass kein einzelnes Nadelöhr ein Ziel abschneidet, prüft `TowerStageTests`. Gezeichnet sind die Grundrisse in `export/turm`.
 
 **Der Generator der Vorlage** prüfte so (und so prüft auch `LevelChecker`):
 Vor dem Schreiben prüft das Skript mit einer Flutfüllung (Raster `gridPx` = 4) ab dem Start. Ein Kreis mit `checkRadiusPx` = 12 px muss durchpassen; die Brüder haben 10,4 px, der Rest ist Reserve gegen Haarspalte. Es gelten die echten Möbelkörper, kein Möbel gilt als zerstört. Türen und Zellenbarrieren gelten als offen, Fenster als zu.

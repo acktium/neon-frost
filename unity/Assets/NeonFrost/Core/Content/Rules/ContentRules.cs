@@ -169,7 +169,16 @@ namespace NeonFrost.Core.Content.Rules
 
             foreach (FloorDef floor in content.Floors.All)
             {
-                if (floor.Number == level.Floor && !new List<string>(floor.Levels).Contains(level.Id))
+                if (floor.Number != level.Floor)
+                {
+                    continue;
+                }
+
+                if (level.IsStage)
+                {
+                    LevelFloorRule.CheckStage(floor, level, "stage", report);
+                }
+                else if (!new List<string>(floor.Levels).Contains(level.Id))
                 {
                     report.Broken("floor", "Karte gehört zu keiner Ebene", level.Id, "eine Karte aus levels in floors/" + floor.Id,
                         "Die Karte käme im Spiel nie vor.", "Trage die Karte in der Ebene ein.");

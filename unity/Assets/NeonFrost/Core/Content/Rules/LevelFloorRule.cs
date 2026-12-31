@@ -9,6 +9,48 @@ namespace NeonFrost.Core.Content.Rules
     {
         public static void Check(FloorDef floor, LevelDef level, string field, RuleReport report)
         {
+            CheckResidents(floor, level, field, report);
+            if (level.IsStage)
+            {
+                Report(report, field, "Turm-Etage als ganze Ebene eingetragen", level.Id + ": stage " + level.Stage,
+                    "eine Karte ohne stage");
+            }
+
+            if (floor.Boss.Length > 0 && !HasBoss(floor, level))
+            {
+                Report(report, field, "Karte ohne Boss", level.Id, "eine Figur " + floor.Boss + " mit role boss");
+            }
+        }
+
+        /// <summary>Eine Etage des Turms liegt unter der Spitze: gleiche Bewohner und Aufträge, aber nie der Boss.</summary>
+        public static void CheckStage(FloorDef floor, LevelDef level, string field, RuleReport report)
+        {
+            CheckResidents(floor, level, field, report);
+            foreach (LevelSpawn spawn in level.Spawns)
+            {
+                if (spawn.Role == SpawnRole.Boss)
+                {
+                    Report(report, field, "Boss auf einer Turm-Etage", level.Id + ": " + spawn.Kind,
+                        "keine Figur mit role boss; er wartet an der Spitze");
+                }
+            }
+        }
+
+        private static bool HasBoss(FloorDef floor, LevelDef level)
+        {
+            foreach (LevelSpawn spawn in level.Spawns)
+            {
+                if (spawn.Role == SpawnRole.Boss && spawn.Kind == floor.Boss)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static void CheckResidents(FloorDef floor, LevelDef level, string field, RuleReport report)
+        {
             if (level.Floor != floor.Number)
             {
                 Report(report, field, "Karte gehört zu einer anderen Ebene", level.Id + " gehört zu Ebene " + level.Floor,
@@ -31,21 +73,14 @@ namespace NeonFrost.Core.Content.Rules
                 }
             }
 
-            bool hasBoss = false;
             foreach (LevelSpawn spawn in level.Spawns)
             {
-                hasBoss |= spawn.Role == SpawnRole.Boss && spawn.Kind == floor.Boss;
                 if (spawn.Role != SpawnRole.Boss && !floor.EnemyMix.ContainsKey(spawn.Kind))
                 {
                     Report(report, field, "Karte hat eine Figur, die die Ebene nicht kennt", level.Id + ": " + spawn.Kind,
                         "eine Kennung aus enemyMix");
                     return;
                 }
-            }
-
-            if (floor.Boss.Length > 0 && !hasBoss)
-            {
-                Report(report, field, "Karte ohne Boss", level.Id, "eine Figur " + floor.Boss + " mit role boss");
             }
         }
 
