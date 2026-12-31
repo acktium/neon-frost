@@ -57,6 +57,29 @@ namespace NeonFrost.Core.Tests
         }
 
         [Test]
+        public void PackedImagesReadLikeLooseOnes()
+        {
+            Write("sprites/fx/funke.png", new byte[] { 1, 2, 3 });
+            Write("sprites/ä.png", new byte[] { 4 });
+            Write("sprites/sprites.json", new byte[] { (byte)'1' });
+            Assert.That(ImagePack.Replace(folder), Is.EqualTo(2));
+            Assert.That(Directory.GetFiles(folder, "*.png", SearchOption.AllDirectories), Is.Empty);
+
+            var source = new DirectoryContentSource(folder);
+            Assert.That(source.ReadImage("sprites/fx/funke.png"), Is.EqualTo(new byte[] { 1, 2, 3 }));
+            Assert.That(source.Exists("sprites/ä.png"));
+            Assert.That(source.ReadText("sprites/sprites.json"), Is.EqualTo("1"));
+            Assert.That(() => source.ReadImage("sprites/fehlt.png"), Throws.TypeOf<ContentReadException>());
+        }
+
+        [Test]
+        public void BrokenPackIsNamed()
+        {
+            Write(ImagePack.FileName, new byte[] { 5, 0, 0, 0 });
+            Assert.That(() => new DirectoryContentSource(folder), Throws.TypeOf<ContentReadException>().With.Message.Contains("neu bauen"));
+        }
+
+        [Test]
         public void WrongEncodingAndMissingFolderAreNamed()
         {
             Write("a.json", new byte[] { (byte)'"', 0xE4, (byte)'"' });

@@ -126,6 +126,7 @@ namespace NeonFrost.EditorTools
         {
             string streaming = TestFolder + "/" + GameName + "_Data/StreamingAssets";
             CopyFolder("Content", streaming + "/Content");
+            ImagePack.Replace(streaming + "/Content");
             Directory.CreateDirectory(streaming + "/music");
             foreach (MusicTrackDef track in content.Music.Tracks.All)
             {

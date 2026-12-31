@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using NeonFrost.Core.Content;
 using NeonFrost.Core.Defs.Assets;
 using NeonFrost.Presentation.Frame;
 using UnityEngine;
@@ -23,13 +24,13 @@ namespace NeonFrost.Host
         private readonly Sprite[] _colors;
         private readonly Sprite[] _glows;
 
-        public SpriteStore(SpriteCatalogDef catalog, ContentFolder folder)
+        public SpriteStore(SpriteCatalogDef catalog, DirectoryContentSource source)
         {
             _defs = catalog.Sprites;
             var packer = new AtlasPacker(AtlasSize);
             var pages = new List<Texture2D>();
-            _colors = LoadAll(folder, "", false, packer, pages);
-            _glows = LoadAll(folder, "_glow", true, packer, pages);
+            _colors = LoadAll(source, "", false, packer, pages);
+            _glows = LoadAll(source, "_glow", true, packer, pages);
             pages.ForEach(page => page.Apply(false, true));
         }
 
@@ -60,14 +61,15 @@ namespace NeonFrost.Host
             return Sprite.Create(texture, rect, pivot, WorldUnits.PixelsPerUnit, 0, SpriteMeshType.FullRect);
         }
 
-        private Sprite[] LoadAll(ContentFolder folder, string ending, bool onlyGlow, AtlasPacker packer, List<Texture2D> pages)
+        private Sprite[] LoadAll(DirectoryContentSource source, string ending, bool onlyGlow, AtlasPacker packer,
+            List<Texture2D> pages)
         {
             var sprites = new Sprite[_defs.Count];
             Texture2D reader = NewTexture(1, 1);
             foreach (int index in ByHeight(onlyGlow))
             {
                 SpriteDef def = _defs[index];
-                Color32[] pixels = Read(reader, folder.SpriteFile(def.Id + ending), def, ending);
+                Color32[] pixels = Read(reader, source.ReadImage("sprites/" + def.Id + ending + ".png"), def, ending);
                 (int Page, int X, int Y) place = packer.Place(def.Width + Border * 2, def.Height + Border * 2);
                 if (place.Page == pages.Count)
                 {
@@ -106,14 +108,9 @@ namespace NeonFrost.Host
             return page;
         }
 
-        private static Color32[] Read(Texture2D reader, string file, SpriteDef def, string ending)
+        private static Color32[] Read(Texture2D reader, byte[] file, SpriteDef def, string ending)
         {
-            if (!File.Exists(file))
-            {
-                throw new FileNotFoundException("Das Bild " + def.Id + ending + ".png steht in sprites.json, fehlt aber im Ordner.");
-            }
-
-            if (!reader.LoadImage(File.ReadAllBytes(file)) || reader.width != def.Width || reader.height != def.Height)
+            if (!reader.LoadImage(file) || reader.width != def.Width || reader.height != def.Height)
             {
                 throw new InvalidDataException("Das Bild " + def.Id + ending + ".png ist beschädigt oder nicht " + def.Width + " x "
                     + def.Height + " groß, wie sprites.json sagt.");

@@ -12,6 +12,7 @@ namespace NeonFrost.Core.Content
     {
         private readonly string root;
         private readonly HashSet<string> files = new HashSet<string>(StringComparer.Ordinal);
+        private readonly ImagePack images;
 
         public DirectoryContentSource(string rootFolder)
         {
@@ -21,10 +22,15 @@ namespace NeonFrost.Core.Content
                 throw new ContentReadException("", "Der Inhaltsordner fehlt.");
             }
 
-            int prefix = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Length + 1;
             foreach (string file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
             {
-                files.Add(file.Substring(prefix).Replace(Path.DirectorySeparatorChar, '/'));
+                files.Add(ContentPaths.Inside(root, file));
+            }
+
+            images = ImagePack.Open(root);
+            if (images != null)
+            {
+                files.UnionWith(images.Paths);
             }
         }
 
@@ -57,6 +63,17 @@ namespace NeonFrost.Core.Content
             {
                 throw new ContentReadException(path, "Für die Datei fehlen die Leserechte.", error);
             }
+        }
+
+        /// <summary>Ein Bild, aus dem Paket des fertigen Spiels oder als lose Datei.</summary>
+        public byte[] ReadImage(string path)
+        {
+            if (!Exists(path))
+            {
+                throw new ContentReadException(path, "Das Bild fehlt im Inhaltsordner.");
+            }
+
+            return images != null && images.TryRead(path, out byte[] bytes) ? bytes : File.ReadAllBytes(Path.Combine(root, path));
         }
 
         public bool Exists(string path)

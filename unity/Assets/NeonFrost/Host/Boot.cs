@@ -85,7 +85,7 @@ namespace NeonFrost.Host
             }
 
             Transform root = host.transform;
-            var frame = new FrameRenderer(root, new SpriteStore(loaded.Db.Sprites, folder), new HostMaterials());
+            var frame = new FrameRenderer(root, new SpriteStore(loaded.Db.Sprites, source), new HostMaterials());
             if (arguments.PictureFolder != null)
             {
                 host.Begin(new PictureTest(root, frame, source, loaded.Db, arguments.PictureFolder, arguments.PictureScene));

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace NeonFrost.Core.Content
 {
@@ -23,6 +24,13 @@ namespace NeonFrost.Core.Content
 
             result.Sort(StringComparer.Ordinal);
             return result;
+        }
+
+        /// <summary>Pfad einer Datei ab dem Inhaltsordner, mit "/" als Trenner.</summary>
+        public static string Inside(string root, string file)
+        {
+            int prefix = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Length + 1;
+            return file.Substring(prefix).Replace(Path.DirectorySeparatorChar, '/');
         }
 
         private static bool IsTemplate(string relative)

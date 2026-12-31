@@ -16,8 +16,6 @@ namespace NeonFrost.Host
 
         public string Root { get; }
 
-        public string SpriteFile(string id) => Path.Combine(Root, "sprites", id + ".png");
-
         public string SoundFile(string file) => Path.Combine(Root, "sounds", file);
 
         /// <summary>
