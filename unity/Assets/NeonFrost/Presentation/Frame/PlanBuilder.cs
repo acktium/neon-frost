@@ -53,6 +53,12 @@ namespace NeonFrost.Presentation.Frame
         private readonly SkyPainter _sky;
         private readonly GuardLinks _guards;
         private readonly HeadLabels _labels;
+        private readonly StreetDecor _decor;
+        private readonly DanceFloorPainter _dance;
+        private readonly WallSigns _signs;
+        private readonly HeadBars _headBars;
+        private readonly RoofStates _roofs;
+        private readonly RoofPainter _roofPainter;
         private FloorState _floor;
         private float _time;
 
@@ -60,9 +66,11 @@ namespace NeonFrost.Presentation.Frame
         {
             _sprites = sprites;
             sprites.Describe(content.Sprites);
-            var tileSet = new TileSet(content.Sprites.Tiles, sprites);
+            SceneTuning scene = content.Tuning.Scene;
+            var tileSet = new TileSet(content.Sprites.Tiles, sprites, scene.Ground.ForecourtDistrict);
             var art = new CharacterArt(content, sprites);
-            _tiles = new TileLayer(new FloorPainter(tileSet, sprites), new WallPainter(content.Sprites.Tiles, tileSet));
+            _tiles = new TileLayer(new FloorPainter(tileSet, sprites, scene.Ground.SnowTone), new StreetPainter(scene, sprites),
+                new WallPainter(content.Sprites.Tiles, tileSet));
             _propArt = new PropArt(content.Sprites, sprites);
             _props = new PropPainter(_propArt, sprites);
             _pickups = new PickupPainter(content, sprites);
@@ -74,7 +82,13 @@ namespace NeonFrost.Presentation.Frame
             _outbreak = new OutbreakPainter(content, sprites, art, Effects);
             _gangs = new GangPainter(sprites);
             _vehicles = new VehiclePainter(sprites);
-            SceneTuning scene = content.Tuning.Scene;
+            _decor = new StreetDecor(scene, sprites);
+            _dance = new DanceFloorPainter(scene.Ground, sprites);
+            _signs = new WallSigns(scene.Signs, sprites);
+            _headBars = new HeadBars(sprites, art, _looks);
+            _roofs = new RoofStates(scene.Roofs);
+            _roofPainter = new RoofPainter(_roofs, scene.Roofs, content.Sprites.Tiles, sprites);
+            _scene.Roofs = _roofs;
             _power = new PowerLight(scene.Power);
             _lights = new LightPainter(sprites, Effects, scene, _power);
             _weather = new WeatherPainter(scene.Sky);
@@ -124,10 +138,13 @@ namespace NeonFrost.Presentation.Frame
             float delta = MathUtil.Clamp(now - _time, 0f, MaxEffectSeconds);
             _time = now;
             _tiles.Refresh(floor);
+            _roofs.Update(floor, delta);
+            _roofPainter.Refresh(floor);
             _propArt.Refresh(floor);
             _lights.Refresh(floor);
             _districtLights.Refresh(floor);
             _strings.Refresh(floor);
+            _signs.Refresh(floor);
             _power.Update(floor, delta);
             _sky.Update(floor.Weather.Wind, delta);
             _looks.Update(floor, alpha, delta);
@@ -178,6 +195,9 @@ namespace NeonFrost.Presentation.Frame
         private void PaintView(ViewPlan view, bool isHalf)
         {
             _tiles.CopyTo(_scene);
+            _decor.Paint(_scene);
+            _dance.Paint(_scene);
+            _signs.Paint(_scene);
             _telegraphs.Paint(_scene);
             _guards.Paint(_scene);
             _districtLights.Paint(_scene);
@@ -186,6 +206,8 @@ namespace NeonFrost.Presentation.Frame
             _smoke.Paint(_scene);
             _pickups.Paint(_scene);
             _actors.Paint(_scene);
+            _headBars.Paint(_scene);
+            _roofPainter.Paint(_scene);
             _projectiles.Paint(_scene);
             Effects.Paint(_scene);
             _lights.Paint(_scene, view, isHalf, _weather.OpenShare(_scene.Floor, view.Brother));

@@ -29,5 +29,7 @@
   "ambientLight": [0.25, 0.27, 0.44],
   "accentColor": "#3cdcff",
   "bulbColors": ["#ffc878", "#ffaa5a"],
-  "windowColor": "#ffb464"
+  "windowColor": "#ffb464",
+  "laneColors": ["#ffbe78", "#6edcff"],
+  "landmarkColor": "#fff0c8"
 }

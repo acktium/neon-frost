@@ -16,6 +16,7 @@ namespace NeonFrost.Presentation.World
         private const int MaxCorpses = 48;
         private const int MaxMarks = 96;
         private const int MaxLitter = 96;
+        private const int MaxTracks = 220;
         private const int MaxRings = 10;
         private const int MaxLights = 8;
         private const int MaxBeams = 24;
@@ -38,8 +39,11 @@ namespace NeonFrost.Presentation.World
         /// <summary>Flecken, Ruß und Trümmer.</summary>
         public Decals Marks { get; } = new Decals(MaxMarks);
 
-        /// <summary>Hülsen und Fußstapfen; eigener Vorrat, damit sie nichts Wichtiges verdrängen.</summary>
+        /// <summary>Hülsen; eigener Vorrat, damit sie nichts Wichtiges verdrängen.</summary>
         public Decals Litter { get; } = new Decals(MaxLitter);
+
+        /// <summary>Fußspuren der Brüder.</summary>
+        public Decals Tracks { get; } = new Decals(MaxTracks);
 
         public FlashList Rings { get; } = new FlashList(MaxRings);
         public FlashList Lights { get; } = new FlashList(MaxLights);
@@ -52,6 +56,7 @@ namespace NeonFrost.Presentation.World
             Corpses.Clear();
             Marks.Clear();
             Litter.Clear();
+            Tracks.Clear();
             Rings.Clear();
             Lights.Clear();
             Beams.Clear();
@@ -71,6 +76,7 @@ namespace NeonFrost.Presentation.World
             Corpses.Update(deltaSeconds);
             Marks.Update(deltaSeconds);
             Litter.Update(deltaSeconds);
+            Tracks.Update(deltaSeconds);
             Rings.Update(deltaSeconds);
             Lights.Update(deltaSeconds);
             Beams.Update(deltaSeconds);

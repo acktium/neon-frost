@@ -29,16 +29,19 @@
     "gustDarkening": 0.22,
     "gustFog": 0.72,
     "blizzardFromStorm": 0.5,
-    "fogCellPx": 300,
     "fogMin": 0.2,
     "fogSpread": 0.62,
     "fogMax": 0.85,
-    "fogGlow": 0.4,
+    "fogNearShare": 0.35,
+    "fogClearPx": 330,
+    "stormVeil": 0.65,
+    "stormDrift": 0.4,
+    "rainVeil": 0.16,
+    "rainSplash": 0.4,
+    "wetShine": 0.12,
     "cloudCellPx": 430,
     "cloudDarkness": 0.26,
     "driftPxPerSecond": 26,
-    "fogWidthPerCell": 1.5,
-    "fogHeightPerCell": 1.1,
     "cloudWidthPerCell": 1.3,
     "cloudHeightPerCell": 0.8,
     "jitterShare": 0.35
@@ -76,5 +79,54 @@
       "corporate": [],
       "north_tower": []
     }
+  },
+  "ground": {
+    "snowTone": 0.7,
+    "laneAlpha": 0.3,
+    "laneGlow": 0.3,
+    "wayAlpha": 0.14,
+    "wayDashAlpha": 0.5,
+    "porchAlpha": 0.6,
+    "porchGlow": 0.3,
+    "landmarkPx": 210,
+    "landmarkAlpha": 0.3,
+    "islandCellPx": 620,
+    "islandStrength": 0.1,
+    "islandWetGain": 0.08,
+    "danceStrength": 0.8,
+    "danceBeatsPerSecond": 0.8,
+    "danceRingStrength": 0.45,
+    "trackSeconds": 26,
+    "trackAlpha": 0.8,
+    "trackAlphaStreet": 0.35,
+    "forecourtDistrict": 4
+  },
+  "lamps": {
+    "ambientFactor": 1.3,
+    "lampFactor": 1,
+    "reachFactor": 1,
+    "brotherLightPx": 210,
+    "brotherLight": 0.62
+  },
+  "roofs": {
+    "fadeSeconds": 0.22,
+    "alarmAlpha": 0.3,
+    "alarmHoldSeconds": 1.5,
+    "colors": {
+      "home": ["#726784", "#eeba8a"],
+      "bar": ["#6c5287", "#e870bc"],
+      "shop": ["#577b8a", "#68d0c8"],
+      "office": ["#5d6c90", "#8cc0f0"],
+      "factory": ["#756d66", "#eeb45e"],
+      "hideout": ["#7e6157", "#ee9256"],
+      "police": ["#576699", "#74aaf0"],
+      "bank": ["#726a5e", "#eec670"]
+    }
+  },
+  "signs": {
+    "maxCount": 5,
+    "minWallTiles": 4,
+    "glow": 0.7,
+    "poolStrength": 0.25
   }
 }

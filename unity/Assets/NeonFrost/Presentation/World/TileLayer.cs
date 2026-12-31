@@ -5,23 +5,26 @@ using NeonFrost.Core.Model;
 namespace NeonFrost.Presentation.World
 {
     /// <summary>
-    /// Hält Boden, Bodenkanten, Schattenkanten und Wände der ganzen Karte fertig berechnet. Neu gerechnet wird nur, wenn
-    /// sich eine Kachel ändert oder die Ebene wechselt; Version sagt dem Zeichner, ob er etwas neu hochladen muss.
+    /// Hält Boden, Straßenzeichnung, Bodenkanten, Schattenkanten und Wände der ganzen Karte fertig berechnet. Neu gerechnet
+    /// wird nur, wenn sich eine Kachel ändert oder die Ebene wechselt; Version sagt dem Zeichner, ob er etwas neu hochladen muss.
     /// </summary>
     internal sealed class TileLayer
     {
         private readonly FloorPainter _floors;
+        private readonly StreetPainter _streets;
         private readonly WallPainter _walls;
         private readonly TileRows _ground = new TileRows();
+        private readonly TileRows _street = new TileRows();
         private readonly TileRows _edges = new TileRows();
         private readonly TileRows _shades = new TileRows();
         private readonly TileRows _standing = new TileRows();
         private FloorState _floor;
         private int _mapVersion;
 
-        public TileLayer(FloorPainter floors, WallPainter walls)
+        public TileLayer(FloorPainter floors, StreetPainter streets, WallPainter walls)
         {
             _floors = floors;
+            _streets = streets;
             _walls = walls;
         }
 
@@ -40,6 +43,7 @@ namespace NeonFrost.Presentation.World
             _mapVersion = floor.Map.Version;
             Version++;
             _floors.Paint(floor, _ground, _edges, _shades);
+            _streets.Paint(floor, _street);
             _walls.Paint(floor, _standing);
         }
 
@@ -50,6 +54,7 @@ namespace NeonFrost.Presentation.World
             int top = map.ToTile(seen.Top);
             int bottom = map.ToTile(seen.Bottom);
             _ground.CopyTo(scene.Canvas, top, bottom, seen);
+            _street.CopyTo(scene.Canvas, top, bottom, seen);
             _edges.CopyTo(scene.Canvas, top, bottom, seen);
             _shades.CopyTo(scene.Canvas, top, bottom, seen);
 

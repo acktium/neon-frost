@@ -23,7 +23,6 @@ Stand: 2026-12-31, nach dem Aufräumen. Höchstens 60 Zeilen, wird überschriebe
 - Bildrate ohne Fenster, 1920 x 1080, Intel Arc A350M: allein gestartet im Mittel 12,7 ms (eine Ansicht) und 15,0 ms (geteilt), schlechtestes Hundertstel 23,4 und 26,1 ms. Im Durchlauf aller Szenen auf belastetem Rechner 18,4 und 24,6 ms, schlechtestes Hundertstel 36,6 und 50,3 ms. Ziel ist 16,7. Die Ausreißer sind ungeklärt (`docs/unity-host.md`). Laden: 3 bis 24 Sekunden.
 
 ## Bekannte Mängel
-- Nebel und Wolkenschatten sind kaum zu sehen (`tuning/scene.json`, Abschnitt `sky`).
 - Das Ebenen-Schild verdeckt zu Beginn von Ebene 10 einen Teil des Bildes, auf manchen Karten den Boss (`bannerSeconds` in `tuning/hud.json`).
 - Liegt eine Waffe vor einem Terminal, tauscht E immer wieder die Waffe, statt das Terminal zu bedienen. Beute in einer Türschwelle kann verdeckt sein.
 - Enge Lücken: Große Gegner kommen nicht überall durch, wo die Brüder durchpassen.

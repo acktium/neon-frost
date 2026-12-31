@@ -13,6 +13,7 @@ namespace NeonFrost.Presentation.World
     internal sealed class FloorPainter
     {
         private const string Overlay = "tiles/overlay/";
+        private const string Snow = "snow";
 
         private readonly TileSet _tiles;
         private readonly EdgeSet _wallBase;
@@ -25,9 +26,12 @@ namespace NeonFrost.Presentation.World
         private readonly SpriteRef _shadeCorner;
         private readonly SpriteRef _sill;
         private readonly EdgeSet[] _inlays;
+        private readonly Rgba _snowTint;
 
-        public FloorPainter(TileSet tiles, SpriteCatalog sprites)
+        public FloorPainter(TileSet tiles, SpriteCatalog sprites, float snowTone)
         {
+            var tone = (byte)(snowTone * 255f);
+            _snowTint = new Rgba(tone, tone, (byte)System.Math.Min(255, tone + 10));
             _tiles = tiles;
             _wallBase = new EdgeSet(sprites, Overlay + "wall_base_");
             _threshold = new EdgeSet(sprites, Overlay + "threshold_");
@@ -58,7 +62,8 @@ namespace NeonFrost.Presentation.World
                         continue;
                     }
 
-                    ground.Add(y, Draw(_tiles.Ground(tile, x, y), map, x, y));
+                    SpriteDraw floorTile = Draw(_tiles.Ground(tile, x, y), map, x, y);
+                    ground.Add(y, tile.Id == Snow ? Snowy(floorTile) : floorTile);
                     if (!tile.IsSolid)
                     {
                         PaintEdges(floor, tile, x, y, edges);
@@ -103,13 +108,16 @@ namespace NeonFrost.Presentation.World
 
             for (int side = 0; side < EdgeSet.Sides; side++)
             {
-                EdgeSet set = EdgeOf(tile, map.At(x + EdgeSet.StepX(side), y + EdgeSet.StepY(side)));
+                TileDef neighbor = map.At(x + EdgeSet.StepX(side), y + EdgeSet.StepY(side));
+                bool isDrifted = !neighbor.IsTall && (tile.Id == Snow || neighbor.Id == Snow) && _tiles.SnowAt(x, y) != null;
+                EdgeSet set = isDrifted ? null : EdgeOf(tile, neighbor);
                 if (set != null)
                 {
                     edges.Add(y, Draw(set.Side(side), map, x, y));
                 }
             }
 
+            PaintDrifts(tile, map, x, y, edges);
             LevelRoom room = floor.RoomAt(map.CenterOf(x, y));
             EdgeSet inlay = room == null ? null : _inlays[(int)room.Kind];
             if (inlay == null)
@@ -122,6 +130,40 @@ namespace NeonFrost.Presentation.World
             AddIf(x == tiles.X + tiles.Width - 1, inlay, 1, map, x, y, edges);
             AddIf(y == tiles.Y + tiles.Height - 1, inlay, 2, map, x, y, edges);
             AddIf(x == tiles.X, inlay, 3, map, x, y, edges);
+        }
+
+        // Schnee der Nachbarn weht herein. Grenzt er nur mit der Ecke an, rundet ein Zipfel sie ab.
+        private void PaintDrifts(TileDef tile, TileMap map, int x, int y, TileRows edges)
+        {
+            SnowEdges snow = _tiles.SnowAt(x, y);
+            if (snow == null || tile.Id == Snow)
+            {
+                return;
+            }
+
+            for (int side = 0; side < EdgeSet.Sides; side++)
+            {
+                int next = (side + 1) % EdgeSet.Sides;
+                int stepX = EdgeSet.StepX(side);
+                int stepY = EdgeSet.StepY(side);
+                bool isBeside = map.At(x + stepX, y + stepY).Id == Snow;
+                bool isNextBeside = map.At(x + EdgeSet.StepX(next), y + EdgeSet.StepY(next)).Id == Snow;
+                if (isBeside)
+                {
+                    edges.Add(y, Snowy(Draw(snow.Side(side, x, y), map, x, y)));
+                }
+
+                if (!isBeside && !isNextBeside && map.At(x + stepX + EdgeSet.StepX(next), y + stepY + EdgeSet.StepY(next)).Id == Snow)
+                {
+                    edges.Add(y, Snowy(Draw(snow.Corner(side), map, x, y)));
+                }
+            }
+        }
+
+        private SpriteDraw Snowy(SpriteDraw draw)
+        {
+            draw.Color = _snowTint;
+            return draw;
         }
 
         private static void AddIf(bool isEdge, EdgeSet set, int side, TileMap map, int x, int y, TileRows edges)
@@ -143,10 +185,10 @@ namespace NeonFrost.Presentation.World
             switch (tile.Id)
             {
                 case "street":
-                    return neighbor.Id == "sidewalk" || neighbor.Id == "snow" ? _curb : null;
+                    return neighbor.Id == "sidewalk" || neighbor.Id == Snow ? _curb : null;
                 case "sidewalk":
                     return neighbor.Id == "street" ? _sidewalk : null;
-                case "snow":
+                case Snow:
                     return neighbor.Id == "street" ? _sidewalk : neighbor.Id == "sidewalk" ? _snow : null;
                 case "ice":
                     return neighbor.Id != "ice" ? _ice : null;

@@ -117,7 +117,7 @@ namespace NeonFrost.Presentation.Tests.World
             float green = floor.Def.AmbientLight[1];
             byte lit = LightPainter.AmbientOf(floor, Scene, Scene.Power.LitFactor, 1f).G;
             byte dark = LightPainter.AmbientOf(floor, Scene, Scene.Power.DarkFactor, 1f).G;
-            Assert.That(lit, Is.EqualTo(green * 255f * 0.95f).Within(12f));
+            Assert.That(lit, Is.EqualTo(green * 255f * 0.95f * Scene.Lamps.AmbientFactor).Within(12f));
             Assert.That(dark, Is.EqualTo(lit * Scene.Power.DarkFactor / Scene.Power.LitFactor).Within(1.5f));
             weather.Gust = 1f;
             Assert.That(LightPainter.AmbientOf(floor, Scene, Scene.Power.LitFactor, 1f).G,
@@ -248,7 +248,7 @@ namespace NeonFrost.Presentation.Tests.World
         }
 
         [Test]
-        public void FogAndCloudShadowsHangInTheWorld()
+        public void FogKnowsTheBrothersAndCloudShadowsHangInTheWorld()
         {
             GameApp app = Outdoors(out _);
             WeatherState weather = app.Session.Floor.Weather;
@@ -259,8 +259,8 @@ namespace NeonFrost.Presentation.Tests.World
             app.Update(new RawInput(), 0.0001f);
             ViewPlan view = app.Frame.View(0);
             Assert.That(view.Weather.Fog, Is.GreaterThan(0f), "Der Lauf muss im Freien beginnen");
-            Assert.That(view.Sprites.Count(draw => draw.Layer == SpriteLayer.Weather && draw.Sprite.Key == "fx/light_radial"),
-                Is.InRange(4, 80));
+            Assert.That(view.Weather.FirstBrother, Is.EqualTo(app.Session.Floor.Players[0].Pos), "Nahe den Brüdern bleibt die Sicht frei");
+            Assert.That(view.Weather.SecondBrother, Is.EqualTo(app.Session.Floor.Players[1].Pos));
             Assert.That(view.Sprites.Count(draw => draw.Layer == SpriteLayer.Weather && draw.Sprite.Key == "fx/shadow"), Is.InRange(2, 40));
         }
 
