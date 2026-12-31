@@ -3,6 +3,7 @@
   "name": "Der Markt",
   "districtName": "Neon-Basar",
   "district": "neon_bazaar",
+  "season": "summer",
   "track": "neonbasar",
   "levels": ["e03_v01", "e03_v02", "e03_v03", "e03_v04", "e03_v05"],
   "objectives": ["destroy", "hack", "kill", "rescue", "steal"],

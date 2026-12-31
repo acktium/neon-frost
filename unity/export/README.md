@@ -11,8 +11,11 @@ Der Export ist einmalig. Danach sind die JSON-Dateien unter `unity/Content` die 
 nicht hier. Ein neuer Lauf von `export_daten.py` überschreibt nur die Rohdaten. Vorsicht bei `export_bilder.py`,
 `export_ton.py` und `export_level.py`: Sie schreiben direkt nach `unity/Content` und überschreiben dort Handarbeit.
 
-Einzige Ausnahme ist `menuebilder.py`: Es zeichnet den Schmuck der Menüs (Pfeile, Schloss, Suchscheinwerfer, kleine Gesichter)
+Ausnahmen sind `menuebilder.py` und `jahreszeitenbilder.py`. `menuebilder.py` zeichnet den Schmuck der Menüs (Pfeile, Schloss, Suchscheinwerfer, kleine Gesichter)
 und ergänzt nur diese Einträge in `Content/sprites/sprites.json`. Aufruf im Ordner `unity`: `PY -I export/menuebilder.py Content`.
+`jahreszeitenbilder.py` (gleicher Aufruf) zeichnet `Content/sprites/season/` und die Dachmotive: dieselben Bilder ohne Schnee,
+dazu Wiese, Laub, Ölfilm, Stadtbaum. Neue verschneite Bilder brauchen dort eine Fassung ohne Schnee. Es überschreibt nur diese
+Bilder; Einträge und Leuchtstärken in `sprites.json` bleiben.
 
 ## Ordner
 - `export_daten.py`: Zahlen und Texte nach `roh/daten/` (eine JSON-Datei je Tabelle). Bericht: `unity/docs/vorlage/exportbericht_daten.md`

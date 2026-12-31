@@ -255,7 +255,10 @@ namespace NeonFrost.Presentation.Audio
         {
             bool isBrother = _floor.FindActor(simEvent.SourceId) is Player;
             bool isInside = _floor.IsInside(simEvent.Pos) || !_floor.Map.At(simEvent.Pos).IsOutdoor;
-            float factor = (isBrother ? 1f : _tuning.NpcStepFactor) * (isInside ? _tuning.IndoorStepFactor : 1f);
+
+            // Es gibt nur knirschende Schritte; wo kein Schnee liegt, sind sie leise.
+            bool isMuffled = isInside || _floor.Season != Season.Winter;
+            float factor = (isBrother ? 1f : _tuning.NpcStepFactor) * (isMuffled ? _tuning.IndoorStepFactor : 1f);
             Placed("step_snow", simEvent.Pos, factor);
         }
 

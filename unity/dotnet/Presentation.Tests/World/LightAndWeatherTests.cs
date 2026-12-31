@@ -27,12 +27,30 @@ namespace NeonFrost.Presentation.Tests.World
         [TestCase("regen", WeatherKind.Rain)]
         [TestCase("sturm", WeatherKind.Rain)]
         [TestCase("blizzard", WeatherKind.Blizzard)]
+        [TestCase("bluetenregen", WeatherKind.Fog)]
+        [TestCase("fruehlingswolken", WeatherKind.Fog)]
+        [TestCase("fruehlingsregen", WeatherKind.Rain)]
+        [TestCase("schauer", WeatherKind.Rain)]
+        [TestCase("fruehlingssonne", WeatherKind.Fog)]
+        [TestCase("sommernacht", WeatherKind.Fog)]
+        [TestCase("tropennacht", WeatherKind.Fog)]
+        [TestCase("sommerwolken", WeatherKind.Fog)]
+        [TestCase("platzregen", WeatherKind.Rain)]
+        [TestCase("sommergewitter", WeatherKind.Rain)]
+        [TestCase("sommersonne", WeatherKind.Fog)]
+        [TestCase("laubwind", WeatherKind.Fog)]
+        [TestCase("herbstwolken", WeatherKind.Fog)]
+        [TestCase("herbstnebel", WeatherKind.Fog)]
+        [TestCase("dauerregen", WeatherKind.Rain)]
+        [TestCase("blattsturm", WeatherKind.Fog)]
+        [TestCase("herbstsonne", WeatherKind.Fog)]
         public void EveryWeatherShowsItsOwnPrecipitation(string id, WeatherKind expected)
         {
             WeatherStateDef def = TestContent.Real.Tuning.Weather.States[id];
             WeatherLook look = WeatherPainter.LookOf(StateOf(def), Scene.Sky);
             Assert.That(look.Kind, Is.EqualTo(expected));
-            Assert.That(look.Strength, Is.EqualTo(expected == WeatherKind.Rain ? def.Rain : def.Snow));
+            float strength = expected == WeatherKind.Rain ? def.Rain : expected == WeatherKind.Fog ? def.Fog : def.Snow;
+            Assert.That(look.Strength, Is.EqualTo(strength).Within(0.001f));
             Assert.That(look.Fog, Is.EqualTo(def.Fog).Within(0.001f));
             Assert.That(look.Clouds, Is.EqualTo(def.Clouds));
         }
@@ -40,7 +58,7 @@ namespace NeonFrost.Presentation.Tests.World
         [Test]
         public void EveryWeatherStateIsCoveredAbove()
         {
-            Assert.That(TestContent.Real.Tuning.Weather.States.All.Count, Is.EqualTo(7));
+            Assert.That(TestContent.Real.Tuning.Weather.States.All.Count, Is.EqualTo(24));
         }
 
         [Test]
@@ -72,7 +90,7 @@ namespace NeonFrost.Presentation.Tests.World
         [Test]
         public void FlakesFallWithTimeAndNeverJumpBackwards()
         {
-            var painter = new WeatherPainter(Scene.Sky);
+            var painter = new WeatherPainter(Scene.Sky, Scene.Seasons);
             FloorState floor = new TestWorld("#####", "#A.B#", "#####").Floor;
             Calm(floor.Weather);
             floor.Weather.Wind = 0.5f;

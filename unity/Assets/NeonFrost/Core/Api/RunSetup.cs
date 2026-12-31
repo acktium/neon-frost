@@ -13,8 +13,9 @@ namespace NeonFrost.Core.Api
         /// <param name="startFloor">Erste Ebene ab 1.</param>
         /// <param name="level">Feste Karte für die erste Ebene (Kennung aus levels); leer heißt: auslosen.</param>
         /// <param name="holidayLevel">Stufe des Heiligabend-Modus; 0 ist das gewöhnliche Spiel.</param>
+        /// <param name="isAlwaysWinter">Winter auf jeder Ebene statt der Reise durchs Jahr.</param>
         public RunSetup(ulong seed, string bigClass, string smallClass, RunOptions options = null, int startFloor = 1,
-            string level = "", int holidayLevel = 0)
+            string level = "", int holidayLevel = 0, bool isAlwaysWinter = false)
         {
             if (string.IsNullOrEmpty(bigClass) && string.IsNullOrEmpty(smallClass))
             {
@@ -28,6 +29,7 @@ namespace NeonFrost.Core.Api
             StartFloor = startFloor;
             Level = level ?? "";
             HolidayLevel = holidayLevel;
+            IsAlwaysWinter = isAlwaysWinter;
         }
 
         public ulong Seed { get; }
@@ -37,6 +39,7 @@ namespace NeonFrost.Core.Api
         public int StartFloor { get; }
         public string Level { get; }
         public int HolidayLevel { get; }
+        public bool IsAlwaysWinter { get; }
 
         public string ClassOf(BrotherId brother)
         {

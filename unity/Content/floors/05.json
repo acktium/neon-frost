@@ -3,6 +3,7 @@
   "name": "Die Kais",
   "districtName": "Frosthafen",
   "district": "frost_harbor",
+  "season": "spring",
   "track": "frosthafen",
   "levels": ["e05_v01", "e05_v02", "e05_v03", "e05_v04", "e05_v05"],
   "objectives": ["destroy", "hack", "kill", "rescue", "steal"],

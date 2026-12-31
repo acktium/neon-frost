@@ -1,0 +1,11 @@
+{
+  "name": "Jahreszeiten",
+  "help": "Reise durchs Jahr: Jede Ebene hat ihre Jahreszeit mit eigenem Wetter; der Lauf beginnt und endet im Winter. Gilt ab dem nächsten neuen Spiel.",
+  "group": "comfort",
+  "order": 9,
+  "defaultChoice": "journey",
+  "choices": [
+    { "id": "journey", "name": "Reise durchs Jahr", "value": 0 },
+    { "id": "winter", "name": "Immer Winter", "value": 1 }
+  ]
+}

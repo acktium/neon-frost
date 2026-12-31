@@ -112,15 +112,16 @@
     "fadeSeconds": 0.22,
     "alarmAlpha": 0.3,
     "alarmHoldSeconds": 1.5,
+    "toneSpread": 0.14,
     "colors": {
-      "home": ["#726784", "#eeba8a"],
-      "bar": ["#6c5287", "#e870bc"],
-      "shop": ["#577b8a", "#68d0c8"],
-      "office": ["#5d6c90", "#8cc0f0"],
-      "factory": ["#756d66", "#eeb45e"],
-      "hideout": ["#7e6157", "#ee9256"],
-      "police": ["#576699", "#74aaf0"],
-      "bank": ["#726a5e", "#eec670"]
+      "home": ["#7a728a", "#eeba8a"],
+      "bar": ["#76648c", "#e870bc"],
+      "shop": ["#68848e", "#68d0c8"],
+      "office": ["#6c7a94", "#8cc0f0"],
+      "factory": ["#7c766e", "#eeb45e"],
+      "hideout": ["#826e64", "#ee9256"],
+      "police": ["#68769a", "#74aaf0"],
+      "bank": ["#7a746a", "#eec670"]
     }
   },
   "signs": {
@@ -128,5 +129,14 @@
     "minWallTiles": 4,
     "glow": 0.7,
     "poolStrength": 0.25
+  },
+  "seasons": {
+    "leafCellPx": 130,
+    "leafPxPerSecond": 70,
+    "leafSwayPx": 14,
+    "winter": { "tint": [0.94, 0.99, 1.08], "warmth": 0, "stringFactor": 1, "campGround": "#ffffff", "campFlakes": "#ffffff" },
+    "spring": { "tint": [0.96, 1.08, 0.96], "warmth": 0.5, "stringFactor": 0.5, "campGround": "#7d9a72", "campFlakes": "#eca8c8" },
+    "summer": { "tint": [1.06, 1.01, 0.92], "warmth": 0.85, "stringFactor": 0.7, "campGround": "#87935f", "campFlakes": "#ecd890" },
+    "autumn": { "tint": [1.05, 0.97, 0.9], "warmth": 0.7, "stringFactor": 0.4, "campGround": "#8f7556", "campFlakes": "#ce7430" }
   }
 }

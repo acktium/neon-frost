@@ -30,6 +30,9 @@ namespace NeonFrost.Core.Model
         /// <summary>Wind von -1 (nach links) bis 1 (nach rechts).</summary>
         public float Wind { get; internal set; }
 
+        /// <summary>Blüten oder Blätter in der Luft; nur Bild, keine Regel liest es.</summary>
+        public float Leaves { get; internal set; }
+
         /// <summary>Faktor auf das Umgebungslicht.</summary>
         public float LightFactor { get; internal set; } = 1f;
 

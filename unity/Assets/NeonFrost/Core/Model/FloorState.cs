@@ -72,6 +72,9 @@ namespace NeonFrost.Core.Model
 
         public FloorDef Def { get; }
 
+        /// <summary>Jahreszeit, die hier wirklich herrscht: Wetter, Bilder und Texte fragen alle hier.</summary>
+        public Season Season { get; internal set; }
+
         /// <summary>Feste Karte: Räume, Gebiete, Lichter, Startpunkte.</summary>
         public LevelDef Level { get; }
 

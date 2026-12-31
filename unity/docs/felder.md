@@ -872,6 +872,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `name` | Text | Text, nicht leer | ja | Name der Ebene |
 | `districtName` | Text | Text, nicht leer | ja | Name des Viertels im Spiel |
 | `district` | Text | Text, nicht leer | ja | Viertel: undercity, neon_bazaar, frost_harbor, corporate, north_tower |
+| `season` | Auswahl | winter, spring, summer, autumn | nein, sonst winter | Jahreszeit dieser Ebene auf der Reise durchs Jahr |
 | `boss` | Verweis | Kennung aus bosses | nein, sonst leer | Boss dieser Ebene |
 | `track` | Verweis | Kennung aus music | ja | Musikstück |
 | `levels` | Verweis-Liste | 1 bis 20 Kennungen aus levels | ja | Level-Varianten; je Lauf wird eine gewählt |
@@ -2511,6 +2512,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `roofs.fadeSeconds` | Kommazahl | 0,01 bis 5 | ja | so lange blendet ein Dach aus oder ein in Sekunden |
 | `roofs.alarmAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft, solange darunter ein Gegner kämpft; so sieht man, woher er schießt |
 | `roofs.alarmHoldSeconds` | Kommazahl | 0 bis 20 | ja | so lange bleibt es nach dem Kampf noch durchscheinend in Sekunden |
+| `roofs.toneSpread` | Kommazahl | 0 bis 0,5 | ja | so viel dunkler darf ein Haus höchstens sein als seine Art; jedes hat seinen festen Ton |
 | `roofs.colors` | Objekt | ein Objekt { ... } | ja | Farben je Hausart: Deckung und Vordach |
 | `roofs.colors.home` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
 | `roofs.colors.bar` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
@@ -2520,6 +2522,34 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `roofs.colors.hideout` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
 | `roofs.colors.police` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
 | `roofs.colors.bank` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `seasons` | Objekt | ein Objekt { ... } | ja | Aussehen der Jahreszeiten |
+| `seasons.leafCellPx` | Kommazahl | 60 bis 1000 | ja | Abstand der Blüten und Blätter in der Luft; kleiner heißt mehr Bilder je Ansicht in Pixeln |
+| `seasons.leafPxPerSecond` | Kommazahl | 0 bis 300 | ja | so schnell treiben sie bei vollem Wind in Pixeln je Sekunde |
+| `seasons.leafSwayPx` | Kommazahl | 0 bis 100 | ja | so weit schaukeln sie dabei auf und ab in Pixeln |
+| `seasons.winter` | Objekt | ein Objekt { ... } | ja | Winter |
+| `seasons.winter.tint` | Zahlen-Liste | 3 Zahlen, je 0 bis 2 | ja | Faktor auf das Umgebungslicht als Rot, Grün, Blau |
+| `seasons.winter.warmth` | Kommazahl | 0 bis 1 | ja | so viel vom kühlen Ton des fertigen Bilds fällt weg |
+| `seasons.winter.stringFactor` | Kommazahl | 0 bis 1 | ja | Faktor auf die Häufigkeit der Lichterketten |
+| `seasons.winter.campGround` | Text | Text, nicht leer | ja | Ton des verschneiten Bodens am Lagerfeuer als #rrggbb |
+| `seasons.winter.campFlakes` | Text | Text, nicht leer | ja | Farbe dessen, was am Lagerfeuer durch die Luft fällt als #rrggbb |
+| `seasons.spring` | Objekt | ein Objekt { ... } | ja | Frühling |
+| `seasons.spring.tint` | Zahlen-Liste | 3 Zahlen, je 0 bis 2 | ja | Faktor auf das Umgebungslicht als Rot, Grün, Blau |
+| `seasons.spring.warmth` | Kommazahl | 0 bis 1 | ja | so viel vom kühlen Ton des fertigen Bilds fällt weg |
+| `seasons.spring.stringFactor` | Kommazahl | 0 bis 1 | ja | Faktor auf die Häufigkeit der Lichterketten |
+| `seasons.spring.campGround` | Text | Text, nicht leer | ja | Ton des verschneiten Bodens am Lagerfeuer als #rrggbb |
+| `seasons.spring.campFlakes` | Text | Text, nicht leer | ja | Farbe dessen, was am Lagerfeuer durch die Luft fällt als #rrggbb |
+| `seasons.summer` | Objekt | ein Objekt { ... } | ja | Sommer |
+| `seasons.summer.tint` | Zahlen-Liste | 3 Zahlen, je 0 bis 2 | ja | Faktor auf das Umgebungslicht als Rot, Grün, Blau |
+| `seasons.summer.warmth` | Kommazahl | 0 bis 1 | ja | so viel vom kühlen Ton des fertigen Bilds fällt weg |
+| `seasons.summer.stringFactor` | Kommazahl | 0 bis 1 | ja | Faktor auf die Häufigkeit der Lichterketten |
+| `seasons.summer.campGround` | Text | Text, nicht leer | ja | Ton des verschneiten Bodens am Lagerfeuer als #rrggbb |
+| `seasons.summer.campFlakes` | Text | Text, nicht leer | ja | Farbe dessen, was am Lagerfeuer durch die Luft fällt als #rrggbb |
+| `seasons.autumn` | Objekt | ein Objekt { ... } | ja | Herbst |
+| `seasons.autumn.tint` | Zahlen-Liste | 3 Zahlen, je 0 bis 2 | ja | Faktor auf das Umgebungslicht als Rot, Grün, Blau |
+| `seasons.autumn.warmth` | Kommazahl | 0 bis 1 | ja | so viel vom kühlen Ton des fertigen Bilds fällt weg |
+| `seasons.autumn.stringFactor` | Kommazahl | 0 bis 1 | ja | Faktor auf die Häufigkeit der Lichterketten |
+| `seasons.autumn.campGround` | Text | Text, nicht leer | ja | Ton des verschneiten Bodens am Lagerfeuer als #rrggbb |
+| `seasons.autumn.campFlakes` | Text | Text, nicht leer | ja | Farbe dessen, was am Lagerfeuer durch die Luft fällt als #rrggbb |
 | `signs` | Objekt | ein Objekt { ... } | ja | Leuchtschilder an Hauswänden |
 | `signs.maxCount` | ganze Zahl | 0 bis 50 | ja | höchstens so viele Schilder je Ebene |
 | `signs.minWallTiles` | ganze Zahl | 1 bis 50 | ja | so viele Kacheln glatte Wand nebeneinander braucht ein Schild |
@@ -2610,6 +2640,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `kinds.<kennung>.health` | Kommazahl | 1 bis 5000 | nein, sonst 0 | Haltbarkeit; fehlt, wenn die Kachel unzerstörbar ist |
 | `kinds.<kennung>.becomes` | Verweis | Kennung aus tiles | nein, sonst leer | Kachelart nach der Zerstörung |
 | `kinds.<kennung>.minimapColor` | Text | Text, nicht leer | ja | Farbe auf der Karte als #rrggbb |
+| `kinds.<kennung>.minimapColorMild` | Text | Text, nicht leer | nein, sonst leer | dieselbe Farbe außerhalb des Winters als #rrggbb |
 | `kinds.<kennung>.breakSound` | Verweis | Kennung aus sounds | nein, sonst leer | Klang beim Zerbrechen; fehlt er, bleibt es still |
 
 ## tuning/wanted
@@ -2677,7 +2708,11 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 
 | Feld | Art | Erlaubt | Pflicht | Bedeutung |
 |---|---|---|---|---|
-| `startState` | Text | Text, nicht leer | ja | Wetter beim Betreten einer Ebene |
+| `startState` | Text | Text, nicht leer | ja | Wetter beim Betreten einer Ebene im Winter |
+| `seasonStarts` | Objekt | ein Objekt { ... } | ja | Wetter beim Betreten einer Ebene in den übrigen Jahreszeiten |
+| `seasonStarts.spring` | Text | Text, nicht leer | ja | im Frühling |
+| `seasonStarts.summer` | Text | Text, nicht leer | ja | im Sommer |
+| `seasonStarts.autumn` | Text | Text, nicht leer | ja | im Herbst |
 | `blendSeconds` | Kommazahl | 0,1 bis 60 | ja | Dauer der Überblendung zwischen zwei Wetterzuständen in Sekunden |
 | `snowSlowdown` | Kommazahl | 0 bis 1 | ja | so viel Tempo nimmt voller Schneesturm, als Anteil |
 | `stormSightLoss` | Kommazahl | 0 bis 1 | ja | so viel Sicht nimmt voller Sturm den Gegnern, als Anteil |
@@ -2727,7 +2762,8 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `states.<kennung>.lightFactor` | Kommazahl | 0,1 bis 3 | ja | Faktor auf das Umgebungslicht |
 | `states.<kennung>.minSeconds` | Kommazahl | 1 bis 1000 | ja | kürzeste Dauer in Sekunden |
 | `states.<kennung>.maxSeconds` | Kommazahl | 1 bis 1000 | ja | längste Dauer in Sekunden |
-| `states.<kennung>.sightGain` | Kommazahl | 0 bis 1 | nein, sonst 0 | so viel weiter sehen Gegner im Freien, als Anteil |
+| `states.<kennung>.leaves` | Kommazahl | 0 bis 1 | nein, sonst 0 | Blüten oder Blätter in der Luft; nur Bild |
+| `states.<kennung>.sightGain` | Kommazahl | -0,5 bis 1 | nein, sonst 0 | so viel weiter sehen Gegner im Freien, als Anteil; negativ heißt kürzer |
 | `states.<kennung>.next` | Text-Liste | 1 bis 10 Texte | ja | mögliche Folgen; doppelte Nennung heißt doppelt so wahrscheinlich |
 
 ## weapons

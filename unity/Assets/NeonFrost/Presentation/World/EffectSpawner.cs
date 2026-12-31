@@ -17,6 +17,7 @@ namespace NeonFrost.Presentation.World
     internal sealed class EffectSpawner
     {
         // Zwei Füße: Abstand zur Mitte der Spur.
+        private const float WetTracksFrom = 0.2f;
         private const float FootSidePx = 5f;
 
         private static readonly Rgba ExplosionLight = new Rgba(255, 190, 100);
@@ -207,13 +208,15 @@ namespace NeonFrost.Presentation.World
             }
         }
 
-        // Das Ereignis kommt je Doppelschritt: ein Fuß hier, der andere einen halben Doppelschritt dahinter.
+        // Das Ereignis kommt je Doppelschritt: ein Fuß hier, der andere einen halben Doppelschritt dahinter. Ohne Schnee und
+        // Matsch hinterlassen nur nasse Schuhe eine Spur.
         private void Footprints(in SimEvent e, FloorState floor)
         {
             SceneGround tuning = _content.Tuning.Scene.Ground;
-            float alpha = e.Key == "snow" ? tuning.TrackAlpha : tuning.TrackAlphaStreet;
+            float alpha = e.Key == "snow" && floor.Season == Season.Winter ? tuning.TrackAlpha : tuning.TrackAlphaStreet;
             Player player = PlayerOf(floor, e.SourceId);
-            if (player == null || player.Velocity.LengthSquared <= 0f || floor.IsInside(e.Pos))
+            if (player == null || player.Velocity.LengthSquared <= 0f || floor.IsInside(e.Pos)
+                || floor.Season != Season.Winter && floor.Weather.Rain < WetTracksFrom)
             {
                 return;
             }

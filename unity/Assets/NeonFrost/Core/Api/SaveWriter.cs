@@ -33,6 +33,7 @@ namespace NeonFrost.Core.Api
             Number("setbacks", run.Setbacks);
             Number("highestFloorDone", run.HighestFloorDone);
             Number("holidayLevel", run.HolidayLevel);
+            Flag("alwaysWinter", run.IsAlwaysWinter);
             WriteCity(run.City);
             Open("wanted", '{');
             Number("heat", run.Wanted.Heat);

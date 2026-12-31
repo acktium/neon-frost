@@ -30,7 +30,7 @@ namespace NeonFrost.Core.World
         public static FloorContext Build(ContentDb content, BlockLibrary blocks, RunState run, LevelDef level, List<SimEvent> events)
         {
             FloorDef def = FloorOf(content, run.Floor);
-            var floor = new FloorState(def, level, new TileMap(level, content.Tuning.Tiles.Kinds));
+            var floor = new FloorState(def, level, new TileMap(level, content.Tuning.Tiles.Kinds)) { Season = run.SeasonOf(def) };
             var c = new FloorContext(content, blocks, run, floor, events);
             AddBrothers(c);
             AddProps(c);
@@ -40,7 +40,7 @@ namespace NeonFrost.Core.World
             AddObjectives(c);
             AddStations(c);
             AddElevator(c);
-            floor.Weather.Current = c.Tuning.Weather.StartState;
+            floor.Weather.Current = c.Tuning.Weather.StartOf(floor.Season);
 
             // Schon hier, nicht erst im ersten Schritt: Fiele dort vorher Beute, stünden die Kennungen der Funde durcheinander.
             StationWares.StockUp(c);

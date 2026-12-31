@@ -3,6 +3,7 @@
   "name": "Das Trockendock",
   "districtName": "Frosthafen",
   "district": "frost_harbor",
+  "season": "summer",
   "boss": "krampus",
   "track": "boss",
   "levels": ["e06_v01", "e06_v02", "e06_v03", "e06_v04", "e06_v05"],

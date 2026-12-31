@@ -326,7 +326,7 @@ namespace NeonFrost.Presentation.App
             ulong seed = _start.Seed + _runCount;
             _runCount++;
             Session = GameSession.StartRun(_content, new RunSetup(seed, _bigClass, _smallClass, _settings.ToRunOptions(), floor, level,
-                _settings.HolidayLevel));
+                _settings.HolidayLevel, _settings.IsAlwaysWinter));
             Warn(_saves.Write(Session));
             Warn(_book.Begin(Session));
             BeginPlaying();
