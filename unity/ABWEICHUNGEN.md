@@ -134,6 +134,15 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | N.I.K.O.L.A.U.S., Spirale und Ringe der letzten Phase | 15 Kugeln je Arm alle 0,16 s, Ringe alle 0,75 s | Phase eins 11 alle 0,22 s, letzte Phase 10 alle 0,28 s, Ringe alle 1,3 s | gemessene Spitze sank von 34 auf 23 Kugeln (W-10); Schaden je Kugel unverändert |
 | Ebene 5, Karte `e05_v04` | acht Leute an einer Gang-Ecke | fünf an der Ecke, drei als eigener Posten im Süden | höchstens sechs statt neun zugleich im Kampf (W-10) |
 
+## End Tower
+| Was | Vorlage | Remake | Grund |
+|---|---|---|---|
+| Spitze | Boss, Nebenauftrag, 12 bis 15 Gegner | nur der Boss und 12 Gegner | ruhiger Aufstieg, ein Ziel (W-10) |
+| Aufzugfahrt überspringen | einer genügt | erst, wenn beide es wollen | keiner verpasst das Gespräch |
+| Musik im Turm | eigene Stücke | das Stück des Viertels | Rechte an den neuen Stücken sind nicht geklärt |
+| Alte Spielstände auf Ebene 10 | entfällt | beginnen in der Lobby | die Ebene hat jetzt fünf Etagen |
+| Geschenk vom Lagerfeuer, Stadtnachricht | je Etage | nur auf der ersten Etage; zwischen den Etagen keine Rast | der Turm ist ein zusammenhängender Aufstieg |
+
 ## Dächer
 | Was | Vorlage | Remake | Grund |
 |---|---|---|---|
