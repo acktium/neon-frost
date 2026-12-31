@@ -5,6 +5,7 @@ using System.IO;
 using NeonFrost.Core.Content;
 using NeonFrost.Core.Model;
 using NeonFrost.Presentation.App;
+using NeonFrost.Presentation.Diagnose;
 using NeonFrost.Presentation.Frame;
 using NeonFrost.Presentation.Input;
 using NeonFrost.Tools.Preview;
@@ -13,8 +14,11 @@ namespace NeonFrost.Tools.Commands
 {
     /// <summary>
     /// Spielt ein Stück der Partie ohne Fenster und legt das letzte Bild als PNG ab. Mit --kampf läuft Kai zum nächsten
-    /// Gegner und schießt, mit --ansage endet es bei der ersten sichtbaren Ansage. Aufruf:
-    /// preview --ebene 3 --schritte 300 --split --out bild.png [--karte e03_v02] [--klassen tank,pyro] [--kampf] [--ansage] [--zoom x120]
+    /// Gegner und schießt, mit --ansage endet es bei der ersten sichtbaren Ansage, mit --winter ist auf jeder
+    /// Ebene Winter. --ort setzt die Brüder auf
+    /// der mit --karte genannten Karte an diese Stelle (Weltpixel). Aufruf:
+    /// preview --ebene 3 [--etage 2] --schritte 300 --split --out bild.png [--karte e03_v02] [--klassen tank,pyro] [--kampf] [--ansage]
+    /// [--zoom x120] [--winter] [--ort 1200,900]
     /// </summary>
     internal sealed class PreviewCommand : ICommand
     {
@@ -31,7 +35,7 @@ namespace NeonFrost.Tools.Commands
                 return 2;
             }
 
-            ContentLoadResult content = ContentLoader.Load(new DirectoryContentSource(context.ContentFolder));
+            ContentLoadResult content = ContentLoader.Load(SourceOf(options, context));
             if (content.Db == null)
             {
                 context.Out.WriteLine(content.Problems.Format());
@@ -51,11 +55,15 @@ namespace NeonFrost.Tools.Commands
 
             var start = new StartOptions
             {
-                StartFloor = Number(options, "ebene", 1), Level = Get(options, "karte", ""),
+                StartFloor = Number(options, "ebene", 1), StartStage = Number(options, "etage", 0), Level = Get(options, "karte", ""),
                 Seed = (ulong)Number(options, "start", 1), BigClass = classes[0],
                 SmallClass = classes.Length > 1 ? classes[1] : "", SkipsMenus = true
             };
-            var app = new GameApp(content.Db, new MemorySaveStore(), null, start);
+
+            // Die Partie beginnt schon im Konstruktor; was für den Lauf gilt, muss vorher feststehen.
+            var settings = new AppSettings(content.Db);
+            settings.Set("seasons", options.ContainsKey("winter") ? "winter" : "journey");
+            var app = new GameApp(content.Db, new MemorySaveStore(), settings, start);
             app.Settings.Set("screen", options.ContainsKey("split") ? "split" : "dyn");
             if (options.TryGetValue("zoom", out string zoom))
             {
@@ -65,6 +73,15 @@ namespace NeonFrost.Tools.Commands
             Play(app, Number(options, "schritte", 120), options.ContainsKey("kampf"), options.ContainsKey("ansage"));
             Save(app, context, Get(options, "out", "vorschau.png"));
             return 0;
+        }
+
+        private static IContentSource SourceOf(Dictionary<string, string> options, ToolContext context)
+        {
+            var source = new DirectoryContentSource(context.ContentFolder);
+            string[] place = Get(options, "ort", "").Split(',');
+            return place.Length == 2 && int.TryParse(place[0], out int x) && int.TryParse(place[1], out int y)
+                ? StartPlaces.Edit(source, StartPlaces.Move(Get(options, "karte", ""), (x - 40, y), (x + 40, y)))
+                : source;
         }
 
         private static void Play(GameApp app, int steps, bool fights, bool waitsForAttack)
@@ -121,7 +138,7 @@ namespace NeonFrost.Tools.Commands
         {
             options = new Dictionary<string, string>(StringComparer.Ordinal);
             problem = "";
-            const string Known = " ebene schritte split out karte klassen kampf ansage zoom start ";
+            const string Known = " ebene etage schritte split out karte klassen kampf ansage zoom start winter ort ";
             for (int i = 0; i < args.Length; i++)
             {
                 string name = args[i].StartsWith("--", StringComparison.Ordinal) ? args[i].Substring(2) : "";

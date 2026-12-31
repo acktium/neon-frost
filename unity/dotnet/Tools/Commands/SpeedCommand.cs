@@ -5,7 +5,8 @@ namespace NeonFrost.Tools.Commands
     /// <summary>Misst die Rechenzeit des Kerns je Schritt, während der Bot spielt, und vergleicht sie mit dem Budget der Ebene.</summary>
     internal sealed class SpeedCommand : ICommand
     {
-        private const string Usage = "Aufruf: speed [--ebene n] [--seed s1,s2] [--schritte k] [--klassen big,small] [--build a|b|c]";
+        private const string Usage = "Aufruf: speed [--ebene n] [--etage n] "
+            + "[--seed s1,s2] [--schritte k] [--klassen big,small] [--build a|b|c]";
         private const float KiloByte = 1024f;
 
         public string Name => "speed";

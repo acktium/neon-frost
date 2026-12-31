@@ -45,7 +45,10 @@ namespace NeonFrost.Core.Defs.Levels
         DanceFloor,
         Arena,
         Secret,
-        Lobby
+        Lobby,
+
+        /// <summary>Balkon einer Turm-Etage: Nördlich davon liegt die Aussicht.</summary>
+        Balcony
     }
 
     /// <summary>Nennt, wie die Wand läuft, in der eine Tür sitzt.</summary>

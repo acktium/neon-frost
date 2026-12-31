@@ -30,7 +30,10 @@ namespace NeonFrost.Core.World
         public static FloorContext Build(ContentDb content, BlockLibrary blocks, RunState run, LevelDef level, List<SimEvent> events)
         {
             FloorDef def = FloorOf(content, run.Floor);
-            var floor = new FloorState(def, level, new TileMap(level, content.Tuning.Tiles.Kinds));
+            var floor = new FloorState(def, level, new TileMap(level, content.Tuning.Tiles.Kinds), run.Stage)
+            {
+                Season = run.SeasonOf(def)
+            };
             var c = new FloorContext(content, blocks, run, floor, events);
             AddBrothers(c);
             AddProps(c);
@@ -40,7 +43,7 @@ namespace NeonFrost.Core.World
             AddObjectives(c);
             AddStations(c);
             AddElevator(c);
-            floor.Weather.Current = c.Tuning.Weather.StartState;
+            floor.Weather.Current = c.Tuning.Weather.StartOf(floor.Season);
 
             // Schon hier, nicht erst im ersten Schritt: Fiele dort vorher Beute, stünden die Kennungen der Funde durcheinander.
             StationWares.StockUp(c);
@@ -52,14 +55,21 @@ namespace NeonFrost.Core.World
             return c;
         }
 
-        /// <summary>Lost eine der Karten einer Ebene aus; derselbe Lauf bekommt dieselbe.</summary>
+        /// <summary>Lost eine der Karten der Ebene oder Etage aus; derselbe Lauf bekommt dieselbe.</summary>
         public static string PickLevel(ContentDb content, RunState run)
         {
             // Eigener Strom, damit eine zusätzliche Karte keinen anderen Wurf der Ebene verschiebt.
-            return new Math.Rng(FloorContext.SeedOf(run), LevelStream).Pick(FloorOf(content, run.Floor).Levels);
+            return new Math.Rng(FloorContext.SeedOf(run), LevelStream).Pick(FloorOf(content, run.Floor).LevelsOn(run.Stage));
         }
 
         public static FloorDef FloorOf(ContentDb content, int number)
+        {
+            return FindFloor(content, number)
+                ?? throw new System.InvalidOperationException("Ebene " + number + " gibt es nicht in Content/floors.");
+        }
+
+        /// <summary>Wie FloorOf, aber null, wenn es die Ebene nicht gibt.</summary>
+        public static FloorDef FindFloor(ContentDb content, int number)
         {
             foreach (FloorDef floor in content.Floors.All)
             {
@@ -69,7 +79,7 @@ namespace NeonFrost.Core.World
                 }
             }
 
-            throw new System.InvalidOperationException("Ebene " + number + " gibt es nicht in Content/floors.");
+            return null;
         }
 
         private static void AddBrothers(FloorContext c)

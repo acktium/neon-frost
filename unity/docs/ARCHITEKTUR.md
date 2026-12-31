@@ -186,7 +186,7 @@ public readonly struct TickInput { public readonly PlayerCommand First, Second; 
 public sealed class GameSession {
     public static GameSession StartRun(ContentDb content, RunSetup setup);
     public static GameSession Resume(ContentDb content, SaveGame save, RunOptions options = null);
-    public SessionPhase Phase { get; }              // Floor, Rest, GameOver, Victory
+    public SessionPhase Phase { get; }              // Floor, Rest, Elevator, GameOver, Victory
     public RunState Run { get; }
     public FloorState Floor { get; }
     public IReadOnlyList<SimEvent> Step(in TickInput input);   // Liste gilt bis zum nächsten Step

@@ -144,11 +144,25 @@ namespace NeonFrost.Core.Content.Rules
                     "Die Ebene wäre nicht zu finden.", "Benenne die Datei nach der Nummer, zweistellig.");
             }
 
-            for (int i = 0; i < floor.Levels.Count; i++)
+            if (floor.Stages.Count == 0)
             {
-                if (IsSound(ContentKinds.Levels, floor.Levels[i]))
+                CheckLevels(floor, floor.Levels, "", report);
+                return;
+            }
+
+            for (int i = 0; i < floor.Stages.Count; i++)
+            {
+                CheckLevels(floor, floor.Stages[i].Levels, "stages[" + i + "].", report);
+            }
+        }
+
+        private void CheckLevels(FloorDef floor, IReadOnlyList<string> levels, string place, RuleReport report)
+        {
+            for (int i = 0; i < levels.Count; i++)
+            {
+                if (IsSound(ContentKinds.Levels, levels[i]))
                 {
-                    LevelFloorRule.Check(floor, content.Levels[floor.Levels[i]], "levels[" + i + "]", report);
+                    LevelFloorRule.Check(floor, content.Levels[levels[i]], place + "levels[" + i + "]", report);
                 }
             }
         }
@@ -169,11 +183,31 @@ namespace NeonFrost.Core.Content.Rules
 
             foreach (FloorDef floor in content.Floors.All)
             {
-                if (floor.Number == level.Floor && !new List<string>(floor.Levels).Contains(level.Id))
+                if (floor.Number == level.Floor)
                 {
-                    report.Broken("floor", "Karte gehört zu keiner Ebene", level.Id, "eine Karte aus levels in floors/" + floor.Id,
-                        "Die Karte käme im Spiel nie vor.", "Trage die Karte in der Ebene ein.");
+                    CheckPlace(floor, level, report);
                 }
+            }
+        }
+
+        // Jede Karte steht genau einmal in ihrer Ebene; im Turm also auf genau einer Etage.
+        private static void CheckPlace(FloorDef floor, LevelDef level, RuleReport report)
+        {
+            int places = 0;
+            foreach (string id in floor.Levels)
+            {
+                places += id == level.Id ? 1 : 0;
+            }
+
+            if (places == 0)
+            {
+                report.Broken("floor", "Karte gehört zu keiner Ebene", level.Id, "eine Karte aus floors/" + floor.Id,
+                    "Die Karte käme im Spiel nie vor.", "Trage die Karte in der Ebene oder bei ihrer Etage ein.");
+            }
+            else if (places > 1)
+            {
+                report.Broken("floor", "Karte doppelt eingetragen", level.Id + ": " + places + "-mal", "einmal in floors/" + floor.Id,
+                    "Sie käme öfter vor als gedacht oder auf der falschen Etage.", "Streiche die übrigen Einträge.");
             }
         }
 

@@ -98,6 +98,17 @@
     "gang_toll": ["Bezahlt ist bezahlt. Lasst sie durch!"],
     "singer": ["~ Stille Nacht ... ~", "~ O Tannenbaum ... ~", "~ Leise rieselt der Schnee ... ~", "~ Alle Jahre wieder ... ~"],
     "santa_thanks": ["Hohoho ... hier, für euch. Hick."],
-    "merc_hired": ["Deal. Wer ist dran?"]
+    "merc_hired": ["Deal. Wer ist dran?"],
+    "civil_idle_mild": ["Seit der Abschaltung spinnt sogar das WLAN.", "Früher gab es hier Lichterketten.", "POLARIS sieht alles.", "Hast du Strom? Nein? Niemand hat Strom.", "Meine Tochter fragt, ob der Baum wieder leuchtet.", "Endlich mal kein Schnee."],
+    "civil_hope_mild": ["Das Licht ist wieder da!", "Ihr seid die zwei Brüder, oder? Danke.", "Seht nur, der Baum!", "Meine Kinder werden das nie vergessen."],
+    "merchant_mild": ["Schau dich um. Anfassen kostet.", "Heute alles zum Normalpreis. Das ist der Rabatt.", "Gute Ware, kurze Wege."],
+    "shakedown_mild": ["Schutzgeld. Heute doppelt.", "Schöner Laden. Wäre schade drum.", "Kasse auf!"],
+    "cop_calm_mild": ["Weitergehen.", "Alles ruhig hier?", "Schönen Abend. Und keine Dummheiten."],
+    "fireman_mild": ["Wasser marsch!", "Zurücktreten!", "Wer zündet hier Mülltonnen an?!", "Schlauch steht!"],
+    "dj_mild": ["Nächster Track: doppeltes Tempo.", "Hände hoch! ... Nein, zum Tanzen.", "Der Bass trägt durch das ganze Viertel."],
+    "guest_mild": ["Prost!", "Der DJ ist heute gut.", "Noch einer geht."],
+    "gang_idle_mild": ["Red mit dem Boss.", "Hier bestimmt der Boss.", "Das Fass ist für Mitglieder."],
+    "gang_friend_mild": ["Ihr seid in Ordnung.", "Für euch ist die Ecke frei.", "Schönen Abend, ihr zwei."],
+    "singer_mild": ["~ Die Gedanken sind frei ... ~", "~ Kein schöner Land ... ~", "~ Der Mond ist aufgegangen ... ~"]
   }
 }

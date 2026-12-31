@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NeonFrost.Core.Api;
 using NeonFrost.Core.Content;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
@@ -20,6 +21,9 @@ namespace NeonFrost.Core.Systems
 
         // Eine Ebene nach einem Rückfall soll nicht dieselbe sein wie vorher.
         private const ulong SeedPerSetback = 100003UL;
+
+        // Ebenso die Etagen einer Ebene; die erste ändert nichts, damit alle übrigen Ebenen bleiben, wie sie waren.
+        private const ulong SeedPerStage = 104729UL;
 
         public FloorContext(ContentDb content, BlockLibrary blocks, RunState run, FloorState floor, List<SimEvent> events)
         {
@@ -92,13 +96,21 @@ namespace NeonFrost.Core.Systems
         /// <summary>Zeigt den Brüdern einen Hinweis; key steht in texts, brother 0 heißt: für beide.</summary>
         public void Notice(string key, int brother = 0, int importance = 1)
         {
-            Events.Add(new SimEvent(SimEventKind.Notice, brother, amount: importance, key: key));
+            Events.Add(new SimEvent(SimEventKind.Notice, brother, amount: importance, key: TextOfSeason(key)));
+        }
+
+        /// <summary>Außerhalb des Winters geht eine Fassung mit der Endung _mild vor, wenn es sie in Content/texts gibt.</summary>
+        public string TextOfSeason(string key)
+        {
+            string mild = Floor.Season == Season.Winter ? key : key + "_mild";
+            return Content.Texts.Contains(mild) ? mild : key;
         }
 
         /// <summary>Startzahl der Ebene, auf der der Lauf gerade steht.</summary>
         public static ulong SeedOf(RunState run)
         {
-            return run.Seed + (ulong)run.Floor * SeedPerFloor + (ulong)run.Setbacks * SeedPerSetback;
+            return run.Seed + (ulong)run.Floor * SeedPerFloor + (ulong)run.Setbacks * SeedPerSetback
+                + (ulong)(run.Stage - 1) * SeedPerStage;
         }
     }
 }

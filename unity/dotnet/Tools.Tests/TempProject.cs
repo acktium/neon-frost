@@ -10,6 +10,8 @@ namespace NeonFrost.Tools.Tests
     /// </summary>
     internal sealed class TempProject : IDisposable
     {
+        private static readonly Regex FirstLevels = new Regex("\"levels\": \\[\\s*\"([^\"]+)\"[^\\]]*\\]");
+
         private readonly string root = Path.Combine(Path.GetTempPath(), "neonfrost-" + Guid.NewGuid().ToString("N"));
 
         public TempProject()
@@ -37,16 +39,19 @@ namespace NeonFrost.Tools.Tests
             KeepOneLevelPerFloor(source);
         }
 
-        // Die 50 Karten kosten fast die ganze Ladezeit. Je Ebene genügt hier die erste; die übrigen prüft die Stufe Inhalte.
+        // Die 50 Karten kosten fast die ganze Ladezeit. Je Ebene und Etage genügt hier die erste; die übrigen prüft die Stufe Inhalte.
         private void KeepOneLevelPerFloor(string source)
         {
             Directory.CreateDirectory(Path.Combine(root, "Content", "levels"));
             foreach (string file in Directory.GetFiles(Path.Combine(root, "Content", "floors"), "*.json"))
             {
                 string text = File.ReadAllText(file);
-                string first = Regex.Match(text, "\"levels\": \\[\\s*\"([^\"]+)\"").Groups[1].Value;
-                File.WriteAllText(file, Regex.Replace(text, "\"levels\": \\[[^\\]]*\\]", "\"levels\": [\"" + first + "\"]"));
-                File.Copy(Path.Combine(source, "levels", first + ".json"), Path.Combine(root, "Content", "levels", first + ".json"));
+                File.WriteAllText(file, FirstLevels.Replace(text, "\"levels\": [\"$1\"]"));
+                foreach (Match match in FirstLevels.Matches(text))
+                {
+                    string name = match.Groups[1].Value + ".json";
+                    File.Copy(Path.Combine(source, "levels", name), Path.Combine(root, "Content", "levels", name));
+                }
             }
         }
 

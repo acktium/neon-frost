@@ -27,14 +27,16 @@ namespace NeonFrost.Presentation.World
         private const float MaxSlant = 1.3f;
 
         private readonly SceneSky _tuning;
+        private readonly SceneSeasons _seasons;
         private readonly float[] _open = new float[2];
         private bool _snaps = true;
         private float _fall;
         private float _drift;
 
-        public WeatherPainter(SceneSky tuning)
+        public WeatherPainter(SceneSky tuning, SceneSeasons seasons)
         {
             _tuning = tuning;
+            _seasons = seasons;
         }
 
         /// <summary>Neue Ebene: Der erste Wert gilt sofort.</summary>
@@ -70,6 +72,7 @@ namespace NeonFrost.Presentation.World
             look.Snow *= open;
             look.Rain *= open;
             look.Storm *= open;
+            look.Warmth = _seasons.Of(floor.Season).Warmth;
             look.FallPhase = _fall;
             look.DriftPhase = _drift;
             look.FirstBrother = floor.Players.Count > 0 ? floor.Players[0].Pos : view.Center;

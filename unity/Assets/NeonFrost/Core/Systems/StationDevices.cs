@@ -43,7 +43,7 @@ namespace NeonFrost.Core.Systems
                         : seconds < def.HoldSeconds ? "stations.safe_hack" : "stations.safe_crack", 0, seconds);
                     return true;
                 case PropInteractionKind.ChristmasTree:
-                    offer = prop.State.IsUsed ? StationBlessing.Offer(c) : new ServiceOffer("stations.tree");
+                    offer = prop.State.IsUsed ? StationBlessing.Offer(c) : new ServiceOffer(c.TextOfSeason("stations.tree"));
                     return true;
                 case PropInteractionKind.Slot:
                     offer = StationSlot.Offer(c);

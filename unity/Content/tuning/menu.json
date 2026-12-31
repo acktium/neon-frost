@@ -19,5 +19,11 @@
   "campLitStart": 0.06,
   "campLitPerFloor": 0.1,
   "treeBlinkSeconds": 4.2,
-  "sparkRiseSeconds": 2.2
+  "sparkRiseSeconds": 2.2,
+  "rideSeconds": 7.5,
+  "rideLockSeconds": 1,
+  "rideLiftStart": 230,
+  "rideLiftEnd": 0,
+  "rideFireStart": 0.2,
+  "rideFireEnd": 1
 }

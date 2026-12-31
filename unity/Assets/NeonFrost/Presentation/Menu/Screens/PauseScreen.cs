@@ -42,7 +42,7 @@ namespace NeonFrost.Presentation.Menu.Screens
                 MenuEntry.Action(ResumeId, texts.Get("menu.resume")),
                 MenuEntry.Submenu(OptionsId, texts.Get("menu.options")),
                 MenuEntry.Submenu(ControlsId, texts.Get("menu.controls")),
-                MenuEntry.Action(RestartId, texts.Get("menu.restart_floor")),
+                MenuEntry.Action(RestartId, texts.Get(StageLabel.KeyFor(session.Floor, "menu.restart_floor"))),
                 MenuEntry.Action(MenuId, texts.Get("menu.to_menu"))
             };
             entries[3].Enabled = AnyoneStands(session.Floor);
@@ -122,7 +122,8 @@ namespace NeonFrost.Presentation.Menu.Screens
             {
                 case OptionsId: return FlowStep.Options;
                 case ControlsId: return FlowStep.Controls;
-                case RestartId: return Ask(FlowStep.RestartFloor, "menu.restart_title", "menu.restart_text", "menu.restart_yes");
+                case RestartId: return Ask(FlowStep.RestartFloor, StageLabel.KeyFor(_session.Floor, "menu.restart_title"),
+                    StageLabel.KeyFor(_session.Floor, "menu.restart_text"), "menu.restart_yes");
                 case MenuId: return Ask(FlowStep.ToMenu, "menu.to_menu_title", LeaveKey(), "menu.to_menu_yes");
                 default: return FlowStep.Close;
             }
@@ -133,10 +134,10 @@ namespace NeonFrost.Presentation.Menu.Screens
         {
             switch (Preview.LeaveCostOf(_session))
             {
-                case LeaveCost.Chip: return "menu.to_menu_chip";
-                case LeaveCost.Setback: return "menu.to_menu_setback";
+                case LeaveCost.Chip: return StageLabel.KeyFor(_session.Floor, "menu.to_menu_chip");
+                case LeaveCost.Setback: return StageLabel.SetbackKeyFor(_session.Floor, "menu.to_menu_setback");
                 case LeaveCost.RunEnds: return "menu.to_menu_ends";
-                default: return "menu.to_menu_text";
+                default: return StageLabel.KeyFor(_session.Floor, "menu.to_menu_text");
             }
         }
 

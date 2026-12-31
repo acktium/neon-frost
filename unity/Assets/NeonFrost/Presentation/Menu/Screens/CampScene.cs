@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using NeonFrost.Core.Api;
+using NeonFrost.Core.Content;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
@@ -11,8 +13,9 @@ using NeonFrost.Presentation.Input;
 namespace NeonFrost.Presentation.Menu.Screens
 {
     /// <summary>
-    /// Zeichnet das Lagerfeuer (W-37): die Brüder im Schnee an der brennenden Tonne, daneben der geschmückte Baum, dahinter die
-    /// Stadt, in der mit jeder geschafften Ebene mehr Fenster leuchten. Spielt einer allein, bleibt der andere Platz leer.
+    /// Zeichnet das Lagerfeuer (W-37): die Brüder an der brennenden Tonne, daneben der geschmückte Baum, dahinter die
+    /// Stadt, in der mit jeder geschafften Ebene mehr Fenster leuchten. Es ist die Jahreszeit der eben
+    /// geschafften Ebene. Spielt einer allein, bleibt der andere Platz leer.
     /// </summary>
     internal sealed class CampScene
     {
@@ -45,6 +48,8 @@ namespace NeonFrost.Presentation.Menu.Screens
         private readonly SpriteRef[] _figures = new SpriteRef[DeviceSeats.BrotherCount];
         private readonly Vec2[] _lights = new Vec2[TreeLights];
         private readonly float _lit;
+        private readonly Season _season;
+        private readonly Rgba _ground;
 
         /// <param name="floorDone">Nummer der eben geschafften Ebene.</param>
         public CampScene(ScreenServices services, RunState run, int floorDone)
@@ -52,7 +57,10 @@ namespace NeonFrost.Presentation.Menu.Screens
             _services = services;
             _pictures = services.Camp;
             _tuning = services.Content.Tuning.Menu;
-            _snow = new SnowFall(_tuning, _tuning.CampSnowFlakes);
+            _season = SeasonAfter(services.Content, run, floorDone);
+            SceneSeason look = services.Content.Tuning.Scene.Seasons.Of(_season);
+            _ground = ToRgba(look.CampGround);
+            _snow = new SnowFall(_tuning, _tuning.CampSnowFlakes, ToRgba(look.CampFlakes));
             _lit = MathUtil.Clamp01(_tuning.CampLitStart + _tuning.CampLitPerFloor * floorDone);
             for (int i = 0; i < _figures.Length; i++)
             {
@@ -84,7 +92,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             float glow = 0.72f + 0.28f * flicker;
             _services.City.Paint(ui, new CityLook { Seconds = seconds, Lit = _lit, Lift = CityLift });
             ui.Add(UiItem.Sprite(new RectF(0f, GroundTop, ViewPlan.LogicalWidth, ViewPlan.LogicalHeight - GroundTop), _pictures.Ground,
-                Rgba.White));
+                _ground));
             Shine(ui, new RectF(230f, 484f, 820f, 236f), new Rgba(255, 132, 44), 0.5f * glow);
             PaintTree(ui, seconds);
             PaintBrothers(ui, seconds);
@@ -94,20 +102,39 @@ namespace NeonFrost.Presentation.Menu.Screens
             _snow.Paint(ui, seconds);
         }
 
+        private static Season SeasonAfter(ContentDb content, RunState run, int floorDone)
+        {
+            foreach (FloorDef floor in content.Floors.All)
+            {
+                if (floor.Number == floorDone)
+                {
+                    return run.SeasonOf(floor);
+                }
+            }
+
+            return Season.Winter;
+        }
+
+        private static Rgba ToRgba(ColorRgb color)
+        {
+            return new Rgba(color.R, color.G, color.B);
+        }
+
         private void Shine(List<UiItem> ui, RectF place, Rgba color, float strength)
         {
             ui.Add(UiItem.Sprite(place, _pictures.Light, color.Faded(strength)));
         }
 
-        // Feste Plätze im Dreieck des Baums: oben schmal, unten breit.
+        // Feste Plätze im Dreieck des Tannenbaums, oben schmal und unten breit, oder in der runden Krone des Laubbaums.
         private void HangLights()
         {
             var random = new Rng(5UL);
             Vec2 size = _pictures.TreeSize * Zoom;
             for (int i = 0; i < _lights.Length; i++)
             {
-                float down = 0.18f + 0.62f * i / _lights.Length;
-                float reach = down * size.X * 0.4f;
+                float part = (float)i / _lights.Length;
+                float down = _season == Season.Winter ? 0.18f + 0.62f * part : 0.12f + 0.48f * part;
+                float reach = size.X * (_season == Season.Winter ? down * 0.4f : 0.3f);
                 _lights[i] = new Vec2(MathF.Round(TreeX + random.Range(-reach, reach)), MathF.Round(TreeFoot - size.Y + down * size.Y));
             }
         }
@@ -117,7 +144,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             Vec2 size = _pictures.TreeSize * Zoom;
             Shadow(ui, TreeX, TreeFoot - 4f, 130f);
             Shine(ui, RectF.FromCenter(new Vec2(TreeX, TreeFoot - size.Y * 0.5f), 300f, 300f), new Rgba(255, 190, 90), 0.2f);
-            ui.Add(UiItem.Sprite(new RectF(TreeX - size.X * 0.5f, TreeFoot - size.Y, size.X, size.Y), _pictures.Tree, Rgba.White));
+            ui.Add(UiItem.Sprite(new RectF(TreeX - size.X * 0.5f, TreeFoot - size.Y, size.X, size.Y), _pictures.Tree(_season), Rgba.White));
             for (int i = 0; i < _lights.Length; i++)
             {
                 // Jedes Licht hat sein eigenes Tempo, sonst blinkte der Baum wie eine Ampel.

@@ -13,10 +13,20 @@ namespace NeonFrost.Core.Defs
         NorthTower
     }
 
+    /// <summary>Nennt die Jahreszeiten.</summary>
+    public enum Season
+    {
+        Winter,
+        Spring,
+        Summer,
+        Autumn
+    }
+
     /// <summary>Beschreibt eine Ebene: Viertel, Bewohner, Aufträge, Level-Varianten, Musik und Licht.</summary>
     public sealed class FloorDef : Def
     {
         private const int AmbientParts = 3;
+        private const int MaxStages = 9;
         private const int LaneColorCount = 2;
 
         /// <summary>Kennungen der Viertel in allen Dateien, in der Reihenfolge von District.</summary>
@@ -32,9 +42,12 @@ namespace NeonFrost.Core.Defs
             Name = r.Text("name", "Name der Ebene");
             DistrictName = r.Text("districtName", "Name des Viertels im Spiel");
             District = ReadDistrict(r);
+            Season = r.EnumOr("season", Season.Winter, "Jahreszeit dieser Ebene auf der Reise durchs Jahr");
             Boss = r.KeyOr("boss", ContentKinds.Bosses, "", "Boss dieser Ebene");
             Track = r.Key("track", ContentKinds.Music, "Musikstück");
-            Levels = r.KeyList("levels", ContentKinds.Levels, 1, 20, "Level-Varianten; je Lauf wird eine gewählt");
+            Stages = ReadStages(r);
+            Levels = Stages.Count > 0 ? LevelsOf(Stages)
+                : r.KeyList("levels", ContentKinds.Levels, 1, 20, "Level-Varianten; je Lauf wird eine gewählt. Entfällt mit stages");
             Objectives = r.KeyList("objectives", ContentKinds.Objectives, 1, 10, "Auftragsarten, die hier vorkommen");
             EnemyMix = r.IntMap("enemyMix", ContentKinds.Enemies, 1, 1000,
                 "Bewohner und Gegner mit ihrer Häufigkeit über alle Varianten");
@@ -52,11 +65,20 @@ namespace NeonFrost.Core.Defs
         public string DistrictName { get; }
         public District District { get; }
 
+        /// <summary>Gilt nur auf der Reise durchs Jahr; was wirklich herrscht, steht in FloorState.Season.</summary>
+        public Season Season { get; }
+
         /// <summary>Leer, wenn die Ebene keinen Boss hat.</summary>
         public string Boss { get; }
 
         public string Track { get; }
+
+        /// <summary>Etagen von unten nach oben; leer, wenn die Ebene nur aus einer Karte besteht.</summary>
+        public IReadOnlyList<StageDef> Stages { get; }
+
+        /// <summary>Alle Karten der Ebene, auch die aller Etagen.</summary>
         public IReadOnlyList<string> Levels { get; }
+
         public IReadOnlyList<string> Objectives { get; }
         public IReadOnlyDictionary<string, int> EnemyMix { get; }
         public IReadOnlyList<float> AmbientLight { get; }
@@ -65,6 +87,62 @@ namespace NeonFrost.Core.Defs
         public ColorRgb WindowColor { get; }
         public IReadOnlyList<ColorRgb> LaneColors { get; }
         public ColorRgb LandmarkColor { get; }
+
+        /// <summary>Nummer der obersten Etage; 1 ohne Etagen.</summary>
+        public int LastStage => System.Math.Max(1, Stages.Count);
+
+        /// <summary>Karten, die auf dieser Etage in Frage kommen.</summary>
+        /// <param name="stage">Etage ab 1.</param>
+        public IReadOnlyList<string> LevelsOn(int stage)
+        {
+            return Stages.Count > 0 ? Stages[stage - 1].Levels : Levels;
+        }
+
+        /// <summary>Boss auf dieser Etage; leer unterhalb der obersten.</summary>
+        public string BossOn(int stage)
+        {
+            return stage >= LastStage ? Boss : "";
+        }
+
+        /// <summary>Etage, zu der diese Karte gehört; 1, wenn die Ebene keine Etagen hat oder die Karte nicht kennt.</summary>
+        public int StageOf(string level)
+        {
+            for (int i = 0; i < Stages.Count; i++)
+            {
+                foreach (string candidate in Stages[i].Levels)
+                {
+                    if (candidate == level)
+                    {
+                        return i + 1;
+                    }
+                }
+            }
+
+            return 1;
+        }
+
+        private static IReadOnlyList<StageDef> ReadStages(FieldReader r)
+        {
+            var stages = new List<StageDef>();
+            foreach (FieldReader entry in r.ObjectListOrEmpty("stages", MaxStages,
+                "Etagen von unten nach oben, statt levels; der Boss wartet nur auf der letzten"))
+            {
+                stages.Add(new StageDef(entry));
+            }
+
+            return stages;
+        }
+
+        private static IReadOnlyList<string> LevelsOf(IReadOnlyList<StageDef> stages)
+        {
+            var levels = new List<string>();
+            foreach (StageDef stage in stages)
+            {
+                levels.AddRange(stage.Levels);
+            }
+
+            return levels;
+        }
 
         private static District ReadDistrict(FieldReader r)
         {

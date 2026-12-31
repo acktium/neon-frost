@@ -83,7 +83,8 @@ namespace NeonFrost.Core.World
 
         private static FloorState BuildFloor(ContentDb content, LevelDef level)
         {
-            var floor = new FloorState(FloorBuilder.FloorOf(content, level.Floor), level, new TileMap(level, content.Tuning.Tiles.Kinds));
+            Defs.FloorDef def = FloorBuilder.FloorOf(content, level.Floor);
+            var floor = new FloorState(def, level, new TileMap(level, content.Tuning.Tiles.Kinds), def.StageOf(level.Id));
             foreach (LevelProp entry in level.Props)
             {
                 var prop = new Prop(floor.NextId(), entry, content.Props[entry.Kind]);

@@ -3,6 +3,7 @@
   "name": "Die Gasse",
   "districtName": "Unterstadt",
   "district": "undercity",
+  "season": "winter",
   "track": "unterstadt",
   "levels": ["e01_v01", "e01_v02", "e01_v03", "e01_v04", "e01_v05"],
   "objectives": ["hack", "kill", "rescue", "steal"],

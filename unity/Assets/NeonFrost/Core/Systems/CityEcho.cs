@@ -11,7 +11,7 @@ namespace NeonFrost.Core.Systems
 {
     /// <summary>
     /// Lässt die Stadt auf die letzte Antwort am Lagerfeuer reagieren: zu Beginn der Ebene eine Nachricht und, nur wenn ein Preis
-    /// sich wirklich ändert, sein Grund; später spricht ein Bewohner die Brüder einmal darauf an.
+    /// sich wirklich ändert, sein Grund; später spricht ein Bewohner die Brüder einmal darauf an. Höhere Etagen wiederholen nichts.
     /// </summary>
     internal static class CityEcho
     {
@@ -22,7 +22,8 @@ namespace NeonFrost.Core.Systems
         public static void Step(FloorContext c)
         {
             CityState state = c.Floor.City;
-            if (state.IsNewsShown && state.IsFaceShown || c.Floor.Time < c.Tuning.Campfire.Effects.NewsSeconds)
+            bool isTold = c.Floor.Stage > 1 || state.IsNewsShown && state.IsFaceShown;
+            if (isTold || c.Floor.Time < c.Tuning.Campfire.Effects.NewsSeconds)
             {
                 return;
             }

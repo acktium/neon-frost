@@ -20,6 +20,9 @@ namespace NeonFrost.Presentation.Menu.Screens
 
         /// <summary>So viele Pixel liegt die Stadt höher als im Titel.</summary>
         public float Lift;
+
+        /// <summary>Wahr, wenn der Betrachter selbst im Turm steht und ihn darum nicht sieht.</summary>
+        public bool HidesTower;
     }
 
     /// <summary>
@@ -43,7 +46,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         {
             _pictures = pictures;
             _tuning = tuning;
-            _snow = new SnowFall(tuning, tuning.SnowFlakes);
+            _snow = new SnowFall(tuning, tuning.SnowFlakes, Rgba.White);
         }
 
         /// <summary>Die Stadt, wie Titel, Heldenwahl und Statistik sie zeigen, unter einem Schleier.</summary>
@@ -73,7 +76,11 @@ namespace NeonFrost.Presentation.Menu.Screens
                 ui.Add(UiItem.Sprite(ScreenArt.Whole, _pictures.Dawn, Rgba.White.Faded(look.Sun)));
             }
 
-            PaintTower(ui, look, sway);
+            if (!look.HidesTower)
+            {
+                PaintTower(ui, look, sway);
+            }
+
             for (int i = 0; i < _pictures.Dark.Count; i++)
             {
                 PaintRow(ui, _pictures.Dark[i], look, sway, 1f);

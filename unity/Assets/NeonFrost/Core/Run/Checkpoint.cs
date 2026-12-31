@@ -3,7 +3,6 @@ using NeonFrost.Core.Api;
 using NeonFrost.Core.Content;
 using NeonFrost.Core.Model;
 using NeonFrost.Core.Services;
-using NeonFrost.Core.World;
 
 namespace NeonFrost.Core.Run
 {
@@ -60,9 +59,7 @@ namespace NeonFrost.Core.Run
             }
 
             saved.Credits = Setback.CreditsAfter(content.Tuning, saved.Credits);
-            saved.Setbacks++;
-            saved.Floor--;
-            saved.Level = FloorBuilder.PickLevel(content, saved);
+            Setback.FallBack(content, saved);
             foreach (Player player in floor.Players)
             {
                 float health = player.MaxHealth * content.Tuning.Revive.SetbackHealthFraction;

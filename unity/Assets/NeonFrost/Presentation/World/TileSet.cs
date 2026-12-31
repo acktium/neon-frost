@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Assets;
 using NeonFrost.Core.Defs.Levels;
 using NeonFrost.Core.Defs.Tuning;
@@ -33,6 +34,7 @@ namespace NeonFrost.Presentation.World
         private readonly Dictionary<string, DistrictArt> _districts = new Dictionary<string, DistrictArt>(StringComparer.Ordinal);
         private SpriteRef[] _outside = Array.Empty<SpriteRef>();
         private LevelDef _level;
+        private Season _season;
         private DistrictArt _own;
         private DistrictArt _forecourt;
 
@@ -44,9 +46,15 @@ namespace NeonFrost.Presentation.World
             _forecourtDistrict = forecourtDistrict;
         }
 
-        /// <summary>Stellt Viertel (gezählt ab 1 wie in den Leveldateien) und Umgebung der Karte ein.</summary>
-        public void Use(LevelDef level)
+        /// <summary>Stellt Viertel (gezählt ab 1 wie in den Leveldateien), Umgebung der Karte und Jahreszeit ein.</summary>
+        public void Use(LevelDef level, Season season)
         {
+            if (season != _season)
+            {
+                _season = season;
+                _districts.Clear();
+            }
+
             _outside = Row("tiles/void/" + level.Surroundings.ToString().ToLowerInvariant() + "_", "");
             _level = level;
             _own = ArtOf(level.DistrictNumber);
@@ -140,10 +148,10 @@ namespace NeonFrost.Presentation.World
             string name = _def.Districts[number - 1];
             if (!_districts.TryGetValue(name, out DistrictArt art))
             {
-                bool hasOwnSnow = _sprites.TryFind("tiles/" + name + "/snow_0", out _);
+                bool hasOwnSnow = _season == Season.Winter && _sprites.TryFind("tiles/" + name + "/snow_0", out _);
                 art = new DistrictArt
                 {
-                    Name = name, Snow = SnowEdges.FindOrNull(_sprites, "tiles/" + (hasOwnSnow ? name : "common") + "/")
+                    Name = name, Snow = SnowEdges.FindOrNull(_sprites, _season, "tiles/" + (hasOwnSnow ? name : "common") + "/")
                 };
                 _districts.Add(name, art);
             }
@@ -165,7 +173,9 @@ namespace NeonFrost.Presentation.World
 
         private KindArt GroundArt(string kind, string district)
         {
-            SpriteRef[] own = Row("tiles/" + district + "/" + kind + "_", "");
+            // Was im Winter Schnee oder Eis ist, sieht sonst in jedem Viertel gleich aus.
+            bool isSeasonal = _season != Season.Winter && (kind == "snow" || kind == "ice");
+            SpriteRef[] own = isSeasonal ? Array.Empty<SpriteRef>() : Row("tiles/" + district + "/" + kind + "_", "");
             return own.Length > 0
                 ? new KindArt { Ground = own, IsThemed = true }
                 : new KindArt { Ground = kind == "void" ? Array.Empty<SpriteRef>() : Row("tiles/common/" + kind + "_", "") };
@@ -189,7 +199,7 @@ namespace NeonFrost.Presentation.World
                 var row = new SpriteRef[CrownMasks];
                 for (int mask = 0; mask < CrownMasks; mask++)
                 {
-                    row[mask] = _sprites.Find(start + "_top_" + mask.ToString("00") + end);
+                    row[mask] = SeasonArt.Find(_sprites, _season, start + "_top_" + mask.ToString("00") + end);
                 }
 
                 crowns.Add(row);
@@ -207,7 +217,7 @@ namespace NeonFrost.Presentation.World
         private SpriteRef[] Row(string start, string end)
         {
             var found = new List<SpriteRef>();
-            for (int i = 0; i < MaxVariants && _sprites.TryFind(start + i + end, out SpriteRef sprite); i++)
+            for (int i = 0; i < MaxVariants && SeasonArt.TryFind(_sprites, _season, start + i + end, out SpriteRef sprite); i++)
             {
                 found.Add(sprite);
             }

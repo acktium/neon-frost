@@ -33,16 +33,14 @@ namespace NeonFrost.Presentation.Hud
         private readonly List<UiItem> _tiles = new List<UiItem>(256);
         private TileMap _map;
         private int _version = -1;
+        private bool _isMild;
         private float _pxPerTile;
         private RectF _area;
 
-        /// <summary>Fläche der Karte dieser Ebene; die rechte obere Ecke liegt fest.</summary>
+        /// <summary>Fläche der Karte dieser Ebene, auf einer Etage samt der Zeile darunter; rechts oben liegt sie fest.</summary>
         public RectF AreaOf(FloorState floor)
         {
-            float perTile = MathF.Min(MaxWidth / floor.Map.Width, MaxHeight / floor.Map.Height);
-            float width = perTile * floor.Map.Width;
-            return new RectF(ViewPlan.LogicalWidth - HudStyle.Margin - width, HudLayout.Run.Bottom + 6f, width,
-                perTile * floor.Map.Height);
+            return StageLabel.Around(floor, MapOf(floor));
         }
 
         public void Paint(List<UiItem> ui, FramePlan plan, FloorState floor)
@@ -142,6 +140,14 @@ namespace NeonFrost.Presentation.Hud
             ui.Add(UiItem.Panel(RectF.FromCenter(place, GoalSize, GoalSize), color));
         }
 
+        private static RectF MapOf(FloorState floor)
+        {
+            float perTile = MathF.Min(MaxWidth / floor.Map.Width, MaxHeight / floor.Map.Height);
+            float width = perTile * floor.Map.Width;
+            return new RectF(ViewPlan.LogicalWidth - HudStyle.Margin - width, HudLayout.Run.Bottom + 6f, width,
+                perTile * floor.Map.Height);
+        }
+
         private Vec2 PlaceOf(TileMap map, Vec2 pos)
         {
             float scale = _pxPerTile / map.TileSize;
@@ -151,8 +157,9 @@ namespace NeonFrost.Presentation.Hud
         private void Rebuild(FloorState floor)
         {
             _map = floor.Map;
+            _isMild = floor.Season != Season.Winter;
             _version = floor.Map.Version;
-            _area = AreaOf(floor);
+            _area = MapOf(floor);
             _pxPerTile = _area.Width / _map.Width;
             _tiles.Clear();
             var taken = new bool[_map.Width * _map.Height];
@@ -170,9 +177,9 @@ namespace NeonFrost.Presentation.Hud
         }
 
         // Begehbare Kacheln gleicher Farbe (tiles.json, minimapColor) wachsen zu einer Fläche zusammen.
-        private static int KindOf(TileDef tile)
+        private int KindOf(TileDef tile)
         {
-            ColorRgb color = tile.MinimapColor;
+            ColorRgb color = _isMild ? tile.MinimapColorMild : tile.MinimapColor;
             return tile.IsSolid ? Wall : color.R << 16 | color.G << 8 | color.B;
         }
 

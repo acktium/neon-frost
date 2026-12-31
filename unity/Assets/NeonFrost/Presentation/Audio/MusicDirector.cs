@@ -1,5 +1,6 @@
 using System;
 using NeonFrost.Core.Content;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Assets;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
@@ -76,6 +77,7 @@ namespace NeonFrost.Presentation.Audio
             switch (scene)
             {
                 case AudioScene.Campfire: return "campfire";
+                case AudioScene.Elevator: return "explore";
                 case AudioScene.GameOver: return "gameover";
                 case AudioScene.Victory: return "xmas";
                 default: return "menu";
@@ -108,7 +110,8 @@ namespace NeonFrost.Presentation.Audio
                 }
             }
 
-            _isAtTree = isNear;
+            // Das Weihnachtslied gehört in den Winter; unter dem Stadtbaum läuft die Musik der Ebene weiter.
+            _isAtTree = isNear && floor.Season == Season.Winter;
         }
 
         private float DuckFor(in CombatMood mood)

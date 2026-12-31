@@ -25,6 +25,7 @@ namespace NeonFrost.Core.Api
             Text("seed", run.Seed.ToString(CultureInfo.InvariantCulture));
             Flag("resting", isResting);
             Number("floor", run.Floor);
+            Number("stage", run.Stage);
             Text("level", run.Level);
             Number("credits", run.Credits);
             Number("chips", run.Chips);
@@ -33,6 +34,7 @@ namespace NeonFrost.Core.Api
             Number("setbacks", run.Setbacks);
             Number("highestFloorDone", run.HighestFloorDone);
             Number("holidayLevel", run.HolidayLevel);
+            Flag("alwaysWinter", run.IsAlwaysWinter);
             WriteCity(run.City);
             Open("wanted", '{');
             Number("heat", run.Wanted.Heat);

@@ -60,6 +60,26 @@
       "Milo: Weißt du noch, wie alles an Heiligabend anfing?",
       "Kai: Jede Jahreszeit seitdem. Und wir stehen noch.",
       "Milo: Dann bringen wir das Licht zu Ende zurück."
+    ],
+    "ride_1": [
+      "Kai: Siehst du das? Die ganze Stadt brennt unter uns.",
+      "Milo: Und wir fahren trotzdem weiter hoch.",
+      "Kai: Weil oben jemand die Streichhölzer versteckt hat."
+    ],
+    "ride_2": [
+      "Milo: Die Fenster werden größer. Die Stadt wird kleiner.",
+      "Kai: Nein. Sie wird ehrlicher. Von hier sieht man jeden Brand.",
+      "Milo: Dann merken wir uns jeden."
+    ],
+    "ride_3": [
+      "Kai: Halbzeit, kleiner Bruder. Noch kannst du aussteigen.",
+      "Milo: Du weißt, dass ich das nicht tue.",
+      "Kai: Ja. Darum fahr ich ja mit."
+    ],
+    "ride_4": [
+      "Milo: Oben wartet er. Hörst du die Musik?",
+      "Kai: Das ist keine Musik. Das ist die Stadt, die Luft holt.",
+      "Milo: Dann geben wir ihr den nächsten Atemzug zurück."
     ]
   }
 }

@@ -14,6 +14,7 @@ namespace NeonFrost.Core.Api
         {
             Text = text;
             Floor = run.Floor;
+            Stage = run.Stage;
             BigClass = run.LoadoutOf(BrotherId.Big)?.Class ?? "";
             SmallClass = run.LoadoutOf(BrotherId.Small)?.Class ?? "";
             PlaySeconds = run.Statistics.PlaySeconds;
@@ -28,6 +29,9 @@ namespace NeonFrost.Core.Api
 
         /// <summary>Ebene, auf der es weitergeht.</summary>
         public int Floor { get; }
+
+        /// <summary>Etage, auf der es weitergeht; 1 auf Ebenen ohne Etagen.</summary>
+        public int Stage { get; }
 
         /// <summary>Kennung aus classes; leer, wenn der Bruder nicht mitspielt.</summary>
         public string BigClass { get; }

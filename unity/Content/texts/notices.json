@@ -36,6 +36,7 @@
     "chip_used": ["Klon-Chip verbraucht. Noch {n}."],
     "chip_bought": ["Klon-Chip gekauft. Jetzt {n}."],
     "setback": ["Kein Klon-Chip mehr: zurück auf Ebene {n}, {m} Credits verloren."],
+    "setback_stage": ["Kein Klon-Chip mehr: zurück auf Etage {n}, {m} Credits verloren."],
     "mod_installed": ["{name} hat jetzt {text}"],
     "wanted_over": ["Die Fahndung ist vorbei."],
     "gamepad_back": ["Gamepad ist wieder da."],
@@ -67,6 +68,9 @@
     "weather_hint": ["Wetter: {name} - {text}"],
     "mercenary_joined": ["Die Söldnerin kämpft auf dieser Ebene für euch."],
     "blessed": ["Weihnachtssegen: Der erste Gefallene steht einmal mit {city.blessing.healthFraction:percent} % Leben wieder auf, nur auf dieser Ebene."],
-    "blessing_used": ["Ein Weihnachtswunder! Der Segen hilft dem Gefallenen wieder auf."]
+    "blessing_used": ["Ein Weihnachtswunder! Der Segen hilft dem Gefallenen wieder auf."],
+    "tree_gifts_mild": ["Der Stadtbaum leuchtet! Darunter liegt etwas für euch."],
+    "blessed_mild": ["Segen vom Stadtbaum: Der erste Gefallene steht einmal mit {city.blessing.healthFraction:percent} % Leben wieder auf, nur auf dieser Ebene."],
+    "blessing_used_mild": ["Der Segen vom Stadtbaum hilft dem Gefallenen wieder auf."]
   }
 }

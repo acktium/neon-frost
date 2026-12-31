@@ -12,7 +12,7 @@ namespace NeonFrost.Tools.Authoring
     {
         private const string Example = "new level e02_v06 e02_v01";
 
-        private static readonly Regex Shape = new Regex(@"^e(?<floor>\d\d)_v\d\d$", RegexOptions.CultureInvariant);
+        private static readonly Regex Shape = new Regex(@"^(?<group>e(?<floor>\d\d)_([a-z]+_)?v)\d\d$", RegexOptions.CultureInvariant);
         private static readonly Regex LevelList = new Regex(@"(""levels""\s*:\s*\[[^\]]*"")(\s*\])", RegexOptions.CultureInvariant);
 
         public static int Run(string id, string source, ToolContext context)
@@ -26,17 +26,19 @@ namespace NeonFrost.Tools.Authoring
                 ? Path.Combine(folder, "_vorlagen", "levels.json")
                 : Path.Combine(folder, ContentKinds.Levels, source + ".json");
             string refusal = !shape.Success
-                ? "\"" + id + "\" geht nicht als Kennung einer Karte. Sie heißt e<Ebene>_v<Nummer>, je zwei Ziffern."
+                ? "\"" + id + "\" geht nicht als Kennung einer Karte. Sie heißt e<Ebene>_v<Nummer>, "
+                    + "je zwei Ziffern; auf einer Etage e10_core_v02."
                 : !File.Exists(floorFile) ? "Die Ebene " + floorNumber + " gibt es nicht: Content/floors/" + floorNumber + ".json fehlt."
                 : File.Exists(target) ? "\"" + id + "\" gibt es schon. Nimm die nächste freie Nummer."
                 : !File.Exists(origin) ? "Die Karte \"" + source + "\" gibt es nicht."
                 : source.Length > 0 && !source.StartsWith("e" + floorNumber + "_") ? "Nimm als Grundlage eine Karte derselben Ebene."
                 : "";
             string floorText = refusal.Length == 0 ? File.ReadAllText(floorFile) : "";
-            Match list = LevelList.Match(floorText);
+            Match list = ListFor(shape.Groups["group"].Value, floorText);
             if (refusal.Length > 0 || !list.Success)
             {
-                context.Out.WriteLine(refusal.Length > 0 ? refusal : "In Content/floors/" + floorNumber + ".json fehlt eine Liste levels.");
+                context.Out.WriteLine(refusal.Length > 0 ? refusal
+                    : "In Content/floors/" + floorNumber + ".json fehlt eine Liste levels für diese Karte.");
                 context.Out.WriteLine("Zum Beispiel: " + Example);
                 return 2;
             }
@@ -53,6 +55,19 @@ namespace NeonFrost.Tools.Authoring
             File.WriteAllText(floorFile, floorText.Substring(0, list.Index) + longer + floorText.Substring(list.Index + list.Length));
             WriteSteps(id, floorNumber, source, context);
             return 0;
+        }
+
+        // Hat die Ebene Etagen, gibt es mehrere Listen; die richtige enthält schon eine Karte mit demselben Anfang.
+        private static Match ListFor(string group, string floorText)
+        {
+            Match list = LevelList.Match(floorText);
+            bool isOnlyOne = !list.NextMatch().Success;
+            while (list.Success && !isOnlyOne && !list.Value.Contains("\"" + group))
+            {
+                list = list.NextMatch();
+            }
+
+            return list;
         }
 
         /// <summary>Setzt Ebene, Viertel und Aussehen der Vorlage auf die Werte einer Karte derselben Ebene.</summary>

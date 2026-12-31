@@ -17,6 +17,13 @@ namespace NeonFrost.Presentation.World
     internal sealed class RoofBuilder
     {
         private const string Folder = "tiles/roof/";
+        private static readonly IReadOnlyList<string> Things = new[] { "skylight", "vent", "unit" };
+
+        // Höchstens eines davon je Flügel; nur der Dachaufbau nimmt die Farbe des Hauses an.
+        private static readonly IReadOnlyList<string> Motifs = new[] { "house", "terrace", "solar", "chimneys" };
+
+        // Lämpchen auf der Terrasse sollen das Auge nicht vom Kampf wegziehen.
+        private const float MotifGlow = 0.6f;
 
         // Knapp vor der Wandkrone derselben Zeile und hinter allem, was vor dem Haus steht.
         private const float InFrontOfWall = 0.01f;
@@ -37,17 +44,19 @@ namespace NeonFrost.Presentation.World
         private readonly SpriteRef _dot;
         private readonly SpriteRef _deck;
         private readonly SpriteRef _hip;
-        private readonly SpriteRef _house;
         private readonly SpriteRef _canopy;
         private readonly SpriteRef _awning;
-        private readonly SpriteRef[] _things;
         private readonly SpriteRef[] _snowEdges;
-        private readonly SpriteRef[] _snowPatches;
+        private readonly SpriteRef[] _things = new SpriteRef[Things.Count];
+        private readonly SpriteRef[] _patches = new SpriteRef[Things.Count];
+        private readonly SpriteRef[] _motifs = new SpriteRef[Motifs.Count];
         private List<SpriteDraw> _draws;
         private TileMap _map;
         private int _number;
         private int _order;
         private bool _hasSnow;
+        private bool _isOpen;
+        private Rgba _tone;
 
         public RoofBuilder(RoofStates states, SceneRoofs tuning, TileSpriteDef tiles, SpriteCatalog sprites)
         {
@@ -58,21 +67,16 @@ namespace NeonFrost.Presentation.World
             _dot = sprites.Find("fx/spark_2");
             _deck = sprites.Find(Folder + "deck");
             _hip = sprites.Find(Folder + "hip");
-            _house = sprites.Find(Folder + "house");
             _canopy = sprites.Find(Folder + "canopy");
             _awning = sprites.Find(Folder + "awning");
-            _things = new[] { sprites.Find(Folder + "skylight"), sprites.Find(Folder + "vent"), sprites.Find(Folder + "unit") };
             _snowEdges = new[] { sprites.Find(Folder + "snow_edge_0"), sprites.Find(Folder + "snow_edge_1") };
-            _snowPatches = new[]
-            {
-                sprites.Find(Folder + "snow_patch_0"), sprites.Find(Folder + "snow_patch_1"), sprites.Find(Folder + "snow_patch_2")
-            };
         }
 
         public void Build(FloorState floor, List<Roof> roofs, List<SpriteDraw> draws)
         {
             _draws = draws;
             _map = floor.Map;
+            Dress(floor.Season);
             for (int i = 0; i < floor.Level.Buildings.Count; i++)
             {
                 LevelBuilding building = floor.Level.Buildings[i];
@@ -85,10 +89,15 @@ namespace NeonFrost.Presentation.World
                 _order = 0;
                 int first = draws.Count;
 
-                // Häuser in der Halle des Turms bekommen keinen Schnee.
-                _hasSnow = !floor.IsRoofed(_map.CenterOf(building.OuterTiles[0].X, building.OuterTiles[0].Y));
+                // Häuser in der Halle des Turms bekommen keinen Schnee, kein Grün und kein Laub.
+                _isOpen = !floor.IsRoofed(_map.CenterOf(building.OuterTiles[0].X, building.OuterTiles[0].Y));
+                _hasSnow = _isOpen && floor.Season == Season.Winter;
                 RectF area = AreaOf(building.OuterTiles);
-                PaintDeck(building);
+
+                // Gleiche Hausarten nebeneinander sollen nicht wie ein einziges Dach wirken.
+                float shade = TileSet.Mix(building.OuterTiles[0].X, building.OuterTiles[0].Y) % 101u / 100f * _tuning.ToneSpread;
+                _tone = Rgba.Lerp(ToRgba(_tuning.ColorOf(building.Kind, 0)), new Rgba(0, 0, 0), shade);
+                PaintDeck();
                 foreach (TileRect wing in building.OuterTiles)
                 {
                     PaintWing(wing, building.Kind);
@@ -97,6 +106,20 @@ namespace NeonFrost.Presentation.World
                 PaintEdges(building);
                 PaintDoors(floor.Level, building.Kind);
                 roofs.Add(new Roof(i, first, draws.Count, area));
+            }
+        }
+
+        private void Dress(Season season)
+        {
+            for (int i = 0; i < Things.Count; i++)
+            {
+                _things[i] = SeasonArt.Find(_sprites, season, Folder + Things[i]);
+                _patches[i] = SeasonArt.Find(_sprites, season, Folder + "snow_patch_" + i);
+            }
+
+            for (int i = 0; i < Motifs.Count; i++)
+            {
+                _motifs[i] = SeasonArt.Find(_sprites, season, Folder + Motifs[i]);
             }
         }
 
@@ -148,9 +171,8 @@ namespace NeonFrost.Presentation.World
         }
 
         // Je Kachelzeile ein Streifen, damit L-Formen und abgeschrägte Ecken frei bleiben.
-        private void PaintDeck(LevelBuilding building)
+        private void PaintDeck()
         {
-            Rgba color = ToRgba(_tuning.ColorOf(building.Kind, 0));
             for (int y = 0; y < _map.Height; y++)
             {
                 for (int x = 0; x < _map.Width; x++)
@@ -168,7 +190,7 @@ namespace NeonFrost.Presentation.World
                     }
 
                     RectF tile = _map.RectOf(x, y);
-                    Add(_deck, new Vec2(tile.X, tile.Y), new Vec2((end - x) * tile.Width, tile.Height), front, color);
+                    Add(_deck, new Vec2(tile.X, tile.Y), new Vec2((end - x) * tile.Width, tile.Height), front, _tone);
                     x = end - 1;
                 }
             }
@@ -192,7 +214,9 @@ namespace NeonFrost.Presentation.World
             bool hasHouse = wing.Width >= WingTilesForHouse && wing.Height >= WingTilesForHouse && mixed % 3 != 0;
             if (hasHouse)
             {
-                Add(_house, middle, _sprites.SizeOf(_house), front, Rgba.Lerp(ToRgba(_tuning.ColorOf(kind, 0)), Rgba.White, 0.2f));
+                uint motif = mixed / 7 % (uint)Motifs.Count;
+                Rgba color = motif == 0 ? Rgba.Lerp(_tone, Rgba.White, 0.2f) : Rgba.White;
+                Add(_motifs[motif], middle, _sprites.SizeOf(_motifs[motif]), front, color, motif == 0 ? 1f : MotifGlow);
             }
 
             PaintThings(wing, front, mixed, hasHouse);
@@ -205,13 +229,13 @@ namespace NeonFrost.Presentation.World
             for (int quarter = 0; quarter < 4; quarter++)
             {
                 uint roll = TileSet.Mix(wing.X + quarter * 7, wing.Y + 13);
-                bool isSnow = (quarter + mixed) % 2 == 0;
-                if (isSnow && !_hasSnow)
+                bool isPatch = (quarter + mixed) % 2 == 0;
+                if (isPatch && !_isOpen)
                 {
                     continue;
                 }
 
-                SpriteRef sprite = isSnow ? _snowPatches[roll % 3] : _things[(mixed / 4 + (uint)quarter) % 3];
+                SpriteRef sprite = isPatch ? _patches[roll % 3] : _things[(mixed / 4 + (uint)quarter) % 3];
                 float reach = hasHouse ? 0.33f : 0.24f;
                 float shiftX = (roll >> 6 & 31u) / 31f * 16f - 8f;
                 float shiftY = (roll >> 12 & 31u) / 31f * 16f - 8f;

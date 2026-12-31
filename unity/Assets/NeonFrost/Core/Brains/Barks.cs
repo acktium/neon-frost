@@ -22,6 +22,7 @@ namespace NeonFrost.Core.Brains
                 return false;
             }
 
+            key = c.TextOfSeason(key);
             IReadOnlyList<string> lines = c.Content.Texts.All(key);
             npc.Brain.BarkLeft = c.Tuning.Enemies.BarkWindowSeconds;
             c.Emit(new SimEvent(SimEventKind.Bark, npc.Id, pos: npc.Pos, amount: c.World.RangeInt(0, lines.Count),

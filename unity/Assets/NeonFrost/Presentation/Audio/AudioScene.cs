@@ -11,6 +11,9 @@ namespace NeonFrost.Presentation.Audio
 
         /// <summary>Lagerfeuer zwischen zwei Ebenen.</summary>
         Campfire,
+
+        /// <summary>Fahrt zwischen zwei Etagen: Das Stück der Ebene läuft weiter.</summary>
+        Elevator,
         GameOver,
         Victory
     }

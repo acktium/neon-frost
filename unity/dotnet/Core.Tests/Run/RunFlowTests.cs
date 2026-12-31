@@ -22,6 +22,13 @@ namespace NeonFrost.Core.Tests.Run
             {
                 Assert.That(session.Phase, Is.EqualTo(SessionPhase.Floor));
                 Assert.That(session.Run.Floor, Is.EqualTo(floor));
+                for (int stage = 1; stage < content.Floors.All[floor - 1].LastStage; stage++)
+                {
+                    SolveFloor(session);
+                    Assert.That(session.Phase, Is.EqualTo(SessionPhase.Elevator));
+                    Assert.That(session.Execute(RunCommand.FinishRide()).IsDone, Is.True);
+                }
+
                 SolveFloor(session);
                 if (floor < content.Tuning.Run.FloorCount)
                 {

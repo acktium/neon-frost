@@ -27,15 +27,17 @@ namespace NeonFrost.Presentation.World
         private static readonly Rgba Wire = new Rgba(26, 26, 38);
 
         private readonly SceneStrings _tuning;
+        private readonly SceneSeasons _seasons;
         private readonly PowerLight _power;
         private readonly SpriteRef _dot;
         private readonly SpriteRef _glow;
         private readonly List<Pair> _pairs = new List<Pair>();
         private FloorState _floor;
 
-        public LightStringPainter(SceneStrings tuning, SpriteCatalog sprites, PowerLight power)
+        public LightStringPainter(SceneStrings tuning, SceneSeasons seasons, SpriteCatalog sprites, PowerLight power)
         {
             _tuning = tuning;
+            _seasons = seasons;
             _power = power;
             _dot = sprites.Find("fx/spark_3");
             _glow = sprites.Find("fx/light_radial");
@@ -61,7 +63,7 @@ namespace NeonFrost.Presentation.World
             }
 
             lamps.Sort((a, b) => a.Pos.X != b.Pos.X ? a.Pos.X.CompareTo(b.Pos.X) : a.Pos.Y.CompareTo(b.Pos.Y));
-            float chance = _tuning.ChanceByDistrict[(int)floor.Def.District] * 100f;
+            float chance = _tuning.ChanceByDistrict[(int)floor.Def.District] * 100f * _seasons.Of(floor.Season).StringFactor;
             var taken = new bool[lamps.Count];
             for (int i = 0; i < lamps.Count && _pairs.Count < _tuning.MaxCount; i++)
             {

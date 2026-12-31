@@ -49,7 +49,7 @@ namespace NeonFrost.Core.Systems
                 return Reject(out offer);
             }
 
-            offer = new ServiceOffer("stations.donate_singers", c.Tuning.City.Carol.PriceCredits,
+            offer = new ServiceOffer(c.TextOfSeason("stations.donate_singers"), c.Tuning.City.Carol.PriceCredits,
                 refusal: StationHobo.IsAnyHurt(c) ? "" : "stations.donate_healthy");
             return true;
         }

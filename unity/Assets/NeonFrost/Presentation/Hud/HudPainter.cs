@@ -34,6 +34,7 @@ namespace NeonFrost.Presentation.Hud
         private readonly HudFader[] _panelFaders = { new HudFader(), new HudFader() };
         private readonly HudFader[] _topFaders = { new HudFader(), new HudFader(), new HudFader(), new HudFader(), new HudFader() };
         private readonly HudTuning _tuning;
+        private readonly UiTexts _texts;
         private FloorState _floor;
         private float _time;
         private float _bannerLeft;
@@ -41,6 +42,7 @@ namespace NeonFrost.Presentation.Hud
         public HudPainter(ContentDb content, HudIcons icons, UiTexts texts, KeyNames keys, AppSettings settings)
         {
             _tuning = content.Tuning.Hud;
+            _texts = texts;
             _messages = new HudMessages(content, texts, keys);
             _brotherPanel = new BrotherPanel(content, texts, keys, icons);
             _downedPanel = new DownedPanel(texts, keys);
@@ -175,6 +177,7 @@ namespace NeonFrost.Presentation.Hud
             FadeFrom(ui, from, _topFaders[1], HudLayout.Run, input.DeltaSeconds, isNew);
             from = ui.Count;
             _minimap.Paint(ui, input.Plan, floor);
+            StageLabel.PaintUnderMap(ui, _texts, floor, _minimap.AreaOf(floor));
             FadeFrom(ui, from, _topFaders[2], _minimap.AreaOf(floor), input.DeltaSeconds, isNew);
             Npc boss = RunPanel.FindBoss(floor);
             if (boss != null)

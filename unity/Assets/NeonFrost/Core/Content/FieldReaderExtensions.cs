@@ -187,6 +187,13 @@ namespace NeonFrost.Core.Content
             return ParseColor(reader, name, reader.Text(name, description + " als #rrggbb"), description);
         }
 
+        /// <summary>Wie Color; fehlt das Feld, gilt die andere Farbe.</summary>
+        public static ColorRgb ColorOr(this FieldReader reader, string name, ColorRgb fallback, string description)
+        {
+            string text = reader.TextOr(name, "", description + " als #rrggbb");
+            return text.Length == 0 ? fallback : ParseColor(reader, name, text, description);
+        }
+
         /// <summary>Liste von Farben "#rrggbb".</summary>
         public static IReadOnlyList<ColorRgb> ColorList(this FieldReader reader, string name, int minCount, int maxCount,
             string description)

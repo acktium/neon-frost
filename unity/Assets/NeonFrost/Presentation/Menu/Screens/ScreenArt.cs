@@ -49,6 +49,12 @@ namespace NeonFrost.Presentation.Menu.Screens
                 Both(services, GameKey.Escape, PadButtons.B));
         }
 
+        /// <summary>"Enter / A": die Tasten zum Bestätigen auf Tastatur und Gamepad.</summary>
+        public static string ConfirmKeys(ScreenServices services)
+        {
+            return Both(services, GameKey.Enter, PadButtons.A);
+        }
+
         /// <summary>Schwarze Balken oben und unten wie im Kino, mit feiner Kante.</summary>
         public static void Letterbox(List<UiItem> ui, float height)
         {
