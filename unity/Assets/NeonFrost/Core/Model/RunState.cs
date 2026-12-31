@@ -80,6 +80,9 @@ namespace NeonFrost.Core.Model
         public IReadOnlyList<ItemStack> Items => ItemList;
         public int SelectedItem { get; internal set; }
 
+        /// <summary>Gewählter Hack; nur beim Netzläufer von Bedeutung.</summary>
+        public HackProgram HackProgram { get; internal set; }
+
         /// <summary>Kennungen aus mods.</summary>
         public IReadOnlyList<string> Mods => ModList;
 

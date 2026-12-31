@@ -171,7 +171,7 @@ Bausteine lesen ihre Zahlen im Konstruktor aus einem `FieldReader` (JSON: `"onHi
 ```csharp
 [Flags] public enum Buttons { None = 0, Fire = 1, Melee = 2, Dodge = 4, Interact = 8, Ability = 16,
     SwitchGun = 32, UseItem = 64, NextItem = 128, PrevItem = 256, Sneak = 512, Distract = 1024,
-    Reload = 2048 }
+    Reload = 2048, NextHack = 4096 }
 
 public readonly struct PlayerCommand {      // je Bruder und Schritt
     public readonly Vec2 Move;              // Länge höchstens 1

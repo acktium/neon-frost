@@ -3,26 +3,47 @@ using NeonFrost.Core.Math;
 
 namespace NeonFrost.Core.Model
 {
+    /// <summary>Nennt die vier Hacks des Netzläufers in der Reihenfolge des Durchschaltens.</summary>
+    public enum HackProgram
+    {
+        /// <summary>Übernahme: Technik kämpft für die Brüder oder gibt ihre Beute her.</summary>
+        Takeover,
+
+        /// <summary>Kurzschluss: betäubt, schaltet ab.</summary>
+        Short,
+
+        /// <summary>Überhitzung: brennt und zerstört, oft mit Alarm oder Lärm.</summary>
+        Overheat,
+
+        /// <summary>Systemreset: betäubt lange, schaltet lange ab.</summary>
+        Reset
+    }
+
     /// <summary>Nennt, was der Fernhack treffen kann.</summary>
     public enum HackTargetKind
     {
         None,
 
-        /// <summary>Mensch, Boss oder Cyberpsycho: bekommt einen Schock.</summary>
+        /// <summary>Ungepanzerter Mensch.</summary>
         Person,
 
-        /// <summary>Roboter: kämpft eine Weile für die Brüder.</summary>
+        /// <summary>Gepanzerter Mensch.</summary>
+        Armored,
+
+        Psycho,
+        Boss,
+
+        /// <summary>Roboter, den die Übernahme zum Verbündeten macht.</summary>
         Robot,
 
         Turret,
         Camera,
         Door,
         Safe,
-
-        /// <summary>Terminal oder Geldautomat: gibt Credits.</summary>
         Terminal,
-
+        Atm,
         Vending,
+        Generator,
         Mainframe
     }
 
@@ -78,6 +99,9 @@ namespace NeonFrost.Core.Model
 
         public float MemoryMax { get; internal set; }
 
+        /// <summary>Gewählter Hack des Netzläufers; bleibt über die Ebenen.</summary>
+        public HackProgram HackProgram { get; internal set; }
+
         /// <summary>Art des Ziels, das der Fernhack jetzt träfe; None ohne Ziel. Für die Klammer im Bild.</summary>
         public HackTargetKind HackKind { get; internal set; }
 
@@ -89,6 +113,9 @@ namespace NeonFrost.Core.Model
 
         /// <summary>Was es an Speicher kostet.</summary>
         public float HackCost { get; internal set; }
+
+        /// <summary>Wahr, wenn der gewählte Hack dort Alarm auslöst oder Krach macht.</summary>
+        public bool IsHackRisky { get; internal set; }
 
         /// <summary>Restliche Sekunden, in denen ein Gegner die Fähigkeit sperrt.</summary>
         public float JamLeft { get; internal set; }

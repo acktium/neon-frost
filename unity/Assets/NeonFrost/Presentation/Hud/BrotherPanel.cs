@@ -25,6 +25,7 @@ namespace NeonFrost.Presentation.Hud
         private readonly KeyNames _keys;
         private readonly HudIcons _icons;
         private readonly StatusLine _status;
+        private readonly HackTexts _hacks;
 
         public BrotherPanel(ContentDb content, UiTexts texts, KeyNames keys, HudIcons icons)
         {
@@ -33,6 +34,7 @@ namespace NeonFrost.Presentation.Hud
             _keys = keys;
             _icons = icons;
             _status = new StatusLine(texts);
+            _hacks = new HackTexts(texts);
         }
 
         /// <param name="time">Laufende Zeit für das Pulsieren bei wenig Leben.</param>
@@ -171,17 +173,29 @@ namespace NeonFrost.Presentation.Hud
             bool isReady = fraction >= 1f && player.Ability.JamLeft <= 0f;
             Rgba color = isReady || isActive ? new Rgba(24, 120, 150) : new Rgba(70, 80, 112);
             ui.Add(UiItem.Bar(bar, fraction, color, HudStyle.BarBack));
-            string name = player.Class.AbilityName;
+            bool isHacker = player.Ability.MemoryMax > 0f;
+            string name = isHacker ? _hacks.NameOf(player.Ability.HackProgram) : player.Class.AbilityName;
             string text = isActive ? _texts.Fill("hud.ability_active", "name", name)
                 : isReady ? _texts.Fill("hud.ability_ready", "name", name, "key", _keys.Of(device, GameAction.Ability))
                 : _texts.Fill("hud.ability_wait", "name", name, "n",
                     _texts.Number((int)MathF.Ceiling(MathF.Max(player.Ability.CooldownLeft, player.Ability.JamLeft))));
             ui.Add(TextFit.Line(new RectF(bar.X + 6f, bar.Y, bar.Width - 12f, bar.Height), text, HudStyle.SmallFont,
                 isReady || isActive ? Rgba.White : HudStyle.Dim, UiAlign.Center));
-            if (player.Ability.MemoryMax > 0f)
+            if (isHacker)
             {
+                PaintHackDots(ui, bar, player.Ability.HackProgram);
                 var memory = new RectF(bar.X, bar.Bottom - 3f, bar.Width, 3f);
                 ui.Add(UiItem.Bar(memory, player.Ability.Memory / player.Ability.MemoryMax, HudStyle.Good, HudStyle.BarBack));
+            }
+        }
+
+        /// <summary>Vier Punkte über dem Balken: welcher Hack gewählt ist und dass es noch andere gibt.</summary>
+        private static void PaintHackDots(List<UiItem> ui, RectF bar, HackProgram program)
+        {
+            for (int i = 0; i < HackTexts.ProgramCount; i++)
+            {
+                var dot = new RectF(bar.X + i * 8f, bar.Y - 5f, 5f, 3f);
+                ui.Add(UiItem.Panel(dot, i == (int)program ? HudStyle.Cyan : HudStyle.BarBack));
             }
         }
     }

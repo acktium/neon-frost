@@ -234,7 +234,10 @@ namespace NeonFrost.Core.Api
         FellBack,
 
         /// <summary>Die Leine ("Nie geteilt") bremst einen Bruder; in jedem Schritt, solange er weiter will. Source.</summary>
-        HeldBack
+        HeldBack,
+
+        /// <summary>Netzläufer wählt einen anderen Hack. Source, Pos, Amount = Nummer in HackProgram.</summary>
+        HackChanged
     }
 
     /// <summary>Beschreibt einen Treffer oder Tod genauer. Dieselben Kennzeichen trägt schon die Anfrage an DamageService.</summary>

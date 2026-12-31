@@ -8,20 +8,24 @@ using NeonFrost.Presentation.Frame;
 namespace NeonFrost.Presentation.Hud
 {
     /// <summary>
-    /// Umklammert das eine Ziel, das der Fernhack jetzt träfe, und nennt Kosten und Speicher; reicht der Speicher nicht, ist
-    /// beides rot. Steht dort schon die Aktionszeile, bleibt nur die Klammer.
+    /// Umklammert das eine Ziel, das der gewählte Hack jetzt träfe. Darüber steht, was er dort täte (gelb, wenn es Alarm oder
+    /// Lärm gibt), und Kosten und Speicher; lädt er noch, die Sekunden bis dahin. Reicht der Speicher nicht, ist beides rot.
+    /// Steht dort schon die Aktionszeile, bleibt nur die Klammer.
     /// </summary>
     public sealed class HackBracket
     {
         private const float BodyRisePx = 24f;
         private const float OtherRadiusPx = 24f;
-        private const float LabelHeight = 20f;
+        private const float LineHeight = 17f;
+        private const float LabelHeight = LineHeight * 2f + 2f;
 
         private readonly UiTexts _texts;
+        private readonly HackTexts _hacks;
 
         public HackBracket(UiTexts texts)
         {
             _texts = texts;
+            _hacks = new HackTexts(texts);
         }
 
         public void Paint(List<UiItem> ui, ViewPlan view, in HudInput input, HudBlockers blockers)
@@ -40,11 +44,12 @@ namespace NeonFrost.Presentation.Hud
                 var center = view.WorldToLogical(new Vec2(ability.HackPos.X, ability.HackPos.Y - BodyRisePx));
                 RectF box = RectF.FromCenter(center, half * 2f, half * 2.36f);
                 bool canPay = ability.HackCost <= ability.Memory;
-                Rgba color = canPay ? new Rgba(220, 90, 255) : HudStyle.Danger;
+                float wait = WaitOf(ability, actor);
+                Rgba color = wait > 0f ? HudStyle.Dim : canPay ? new Rgba(220, 90, 255) : HudStyle.Danger;
                 PaintCorners(ui, view, blockers, box, color);
                 if (Preview.Interaction(input.Session, player).TargetId == 0)
                 {
-                    PaintCost(ui, view, blockers, box, ability, canPay ? HudStyle.Text : HudStyle.Danger);
+                    PaintLabel(ui, view, blockers, box, ability, wait);
                 }
             }
         }
@@ -66,17 +71,35 @@ namespace NeonFrost.Presentation.Hud
             }
         }
 
-        private void PaintCost(List<UiItem> ui, ViewPlan view, HudBlockers blockers, RectF box, AbilityState ability, Rgba color)
+        /// <summary>Sekunden, bis der Hack hier ginge: Abklingzeit, Störung oder ein Boss, der noch gegen Betäubung gefeit ist.</summary>
+        private static float WaitOf(AbilityState ability, Actor target)
         {
-            string text = _texts.Fill("hud.hack_cost", (int)MathF.Ceiling(ability.HackCost), (int)MathF.Floor(ability.Memory));
-            float width = TextFit.Width(text, HudStyle.SmallFont) + 12f;
+            float wait = MathF.Max(ability.CooldownLeft, ability.JamLeft);
+            bool onlyStuns = ability.HackProgram == HackProgram.Takeover || ability.HackProgram == HackProgram.Reset;
+            return ability.HackKind == HackTargetKind.Boss && onlyStuns && target != null
+                ? MathF.Max(wait, target.Status.StunImmunityLeft) : wait;
+        }
+
+        private void PaintLabel(List<UiItem> ui, ViewPlan view, HudBlockers blockers, RectF box, AbilityState ability, float wait)
+        {
+            bool canPay = ability.HackCost <= ability.Memory;
+            string effect = _hacks.EffectOf(ability.HackProgram, ability.HackKind);
+            string state = wait > 0f ? _texts.Fill("hud.hack_wait", (int)MathF.Ceiling(wait))
+                : _texts.Fill("hud.hack_cost", (int)MathF.Ceiling(ability.HackCost), (int)MathF.Floor(ability.Memory));
+            float width = MathF.Max(TextFit.Width(effect, HudStyle.SmallFont), TextFit.Width(state, HudStyle.SmallFont)) + 12f;
             float left = MathUtil.Clamp(box.Center.X - width * 0.5f, view.LogicalRect.Left + 4f,
                 MathF.Max(view.LogicalRect.Left + 4f, view.LogicalRect.Right - width - 4f));
             var above = new RectF(left, box.Top - LabelHeight - 4f, width, LabelHeight);
             var below = new RectF(left, box.Bottom + 4f, width, LabelHeight);
             RectF place = above.Top < view.LogicalRect.Top + HudStyle.Margin || blockers.IsCovered(above) ? below : above;
+            var first = new RectF(place.X, place.Y + 1f, place.Width, LineHeight);
+            var second = new RectF(place.X, first.Bottom, place.Width, LineHeight);
+            Rgba effectColor = wait > 0f ? HudStyle.Dim : ability.IsHackRisky ? HudStyle.Amber : HudStyle.Text;
             WorldOverlay.Add(ui, blockers, view.LogicalRect, UiItem.Panel(place, HudStyle.Panel));
-            WorldOverlay.Add(ui, blockers, view.LogicalRect, UiItem.Text(place, text, HudStyle.SmallFont, color, UiAlign.Center));
+            WorldOverlay.Add(ui, blockers, view.LogicalRect,
+                UiItem.Text(first, effect, HudStyle.SmallFont, effectColor, UiAlign.Center));
+            WorldOverlay.Add(ui, blockers, view.LogicalRect,
+                UiItem.Text(second, state, HudStyle.SmallFont, wait > 0f || canPay ? HudStyle.Dim : HudStyle.Danger, UiAlign.Center));
         }
     }
 }

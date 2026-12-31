@@ -135,6 +135,9 @@ namespace NeonFrost.Core.Api
 
             loadout.ActiveGun = r.Int("activeGun", 0, Math.MathUtil.Clamp(loadout.GunList.Count - 1, 0, 1), "Waffe in der Hand");
             loadout.SelectedItem = r.Int("selectedItem", 0, System.Math.Max(0, loadout.ItemList.Count - 1), "gewähltes Item");
+
+            // Mit Ersatzwert: Spielstände von früher kennen nur den einen Fernhack.
+            loadout.HackProgram = r.EnumOr("hackProgram", HackProgram.Takeover, "gewählter Hack");
             loadout.ModList.AddRange(r.KeyList("mods", ContentKinds.Mods, 0, 100, "Implantate"));
             rest.OfferLists[(int)loadout.Brother].AddRange(r.KeyList("offers", ContentKinds.Mods, 0, 10, "Angebot am Lagerfeuer"));
             rest.ChosenMods[(int)loadout.Brother] = r.KeyOr("chosenMod", ContentKinds.Mods, "", "gewähltes Implantat");

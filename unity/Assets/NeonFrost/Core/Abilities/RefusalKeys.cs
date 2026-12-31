@@ -7,6 +7,7 @@ namespace NeonFrost.Core.Abilities
         public const string AlreadyActive = "refusals.already_active";
         public const string NobodyToHeal = "refusals.nobody_to_heal";
         public const string NoHackTarget = "refusals.no_hack_target";
+        public const string BossImmune = "refusals.boss_immune";
         public const string NotEnoughMemory = "refusals.not_enough_memory";
         public const string HealthFull = "refusals.health_full";
         public const string ShieldFull = "refusals.shield_full";

@@ -34,7 +34,20 @@ namespace NeonFrost.Core.Run
             }
 
             Ability ability = foe == null || player.Ability.CooldownLeft > 0f ? null : c.Blocks.Ability(player.Class.Id);
+            if (ability != null && player.Ability.MemoryMax > 0f && player.Ability.HackProgram != WantedHack(player, foe))
+            {
+                return Buttons.NextHack;
+            }
+
             return ability != null && ability.Refusal(c.Floor, player) == null ? Buttons.Ability : Buttons.None;
+        }
+
+        /// <summary>Technik übernehmen, Menschen und Bosse kurzschließen: beides hilft im Kampf sofort und macht keinen Alarm.</summary>
+        private static HackProgram WantedHack(Player player, Npc foe)
+        {
+            HackTargetKind kind = player.Ability.HackKind == HackTargetKind.None ? HackKinds.Of(foe) : player.Ability.HackKind;
+            return HackKinds.IsFigure(kind) && kind != HackTargetKind.Robot || kind == HackTargetKind.None
+                ? HackProgram.Short : HackProgram.Takeover;
         }
 
         private static bool IsWanted(FloorContext c, Player player, ItemDef item, Npc foe, float distancePx, float fightSeconds)

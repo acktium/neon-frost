@@ -41,7 +41,10 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 ## Umfang
 | Was | Vorlage | Remake | Grund |
 |---|---|---|---|
-| Netzläufer | vier Quickhacks, Trace, Gegenhack | ein Fernhack; Kosten wie Übernahme, bei Menschen wie Kurzschluss | erste Fassung, Tiefe kommt später |
+| Netzläufer: Trace und Gegenhack | jeder Hack erhöht die Spur, nahe Wachen verdoppeln sie | weggelassen; Alarm und Lärm stehen vorher gelb am Ziel | die Spur verschlechtert in der Vorlage nur Terminal-Modi, die es hier nicht gibt, und sinkt schneller, als Hacks sie füllen; ohne Wirkung wäre die Anzeige ein leeres Versprechen (W-19) |
+| Netzläufer: wirkungslose Hacks | kosten Speicher und Abklingzeit | sind kein Ziel: Kurzschluss und Überhitzung am Terminal, zweites Abschalten, Mainframe-Störung ohne Kamera oder Geschütz im Umkreis, zweite Stromumleitung | nichts Wirkungsloses soll kosten |
+| Netzläufer gegen Bosse | Betäubung 0,5 bis 2 s, vergisst das Ziel | Betäubung nach der Bossregel des Remakes, kein Vergessen; Übernahme und Systemreset lehnen ab, solange er gefeit ist | Bosse sollen nicht dauerhaft stillstehen |
+| Netzläufer: Hackwechsel | X, am Gamepad Steuerkreuz hoch oder runter | X, am Gamepad nur Steuerkreuz hoch | runter ist Nachladen |
 | Auftragswege | nennen Combos und Quickhacks | nennen nur, was es im Remake gibt | W-19 |
 | Bosskampf als Auftrag | Sonderfall im Code | Auftragsart `boss` | ein Weg für alle Aufträge |
 | Gegnerarten | 29 | 29; Scharfschützen, Schildträger, Werfer, Flammenwerfer, Hunde und Zombie-Tanks gab es dort nie | nichts erfunden |

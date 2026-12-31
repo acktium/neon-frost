@@ -19,16 +19,18 @@ namespace NeonFrost.Presentation.Hud
         private readonly ContentDb _content;
         private readonly UiTexts _texts;
         private readonly ToastQueue _toasts;
+        private readonly KeyNames _keys;
         private readonly bool[] _hasUsedAbility = new bool[DeviceSeats.BrotherCount];
         private readonly HashSet<StationKind> _seenStations = new HashSet<StationKind>();
         private ulong _seed;
         private bool _hasRun;
 
-        public FirstHints(ContentDb content, UiTexts texts, ToastQueue toasts)
+        public FirstHints(ContentDb content, UiTexts texts, ToastQueue toasts, KeyNames keys)
         {
             _content = content;
             _texts = texts;
             _toasts = toasts;
+            _keys = keys;
         }
 
         /// <summary>Je Bild einmal: merkt einen neuen Lauf und sieht nach Stationen in der Nähe.</summary>
@@ -54,9 +56,9 @@ namespace NeonFrost.Presentation.Hud
             }
         }
 
-        public void Read(in SimEvent simEvent, FloorState floor)
+        public void Read(in SimEvent simEvent, in HudInput input)
         {
-            if (simEvent.Kind != SimEventKind.AbilityUsed || !(floor.FindActor(simEvent.SourceId) is Player player)
+            if (simEvent.Kind != SimEventKind.AbilityUsed || !(input.Floor.FindActor(simEvent.SourceId) is Player player)
                 || _hasUsedAbility[(int)player.Brother])
             {
                 return;
@@ -64,6 +66,10 @@ namespace NeonFrost.Presentation.Hud
 
             _hasUsedAbility[(int)player.Brother] = true;
             _toasts.Show(_texts.Fill("notices.ability_hint", "name", player.Class.AbilityName, "text", player.Class.AbilityHint), 1);
+            if (player.Ability.MemoryMax > 0f)
+            {
+                _toasts.Show(_keys.Fill(_texts.Get("notices.hack_hint"), input.KindOf((int)player.Brother)), 1);
+            }
         }
 
         private static string TipOf(StationKind kind)

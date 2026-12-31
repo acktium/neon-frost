@@ -125,6 +125,7 @@
     "action_sneak": ["Schleichen"],
     "action_distract": ["Ablenken"],
     "action_reload": ["Nachladen"],
+    "action_next_hack": ["Hack wechseln (Netzläufer)"],
     "action_pause": ["Pause"],
     "to_menu_chip": ["Niemand steht mehr: Gehen kostet einen Klon-Chip, genau wie Bleiben. Der Lauf bleibt gespeichert, ab dem Beginn dieser Ebene."],
     "to_menu_setback": ["Niemand steht mehr, und es gibt keinen Klon-Chip mehr: Gespeichert wird der Rückfall, eine Ebene zurück und mit weniger Credits, genau wie beim Bleiben."],

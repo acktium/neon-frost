@@ -63,6 +63,7 @@ namespace NeonFrost.Core.Services
             }
 
             player.Inventory.Selected = loadout.SelectedItem;
+            player.Ability.HackProgram = loadout.HackProgram;
             player.Inventory.CollectedCredits = loadout.CollectedCredits;
             c.Floor.PlayerList.Add(player);
             return player;
@@ -78,6 +79,7 @@ namespace NeonFrost.Core.Services
                 ActiveGun = player.Weapons.ActiveGun,
                 Melee = player.Weapons.Melee.Id,
                 SelectedItem = player.Inventory.Selected,
+                HackProgram = player.Ability.HackProgram,
                 CollectedCredits = player.Inventory.CollectedCredits
             };
             foreach (WeaponSlot gun in player.Weapons.Guns)

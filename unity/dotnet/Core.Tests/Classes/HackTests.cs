@@ -15,25 +15,28 @@ namespace NeonFrost.Core.Tests.Classes
 
         private static readonly string[] Hall = { "############", "#..........#", "#A.........#", "#..........#", "############" };
 
-        [TestCase("turret", HackTargetKind.Turret, "memoryCostTurret")]
-        [TestCase("camera", HackTargetKind.Camera, "memoryCostDoor")]
-        [TestCase("safe", HackTargetKind.Safe, "memoryCostSafe")]
-        [TestCase("terminal", HackTargetKind.Terminal, "memoryCostSafe")]
-        [TestCase("atm", HackTargetKind.Terminal, "memoryCostSafe")]
-        [TestCase("vending", HackTargetKind.Vending, "memoryCostSafe")]
-        [TestCase("mainframe", HackTargetKind.Mainframe, "memoryCostMainframe")]
-        public void EveryDeviceIsMarkedPaidAndHackedOnce(string kind, HackTargetKind expected, string cost)
+        [TestCase("turret", HackTargetKind.Turret, "turret", 1)]
+        [TestCase("camera", HackTargetKind.Camera, "camera", 0)]
+        [TestCase("safe", HackTargetKind.Safe, "safe", 0)]
+        [TestCase("terminal", HackTargetKind.Terminal, "terminal", 0)]
+        [TestCase("atm", HackTargetKind.Atm, "atm", 0)]
+        [TestCase("vending", HackTargetKind.Vending, "vending", 0)]
+        [TestCase("generator", HackTargetKind.Generator, "generator", 0)]
+        [TestCase("mainframe", HackTargetKind.Mainframe, "mainframe", 1)]
+        public void EveryDeviceIsMarkedPaidAndHackedOnce(string kind, HackTargetKind expected, string costField, int surcharges)
         {
+            float cost = GearWorld.AbilityValue(Hacker, "memoryCosts." + costField)
+                + surcharges * GearWorld.AbilityValue(Hacker, "memoryCosts.surcharge");
             TestWorld world = GearWorld.Of(Hacker, Hall);
             Prop prop = GearWorld.AddProp(world, kind, world.Big.Pos + Vec2.Right * 200f);
             world.Step(1, Inputs.AimAt(prop.Pos));
             AbilityState state = world.Big.Ability;
             Assert.That(state.HackKind, Is.EqualTo(expected));
             Assert.That(state.HackTargetId, Is.EqualTo(prop.Id));
-            Assert.That(state.HackCost, Is.EqualTo(GearWorld.AbilityValue(Hacker, cost)));
+            Assert.That(state.HackCost, Is.EqualTo(cost));
 
             world.Step(1, GearWorld.Ability(prop.Pos));
-            Assert.That(state.Memory, Is.EqualTo(state.MemoryMax - GearWorld.AbilityValue(Hacker, cost)).Within(0.05f));
+            Assert.That(state.Memory, Is.EqualTo(state.MemoryMax - cost).Within(0.05f));
             Assert.That(state.CooldownLeft, Is.GreaterThan(0f));
             world.Step(1, Inputs.AimAt(prop.Pos));
             Assert.That(state.HackKind, Is.EqualTo(HackTargetKind.None), "Dasselbe Ding darf nicht noch einmal zählen.");
@@ -45,12 +48,12 @@ namespace NeonFrost.Core.Tests.Classes
             TestWorld world = GearWorld.Of(Hacker, Hall);
             Prop turret = GearWorld.AddProp(world, "turret", world.Big.Pos + Vec2.Right * 200f);
             world.Step(1, GearWorld.Ability(turret.Pos));
-            Assert.That(turret.State.AllyLeft, Is.EqualTo(GearWorld.AbilityValue(Hacker, "takeoverSeconds")).Within(0.05f));
+            Assert.That(turret.State.AllyLeft, Is.EqualTo(GearWorld.AbilityValue(Hacker, "devices.turretAllySeconds")).Within(0.05f));
 
             world = GearWorld.Of(Hacker, Hall);
             Prop camera = GearWorld.AddProp(world, "camera", world.Big.Pos + Vec2.Right * 200f);
             world.Step(1, GearWorld.Ability(camera.Pos));
-            Assert.That(camera.State.OffLeft, Is.EqualTo(GearWorld.AbilityValue(Hacker, "cameraOffSeconds")).Within(0.05f));
+            Assert.That(camera.State.OffLeft, Is.EqualTo(float.PositiveInfinity));
         }
 
         [TestCase("safe")]
@@ -98,6 +101,7 @@ namespace NeonFrost.Core.Tests.Classes
         public void PersonIsShockedInstead()
         {
             TestWorld world = GearWorld.Of(Hacker, "############", "#A....n....#", "############");
+            world.Big.Ability.HackProgram = HackProgram.Short;
             world.Step(1, GearWorld.Ability(world.Npc.Pos));
             Assert.That(world.Npc.IsAlly, Is.False);
             Assert.That(world.Npc.Health, Is.LessThan(world.Npc.MaxHealth));

@@ -24,11 +24,12 @@ namespace NeonFrost.Core.Abilities
     /// <summary>Hält, wie weit und wie breit der Fernhack sucht.</summary>
     internal readonly struct HackReach
     {
-        public HackReach(float rangePx, float coneRadians, float closeRangePx)
+        public HackReach(float rangePx, float coneRadians, float closeRangePx, float mainframeRadiusPx)
         {
             RangePx = rangePx;
             ConeRadians = coneRadians;
             CloseRangePx = closeRangePx;
+            MainframeRadiusPx = mainframeRadiusPx;
         }
 
         public float RangePx { get; }
@@ -38,10 +39,13 @@ namespace NeonFrost.Core.Abilities
 
         /// <summary>Näher muss man nicht genau hinsehen.</summary>
         public float CloseRangePx { get; }
+
+        /// <summary>So weit reicht ein Mainframe, wenn er Kameras und Geschütze stört.</summary>
+        public float MainframeRadiusPx { get; }
     }
 
     /// <summary>
-    /// Sucht das eine Ziel, das der Fernhack jetzt träfe: am nächsten an der Blickrichtung, bei Gleichstand das nähere,
+    /// Sucht das eine Ziel, das der gewählte Hack jetzt träfe: am nächsten an der Blickrichtung, bei Gleichstand das nähere,
     /// Auftragsziele leicht bevorzugt. Reine Lesefunktion für Ausführung, Ablehnung und die Klammer im Bild.
     /// </summary>
     internal static class HackTargeting
@@ -55,23 +59,24 @@ namespace NeonFrost.Core.Abilities
         // Die Sichtlinie endet knapp vor dem Ding, sonst stünde es sich selbst im Weg.
         private const float SightGapPx = 2f;
 
-        public static bool TryFind(FloorState floor, Player player, in HackReach reach, out HackTarget best)
+        public static bool TryFind(FloorState floor, Player player, in HackReach reach, HackProgram program, out HackTarget best)
         {
             best = default;
             float bestScore = float.MaxValue;
             foreach (Npc npc in floor.NpcList)
             {
-                if (IsTarget(npc) && TryScore(floor, player, npc.Pos, npc.Radius, npc.Id, reach, out float score) && score < bestScore
-                    && LineOfSight.IsClear(floor, player.Pos, npc.Pos))
+                HackTargetKind kind = HackKinds.Of(npc);
+                if (kind != HackTargetKind.None && TryScore(floor, player, npc.Pos, npc.Radius, npc.Id, reach, out float score)
+                    && score < bestScore && LineOfSight.IsClear(floor, player.Pos, npc.Pos))
                 {
                     bestScore = score;
-                    best = new HackTarget(IsConvertible(npc) ? HackTargetKind.Robot : HackTargetKind.Person, npc.Id, npc.Pos);
+                    best = new HackTarget(kind, npc.Id, npc.Pos);
                 }
             }
 
             foreach (Prop prop in floor.PropList)
             {
-                HackTargetKind kind = KindOf(prop);
+                HackTargetKind kind = HackKinds.Of(floor, prop, program, reach.MainframeRadiusPx);
                 if (kind != HackTargetKind.None && TryScore(floor, player, prop.Pos, PropRadiusPx, prop.Id, reach, out float score)
                     && score < bestScore && IsVisible(floor, player.Pos, prop.Body))
                 {
@@ -93,56 +98,6 @@ namespace NeonFrost.Core.Abilities
             }
 
             return best.Kind != HackTargetKind.None;
-        }
-
-        /// <summary>Art eines Dings für den Hack; None, wenn es nichts (mehr) hergibt.</summary>
-        public static HackTargetKind KindOf(Prop prop)
-        {
-            if (prop.IsDestroyed)
-            {
-                return HackTargetKind.None;
-            }
-
-            if (prop.Def.Turret != null)
-            {
-                return prop.State.AllyLeft > 0f ? HackTargetKind.None : HackTargetKind.Turret;
-            }
-
-            if (prop.Def.Camera != null)
-            {
-                return prop.State.OffLeft > 0f ? HackTargetKind.None : HackTargetKind.Camera;
-            }
-
-            if (prop.Def.Interaction == null || prop.State.IsUsed)
-            {
-                return HackTargetKind.None;
-            }
-
-            switch (prop.Def.Interaction.Kind)
-            {
-                case PropInteractionKind.Safe:
-                    return HackTargetKind.Safe;
-                case PropInteractionKind.Terminal:
-                case PropInteractionKind.Atm:
-                    return HackTargetKind.Terminal;
-                case PropInteractionKind.Vending:
-                    return HackTargetKind.Vending;
-                case PropInteractionKind.Mainframe:
-                    return HackTargetKind.Mainframe;
-                default:
-                    return HackTargetKind.None;
-            }
-        }
-
-        private static bool IsTarget(Npc npc)
-        {
-            return npc.IsStanding && !npc.IsAlly && (npc.IsBoss || npc.Faction != Faction.Civil || npc.Brain.IsProvoked);
-        }
-
-        /// <summary>Bosse und Cyberpsychos lassen sich nicht übernehmen; sie bekommen den Schock wie ein Mensch.</summary>
-        private static bool IsConvertible(Npc npc)
-        {
-            return npc.Body == BodyKind.Robot && !npc.IsBoss && npc.Faction != Faction.Psycho;
         }
 
         private static bool TryScore(FloorState floor, Player player, Vec2 pos, float radius, int id, in HackReach reach, out float score)

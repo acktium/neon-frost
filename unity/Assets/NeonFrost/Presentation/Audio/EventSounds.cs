@@ -117,6 +117,9 @@ namespace NeonFrost.Presentation.Audio
                 case SimEventKind.Refused:
                     AtSource("deny", simEvent);
                     return true;
+                case SimEventKind.HackChanged:
+                    AtSource("ui_move", simEvent);
+                    return true;
                 case SimEventKind.ModInstalled:
                     AtSource("powerup", simEvent);
                     return true;
