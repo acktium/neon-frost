@@ -31,21 +31,21 @@ namespace NeonFrost.Core.Systems
                 return false;
             }
 
-            // Die Plätze auf ihrer Seite, und nur solche, zu denen ein Weg am Feuer vorbeiführt.
+            // Die nächsten Plätze auf ihrer Seite, und nur solche, zu denen ein Weg am Feuer vorbeiführt. Wegsuchen sind
+            // teuer: nur so viele, bis genug Plätze gefunden sind.
             var path = new List<Vec2>();
-            for (int i = places.Count - 1; i >= 0; i--)
-            {
-                if (!PathFinder.TryFind(c.Floor, new PathQuery { From = entry, To = places[i] }, path)
-                    || !KeepsAway(path, entry, target, avoidPx))
-                {
-                    places.RemoveAt(i);
-                }
-            }
-
             var chosen = new List<Vec2>();
             while (chosen.Count < count && TryTakeNearest(places, chosen, entry, out Vec2 place))
             {
-                chosen.Add(place);
+                if (PathFinder.TryFind(c.Floor, new PathQuery { From = entry, To = place }, path)
+                    && KeepsAway(path, entry, target, avoidPx))
+                {
+                    chosen.Add(place);
+                }
+                else
+                {
+                    places.Remove(place);
+                }
             }
 
             if (chosen.Count < count)
