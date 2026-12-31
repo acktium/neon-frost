@@ -68,7 +68,8 @@ namespace NeonFrost.Core.Systems
             }
         }
 
-        private static void Provoke(FloorContext c, Npc victim, Player player)
+        /// <summary>Ein Bruder hat ihn angegriffen: Er wehrt sich und ruft seine Leute, oder er läuft weg.</summary>
+        public static void Provoke(FloorContext c, Npc victim, Player player)
         {
             Brain brain = c.Blocks.Brain(victim.Kind);
             if (brain == null || victim.IsAlly)
@@ -139,7 +140,8 @@ namespace NeonFrost.Core.Systems
             }
 
             ScareNear(c, victim.Pos);
-            if (c.Floor.FindActor(death.SourceId) is Player player)
+            Actor killer = c.Floor.FindActor(death.SourceId);
+            if (killer is Player player)
             {
                 AlarmCrimes.NoteKill(c, player, victim);
                 ProvokeWithGang(c, victim);
@@ -151,7 +153,15 @@ namespace NeonFrost.Core.Systems
                     && npc.IsStanding && !npc.Status.IsDisabled && Activity.IsNearBrothers(c, npc.Pos)
                     && PerceptionSight.CanSee(c, npc, victim) && c.Blocks.Brain(npc.Kind) is Brain brain && brain.IsFighter)
                 {
-                    AlarmCalls.Alert(c, npc, victim.Pos);
+                    // Nur wer die Brüder dahinter weiß, wird wachsam; sonst sähe er in ihnen ohne Anlass Feinde.
+                    if (killer is Player || killer is Npc helper && helper.IsAlly)
+                    {
+                        AlarmCalls.Alert(c, npc, victim.Pos);
+                    }
+                    else
+                    {
+                        SearchMoves.Begin(c, npc, victim.Pos, c.Tuning.Stealth.NoiseSearchSeconds);
+                    }
                 }
             }
         }

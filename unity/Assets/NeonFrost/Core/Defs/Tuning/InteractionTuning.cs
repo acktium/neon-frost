@@ -12,6 +12,7 @@ namespace NeonFrost.Core.Defs.Tuning
         {
             PickupRangePx = r.Float("pickupRangePx", 10f, 200f, "Reichweite zu Funden und Waren");
             PropRangePx = r.Float("propRangePx", 10f, 200f, "Reichweite bis zur Kante eines Props");
+            ObjectiveRangePx = r.Float("objectiveRangePx", 10f, 200f, "Reichweite bis zur Kante eines Dings, das ein Auftrag verlangt");
             PersonRangePx = r.Float("personRangePx", 10f, 200f, "Reichweite zu Personen");
             DoorRangePx = r.Float("doorRangePx", 10f, 200f, "Reichweite zu Türen");
             TouchRangePx = r.Float("touchRangePx", 0f, 60f,
@@ -25,6 +26,7 @@ namespace NeonFrost.Core.Defs.Tuning
         public float ElevatorHintPauseSeconds { get; }
         public float PickupRangePx { get; }
         public float PropRangePx { get; }
+        public float ObjectiveRangePx { get; }
         public float PersonRangePx { get; }
         public float DoorRangePx { get; }
         public float TouchRangePx { get; }

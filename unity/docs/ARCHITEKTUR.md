@@ -130,18 +130,19 @@ Regeln für alle Model-Klassen:
 7. `InteractionSystem` – ein Ziel je Bruder; Aufhelfen hat Vorrang
 8. `PerceptionSystem` – Lärm, Sichtkegel, Verdacht
 9. `AlarmSystem` – Alarm, Verstärkung, Fahndung
-10. `BrainSystem` – Gegner denken (nur im Rechteck ±980 × ±720 px um einen Bruder), `AttackDirector` gibt Angriffe frei
-11. `MovementSystem` – Gegner bewegen, Rückstoß
-12. `ProjectileSystem` – gesweept: frühester Kontakt auf der Strecke
-13. `ZoneSystem` – Feuerflächen, Explosions-Warteschlange (keine Rekursion), Kettenreaktion
-14. `DoorSystem` – Türen, Geschütze, Kameras
-15. `DeathSystem` – Tote einmal abräumen, Beute, Credits
-16. `ObjectiveSystem` – Aufträge
-17. `ReviveSystem` – Niedergang, Aufhelfen, Klon-Chip, Rückfall
-18. `ElevatorSystem` – Abfahrt
-19. `WorldEventSystem` – Vorfälle, Händler-Zustand
-20. `WeatherSystem`
-21. `CleanupSystem` – Markiertes entfernen, Zugänge einsortieren
+10. `EntranceSystem` – Auftritte gefährlicher Gegner: einer nach dem anderen; `BrainSystem` lässt ihn so lange stillstehen
+11. `BrainSystem` – Gegner denken (nur im Rechteck ±980 × ±720 px um einen Bruder), `AttackDirector` gibt Angriffe frei
+12. `MovementSystem` – Gegner bewegen, Rückstoß
+13. `ProjectileSystem` – gesweept: frühester Kontakt auf der Strecke
+14. `ZoneSystem` – Feuerflächen, Explosions-Warteschlange (keine Rekursion), Kettenreaktion
+15. `DoorSystem` – Türen, Geschütze, Kameras
+16. `DeathSystem` – Tote einmal abräumen, Beute, Credits
+17. `ObjectiveSystem` – Aufträge
+18. `ReviveSystem` – Niedergang, Aufhelfen, Klon-Chip, Rückfall
+19. `ElevatorSystem` – Abfahrt
+20. `WorldEventSystem` – Vorfälle, Händler-Zustand
+21. `WeatherSystem`
+22. `CleanupSystem` – Markiertes entfernen, Zugänge einsortieren
 
 Jedes System ist eine `static class` mit `internal static void Step(FloorContext c)`. Systeme haben keine Felder. `FloorContext` bündelt `RunState`, `FloorState`, `ContentDb`, Zufallsströme, Ereignispuffer und die Eingaben des Schritts. Höchstens 24 Systeme; ein neues braucht eine Wunsch-Nummer.
 

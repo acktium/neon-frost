@@ -6,6 +6,7 @@
   "heatGaugeFrom": 0.05,
   "stationTipRangePx": 330,
   "suspicionPauseSeconds": 20,
+  "attackReasonPauseSeconds": 20,
   "heldBackSeconds": 0.4,
   "witnessSeconds": 1.6,
   "nearbyPx": 60,

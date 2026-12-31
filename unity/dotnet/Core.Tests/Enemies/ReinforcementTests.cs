@@ -71,7 +71,7 @@ namespace NeonFrost.Core.Tests.Enemies
             Assert.That(world.CountEvents(SimEventKind.Reinforcement), Is.EqualTo(1));
             for (int i = 0; i < 40 && !world.Events.Any(happened => happened.Key == "notices.reinforcement_blocked"); i++)
             {
-                AlarmService.Raise(c, world.Big.Pos, 0);
+                AlarmService.Raise(c, world.Big.Pos, 0, AlarmReasons.Noise);
                 world.Step(Sim.TickRate);
             }
 

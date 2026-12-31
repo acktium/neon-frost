@@ -45,7 +45,7 @@ namespace NeonFrost.Presentation.Hud
                 perTile * floor.Map.Height);
         }
 
-        public void Paint(List<UiItem> ui, FloorState floor)
+        public void Paint(List<UiItem> ui, FramePlan plan, FloorState floor)
         {
             if (floor.Map != _map || floor.Map.Version != _version)
             {
@@ -78,7 +78,7 @@ namespace NeonFrost.Presentation.Hud
                 }
             }
 
-            PaintGoals(ui, floor);
+            PaintGoals(ui, plan, floor);
             foreach (Player player in floor.Players)
             {
                 Goal(ui, floor.Map, player.Pos, player.IsDowned ? HudStyle.Danger : HudStyle.OfBrother((int)player.Brother));
@@ -106,7 +106,7 @@ namespace NeonFrost.Presentation.Hud
             }
         }
 
-        private void PaintGoals(List<UiItem> ui, FloorState floor)
+        private void PaintGoals(List<UiItem> ui, FramePlan plan, FloorState floor)
         {
             // Der Aufzug steht immer auf der Karte: geschlossen als dunkler Kern im hellen Rahmen, offen ganz grün.
             Goal(ui, floor.Map, floor.Elevator.Pos, HudStyle.Good);
@@ -124,7 +124,7 @@ namespace NeonFrost.Presentation.Hud
                 {
                     if (HudBlockers.TryLocate(floor, objective.Targets[i], out Vec2 pos))
                     {
-                        Goal(ui, floor.Map, pos, HudStyle.Amber);
+                        Goal(ui, floor.Map, plan.PlaceToShow(floor, objective.Targets[i], pos), HudStyle.Amber);
                     }
                 }
             }

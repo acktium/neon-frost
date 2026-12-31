@@ -119,7 +119,7 @@ namespace NeonFrost.Core.Abilities
             }
             else
             {
-                AlarmService.Raise(c, prop.Pos, player.Id);
+                AlarmService.Raise(c, prop.Pos, player.Id, AlarmReasons.Hack);
             }
         }
 

@@ -29,6 +29,7 @@ namespace NeonFrost.Presentation.Hud
         private readonly WorldOverlay _overlay;
         private readonly BossPanel _bossPanel;
         private readonly ToastPainter _toastPainter;
+        private readonly EntrancePainter _entrance;
         private readonly TextBlock[] _lineBlocks = { new TextBlock(), new TextBlock() };
         private readonly HudFader[] _panelFaders = { new HudFader(), new HudFader() };
         private readonly HudFader[] _topFaders = { new HudFader(), new HudFader(), new HudFader(), new HudFader(), new HudFader() };
@@ -52,6 +53,7 @@ namespace NeonFrost.Presentation.Hud
             _overlay = new WorldOverlay(content, texts);
             _bossPanel = new BossPanel(texts);
             _toastPainter = new ToastPainter(texts);
+            _entrance = new EntrancePainter(content, texts);
         }
 
         /// <summary>Meldungen in der Mitte; andere Teile (Speichern fehlgeschlagen) dürfen hier etwas anstellen.</summary>
@@ -73,9 +75,13 @@ namespace NeonFrost.Presentation.Hud
 
             _time += input.DeltaSeconds;
             _bannerLeft -= input.DeltaSeconds;
+
+            // Nie zwei Schilder zugleich: Ein Auftritt beendet das Ebenen-Schild, Meldungen warten so lange.
+            bool isEntrance = floor.Entrance.IsActive;
+            _bannerLeft = isEntrance ? 0f : _bannerLeft;
             _messages.Read(input);
             _messages.Update(input.DeltaSeconds);
-            _messages.Toasts.Update(input.DeltaSeconds, _bannerLeft > 0f);
+            _messages.Toasts.Update(input.DeltaSeconds, _bannerLeft > 0f || isEntrance);
             for (int i = 0; i < input.Events.Count; i++)
             {
                 _barks.Read(input.Events[i]);
@@ -106,6 +112,7 @@ namespace NeonFrost.Presentation.Hud
             _bannerLeft = _tuning.BannerSeconds;
             _barks.Clear();
             _overlay.Clear();
+            _entrance.Clear();
             _messages.StartFloor(floor);
         }
 
@@ -167,7 +174,7 @@ namespace NeonFrost.Presentation.Hud
             _runPanel.PaintRun(ui, HudLayout.Run, input.Session);
             FadeFrom(ui, from, _topFaders[1], HudLayout.Run, input.DeltaSeconds, isNew);
             from = ui.Count;
-            _minimap.Paint(ui, floor);
+            _minimap.Paint(ui, input.Plan, floor);
             FadeFrom(ui, from, _topFaders[2], _minimap.AreaOf(floor), input.DeltaSeconds, isNew);
             Npc boss = RunPanel.FindBoss(floor);
             if (boss != null)
@@ -175,6 +182,11 @@ namespace NeonFrost.Presentation.Hud
                 from = ui.Count;
                 _bossPanel.Paint(ui, HudLayout.Boss, floor, boss);
                 FadeFrom(ui, from, _topFaders[3], HudLayout.Boss, input.DeltaSeconds, isNew);
+            }
+
+            if (_entrance.Paint(ui, floor, _blockers))
+            {
+                return;
             }
 
             from = ui.Count;

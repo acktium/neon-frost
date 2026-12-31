@@ -112,10 +112,10 @@ namespace NeonFrost.Core.Tests.Run
             Assert.That(lamp.State.IsLit, Is.False);
         }
 
-        // Kai ist getarnt und weit weg; die Wachen sind feindlich, weil streunende Gangs ab dieser Ebene immer angreifen.
+        // Kai ist getarnt und weit weg; die Wachen sind feindlich, weil jemand sie gerufen hat.
         private static TestWorld GuardedLamp(out Prop lamp, out Npc guard, out Npc other)
         {
-            TestWorld world = RunWorlds.Room(TestContent.Db.Tuning.Alarm.GangHostileFromFloor);
+            TestWorld world = RunWorlds.Room(3);
             world.Big.Ability.CloakLeft = 1000f;
             world.Small.Ability.CloakLeft = 1000f;
             lamp = RunWorlds.AddProp(world, "streetlamp", world.Spot('2') + new Vec2(-200f, 0f));
@@ -128,6 +128,7 @@ namespace NeonFrost.Core.Tests.Run
         {
             Npc npc = RunWorlds.AddNpc(world, "thug", lamp.Pos + offset);
             npc.Facing = -offset.Normalized;
+            npc.Brain.IsAlerted = true;
             return npc;
         }
 

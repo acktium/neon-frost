@@ -116,8 +116,7 @@ namespace NeonFrost.Core.World
             foreach (Player player in c.Floor.PlayerList)
             {
                 float distance = Vec2.Distance(turret.Body.Center, player.Pos);
-                bool isWanted = c.Floor.Alarm.IsActive || c.Floor.Number >= c.Tuning.Alarm.TurretsHostileFromFloor
-                    || DeviceSight.IsTrespassing(c.Floor, player);
+                bool isWanted = c.Floor.Alarm.IsActive || DeviceSight.IsTrespassing(c.Floor, player);
 
                 // Ein angesagter Schuss gilt weiter diesem Bruder, auch wenn der andere inzwischen näher steht.
                 bool isAnnounced = turret.State.Plan != null && turret.State.Plan.TargetId == player.Id;

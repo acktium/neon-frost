@@ -34,8 +34,14 @@ namespace NeonFrost.Core.World
             state.Detection = MathUtil.Clamp01(state.Detection + c.Dt / seconds);
             if (state.Detection >= 1f)
             {
-                AlarmService.Raise(c, seen.Pos, camera.Id);
+                AlarmService.Raise(c, seen.Pos, camera.Id, ReasonFor(c, seen));
             }
+        }
+
+        /// <summary>Was die Kamera an diesem Bruder stört. Der Sperrbereich zählt zuerst: Den kann er verlassen.</summary>
+        public static string ReasonFor(FloorContext c, Player player)
+        {
+            return DeviceSight.IsTrespassing(c.Floor, player) ? AlarmReasons.Trespassing : AlarmReasons.Wanted;
         }
 
         private static Player FindSuspect(FloorContext c, Prop camera)

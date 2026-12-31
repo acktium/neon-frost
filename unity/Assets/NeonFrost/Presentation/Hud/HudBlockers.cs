@@ -6,8 +6,8 @@ using NeonFrost.Presentation.Frame;
 namespace NeonFrost.Presentation.Hud
 {
     /// <summary>
-    /// Sammelt je Bild, was keine Anzeige verdecken darf: Brüder, den offenen Aufzug und offene Auftragsziele,
-    /// als Rechtecke im logischen Bild.
+    /// Sammelt je Bild, was keine Anzeige verdecken darf: Brüder, Bosse, wer gerade auftritt, den offenen Aufzug und offene
+    /// Auftragsziele, als Rechtecke im logischen Bild.
     /// </summary>
     public sealed class HudBlockers
     {
@@ -29,6 +29,14 @@ namespace NeonFrost.Presentation.Hud
                 if (floor.Elevator.IsOpen)
                 {
                     Add(view, floor.Elevator.Pos);
+                }
+
+                foreach (Npc npc in floor.Npcs)
+                {
+                    if (npc.IsStanding && (npc.IsBoss || npc.Id == floor.Entrance.ActorId))
+                    {
+                        AddBig(view, npc);
+                    }
                 }
 
                 AddTargets(view, floor);
@@ -75,6 +83,18 @@ namespace NeonFrost.Presentation.Hud
                         Add(view, pos);
                     }
                 }
+            }
+        }
+
+        private void AddBig(ViewPlan view, Npc npc)
+        {
+            if (HudLayout.IsVisible(view, npc.Pos))
+            {
+                RectF figure = HudLayout.FigureOf(view, npc.Pos);
+                float half = figure.Width * 0.5f;
+                float scale = System.MathF.Max(1f, npc.Radius * view.Zoom / half);
+                _rects.Add(new RectF(figure.Center.X - half * scale, figure.Bottom - figure.Height * scale, half * 2f * scale,
+                    figure.Height * scale));
             }
         }
 

@@ -103,7 +103,7 @@ namespace NeonFrost.Core.Systems
                     prop.State.IsUsed = true;
                     if (def.RaisesAlarm)
                     {
-                        AlarmService.Raise(c, prop.Pos, player.Id);
+                        AlarmService.Raise(c, prop.Pos, player.Id, AlarmReasons.Hack);
                     }
 
                     break;
@@ -113,7 +113,7 @@ namespace NeonFrost.Core.Systems
                     PropActions.OpenSafe(c, prop, player.Id);
                     if (!hasKey && !isHacked)
                     {
-                        AlarmService.Raise(c, prop.Pos, player.Id);
+                        AlarmService.Raise(c, prop.Pos, player.Id, AlarmReasons.Theft);
                     }
 
                     break;

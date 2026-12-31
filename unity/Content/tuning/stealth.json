@@ -39,5 +39,7 @@
   "takedownFacingCosine": 0.35,
   "takedownGripRangeFactor": 1.45,
   "suspicionInGrip": 0.9,
-  "suspicionAfterGrip": 0.85
+  "suspicionAfterGrip": 0.85,
+  "restrictedWarnAtSuspicion": 0.5,
+  "restrictedWarnPauseSeconds": 6
 }

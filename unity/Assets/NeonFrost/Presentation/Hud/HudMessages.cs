@@ -111,9 +111,6 @@ namespace NeonFrost.Presentation.Hud
                 case SimEventKind.WeatherChanged when _content.Tuning.Weather.States.Contains(simEvent.Key):
                     ShowWeather(_content.Tuning.Weather.States[simEvent.Key]);
                     break;
-                case SimEventKind.BossAwake when input.Floor.FindActor(simEvent.SourceId) is Npc boss && boss.IsBoss:
-                    Toasts.Show(_texts.Fill("notices.boss_awake", "name", boss.Boss.Name), ToastQueue.MaxImportance);
-                    break;
                 case SimEventKind.Revived:
                     ShowRevived(simEvent, input.Floor);
                     break;

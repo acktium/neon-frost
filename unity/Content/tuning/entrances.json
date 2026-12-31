@@ -1,0 +1,10 @@
+{
+  "rangePx": 640,
+  "bossSeconds": 1.6,
+  "psychoSeconds": 1.3,
+  "eliteSeconds": 1,
+  "pauseSeconds": 1.5,
+  "eliteKinds": ["swat"],
+  "bossRingPx": 72,
+  "ringPx": 54
+}

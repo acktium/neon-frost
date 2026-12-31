@@ -156,6 +156,23 @@ namespace NeonFrost.Presentation.Tests.Ui
         }
 
         [Test]
+        public void TheFrameOfACardTellsWhoPointsAtIt()
+        {
+            AppDriver game = AtTheQuestion();
+            Assert.That(ShowsCorner(game, HudStyle.Dim), Is.True, "Auf die rechte Karte zeigt noch keiner.");
+            game.Tap(PadButtons.DpadRight);
+            Assert.That(ShowsCorner(game, HudStyle.OfBrother(0)) && ShowsCorner(game, HudStyle.OfBrother(1)), Is.True);
+            Assert.That(ShowsCorner(game, HudStyle.Dim), Is.False);
+        }
+
+        // Die leuchtende Ecke eines Kastens, 12 mal 2 Punkte.
+        private static bool ShowsCorner(AppDriver game, Rgba color)
+        {
+            return game.App.Frame.Ui.Any(item => item.Kind == UiKind.Panel && item.Rect.Width == 12f && item.Rect.Height == 2f
+                && item.Color.Equals(color));
+        }
+
+        [Test]
         public void AQuarrelEndsWithTheLeftCard()
         {
             AppDriver game = AtTheQuestion();

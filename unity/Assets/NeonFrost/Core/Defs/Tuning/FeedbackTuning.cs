@@ -30,6 +30,14 @@ namespace NeonFrost.Core.Defs.Tuning
             NumberWeakFactor = r.Float("numberWeakFactor", 0f, 1f, "unter diesem Wirkfaktor steht die Zahl als schwach da");
             NumberSeconds = r.Float("numberSeconds", 0.1f, 5f, "Anzeigedauer eines schwebenden Textes");
             NumberRisePxPerSecond = r.Float("numberRisePxPerSecond", 0f, 200f, "Aufstieg eines schwebenden Textes");
+            NumberSmallMax = r.Int("numberSmallMax", 1, 12, "so viele gewöhnliche Schadenszahlen stehen höchstens zugleich im Bild");
+            NumberLargeMax = r.Int("numberLargeMax", 1, 14, "so viele starke und kritische dazu");
+            SignSearchersMax = r.Int("signSearchersMax", 0, 20, "bei so vielen Suchenden läuft die Uhr über dem Kopf, den nächsten zuerst");
+            SignSuspiciousMax = r.Int("signSuspiciousMax", 1, 20,
+                "über so vielen Arglosen steht das Zeichen für Verdacht, der stärkste zuerst");
+            SignNamesMax = r.Int("signNamesMax", 1, 20, "über so vielen Gegnern stehen höchstens Namen, den nächsten zuerst");
+            SignNamesLateMax = r.Int("signNamesLateMax", 1, 20, "dasselbe auf späten Ebenen");
+            SignNamesLateFloor = r.Int("signNamesLateFloor", 1, 20, "ab dieser Ebene gilt signNamesLateMax");
             NumberStackMax = r.Int("numberStackMax", 1, 10, "höchstens gestapelte Texte");
             FlinchGapSeconds = r.Float("flinchGapSeconds", 0f, 5f, "Mindestabstand, in dem ein Gegner taumelt");
             FlinchMaxSeconds = r.Float("flinchMaxSeconds", 0f, 2f,
@@ -131,6 +139,13 @@ namespace NeonFrost.Core.Defs.Tuning
         public float NumberWeakFactor { get; }
         public float NumberSeconds { get; }
         public float NumberRisePxPerSecond { get; }
+        public int NumberSmallMax { get; }
+        public int NumberLargeMax { get; }
+        public int SignSearchersMax { get; }
+        public int SignSuspiciousMax { get; }
+        public int SignNamesMax { get; }
+        public int SignNamesLateMax { get; }
+        public int SignNamesLateFloor { get; }
         public int NumberStackMax { get; }
         public float FlinchGapSeconds { get; }
         public float FlinchMaxSeconds { get; }

@@ -1,4 +1,5 @@
 using System;
+using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
 using NeonFrost.Presentation.Frame;
@@ -7,7 +8,8 @@ namespace NeonFrost.Presentation.World
 {
     /// <summary>
     /// Malt die Zeichen über dem Kopf: Ausrufezeichen beim Entdecken und beim Hilferuf, Fragezeichen bei Verdacht und Suche.
-    /// Um Ruf und Suche läuft ein Ring ab; ist er leer, geht der Funkspruch raus oder die Suche endet.
+    /// Um Ruf und Suche läuft ein Ring ab; ist er leer, geht der Funkspruch raus oder die Suche endet. Suchen oder zweifeln
+    /// viele, tragen nur die wichtigsten Ring und Zeichen, damit man die übrigen noch lesen kann.
     /// </summary>
     internal sealed class HeadSigns
     {
@@ -23,9 +25,11 @@ namespace NeonFrost.Presentation.World
         private readonly SpriteRef _alert;
         private readonly SpriteRef _question;
         private readonly ShapePen _pen;
+        private readonly FeedbackTuning _tuning;
 
-        public HeadSigns(SpriteCatalog sprites)
+        public HeadSigns(FeedbackTuning tuning, SpriteCatalog sprites)
         {
+            _tuning = tuning;
             _alert = sprites.Find("icons/marker_alert");
             _question = sprites.Find("icons/marker_question");
             _pen = new ShapePen(sprites) { Layer = SpriteLayer.Overhead };
@@ -58,12 +62,47 @@ namespace NeonFrost.Presentation.World
             else if (brain.Mood == NpcMood.Search && brain.MoodLeft > 0f)
             {
                 Sign(scene, _question, at, 1f);
-                Ring(scene, at, brain.MoodLeft / look.SearchTotal, SearchColor);
+                if (CountBefore(scene, npc, isSearch: true) < _tuning.SignSearchersMax)
+                {
+                    Ring(scene, at, brain.MoodLeft / look.SearchTotal, SearchColor);
+                }
             }
-            else if (brain.Suspicion > 0f && brain.Mood != NpcMood.Combat)
+            else if (IsSuspicious(npc) && CountBefore(scene, npc, isSearch: false) < _tuning.SignSuspiciousMax)
             {
                 Sign(scene, _question, at, 0.35f + 0.65f * MathUtil.Clamp01(brain.Suspicion));
             }
+        }
+
+        private static bool IsSearching(Npc npc)
+        {
+            return npc.IsStanding && !npc.IsAlly && npc.Brain.Mood == NpcMood.Search && npc.Brain.MoodLeft > 0f && npc.Brain.CallLeft <= 0f;
+        }
+
+        private static bool IsSuspicious(Npc npc)
+        {
+            return npc.IsStanding && !npc.IsAlly && npc.Brain.Suspicion > 0f && npc.Brain.CallLeft <= 0f
+                && npc.Brain.Mood != NpcMood.Combat && npc.Brain.Mood != NpcMood.Search;
+        }
+
+        // Wie viele in dieser Ansicht wichtiger sind: Suchende, die näher an einem Bruder sind, oder Arglose mit mehr Verdacht.
+        private static int CountBefore(PaintScene scene, Npc self, bool isSearch)
+        {
+            int count = 0;
+            float own = isSearch ? -NearBrothers.DistanceSquared(scene.Floor, self.Pos) : self.Brain.Suspicion;
+            for (int i = 0; i < scene.Floor.Npcs.Count; i++)
+            {
+                Npc other = scene.Floor.Npcs[i];
+                if (other.Id == self.Id || !(isSearch ? IsSearching(other) : IsSuspicious(other)) || !scene.Reach.Contains(other.Pos)
+                    || scene.Roofs.Hides(other.Pos))
+                {
+                    continue;
+                }
+
+                float weight = isSearch ? -NearBrothers.DistanceSquared(scene.Floor, other.Pos) : other.Brain.Suspicion;
+                count += weight > own || weight == own && other.Id < self.Id ? 1 : 0;
+            }
+
+            return count;
         }
 
         private static void Sign(PaintScene scene, SpriteRef sprite, Vec2 at, float strength)

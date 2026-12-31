@@ -74,7 +74,8 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Bestellter Bandenkrieg ohne freien Platz | entfällt still | wird später noch einmal versucht | der Auftrag ist ein Versprechen (W-19) |
 | Kamera | leicht geneigt, mit Skyline am Horizont; die Maus schiebt das Bild | gerade von oben; Vorausblick nur in der eigenen Bildhälfte | URP 2D zeichnet flach; Umsehen mit der Maus ist eine Frage an die Brüder |
 | Laufbild der Figuren | wechselt nach Zeit | wechselt nach zurückgelegtem Weg | niemand gleitet über den Boden |
-| Aktionstaste | Prop immer vor Tür | die Tür, wenn der Bruder näher an ihr steht | ein Schloss neben einem Automaten ließ sich sonst nicht öffnen |
+| Aktionstaste | Prop immer vor Tür | die Tür, wenn der Bruder näher an ihr steht oder sie verschlossen ist und er das andere Ding nicht berührt | ein Schloss neben einem Automaten ließ sich sonst nicht öffnen |
+| Aktionstaste, Waffe am Boden | Waffen kommen vor Dingen | eine selbst abgelegte Waffe kommt nach allem anderen; einen Schritt weiter ist sie wieder zu haben | sonst tauschte man vor einem Terminal endlos hin und her |
 
 ## Waffen und Bewegung
 | Was | Vorlage | Remake | Grund |
@@ -89,7 +90,7 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Feuer im Regen | verlischt | brennt weiter | erste Fassung |
 | Schneesturm-Böe | feste Sichtwerte | ein Wert `gustStrength` in `tuning/weather.json`, Vorgabe wie Vorlage | Frage an die Brüder (W-14) |
 | Schuss während des Nachladens | gesperrt, bis das Magazin voll ist | ein angebrochenes Magazin schießt weiter und bricht das Nachladen ab | wer angegriffen wird, soll nicht wehrlos sein; am Gefühl zu prüfen |
-| Klinge und Wichtel-Bot (`ninja`, `elfbot`) | greifen immer an | wie jede Konzernwache: erst bei Alarm, Provokation, Sperrbereich oder ab der Ebene aus `tuning/alarm.json` | eine Regel für den Konzern, ruhiger (W-10); am Gefühl zu prüfen |
+| Klinge und Wichtel-Bot (`ninja`, `elfbot`) | greifen immer an | wie jede Konzernwache: erst bei Alarm, Provokation oder Sperrbereich | eine Regel für den Konzern, ruhiger (W-10); am Gefühl zu prüfen |
 | Verstärkung | jeder dritte Mann ist auf frühen Ebenen eine Drohne | nie Drohnen | zu zweit kamen sie auch in der Vorlage nicht vor |
 | Schutzzeit nach Laden in einen Rückfall | gleich | 2 s wie bei jedem Ebenenbeginn statt 3 s | der Spielstand merkt sich keinen Rückfall als Anlass |
 | Zwei Verlangsamungen zugleich | die letzte gilt | die stärkere gilt, die längere Dauer auch | ein schwacher Treffer macht niemanden wieder schneller |
@@ -115,6 +116,22 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Ausprobieren mit `-ebene`, `-raum`, `-content` | schreibt in dieselben Dateien | eigene Dateien `probe_…` für Lauf, Statistik und Protokolle | eine Probe verfälscht keine Partie |
 | Klang der Konzernverstärkung | Tür und Warnton bei der Ankunft | zusätzlich ein Warnton beim Ruf | man hört, dass jemand gerufen wurde; die Sirene gehört der Polizei |
 
+## Anlass, Alarm und Auftritte (Stand 20)
+| Was | Vorlage | Remake | Grund |
+|---|---|---|---|
+| Gang im eigenen Sperrbereich | zählt als Anlass | zählt nicht; Anlass sind Angriff, Alarm, Fahndung oder ein Ruf, bei Gangs mit Revier die Warnung an der Ecke | der Sperrbereich gehört dem Konzern |
+| Geschütze | Regel offen | schießen nur bei Alarm oder im Sperrbereich | sie gehören dem Konzern, eine Regel für alle |
+| Zeuge eines Todes | greift an | greift nur an, wenn ein Bruder oder Verbündeter schuld ist; sonst sucht er | nur wer etwas getan hat, bekommt Ärger |
+| Zielhilfe | nur auf Feinde | auch auf friedliche Ziele eines offenen Auftrags | sie greifen nicht mehr von selbst an und müssen trotzdem zu treffen sein |
+| Meldung "Warum greifen sie an" | je Seite höchstens alle 8 s | alle 20 s; der Grund des Alarms ersetzt die des Konzerns | ruhiger (W-10) |
+| Vorstellung im End Tower | 1,8 s | 1,6 s wie bei jedem Boss | eine Zahl statt zwei |
+| Auftritt, Innehalten | läuft ab | endet beim ersten Treffer oder wenn man in den Boss rollt; das Schild bleibt seine Zeit | niemand steht für Gratistreffer still |
+| Auftritt hinter einer Tür | auch dort | nur im selben Raum oder im Freien bei freier Sicht | das Schild soll keinen Versteckten verraten |
+| Auftritt, Platz des Schildes | fest | darunter, wenn oben ein Bruder, der Boss oder ein Auftragsziel steht | es verdeckt niemanden |
+| Auftritt von MaxTac und Terminator | vorhanden | fehlt, es gibt sie hier nicht | siehe "Fehlt noch" |
+| Zielperson unter einem geschlossenen Dach | - | Karte, Wegweiser und Zeichen zeigen die Mitte ihres Hauses | man weiß, wohin, aber nicht, wo sie steht |
+| Hack-Rahmen und Wandgespür über Dächern | - | bleiben sichtbar | der Hack braucht Sicht, das Wandgespür ist genau diese Fähigkeit |
+
 ## Lagerfeuer, Terminal, Hilfen
 | Was | Vorlage | Remake | Grund |
 |---|---|---|---|
@@ -132,6 +149,7 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Figuren und Fahrzeuge | laufen teils durch Wagen | der Wagen ist fest; wer im Weg steht, weicht zur Seite | niemand wird überfahren, niemand klemmt |
 | N.I.K.O.L.A.U.S., Spirale und Ringe der letzten Phase | 15 Kugeln je Arm alle 0,16 s, Ringe alle 0,75 s | Phase eins 11 alle 0,22 s, letzte Phase 10 alle 0,28 s, Ringe alle 1,3 s | gemessene Spitze sank von 34 auf 23 Kugeln (W-10); Schaden je Kugel unverändert |
 | Ebene 5, Karte `e05_v04` | acht Leute an einer Gang-Ecke | fünf an der Ecke, drei als eigener Posten im Süden | höchstens sechs statt neun zugleich im Kampf (W-10) |
+| Ebene 5, Karten `e05_v01` und `e05_v05` | acht Leute an einer Gang-Ecke; die zweite Gang gleich neben einem bewachten Haus | fünf an der Ecke, drei als eigener Posten im Süden; die zweite Gang steht südlich des Platzes, weit weg von den Wachen | höchstens sechs statt neun zugleich im Kampf (W-10) |
 
 ## Dächer
 | Was | Vorlage | Remake | Grund |

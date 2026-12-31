@@ -99,6 +99,28 @@ namespace NeonFrost.Presentation.World
             return house != None && house == HouseAt(pos + new Vec2(0f, _floor.Map.TileSize)) ? _alpha[house] : 0f;
         }
 
+        /// <summary>
+        /// Wohin ein Zeichen zeigt: Ein möglicher Gegner unter einem geschlossenen Dach verrät nur sein Haus, nicht seinen Platz
+        /// darin. Dinge, Funde und Geiseln bleiben, wo sie sind.
+        /// </summary>
+        public Vec2 PlaceToShow(FloorState floor, int id, Vec2 pos)
+        {
+            return Hides(pos) && floor.FindNpc(id) is Npc npc && npc.Faction != Faction.Civil && !npc.IsAlly ? HouseCenter(pos) : pos;
+        }
+
+        /// <summary>Mitte des Hauses, zu dem dieser Ort gehört; ohne Haus der Ort selbst.</summary>
+        public Vec2 HouseCenter(Vec2 pos)
+        {
+            int house = HouseAt(pos);
+            if (house == None)
+            {
+                return pos;
+            }
+
+            TileRect tiles = _floor.Level.Buildings[house].OuterTiles[0];
+            return new Vec2(tiles.X + tiles.Width * 0.5f, tiles.Y + tiles.Height * 0.5f) * _floor.Map.TileSize;
+        }
+
         private void Read(LevelDef level, TileMap map)
         {
             _house = new int[map.Width * map.Height];

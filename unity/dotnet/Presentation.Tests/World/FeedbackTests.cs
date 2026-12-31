@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NeonFrost.Core.Api;
+using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
 using NeonFrost.Core.Tests.Support;
@@ -55,8 +56,19 @@ namespace NeonFrost.Presentation.Tests.World
                 many.Add(new SimEvent(SimEventKind.Hit, _world.Big.Id, 5000 + i, _world.Npc.Pos, amount: 5f));
             }
 
+            FeedbackTuning tuning = _stage.Content.Tuning.Feedback;
+            _stage.Builder.Numbers.Clear();
             _stage.Draw(many);
-            Assert.That(_stage.Builder.Numbers.Count, Is.EqualTo(DamageNumbers.Capacity));
+            Assert.That(_stage.Builder.Numbers.Count, Is.EqualTo(tuning.NumberSmallMax));
+            many.Clear();
+            for (int i = 0; i < DamageNumbers.Capacity * 2; i++)
+            {
+                many.Add(new SimEvent(SimEventKind.Hit, _world.Big.Id, 6000 + i, _world.Npc.Pos, amount: 5f, flags: HitFlags.Crit));
+            }
+
+            _stage.Draw(many);
+            Assert.That(_stage.Builder.Numbers.Count, Is.EqualTo(tuning.NumberSmallMax + tuning.NumberLargeMax),
+                "Große verdrängen keine kleinen und umgekehrt.");
         }
 
         [Test]

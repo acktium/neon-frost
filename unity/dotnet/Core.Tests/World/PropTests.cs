@@ -92,7 +92,7 @@ namespace NeonFrost.Core.Tests.World
             Assert.That(turret.State.Plan, Is.Null);
             Assert.That(world.Floor.Projectiles, Is.Empty);
 
-            AlarmService.Raise(world.Context, world.Big.Pos, 0);
+            AlarmService.Raise(world.Context, world.Big.Pos, 0, AlarmReasons.Noise);
             Assert.That(world.StepUntil(() => turret.State.Plan != null, 3f), Is.True);
             int announced = world.Floor.Tick;
             Assert.That(world.StepUntil(() => world.Floor.Projectiles.Count > 0, 2f), Is.True);
@@ -107,7 +107,7 @@ namespace NeonFrost.Core.Tests.World
         {
             TestWorld world = WorldWith("turret", Yard);
             Prop turret = world.Floor.Props[0];
-            AlarmService.Raise(world.Context, world.Big.Pos, 0);
+            AlarmService.Raise(world.Context, world.Big.Pos, 0, AlarmReasons.Noise);
             Assert.That(world.StepUntil(() => turret.State.Plan != null, 3f), Is.True);
             turret.State.OffLeft = 2f;
             world.Step();
@@ -123,7 +123,7 @@ namespace NeonFrost.Core.Tests.World
             TestWorld world = WorldWith("turret", "############", "#A..n..c...#", "#..........#", "############");
             Prop turret = world.Floor.Props[0];
             turret.State.AllyLeft = 30f;
-            AlarmService.Raise(world.Context, world.Big.Pos, 0);
+            AlarmService.Raise(world.Context, world.Big.Pos, 0, AlarmReasons.Noise);
             Npc enemy = world.Npc;
             float health = enemy.Health;
             Assert.That(world.StepUntil(() => enemy.Health < health, 5f), Is.True);

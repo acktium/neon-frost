@@ -124,6 +124,7 @@ namespace NeonFrost.Core.Model
         /// <summary>Vor dem ersten Cyberpsycho, der die Brüder sieht, wird einmal je Ebene gewarnt.</summary>
         public bool IsPsychoAnnounced { get; internal set; }
 
+        public EntranceState Entrance { get; } = new EntranceState();
         public GangState Gangs { get; } = new GangState();
         public CityState City { get; } = new CityState();
         public TrafficState Traffic { get; } = new TrafficState();

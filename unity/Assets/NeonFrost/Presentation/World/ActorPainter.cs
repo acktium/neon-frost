@@ -51,14 +51,14 @@ namespace NeonFrost.Presentation.World
         private readonly SpriteRef _shadow;
 
         public ActorPainter(HitLookTuning hit, SpriteCatalog sprites, CharacterArt art, ActorLooks looks, ActorMarks marks,
-            HideoutPainter hideouts)
+            HideoutPainter hideouts, HeadSigns signs)
         {
             _hit = hit;
             _art = art;
             _looks = looks;
             _marks = marks;
             _hideouts = hideouts;
-            _signs = new HeadSigns(sprites);
+            _signs = signs;
             _hands = new WeaponInHand(art);
             _shadow = sprites.Find("fx/shadow");
         }

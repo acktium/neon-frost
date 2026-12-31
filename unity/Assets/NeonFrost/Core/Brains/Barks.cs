@@ -9,6 +9,7 @@ namespace NeonFrost.Core.Brains
     internal static class Barks
     {
         public const string Flee = "barks.civil_flee";
+        public const string RestrictedWarning = "barks.restricted_warn";
         public const string PoliceArrives = "barks.cop_arrive";
         public const string PoliceLeaves = "barks.cop_leave";
 

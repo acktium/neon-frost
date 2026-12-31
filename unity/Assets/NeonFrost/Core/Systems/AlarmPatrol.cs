@@ -33,8 +33,8 @@ namespace NeonFrost.Core.Systems
             if (c.Run.Wanted.Stars == 0)
             {
                 police.IsPatrolComing = false;
-                police.IsRaidComing = false;
                 police.HasRaidClock = false;
+                AlarmRaid.Cancel(c);
                 LeaveQuietly(c);
                 return;
             }
@@ -44,6 +44,7 @@ namespace NeonFrost.Core.Systems
             if (!WorldGate.AllowsStreetLife(c))
             {
                 police.IsPatrolComing = false;
+                AlarmRaid.Cancel(c);
                 return;
             }
 

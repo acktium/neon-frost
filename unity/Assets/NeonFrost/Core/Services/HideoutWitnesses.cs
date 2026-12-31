@@ -82,7 +82,7 @@ namespace NeonFrost.Core.Services
                 isSeen = true;
                 if (device.Def.Camera != null)
                 {
-                    AlarmService.Raise(c, player.Hideout.AccessPos, device.Id);
+                    AlarmService.Raise(c, player.Hideout.AccessPos, device.Id, CameraControl.ReasonFor(c, player));
                 }
             }
 

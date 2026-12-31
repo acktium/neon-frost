@@ -22,6 +22,7 @@ namespace NeonFrost.Core.Defs.Tuning
             Doors = Read(open, "doors", r => new DoorTuning(r));
             Economy = Read(open, "economy", r => new EconomyTuning(r));
             Enemies = Read(open, "enemies", r => new EnemyTuning(r));
+            Entrances = Read(open, "entrances", r => new EntranceTuning(r));
             Feedback = Read(open, "feedback", r => new FeedbackTuning(r));
             Gangs = Read(open, "gangs", r => new GangTuning(r));
             Hideout = Read(open, "hideout", r => new HideoutTuning(r));
@@ -57,6 +58,7 @@ namespace NeonFrost.Core.Defs.Tuning
         public DoorTuning Doors { get; }
         public EconomyTuning Economy { get; }
         public EnemyTuning Enemies { get; }
+        public EntranceTuning Entrances { get; }
         public FeedbackTuning Feedback { get; }
         public GangTuning Gangs { get; }
         public HideoutTuning Hideout { get; }
@@ -94,6 +96,7 @@ namespace NeonFrost.Core.Defs.Tuning
             "doors",
             "economy",
             "enemies",
+            "entrances",
             "feedback",
             "gangs",
             "hideout",

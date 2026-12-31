@@ -56,7 +56,7 @@ namespace NeonFrost.Core.Tests.Enemies
             Assert.That(FactionRules.IsHostileToBrothers(arena.World.Context, guard), Is.False);
             arena.Big.Ability.CloakLeft = 1000f;
             arena.World.Small.Ability.CloakLeft = 1000f;
-            AlarmService.Raise(arena.World.Context, guard.Pos + new Vec2(0f, 20f), 0);
+            AlarmService.Raise(arena.World.Context, guard.Pos + new Vec2(0f, 20f), 0, AlarmReasons.Noise);
             arena.World.Step();
             Assert.That(guard.Brain.IsAlerted, Is.True);
             Assert.That(FactionRules.IsHostileToBrothers(arena.World.Context, guard), Is.True);
@@ -74,7 +74,7 @@ namespace NeonFrost.Core.Tests.Enemies
             FloorContext c = arena.World.Context;
             for (int wave = 0; wave < 2; wave++)
             {
-                AlarmService.Raise(c, arena.Big.Pos, 0);
+                AlarmService.Raise(c, arena.Big.Pos, 0, AlarmReasons.Noise);
                 for (int i = 0; i < 40; i++)
                 {
                     NoiseService.Make(c, arena.Big.Pos, c.Tuning.Combat.ExplosionNoiseRadiusPx, arena.Big.Id,
@@ -112,7 +112,7 @@ namespace NeonFrost.Core.Tests.Enemies
             var world = new TestWorld(new TestMap(rows) { RestrictedTiles = "1, 1, 28, 12" }, floor: 6);
             FloorContext c = world.Context;
             world.Step();
-            AlarmService.Raise(c, world.Big.Pos, 0);
+            AlarmService.Raise(c, world.Big.Pos, 0, AlarmReasons.Noise);
             for (int i = 0; i < 10; i++)
             {
                 NoiseService.Make(c, world.Big.Pos, c.Tuning.Combat.ExplosionNoiseRadiusPx, world.Big.Id,

@@ -213,7 +213,7 @@ namespace NeonFrost.Core.Tests.Systems
         private static void CallReinforcement(TestWorld world)
         {
             FloorContext c = world.Context;
-            AlarmService.Raise(c, world.Big.Pos, 0);
+            AlarmService.Raise(c, world.Big.Pos, 0, AlarmReasons.Noise);
             bool isCalled = world.StepUntil(() =>
             {
                 NoiseService.Make(c, world.Big.Pos, c.Tuning.Combat.ExplosionNoiseRadiusPx, world.Big.Id,

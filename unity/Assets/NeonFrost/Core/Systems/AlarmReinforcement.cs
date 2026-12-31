@@ -143,7 +143,7 @@ namespace NeonFrost.Core.Systems
 
         private static void Call(FloorContext c, AlarmState alarm, Vec2 pos)
         {
-            AlarmService.Raise(c, pos, 0);
+            AlarmService.Raise(c, pos, 0, AlarmReasons.Noise);
             alarm.Reinforcements = 1;
             alarm.ReinforcementTries = 0;
             alarm.ReinforcementPos = pos;

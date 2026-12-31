@@ -1,5 +1,6 @@
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
+using NeonFrost.Core.Systems;
 
 namespace NeonFrost.Core.Objectives
 {
@@ -31,6 +32,34 @@ namespace NeonFrost.Core.Objectives
             }
 
             pos = default;
+            return false;
+        }
+
+        /// <summary>Gehört dieses Ding oder diese Figur zu einem offenen Auftrag?</summary>
+        public static bool IsOpen(FloorState floor, int id)
+        {
+            foreach (Objective objective in floor.ObjectiveList)
+            {
+                if (!objective.IsResolved && objective.TargetList.Contains(id))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Verlangt ein offener Auftrag, diese Figur auszuschalten?</summary>
+        public static bool IsPrey(FloorContext c, Npc npc)
+        {
+            foreach (Objective objective in c.Floor.ObjectiveList)
+            {
+                if (!objective.IsResolved && c.Blocks.Goal(objective.Def.Id).IsPrey(objective, npc))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 

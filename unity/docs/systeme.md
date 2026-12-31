@@ -5,7 +5,7 @@ Vier Stufen: **gebaut** (übersetzt, Prüfbefehl ohne Fehler), **geprüft** (eig
 Stand: 2026-12-31. **Gespielt: nichts.** In Unity gesehen sind nur Standbilder aus dem Bildtest (Welt, Licht, Figuren, HUD, Menüs); Bewegung, Ton und Steuerung hat dort niemand erlebt.
 
 ## Systeme (Reihenfolge der Pipeline)
-Alle 21 Systeme sind gebaut. "Integration" meint `Core.Tests/Integration`: Der Bot kämpft auf echten Karten; dabei steht niemand in einer Wand, die Ruhegrenzen halten, und derselbe Seed ergibt denselben Lauf. `Core.Tests/Review` und `Presentation.Tests/Review` prüfen quer über alles: wilde Eingaben auf allen 50 Karten, Zerstören von allem ohne Sackgasse, Speichern und Laden an jeder Ebene, jeder Bosskampf auf jeder seiner Karten, dazu 38 Prüfungen von Vorlageregeln.
+Alle 22 Systeme sind gebaut. "Integration" meint `Core.Tests/Integration`: Der Bot kämpft auf echten Karten; dabei steht niemand in einer Wand, die Ruhegrenzen halten, und derselbe Seed ergibt denselben Lauf. `Core.Tests/Review` und `Presentation.Tests/Review` prüfen quer über alles: wilde Eingaben auf allen 50 Karten, Zerstören von allem ohne Sackgasse, Speichern und Laden an jeder Ebene, jeder Bosskampf auf jeder seiner Karten, dazu 38 Prüfungen von Vorlageregeln.
 
 | System | geprüft durch | bekannte Lücke |
 |---|---|---|
@@ -14,8 +14,9 @@ Alle 21 Systeme sind gebaut. "Integration" meint `Core.Tests/Integration`: Der B
 | Player | RollTests, MovementTests, PlayerActionTests | Griff an Robotern ohne Test |
 | Weapon, Projectile, Zone | WeaponContractTests (alle 22 Waffen), AttackBlockTests, HitEffectTests, ShootingTests, CombatParityTests | - |
 | Ability | AbilityTests, DashTests, HackTests, HackProgramTests, ItemTests | Server sind nicht hackbar |
-| Interaction (auch Verstecke und Lampen) | HoldingTests, HideoutTests, HideoutHuntTests, LampTests, DoorTests, StationTests, SecretRoomTests, PickupTests, ReviveTests | mehrere Stationen ohne eigenen Test (Geldautomat, Polizeibestechung) |
+| Interaction (auch Verstecke und Lampen) | HoldingTests, HideoutTests, HideoutHuntTests, LampTests, DoorTests, StationTests, SecretRoomTests, PickupTests, ReviveTests, InteractionOrderTests | mehrere Stationen ohne eigenen Test (Geldautomat, Polizeibestechung) |
 | Perception, Alarm, Brain | PerceptionTests, CoverTests, HostilityTests, AlarmTests, ReinforcementTests, WantedTests, PoliceSearchTests, RaidTests, EveryEnemyTests, SpecialRoleTests, PsychoCounterTests, CalmTests, PeopleTests | niemand findet liegende Leichen; Polizei kommt zu Fuß; Verstärkung ohne Drohnen |
+| Entrance (Auftritte, W-51) | EntranceTests, EntranceViewTests | Lesbarkeit in Bewegung hat niemand gesehen |
 | Movement | MovementTests, CollisionTests, Integration | - |
 | Door (auch Geschütz und Kamera) | DoorTests, PropTests | Zellenbarriere nur über den Bot geprüft; Ducken hinter niedriger Deckung zählt für Geschütz und Kamera nicht |
 | Death, Beute | LootTests, LootRuleTests, FloorLootTests, EnemyAttackTests | - |

@@ -48,7 +48,7 @@ namespace NeonFrost.Presentation.Tests.Ui
             var raid = new SimEvent(SimEventKind.PatrolAnnounced, pos: Big.Pos, amount: 11f, amount2: 1f);
             Assert.That(ToastAfter(patrol), Does.Contain("Streife").And.Not.Contain("Razzia"));
             Assert.That(ToastAfter(raid), Does.Contain("Razzia in 11 s"));
-            foreach (string key in TestContent.Real.Texts.Keys.Where(key => key != "notices.raid"))
+            foreach (string key in TestContent.Real.Texts.Keys.Where(key => !key.StartsWith("notices.raid")))
             {
                 Assert.That(TestContent.Real.Texts.All(key).Any(text => text.Contains("Razzi")), Is.False, key);
             }

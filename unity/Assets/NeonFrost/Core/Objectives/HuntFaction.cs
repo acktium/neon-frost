@@ -37,6 +37,11 @@ namespace NeonFrost.Core.Objectives
             return System.Math.Max(1, System.Math.Min(wanted, CountStanding(c.Floor)));
         }
 
+        public override bool IsPrey(Objective objective, Npc npc)
+        {
+            return npc.Faction == faction && !npc.IsAlly;
+        }
+
         public override void Step(FloorContext c, Objective objective)
         {
             int progress = objective.State.Progress;

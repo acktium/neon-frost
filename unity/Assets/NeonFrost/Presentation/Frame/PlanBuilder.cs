@@ -54,6 +54,7 @@ namespace NeonFrost.Presentation.Frame
         private readonly SkyPainter _sky;
         private readonly GuardLinks _guards;
         private readonly HeadLabels _labels;
+        private readonly EntranceRing _entrance;
         private readonly StreetDecor _decor;
         private readonly DanceFloorPainter _dance;
         private readonly WallSigns _signs;
@@ -77,7 +78,7 @@ namespace NeonFrost.Presentation.Frame
             _pickups = new PickupPainter(content, sprites);
             _telegraphs = new TelegraphPainter(new ShapePen(sprites), content.Tuning.Weather);
             _actors = new ActorPainter(content.Tuning.Feedback.HitLook, sprites, art, _looks, new ActorMarks(content, sprites),
-                new HideoutPainter(content.Tuning.Hideout, sprites));
+                new HideoutPainter(content.Tuning.Hideout, sprites), new HeadSigns(content.Tuning.Feedback, sprites));
             _projectiles = new ProjectilePainter(sprites);
             Effects = new WorldEffects(content, sprites, art, _looks);
             _outbreak = new OutbreakPainter(content, sprites, art, Effects);
@@ -100,6 +101,7 @@ namespace NeonFrost.Presentation.Frame
             _sky = new SkyPainter(scene.Sky, sprites);
             _guards = new GuardLinks(sprites);
             _labels = new HeadLabels(content);
+            _entrance = new EntranceRing(content.Tuning.Entrances, sprites);
             Mood = new ScreenMood(content.Tuning.Feedback);
             Numbers = new DamageNumbers(content.Tuning.Feedback, new UiTexts(content));
             Gains = new GainNumbers(content.Tuning.Feedback, new UiTexts(content));
@@ -144,6 +146,7 @@ namespace NeonFrost.Presentation.Frame
             _time = now;
             _tiles.Refresh(floor);
             _roofs.Update(floor, delta);
+            plan.Roofs = _roofs;
             _roofPainter.Refresh(floor);
             _propArt.Refresh(floor);
             _lights.Refresh(floor);
@@ -207,6 +210,7 @@ namespace NeonFrost.Presentation.Frame
             _signs.Paint(_scene);
             _telegraphs.Paint(_scene);
             _guards.Paint(_scene);
+            _entrance.Paint(_scene);
             _districtLights.Paint(_scene);
             _props.Paint(_scene);
             _outbreak.Paint(_scene);

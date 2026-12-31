@@ -28,7 +28,7 @@ namespace NeonFrost.Core.Brains
         // Dringlichste Stufe der Meldungen: Sie verdrängt, was gerade dasteht.
         private const int NearImportance = 3;
 
-        /// <summary>Sieht der erste Cyberpsycho der Ebene einen Bruder, warnen Klang und Meldung beide.</summary>
+        /// <summary>Sieht der erste Cyberpsycho der Ebene einen Bruder, ehe er aufgetreten ist, warnen Klang und Meldung beide.</summary>
         public static void Warn(FloorContext c, Npc npc)
         {
             if (npc.Origin.Role != SpawnRole.Psycho || npc.IsAlly || c.Floor.IsPsychoAnnounced)
@@ -38,6 +38,12 @@ namespace NeonFrost.Core.Brains
 
             c.Floor.IsPsychoAnnounced = true;
             c.Notice(NearNotice, importance: NearImportance);
+            Sound(c, npc);
+        }
+
+        /// <summary>Der Warnklang vor einem gefährlichen Gegner.</summary>
+        public static void Sound(FloorContext c, Npc npc)
+        {
             c.Emit(new SimEvent(SimEventKind.Sound, npc.Id, pos: npc.Pos, amount: NearLevel, key: NearSound));
         }
 

@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using NeonFrost.Core.Math;
+using NeonFrost.Core.Model;
+using NeonFrost.Presentation.World;
 
 namespace NeonFrost.Presentation.Frame
 {
@@ -56,6 +59,9 @@ namespace NeonFrost.Presentation.Frame
             }
         }
 
+        /// <summary>Welche Häuser zu sind; null, solange noch kein Bild der Ebene gebaut ist.</summary>
+        internal RoofStates Roofs { get; set; }
+
         public List<UiItem> Ui { get; } = new List<UiItem>(256);
 
         public PostValues Post { get; set; } = PostValues.Default;
@@ -80,6 +86,18 @@ namespace NeonFrost.Presentation.Frame
         public ViewPlan ViewOf(int brother)
         {
             return _viewCount == 2 && _views[1].Brother == brother ? _views[1] : _views[0];
+        }
+
+        /// <summary>Liegt dieser Ort unter einem geschlossenen Dach? Was dort steht, darf keine Anzeige verraten.</summary>
+        public bool IsUnderRoof(Vec2 pos)
+        {
+            return Roofs != null && Roofs.Hides(pos);
+        }
+
+        /// <summary>Wohin Karte und Wegweiser zeigen, siehe RoofStates.PlaceToShow.</summary>
+        public Vec2 PlaceToShow(FloorState floor, int id, Vec2 pos)
+        {
+            return Roofs == null ? pos : Roofs.PlaceToShow(floor, id, pos);
         }
 
         /// <summary>Stellt alles auf leer, ohne neuen Speicher anzufordern.</summary>

@@ -63,6 +63,18 @@ namespace NeonFrost.Core.Tests.Enemies
             Assert.That(world.Floor.Police.RaidLeft, Is.InRange(tuning.RaidGapMinSeconds - 1f, tuning.RaidGapMaxSeconds));
         }
 
+        [TestCase(2)]
+        [TestCase(0)]
+        public void ARaidThatIsCalledOffSaysSoOnce(int stars)
+        {
+            TestWorld world = Hunted(3, withHideout: true);
+            Announce(world);
+            world.Context.Run.Wanted.Stars = stars;
+            world.Step(5);
+            Assert.That(world.Floor.Police.IsRaidComing, Is.False);
+            Assert.That(world.Events.Count(happened => happened.Key == "notices.raid_cancelled"), Is.EqualTo(1));
+        }
+
         private static Prop Locker(TestWorld world)
         {
             return world.Floor.Props.Single(prop => HideoutService.IsHideout(prop));

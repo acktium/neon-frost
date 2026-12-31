@@ -9,13 +9,15 @@ namespace NeonFrost.Core.Services
     internal static class AlarmService
     {
         /// <summary>Löst Alarm aus oder verlängert ihn auf den vollen Wert. Wer dadurch wachsam wird, entscheidet AlarmSystem.</summary>
-        public static void Raise(FloorContext c, Vec2 pos, int sourceId)
+        /// <param name="reason">Anlass aus AlarmReasons; die Anzeige nennt ihn.</param>
+        public static void Raise(FloorContext c, Vec2 pos, int sourceId, string reason)
         {
             AlarmState alarm = c.Floor.Alarm;
             if (!alarm.IsActive)
             {
                 alarm.Count++;
-                c.Emit(new SimEvent(SimEventKind.AlarmChanged, sourceId, pos: pos, amount: c.Tuning.Alarm.AlarmSeconds));
+                c.Emit(new SimEvent(SimEventKind.AlarmChanged, sourceId, pos: pos, amount: c.Tuning.Alarm.AlarmSeconds,
+                    key: reason));
             }
 
             alarm.Left = c.Tuning.Alarm.AlarmSeconds;

@@ -68,6 +68,24 @@ namespace NeonFrost.Core.Tests.Enemies
             Assert.That(world.CountEvents(SimEventKind.WindupStarted), Is.EqualTo(0));
         }
 
+        [TestCase(1)]
+        [TestCase(9)]
+        public void AGuardWarnsTheTrespasserBeforeShePursuesHim(int floor)
+        {
+            var arena = new EnemyArena(floor, isCoop: false, isRestricted: true);
+            Npc guard = arena.Spawn("guard", new Vec2(260f, 0f));
+            Assert.That(arena.World.StepUntil(() => WarningsOf(arena) == 1, 4f), Is.True);
+            Assert.That(guard.Brain.Mood, Is.EqualTo(NpcMood.Calm));
+            Assert.That(guard.Brain.Suspicion, Is.InRange(arena.World.Context.Tuning.Stealth.RestrictedWarnAtSuspicion, 0.99f));
+            arena.Fight(3f);
+            Assert.That(WarningsOf(arena), Is.EqualTo(1));
+        }
+
+        private static int WarningsOf(EnemyArena arena)
+        {
+            return arena.World.Events.Count(happened => happened.Key == Brains.Barks.RestrictedWarning);
+        }
+
         [Test]
         public void SneakingTakesLongerToBeDetected()
         {

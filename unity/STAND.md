@@ -5,12 +5,14 @@ Stand: 2026-12-31, abends, Runde 1 des Ausbaus. Höchstens 60 Zeilen, wird über
 **Kurz: Das Spiel ist gebaut, geprüft und in Standbildern angesehen. Gespielt, gehört oder im echten Fenster gesehen hat es niemand.**
 
 ## Gebaut
-- Kern: 21 Systeme, 10 Ebenen auf 50 Karten vom Start bis zum Sieg, zwei Bosse, Klassen, Implantate, Items, Aufträge, Läden, Alarm, Fahndung, Wetter, Vorfälle (Klon-Ausbruch, Gang-Reviere, Bandenkrieg, Streifenwagen, Weihnachtsmann, Sternsinger, Brand, Sanitäter), Weihnachtssegen, Glücksautomat, Rast, Klon-Chips, Rückfall, Speichern.
+- Kern: 22 Systeme, 10 Ebenen auf 50 Karten vom Start bis zum Sieg, zwei Bosse, Klassen, Implantate, Items, Aufträge, Läden, Alarm, Fahndung, Wetter, Vorfälle (Klon-Ausbruch, Gang-Reviere, Bandenkrieg, Streifenwagen, Weihnachtsmann, Sternsinger, Brand, Sanitäter), Weihnachtssegen, Glücksautomat, Rast, Klon-Chips, Rückfall, Speichern.
 - Presentation: Bildplan, Splitscreen, Kamera, HUD, Menüs, Optionen, Statistik, Ton- und Musikwahl, Vibration, Protokoll einer Partie.
 - Host für Unity samt `BAUEN.bat`, `SPIELEN.bat`, `AUSPROBIEREN.bat`.
 - Werkzeuge: `PRUEFEN.bat`, Bot, Messungen, Vorschaubilder, Vorlagen (auch Karten), 19 Rezepte.
 
 - Neu in Runde 1: eigene Schrift und gerahmte Menüs, Stadt im Hauptmenü und am Lagerfeuer, Dächer, Licht der Vorlage, vier Hacks, Verstecke, Lichtschalter, lebende Welt (Clubs, Markt, Taxis, Funde), Frage am Lagerfeuer mit Stadtgedächtnis, fünf Funktionen am Terminal, Hilfestufe, Heiligabend-Modus, Goldspur, Grafikstufe und Bildrate. Was fehlt, steht in `ABWEICHUNGEN.md` unter "Fehlt noch".
+
+- Neu in Runde 2, Angriff nur mit Grund (W-51): Gangs und Konzern brauchen auf jeder Ebene einen Anlass, Meldungen nennen ihn; Vorwarnung im Sperrbereich; Auftritte von Bossen, Cyberpsychos und Elite-SWAT; Aktionstaste mit Auftrag zuerst; weniger Zahlen und Zeichen; Dächer verraten keine Gegner.
 
 ## Geprüft, und wie
 - `PRUEFEN` am 31.12.2026 abends mit Namensliste: `ALLES GUT`. Darin 2.198 Tests des Kerns, der Presentation und der Werkzeuge, 46 Tests der Host-Klassen, 50 Karten ohne Fehler, 144 Klangdateien gemessen, letzter Unity-Bau aktuell.
@@ -25,8 +27,7 @@ Stand: 2026-12-31, abends, Runde 1 des Ausbaus. Höchstens 60 Zeilen, wird über
 - Bildrate ohne Fenster, 1920 x 1080, Intel Arc A350M: rund 20 bis 23 ms (eine Ansicht), 26 bis 29 ms (geteilt), einzelne Ausreißer bis 130 ms und mehr, Ursache offen. Ziel auf diesem Laptop: 30 Bilder je Sekunde, also 33 ms (W-52). Einzelheiten: `docs/unity-host.md`.
 
 ## Bekannte Mängel
-- Das Ebenen-Schild verdeckt zu Beginn von Ebene 10 einen Teil des Bildes, auf manchen Karten den Boss (`bannerSeconds` in `tuning/hud.json`).
-- Liegt eine Waffe vor einem Terminal, tauscht E immer wieder die Waffe, statt das Terminal zu bedienen. Beute in einer Türschwelle kann verdeckt sein.
+- Beute in einer Türschwelle kann verdeckt sein.
 - Enge Lücken: Große Gegner kommen nicht überall durch, wo die Brüder durchpassen.
 - Lärm: Der Tannenfäller ruft Verstärkung, der Polarstern nie. Ob das so bleiben soll, zeigt das Spielen.
 - Textregeln sind umgehbar: A5 sieht `MaxHealth` und `Knockback` nicht, A8 lässt `catch { return; }` zu, A7 erkennt Verhaltenszahlen nur am Namen.

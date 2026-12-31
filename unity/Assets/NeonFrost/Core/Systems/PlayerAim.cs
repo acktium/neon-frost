@@ -3,6 +3,7 @@ using NeonFrost.Core.Api;
 using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
+using NeonFrost.Core.Objectives;
 using NeonFrost.Core.Services;
 using NeonFrost.Core.World;
 
@@ -56,8 +57,8 @@ namespace NeonFrost.Core.Systems
         }
 
         /// <summary>
-        /// Sucht den Gegner, der am wenigsten neben der Richtung liegt; Entfernung zählt nur wenig mit. Das bisherige Ziel
-        /// bekommt etwas Vorsprung, damit die Hilfe zwischen zwei Gegnern nicht hin und her springt.
+        /// Sucht den Gegner oder die Zielperson, die am wenigsten neben der Richtung liegt; Entfernung zählt nur wenig mit. Das
+        /// bisherige Ziel bekommt etwas Vorsprung, damit die Hilfe zwischen zwei Gegnern nicht hin und her springt.
         /// </summary>
         private static Npc FindTarget(FloorContext c, Player player, Vec2 direction, float coneDegrees, int lastTargetId)
         {
@@ -74,7 +75,7 @@ namespace NeonFrost.Core.Systems
                 Vec2 offset = npc.Pos - player.Pos;
                 float distance = offset.Length;
                 if (!npc.IsStanding || distance > tuning.AimAssistRangePx || distance <= npc.Radius
-                    || !FactionRules.IsHostileToBrothers(c, npc))
+                    || !FactionRules.IsHostileToBrothers(c, npc) && !ObjectiveTargets.IsPrey(c, npc))
                 {
                     continue;
                 }

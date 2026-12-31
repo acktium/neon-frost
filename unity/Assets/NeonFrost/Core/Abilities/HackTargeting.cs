@@ -2,6 +2,7 @@ using System;
 using NeonFrost.Core.Defs;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
+using NeonFrost.Core.Objectives;
 using NeonFrost.Core.World;
 
 namespace NeonFrost.Core.Abilities
@@ -107,21 +108,9 @@ namespace NeonFrost.Core.Abilities
             float edge = MathF.Max(0f, distance - radius);
             float bodyAngle = MathF.Asin(MathF.Min(1f, radius / distance));
             float angle = MathF.Abs(MathUtil.WrapAngle(offset.Angle - player.Facing.Angle));
-            score = MathF.Max(0f, angle - bodyAngle) * AngleWeight + edge / reach.RangePx - (IsObjective(floor, id) ? ObjectiveBonus : 0f);
+            score = MathF.Max(0f, angle - bodyAngle) * AngleWeight + edge / reach.RangePx
+                - (ObjectiveTargets.IsOpen(floor, id) ? ObjectiveBonus : 0f);
             return edge <= reach.RangePx && (angle <= reach.ConeRadians + bodyAngle || distance <= reach.CloseRangePx);
-        }
-
-        private static bool IsObjective(FloorState floor, int id)
-        {
-            foreach (Objective objective in floor.ObjectiveList)
-            {
-                if (!objective.IsResolved && objective.TargetList.Contains(id))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private static bool IsVisible(FloorState floor, Vec2 from, RectF body)

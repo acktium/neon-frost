@@ -58,7 +58,7 @@ namespace NeonFrost.Core.Tests.Enemies
             Assert.That(psycho.MaxHealth, Is.GreaterThan(world.Context.Tuning.Psycho.Health));
             float damage = psycho.DamageFactor;
             HealService.Initialize(psycho, psycho.MaxHealth * 0.2f, psycho.MaxHealth);
-            world.Step(3);
+            Assert.That(world.StepUntil(() => psycho.Shield > 0f, 2f), Is.True, "Nach seinem Auftritt dreht er auf.");
             Assert.That(psycho.Shield, Is.EqualTo(world.Context.Tuning.Psycho.RageShield));
             Assert.That(psycho.DamageFactor, Is.GreaterThan(damage));
             world.Hit(psycho, 60f);

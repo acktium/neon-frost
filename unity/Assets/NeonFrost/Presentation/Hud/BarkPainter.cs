@@ -7,7 +7,8 @@ using NeonFrost.Presentation.Frame;
 
 namespace NeonFrost.Presentation.Hud
 {
-    /// <summary>Zeigt, was Figuren sagen, als kurze Zeile über ihrem Kopf; höchstens drei zugleich, damit das Bild ruhig bleibt.</summary>
+    /// <summary>Zeigt, was Figuren sagen, als kurze Zeile über ihrem Kopf; höchstens drei zugleich, damit das Bild ruhig bleibt.
+    /// Wer unter einem geschlossenen Dach spricht, verrät sich nicht.</summary>
     public sealed class BarkPainter
     {
         private const int MaxShown = 3;
@@ -73,7 +74,8 @@ namespace NeonFrost.Presentation.Hud
             for (int i = 0; i < _barks.Length; i++)
             {
                 _barks[i].Left -= input.DeltaSeconds;
-                if (_barks[i].Left > 0f && input.Floor.FindActor(_barks[i].SourceId) is Actor speaker && speaker.IsStanding)
+                if (_barks[i].Left > 0f && input.Floor.FindActor(_barks[i].SourceId) is Actor speaker && speaker.IsStanding
+                    && !(speaker is Npc && input.Plan.IsUnderRoof(speaker.Pos)))
                 {
                     for (int v = 0; v < input.Plan.ViewCount; v++)
                     {

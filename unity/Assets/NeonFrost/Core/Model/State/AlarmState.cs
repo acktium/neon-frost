@@ -14,6 +14,9 @@ namespace NeonFrost.Core.Model
         /// <summary>Wie oft er auf dieser Ebene losging; 0 heißt: bisher leise.</summary>
         public int Count { get; internal set; }
 
+        /// <summary>Sekunden, bis wieder eine Wache vor dem Sperrbereich warnen darf.</summary>
+        public float WarnPauseLeft { get; internal set; }
+
         /// <summary>Gesammelter Lärm, der Verstärkung herbeiruft.</summary>
         public float Noise { get; internal set; }
 

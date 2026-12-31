@@ -1,6 +1,7 @@
 {
   "pickupRangePx": 46,
   "propRangePx": 62,
+  "objectiveRangePx": 74,
   "personRangePx": 60,
   "doorRangePx": 52,
   "touchRangePx": 24,

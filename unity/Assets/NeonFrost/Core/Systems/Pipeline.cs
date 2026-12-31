@@ -17,6 +17,7 @@ namespace NeonFrost.Core.Systems
             InteractionSystem.Step(c);
             PerceptionSystem.Step(c);
             AlarmSystem.Step(c);
+            EntranceSystem.Step(c);
             BrainSystem.Step(c);
             MovementSystem.Step(c);
             ProjectileSystem.Step(c);

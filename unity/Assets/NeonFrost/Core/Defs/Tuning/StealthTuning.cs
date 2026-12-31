@@ -52,9 +52,14 @@ namespace NeonFrost.Core.Defs.Tuning
                 "Vielfaches von takedownRangePx, um das sich das Opfer im Griff entfernen darf");
             SuspicionInGrip = r.Float("suspicionInGrip", 0f, 0.99f,
                 "höchster Verdacht im Griff; unter 1 entdeckt das Opfer niemanden mehr");
+            RestrictedWarnAtSuspicion = r.Float("restrictedWarnAtSuspicion", 0f, 1f,
+                "ab diesem Verdacht ruft eine Wache im Sperrbereich erst eine Warnung");
+            RestrictedWarnPauseSeconds = r.Float("restrictedWarnPauseSeconds", 0f, 60f, "Mindestabstand zweier solcher Warnungen");
             SuspicionAfterGrip = r.Float("suspicionAfterGrip", 0f, 1f, "Verdacht nach einem abgebrochenen Griff");
         }
 
+        public float RestrictedWarnAtSuspicion { get; }
+        public float RestrictedWarnPauseSeconds { get; }
         public float TakedownBehindCosine { get; }
         public float TakedownFacingCosine { get; }
         public float TakedownGripRangeFactor { get; }

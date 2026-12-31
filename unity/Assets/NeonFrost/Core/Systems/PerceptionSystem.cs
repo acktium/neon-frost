@@ -17,6 +17,7 @@ namespace NeonFrost.Core.Systems
     {
         internal static void Step(FloorContext c)
         {
+            c.Floor.Alarm.WarnPauseLeft = MathF.Max(0f, c.Floor.Alarm.WarnPauseLeft - c.Dt);
             foreach (Npc npc in c.Floor.NpcList)
             {
                 Brain brain = npc.IsBoss ? null : c.Blocks.Brain(npc.Kind);
@@ -85,6 +86,18 @@ namespace NeonFrost.Core.Systems
             else if (brain.Suspicion >= c.Tuning.Stealth.StareAtSuspicion)
             {
                 TurnTo(c, npc, seen.Pos);
+                WarnTrespasser(c, npc);
+            }
+        }
+
+        /// <summary>Bevor eine arglose Wache im Sperrbereich ernst macht, ruft sie einmal: Noch kann er gehen.</summary>
+        private static void WarnTrespasser(FloorContext c, Npc npc)
+        {
+            StealthTuning stealth = c.Tuning.Stealth;
+            if (npc.Brain.Suspicion >= stealth.RestrictedWarnAtSuspicion && c.Floor.Alarm.WarnPauseLeft <= 0f
+                && FactionRules.ReasonOf(c, npc) == AttackReasons.Trespassing && Barks.TrySay(c, npc, Barks.RestrictedWarning))
+            {
+                c.Floor.Alarm.WarnPauseLeft = stealth.RestrictedWarnPauseSeconds;
             }
         }
 

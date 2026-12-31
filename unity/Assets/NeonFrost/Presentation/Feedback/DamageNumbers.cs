@@ -10,12 +10,16 @@ namespace NeonFrost.Presentation.Feedback
 {
     /// <summary>
     /// Zeigt Schadenszahlen über den Getroffenen. Schnelle Treffer an derselben Figur werden zu einer Zahl zusammengezählt,
-    /// höchstens so viele stehen übereinander, wie numberStackMax erlaubt; gezeigt wird, was wirklich verloren ging.
+    /// höchstens so viele stehen übereinander, wie numberStackMax erlaubt; gezeigt wird, was wirklich verloren ging. Unter
+    /// einem geschlossenen Dach bleibt es still.
     /// </summary>
     internal sealed class DamageNumbers
     {
-        public const int Capacity = 24;
+        public const int Capacity = 26;
         private const int CachedNumbers = 1000;
+
+        // Ab diesem Rang (stark, kritisch) zählt eine Zahl als groß.
+        private const int LargeRank = 2;
 
         private const float AboveFootPx = 46f;
         private const float StackPx = 15f;
@@ -101,11 +105,7 @@ namespace NeonFrost.Presentation.Feedback
                 RemoveOldestOf(hit.TargetId);
             }
 
-            if (Count == Capacity)
-            {
-                RemoveAt(0);
-            }
-
+            MakeRoom(RankOf(hit.Flags) >= LargeRank);
             _all[Count] = new Entry
             {
                 TargetId = hit.TargetId, Pos = hit.Pos, Amount = amount, Rank = RankOf(hit.Flags),
@@ -145,7 +145,7 @@ namespace NeonFrost.Presentation.Feedback
                 {
                     ref Entry entry = ref _all[i];
                     Vec2 at = view.WorldToLogical(entry.Pos - new Vec2(0f, AboveFootPx + entry.Lift));
-                    if (rect.Contains(at))
+                    if (rect.Contains(at) && !plan.IsUnderRoof(entry.Pos))
                     {
                         PaintOne(plan, entry, at);
                     }
@@ -207,6 +207,26 @@ namespace NeonFrost.Presentation.Feedback
             string[] cache = rank == 3 ? _crit : rank == 2 ? _loud : _plain;
             string plain = _plain[number] ?? (_plain[number] = number.ToString(CultureInfo.InvariantCulture));
             return cache[number] ?? (cache[number] = rank == 3 ? _texts.Fill("hud.number_crit", "n", plain) : plain + "!");
+        }
+
+        // Kleine und große Zahlen haben eigene Grenzen: So verdrängt Dauerfeuer nie den kritischen Treffer.
+        private void MakeRoom(bool isLarge)
+        {
+            int same = 0;
+            int oldest = 0;
+            for (int i = Count - 1; i >= 0; i--)
+            {
+                if (_all[i].Rank >= LargeRank == isLarge)
+                {
+                    same++;
+                    oldest = i;
+                }
+            }
+
+            if (same >= (isLarge ? _tuning.NumberLargeMax : _tuning.NumberSmallMax))
+            {
+                RemoveAt(oldest);
+            }
         }
 
         private void RemoveOldestOf(int targetId)

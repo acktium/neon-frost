@@ -12,6 +12,8 @@ namespace NeonFrost.Core.Systems
     /// </summary>
     internal static class AlarmRaid
     {
+        private const string CancelledNotice = "notices.raid_cancelled";
+
         /// <summary>Zählt die Zeit bis zur nächsten Razzia; unter den nötigen Sternen beginnt sie von vorn.</summary>
         public static void Step(FloorContext c)
         {
@@ -20,7 +22,7 @@ namespace NeonFrost.Core.Systems
             if (c.Run.Wanted.Stars < tuning.RaidFromStars)
             {
                 police.HasRaidClock = false;
-                police.IsRaidComing = false;
+                Cancel(c);
                 return;
             }
 
@@ -31,6 +33,16 @@ namespace NeonFrost.Core.Systems
             }
 
             police.RaidLeft = System.MathF.Max(0f, police.RaidLeft - c.Dt);
+        }
+
+        /// <summary>Entwarnung: Eine angesagte Razzia fällt nie still aus, denn die Brüder richten sich nach der Ansage.</summary>
+        public static void Cancel(FloorContext c)
+        {
+            if (c.Floor.Police.IsRaidComing)
+            {
+                c.Floor.Police.IsRaidComing = false;
+                c.Notice(CancelledNotice, importance: 2);
+            }
         }
 
         /// <summary>Wird die Streife, die jetzt angekündigt wird, eine Razzia? Nur, wenn es am gemeldeten Ort Verstecke gibt.</summary>

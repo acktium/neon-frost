@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using NeonFrost.Core.Api;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Tuning;
+using NeonFrost.Core.Model;
 
 namespace NeonFrost.Presentation.Hud
 {
@@ -16,6 +18,8 @@ namespace NeonFrost.Presentation.Hud
         private readonly ToastQueue _toasts;
         private string _reason = "";
         private float _suspicionLeft;
+        private float _gangLeft;
+        private float _corpLeft;
 
         public AlarmMessages(HudTuning tuning, UiTexts texts, ToastQueue toasts)
         {
@@ -28,11 +32,15 @@ namespace NeonFrost.Presentation.Hud
         {
             _reason = "";
             _suspicionLeft = 0f;
+            _gangLeft = 0f;
+            _corpLeft = 0f;
         }
 
         public void Update(float deltaSeconds)
         {
             _suspicionLeft -= deltaSeconds;
+            _gangLeft -= deltaSeconds;
+            _corpLeft -= deltaSeconds;
         }
 
         public void Read(in SimEvent simEvent, in HudInput input)
@@ -54,6 +62,14 @@ namespace NeonFrost.Presentation.Hud
                 case SimEventKind.AlarmChanged when simEvent.Amount <= 0f && !IsStillWatched(input):
                     _toasts.Show(_texts.Get("notices.alarm_over"), 0);
                     break;
+                case SimEventKind.AlarmChanged when simEvent.Amount > 0f && simEvent.Key.Length > 0:
+                    // Der Alarm erklärt auch, warum gleich der Konzern kommt; das sagt keiner zweimal.
+                    _corpLeft = _tuning.AttackReasonPauseSeconds;
+                    _toasts.Show(_texts.Get("notices.alarm_" + simEvent.Key), 2);
+                    break;
+                case SimEventKind.Spotted when simEvent.Key.Length > 0:
+                    ShowReason(simEvent, input.Floor);
+                    break;
                 case SimEventKind.Crime:
                     ShowCrime(simEvent, input);
                     break;
@@ -61,6 +77,21 @@ namespace NeonFrost.Presentation.Hud
                     ShowWanted((int)simEvent.Amount, (int)simEvent.Amount2);
                     break;
             }
+        }
+
+        // Ohne Anlass greift keiner an; darum steht der Anlass da, je Seite aber nur ab und zu.
+        private void ShowReason(in SimEvent simEvent, FloorState floor)
+        {
+            bool isGang = floor.FindActor(simEvent.SourceId) is Npc npc && npc.Faction == Faction.Gang;
+            if ((isGang ? _gangLeft : _corpLeft) > 0f)
+            {
+                return;
+            }
+
+            _gangLeft = isGang ? _tuning.AttackReasonPauseSeconds : _gangLeft;
+            _corpLeft = isGang ? _corpLeft : _tuning.AttackReasonPauseSeconds;
+            _toasts.Show(_texts.Fill(isGang ? "notices.attack_gang" : "notices.attack_corp", "text",
+                _texts.Get("notices.attack_" + simEvent.Key)), 1);
         }
 
         private static int Seconds(float seconds)

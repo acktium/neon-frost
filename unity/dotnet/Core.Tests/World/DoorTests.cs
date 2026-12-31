@@ -149,6 +149,18 @@ namespace NeonFrost.Core.Tests.World
             Assert.That(NextTarget(world), Is.EqualTo(vending.Id));
         }
 
+        [Test]
+        public void ALockBeatsAThingNobodyTouches()
+        {
+            TestWorld world = AtTheDoor(LockedDoor);
+            Door door = world.Floor.Doors[0];
+            MotionService.Teleport(world.Big, InFrontOf(world, door) - new Vec2(10f, 0f));
+            float half = Run.RunWorlds.AddProp(world, "vending", Vec2.Zero).Body.Width * 0.5f;
+            float gap = world.Context.Tuning.Interaction.TouchRangePx;
+            Run.RunWorlds.AddProp(world, "vending", world.Big.Pos - new Vec2(half + gap + 3f, 0f));
+            Assert.That(NextTarget(world), Is.EqualTo(door.Id));
+        }
+
         private static int NextTarget(TestWorld world)
         {
             Assert.That(Interactions.InteractionList.TryFind(world.Context, world.Big, out Interactions.InteractionTarget target), Is.True);

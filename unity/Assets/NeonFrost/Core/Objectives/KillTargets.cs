@@ -38,6 +38,11 @@ namespace NeonFrost.Core.Objectives
             }
         }
 
+        public override bool IsPrey(Objective objective, Npc npc)
+        {
+            return objective.TargetList.Contains(npc.Id);
+        }
+
         public override void Step(FloorContext c, Objective objective)
         {
             ObjectiveTargets.SetProgress(objective, ObjectiveTargets.CountFallen(c.Floor, objective));

@@ -105,6 +105,9 @@ namespace NeonFrost.Core.Model
         /// <summary>Schuss im Magazin einer fallengelassenen Schusswaffe; -1 heißt: voll.</summary>
         public int Magazine { get; internal set; } = -1;
 
+        /// <summary>Ein Bruder hat diese Waffe hier gegen eine andere eingetauscht.</summary>
+        public bool IsLaidDown { get; internal set; }
+
         /// <summary>Alter in Sekunden; erst nach magnetDelaySeconds fliegt etwas heran.</summary>
         public float AgeSeconds { get; internal set; }
 

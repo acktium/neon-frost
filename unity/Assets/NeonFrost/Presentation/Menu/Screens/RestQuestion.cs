@@ -23,9 +23,6 @@ namespace NeonFrost.Presentation.Menu.Screens
         private const float CardHeight = 330f;
         private const float LineHeight = 28f;
 
-        private static readonly Rgba Row = new Rgba(10, 14, 28, 235);
-        private static readonly Rgba SelectedRow = new Rgba(30, 60, 90, 245);
-
         private readonly ScreenServices _services;
         private readonly GameSession _session;
         private readonly CampfireQuestionDef _question;
@@ -87,7 +84,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         public void Paint(List<UiItem> ui)
         {
             UiTexts texts = _services.Texts;
-            ui.Add(UiItem.Panel(new RectF(60f, 82f, 1160f, 90f), Row));
+            NeonFrame.Box(ui, _services.Icons, new RectF(60f, 82f, 1160f, 90f), HudStyle.Amber);
             ui.Add(TextFit.Line(new RectF(80f, 84f, 1120f, 30f), texts.Get("campfire.title"), HudStyle.BigFont, HudStyle.Amber,
                 UiAlign.Center));
             ui.Add(TextFit.Line(new RectF(80f, 114f, 1120f, 28f), texts.Get("campfire." + _question.Id), HudStyle.NormalFont + 1f,
@@ -144,7 +141,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         private void PaintCard(List<UiItem> ui, int answer, RectF card)
         {
             UiTexts texts = _services.Texts;
-            ui.Add(UiItem.Panel(card, IsPointedAt(answer) ? SelectedRow : Row));
+            NeonFrame.Box(ui, _services.Icons, card, AccentOf(answer));
             string title = texts.Get("campfire." + _question.Id + (answer == 0 ? "_first" : "_second"));
             _titles[answer].Paint(ui, title, new RectF(card.X + 20f, card.Y + 12f, card.Width - 40f, 60f), HudStyle.BigFont - 2f,
                 HudStyle.Text);
@@ -188,9 +185,12 @@ namespace NeonFrost.Presentation.Menu.Screens
                 hasVoted ? HudStyle.Good : HudStyle.Dim));
         }
 
-        private bool IsPointedAt(int answer)
+        // Der Rahmen trägt die Farbe dessen, der gerade auf die Karte zeigt; zeigen beide darauf, ist er golden.
+        private Rgba AccentOf(int answer)
         {
-            return HasVoice(0) && _cursor[0] == answer || HasVoice(1) && _cursor[1] == answer;
+            bool isBig = HasVoice(0) && _cursor[0] == answer;
+            bool isSmall = HasVoice(1) && _cursor[1] == answer;
+            return isBig && isSmall ? HudStyle.Amber : isBig ? HudStyle.OfBrother(0) : isSmall ? HudStyle.OfBrother(1) : HudStyle.Dim;
         }
 
         private static int CardAt(Vec2 pointer)

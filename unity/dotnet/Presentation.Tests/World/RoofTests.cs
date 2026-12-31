@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using NeonFrost.Core.Api;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Levels;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
@@ -151,7 +153,12 @@ namespace NeonFrost.Presentation.Tests.World
                             continue;
                         }
 
+                        // Eine Zielperson verrät nur ihr Haus, nicht ihren Platz darin.
                         marked++;
+                        bool isFoe = city.Floor.FindNpc(id) is Npc npc && npc.Faction != Faction.Civil;
+                        Vec2 center = city.Roofs.HouseCenter(pos);
+                        Assert.That(city.Roofs.HouseAt(center), Is.EqualTo(city.Roofs.HouseAt(pos)), level);
+                        pos = isFoe ? center : pos;
                         city.Look(pos, 1f);
                         Assert.That(city.Shown("icons/marker_objective").Any(draw => draw.Layer == SpriteLayer.Overhead
                             && Vec2.DistanceSquared(draw.Position, pos) < 40f * 40f), Is.True, level);
@@ -160,6 +167,44 @@ namespace NeonFrost.Presentation.Tests.World
             }
 
             Assert.That(marked, Is.GreaterThan(0));
+        }
+
+        [TestCase("e02_v01")]
+        [TestCase("e08_v01")]
+        public void AClosedRoofBetraysNoEnemy(string level)
+        {
+            Npc npc = EliteInside(level, false, out City city);
+            string name = TestContent.Real.Affixes[npc.Affixes[0]].Name;
+            Assert.That(city.Roofs.Hides(npc.Pos), Is.True);
+            Assert.That(city.Plan.IsUnderRoof(npc.Pos), Is.True);
+            Assert.That(city.Plan.Ui.Any(item => item.Content == name), Is.False);
+            Vec2 shown = city.Plan.PlaceToShow(city.Floor, npc.Id, npc.Pos);
+            Assert.That(shown, Is.EqualTo(city.Roofs.HouseCenter(npc.Pos)));
+            Vec2 other = city.Plan.PlaceToShow(city.Floor, npc.Id, npc.Pos + new Vec2(-40f, 0f));
+            Assert.That(other, Is.EqualTo(shown), "Wo im Haus er steht, verrät die Karte nicht.");
+            var hit = new SimEvent(SimEventKind.Hit, 0, npc.Id, npc.Pos, amount: 12f);
+            Assert.That(city.NumbersAfter(hit), Is.Zero);
+
+            npc = EliteInside(level, true, out city);
+            Assert.That(city.Plan.PlaceToShow(city.Floor, npc.Id, npc.Pos), Is.EqualTo(npc.Pos));
+            Assert.That(city.Plan.Ui.Any(item => item.Content == name), Is.True);
+            Assert.That(city.NumbersAfter(hit), Is.GreaterThan(0));
+        }
+
+        private static Npc EliteInside(string level, bool withBrother, out City city)
+        {
+            city = new City(level);
+            Npc npc = city.Floor.Npcs.First(other => !other.IsAlly && other.IsStanding && other.Faction == Faction.Gang);
+            npc.AffixList.Clear();
+            npc.AffixList.Add(TestContent.Real.Affixes.All.First().Id);
+            npc.Pos = npc.PrevPos = city.InsideOf(1) + new Vec2(30f, 10f);
+            if (withBrother)
+            {
+                city.Floor.Players[0].Pos = npc.Pos + new Vec2(-30f, 0f);
+            }
+
+            city.Look(npc.Pos, 1f);
+            return npc;
         }
 
         /// <summary>Hält eine echte Ebene und ihr Bild.</summary>
@@ -187,6 +232,16 @@ namespace NeonFrost.Presentation.Tests.World
             public FloorState Floor { get; }
 
             public RoofStates Roofs { get; }
+
+            public FramePlan Plan => _plan;
+
+            public int NumbersAfter(SimEvent hit)
+            {
+                _builder.Numbers.Clear();
+                _builder.Numbers.Add(hit);
+                Look(hit.Pos, 1f);
+                return _plan.Ui.Count(item => item.Kind == UiKind.Text && item.Content == ((int)hit.Amount).ToString());
+            }
 
             public Vec2 InsideOf(int house)
             {

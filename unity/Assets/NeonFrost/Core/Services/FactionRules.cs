@@ -1,12 +1,16 @@
 using NeonFrost.Core.Brains;
 using NeonFrost.Core.Defs;
+using NeonFrost.Core.Defs.Levels;
 using NeonFrost.Core.Model;
 using NeonFrost.Core.Systems;
 using NeonFrost.Core.World;
 
 namespace NeonFrost.Core.Services
 {
-    /// <summary>Beantwortet, wer wen angreift. Alle Regeln stehen hier; kein Baustein fragt selbst nach Seiten.</summary>
+    /// <summary>
+    /// Beantwortet, wer wen angreift. Alle Regeln stehen hier; kein Baustein fragt selbst nach Seiten. Gangs und Konzern
+    /// brauchen auf jeder Ebene einen Anlass; welcher es war, sagt ReasonOf.
+    /// </summary>
     internal static class FactionRules
     {
         /// <summary>Greift diese Figur die Brüder an, sobald sie sie sieht?</summary>
@@ -47,13 +51,28 @@ namespace NeonFrost.Core.Services
             {
                 case Faction.Gang:
                     // Eine Gang mit eigenem Viertel bleibt friedlich, bis man einen von ihnen reizt (BrainReactions).
-                    return npc.Origin.Group.Length == 0 && IsStrayGangHostile(c);
+                    return npc.Origin.Group.Length == 0 && (npc.Brain.IsAlerted || c.Floor.Alarm.IsActive || c.Run.Wanted.Stars > 0);
                 case Faction.Corp:
                     // Wer sich hat bestechen lassen, sieht weg, solange ihm niemand etwas tut.
                     return !npc.Brain.IsServed && (IsCorpOnWatch(c, npc) || IsAnyoneTrespassing(c));
                 default:
                     return false;
             }
+        }
+
+        /// <summary>
+        /// Warum greift sie die Brüder an? Leer, wenn es nichts zu erklären gibt: Bosse, Cyberpsychos, Polizei (die Sterne sagen
+        /// es) und Gangs mit Revier (ihre Warnung sagt es). Setzt voraus, dass sie den Brüdern feindlich ist.
+        /// </summary>
+        public static string ReasonOf(FloorContext c, Npc npc)
+        {
+            bool isExplained = npc.IsBoss || npc.Origin.Role == SpawnRole.Psycho || GangRules.Decides(c, npc)
+                || npc.Faction != Faction.Gang && npc.Faction != Faction.Corp;
+            return isExplained ? AttackReasons.None
+                : npc.Brain.IsProvoked ? AttackReasons.Provoked
+                : c.Floor.Alarm.IsActive ? AttackReasons.Alarm
+                : npc.Faction == Faction.Gang && c.Run.Wanted.Stars > 0 ? AttackReasons.Wanted
+                : npc.Brain.IsAlerted ? AttackReasons.Called : AttackReasons.Trespassing;
         }
 
         /// <summary>
@@ -113,16 +132,10 @@ namespace NeonFrost.Core.Services
             return source == null ? target.IsAlly : IsHostileTo(c, source, target);
         }
 
-        private static bool IsStrayGangHostile(FloorContext c)
-        {
-            return c.Floor.Number >= c.Tuning.Alarm.GangHostileFromFloor || c.Floor.Alarm.IsActive || c.Run.Wanted.Stars > 0;
-        }
-
         /// <summary>Greift jeden Bruder an, wo auch immer er steht.</summary>
         private static bool IsCorpOnWatch(FloorContext c, Npc npc)
         {
-            return npc.Brain.IsAlerted || npc.Brain.IsProvoked || c.Floor.Alarm.IsActive
-                || c.Floor.Number >= c.Tuning.Alarm.CorpHostileFromFloor;
+            return npc.Brain.IsAlerted || npc.Brain.IsProvoked || c.Floor.Alarm.IsActive;
         }
 
         private static bool IsAnyoneTrespassing(FloorContext c)

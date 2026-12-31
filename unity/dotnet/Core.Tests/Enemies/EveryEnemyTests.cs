@@ -33,9 +33,10 @@ namespace NeonFrost.Core.Tests.Enemies
         {
             foreach (EnemyDef enemy in TestContent.Real.Enemies.All.Where(IsFighter))
             {
-                var arena = new EnemyArena(LastFloor);
+                // Jede Seite bekommt ihren Anlass: Sperrbereich für den Konzern, Fahndung für Polizei und Gangs.
+                var arena = new EnemyArena(LastFloor, isRestricted: enemy.Faction == Faction.Corp);
                 Npc npc = arena.Spawn(enemy.Id, new Vec2(170f, 0f));
-                arena.World.Context.Run.Wanted.Stars = enemy.Faction == Faction.Law ? 1 : 0;
+                arena.World.Context.Run.Wanted.Stars = enemy.Faction == Faction.Law || enemy.Faction == Faction.Gang ? 1 : 0;
                 arena.World.Context.Run.Wanted.ChaseLeft = 60f;
                 if (enemy.Faction == Faction.Civil)
                 {

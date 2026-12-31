@@ -37,7 +37,7 @@ namespace NeonFrost.Presentation.Tests.Ui
         private static List<UiItem> FrameOf(MinimapPainter map, FloorState floor)
         {
             var ui = new List<UiItem>();
-            map.Paint(ui, floor);
+            map.Paint(ui, new FramePlan(), floor);
             return ui.Where(item => item.Color.Equals(Pink)).ToList();
         }
     }

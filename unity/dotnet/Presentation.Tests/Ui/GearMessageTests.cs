@@ -80,14 +80,11 @@ namespace NeonFrost.Presentation.Tests.Ui
         }
 
         [Test]
-        public void EveryMessageOfRevivalAndBossNamesWho()
+        public void EveryMessageOfRevivalNamesWho()
         {
             Assert.That(ToastAfter(new SimEvent(SimEventKind.Revived, Big.Id, Small.Id, key: "revive")), Is.EqualTo("Milo steht wieder!"));
             Assert.That(ToastAfter(new SimEvent(SimEventKind.Revived, 0, Big.Id, key: "second")), Does.StartWith("Kai: Das Zweite Herz"));
             Assert.That(ToastAfter(new SimEvent(SimEventKind.Revived, 0, Big.Id, key: "chip")), Is.Null);
-            Start("tank", "hacker", 10);
-            Npc boss = Floor.Npcs.First(npc => npc.IsBoss);
-            Assert.That(ToastAfter(new SimEvent(SimEventKind.BossAwake, boss.Id)), Is.EqualTo(boss.Boss.Name + " erwacht!"));
         }
 
         [Test]

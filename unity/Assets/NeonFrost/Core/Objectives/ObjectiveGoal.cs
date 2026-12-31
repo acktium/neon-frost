@@ -23,6 +23,12 @@ namespace NeonFrost.Core.Objectives
             return 0;
         }
 
+        /// <summary>Sollen die Brüder diese Figur ausschalten, auch wenn sie ihnen nichts tut? Reine Lesefunktion.</summary>
+        public virtual bool IsPrey(Objective objective, Npc npc)
+        {
+            return false;
+        }
+
         /// <summary>In jedem Schritt, solange der Auftrag offen ist.</summary>
         public abstract void Step(FloorContext c, Objective objective);
 

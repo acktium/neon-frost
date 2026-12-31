@@ -134,9 +134,18 @@ namespace NeonFrost.Core.Systems
             }
 
             NoiseService.Make(c, victim.Pos, c.Tuning.Stealth.TakedownNoiseRadiusPx, player.Id);
-            if (HitRules.IsUnaware(victim) && FactionRules.IsHostileToBrothers(c, victim))
+            if (!HitRules.IsUnaware(victim))
+            {
+                return;
+            }
+
+            if (FactionRules.IsHostileToBrothers(c, victim))
             {
                 CombatMoves.EnterCombat(c, victim, player);
+            }
+            else if (victim.Faction == Faction.Gang || victim.Faction == Faction.Corp)
+            {
+                BrainReactions.Provoke(c, victim, player);
             }
         }
     }

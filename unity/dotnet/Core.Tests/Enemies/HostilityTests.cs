@@ -8,6 +8,7 @@ using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
 using NeonFrost.Core.Services;
 using NeonFrost.Core.Systems;
+using NeonFrost.Core.Tests.Run;
 using NeonFrost.Core.Tests.Support;
 using NeonFrost.Core.World;
 using NUnit.Framework;
@@ -43,11 +44,85 @@ namespace NeonFrost.Core.Tests.Enemies
             Npc other = SpawnGang(arena, new Vec2(260f, -200f), "gang2");
             Npc stray = arena.Spawn("thug", new Vec2(-300f, 200f));
             FloorContext c = arena.World.Context;
-            Assert.That(FactionRules.IsHostileToBrothers(c, stray), Is.True);
+            Assert.That(FactionRules.IsHostileToBrothers(c, stray), Is.False, "Ohne Anlass greift auch auf späten Ebenen niemand an.");
             Assert.That(FactionRules.IsHostileToBrothers(c, hit), Is.False);
             arena.Strike(hit, 1f);
             Assert.That(FactionRules.IsHostileToBrothers(c, hit) && FactionRules.IsHostileToBrothers(c, friend), Is.True);
             Assert.That(FactionRules.IsHostileToBrothers(c, other), Is.False);
+        }
+
+        [TestCase(2)]
+        [TestCase(6)]
+        [TestCase(10)]
+        public void NobodyAttacksWithoutAReasonOnAnyFloor(int floor)
+        {
+            var arena = new EnemyArena(floor);
+            arena.Spawn("thug", new Vec2(200f, 0f));
+            arena.Spawn("guard", new Vec2(-200f, 60f));
+            arena.Fight(6f);
+            Assert.That(arena.World.CountEvents(SimEventKind.Spotted), Is.Zero);
+            Assert.That(arena.CountWindups, Is.Zero);
+        }
+
+        [Test]
+        public void EveryReasonIsNamed()
+        {
+            var arena = new EnemyArena(7, isCoop: false);
+            FloorContext c = arena.World.Context;
+            Npc thug = arena.Spawn("thug", new Vec2(260f, 0f));
+            Npc friend = arena.Spawn("thug", new Vec2(330f, 60f));
+            arena.Strike(thug, 1f);
+            Assert.That(ReasonOf(arena, thug), Is.EqualTo(AttackReasons.Provoked));
+            Assert.That(FactionRules.IsHostileToBrothers(c, friend), Is.True, "Er wurde gerufen.");
+
+            Npc guard = arena.Spawn("guard", new Vec2(-260f, 0f));
+            Assert.That(FactionRules.IsHostileToBrothers(c, guard), Is.False);
+            AlarmService.Raise(c, arena.Big.Pos, 0, AlarmReasons.Noise);
+            arena.Fight(6f, () => guard.Brain.Mood == NpcMood.Combat);
+            Assert.That(ReasonOf(arena, guard), Is.EqualTo(AttackReasons.Alarm));
+        }
+
+        [Test]
+        public void AWantedBrotherIsReasonEnoughForTheGangButNotForTheGuard()
+        {
+            var arena = new EnemyArena(5, isCoop: false);
+            FloorContext c = arena.World.Context;
+            c.Run.Wanted.Stars = 1;
+            c.Run.Wanted.ChaseLeft = 60f;
+            Npc thug = arena.Spawn("thug", new Vec2(200f, 0f));
+            Npc guard = arena.Spawn("guard", new Vec2(-200f, 0f));
+            Assert.That(FactionRules.ReasonOf(c, thug), Is.EqualTo(AttackReasons.Wanted));
+            Assert.That(FactionRules.IsHostileToBrothers(c, thug), Is.True);
+            Assert.That(FactionRules.IsHostileToBrothers(c, guard), Is.False);
+        }
+
+        [Test]
+        public void WhoSeesAnotherSideKillHisFriendDoesNotBlameTheBrothers()
+        {
+            var arena = new EnemyArena(6, isCoop: false);
+            Npc victim = arena.Spawn("thug", new Vec2(200f, 0f));
+            Npc witness = arena.Spawn("thug", new Vec2(280f, 40f));
+            Npc cop = arena.Spawn("cop", new Vec2(200f, 200f));
+            FloorContext c = arena.World.Context;
+            ZoneService.Explode(c, new BlastRequest { Pos = victim.Pos, Radius = 5f, Damage = HitRequest.Overkill, SourceId = cop.Id,
+                Side = SourceSide.Npc, SparesWorld = true });
+            arena.World.Step(2);
+            Assert.That(victim.IsStanding, Is.False);
+            Assert.That(witness.Brain.IsAlerted, Is.False);
+            Assert.That(FactionRules.IsHostileToBrothers(c, witness), Is.False);
+        }
+
+        [Test]
+        public void AimAssistFindsAPeacefulTargetPersonButNoOtherPeacefulThug()
+        {
+            var arena = new EnemyArena(4, isCoop: false);
+            Npc thug = arena.Spawn("thug", new Vec2(250f, 20f));
+            var look = new PlayerCommand(Vec2.Zero, Vec2.Right, false, Buttons.None, Buttons.None);
+            arena.World.Step(1, look);
+            Assert.That(arena.Big.Input.AimTargetId, Is.Zero);
+            RunWorlds.AddObjective(arena.World, "kill", thug.Id);
+            arena.World.Step(1, look);
+            Assert.That(arena.Big.Input.AimTargetId, Is.EqualTo(thug.Id));
         }
 
         [Test]
@@ -68,6 +143,11 @@ namespace NeonFrost.Core.Tests.Enemies
         {
             Assert.That(CrossesLockedDoor("guard"), Is.True);
             Assert.That(CrossesLockedDoor("thug"), Is.False);
+        }
+
+        private static string ReasonOf(EnemyArena arena, Npc npc)
+        {
+            return arena.World.Events.Last(happened => happened.Kind == SimEventKind.Spotted && happened.SourceId == npc.Id).Key;
         }
 
         private static bool CrossesLockedDoor(string kind)

@@ -33,7 +33,7 @@ namespace NeonFrost.Core.Systems
                     continue;
                 }
 
-                if (HideoutHunt.IsOpening(c, npc))
+                if (HideoutHunt.IsOpening(c, npc) || EntranceSystem.IsHolding(c, npc))
                 {
                     continue;
                 }

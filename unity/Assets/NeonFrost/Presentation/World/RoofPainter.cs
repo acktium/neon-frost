@@ -85,7 +85,13 @@ namespace NeonFrost.Presentation.World
             {
                 for (int j = 0; j < objectives[i].Targets.Count && !objectives[i].IsResolved; j++)
                 {
-                    if (!HudBlockers.TryLocate(scene.Floor, objectives[i].Targets[j], out Vec2 pos) || !scene.Reach.Contains(pos))
+                    if (!HudBlockers.TryLocate(scene.Floor, objectives[i].Targets[j], out Vec2 pos))
+                    {
+                        continue;
+                    }
+
+                    pos = _states.PlaceToShow(scene.Floor, objectives[i].Targets[j], pos);
+                    if (!scene.Reach.Contains(pos))
                     {
                         continue;
                     }

@@ -32,7 +32,7 @@ namespace NeonFrost.Core.Objectives
             if (raisesAlarm && objective.State.Status == ObjectiveStatus.Done)
             {
                 Prop last = c.Floor.FindProp(objective.TargetList[objective.TargetList.Count - 1]);
-                AlarmService.Raise(c, last.Pos, last.Id);
+                AlarmService.Raise(c, last.Pos, last.Id, AlarmReasons.Hack);
             }
         }
 

@@ -65,7 +65,8 @@ namespace NeonFrost.Presentation.Feedback
                 {
                     ref Entry entry = ref _all[i];
                     Vec2 at = view.WorldToLogical(entry.Pos - new Vec2(0f, entry.Age * _tuning.NumberRisePxPerSecond));
-                    if (entry.Text != null && entry.Age < _tuning.NumberSeconds && view.LogicalRect.Contains(at))
+                    if (entry.Text != null && entry.Age < _tuning.NumberSeconds && view.LogicalRect.Contains(at)
+                        && !(entry.OwnerId != 0 && plan.IsUnderRoof(entry.Pos)))
                     {
                         PaintOne(plan, entry, at);
                     }

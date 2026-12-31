@@ -1,5 +1,6 @@
 using NeonFrost.Core.Content;
 using NeonFrost.Core.Defs;
+using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
 using NeonFrost.Presentation.Frame;
@@ -8,7 +9,8 @@ namespace NeonFrost.Presentation.World
 {
     /// <summary>
     /// Schreibt Namen über Figuren: bei Elite-Gegnern in der Nähe ihre Implantate, bei Cyberpsychos die Fähigkeit, die sie
-    /// gerade ansagen. So muss niemand raten, was ein farbiger Ring bedeutet.
+    /// gerade ansagen. So muss niemand raten, was ein farbiger Ring bedeutet. Namen tragen nur die nächsten; eine Ansage steht
+    /// immer da, denn vor ihr muss man ausweichen.
     /// </summary>
     internal sealed class HeadLabels
     {
@@ -34,13 +36,13 @@ namespace NeonFrost.Presentation.World
             for (int i = 0; i < floor.Npcs.Count; i++)
             {
                 Npc npc = floor.Npcs[i];
-                if (!npc.IsStanding || npc.IsAlly)
+                if (!npc.IsStanding || npc.IsAlly || plan.IsUnderRoof(npc.Pos))
                 {
                     continue;
                 }
 
                 string ability = AbilityOf(npc);
-                bool showsNames = npc.Affixes.Count > 0 && IsNearABrother(floor, npc.Pos);
+                bool showsNames = IsNamed(plan, floor, npc) && CountNearer(plan, floor, npc) < MaxNames(floor);
                 if (ability.Length == 0 && !showsNames)
                 {
                     continue;
@@ -73,18 +75,35 @@ namespace NeonFrost.Presentation.World
                 : "";
         }
 
-        private bool IsNearABrother(FloorState floor, Vec2 pos)
+        private int MaxNames(FloorState floor)
+        {
+            FeedbackTuning tuning = _content.Tuning.Feedback;
+            return floor.Number >= tuning.SignNamesLateFloor ? tuning.SignNamesLateMax : tuning.SignNamesMax;
+        }
+
+        private bool IsNamed(FramePlan plan, FloorState floor, Npc npc)
         {
             float within = _content.Tuning.Feedback.SignNamesWithinPx;
-            for (int i = 0; i < floor.Players.Count; i++)
+            // Wen gerade ein Schild vorstellt, der trägt so lange keinen Namen: Beides stünde übereinander.
+            return npc.Affixes.Count > 0 && npc.Id != floor.Entrance.ActorId && npc.IsStanding && !npc.IsAlly && !plan.IsUnderRoof(npc.Pos)
+                && NearBrothers.DistanceSquared(floor, npc.Pos) <= within * within;
+        }
+
+        private int CountNearer(FramePlan plan, FloorState floor, Npc self)
+        {
+            float own = NearBrothers.DistanceSquared(floor, self.Pos);
+            int count = 0;
+            for (int i = 0; i < floor.Npcs.Count; i++)
             {
-                if (Vec2.DistanceSquared(floor.Players[i].Pos, pos) <= within * within)
+                Npc other = floor.Npcs[i];
+                if (other.Id != self.Id && IsNamed(plan, floor, other))
                 {
-                    return true;
+                    float distance = NearBrothers.DistanceSquared(floor, other.Pos);
+                    count += distance < own || distance == own && other.Id < self.Id ? 1 : 0;
                 }
             }
 
-            return false;
+            return count;
         }
 
         private void PaintOne(FramePlan plan, Npc npc, Vec2 at, string ability, bool showsNames)

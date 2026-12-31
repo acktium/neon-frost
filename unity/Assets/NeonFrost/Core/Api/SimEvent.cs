@@ -107,13 +107,13 @@ namespace NeonFrost.Core.Api
         CloakChanged,
 
         // Gegner
-        /// <summary>Gegner entdeckt jemanden. Source, Target, Pos.</summary>
+        /// <summary>Gegner entdeckt einen Bruder. Source, Target, Pos, Key = Anlass aus AttackReasons oder leer.</summary>
         Spotted,
 
         /// <summary>Gegner ruft Hilfe: Amount = Sekunden bis zum Funkspruch, 0 = Ruf abgesetzt. Source, Pos.</summary>
         CallForHelp,
 
-        /// <summary>Alarm beginnt (Amount = Sekunden) oder endet (0). Source, Pos.</summary>
+        /// <summary>Alarm beginnt (Amount = Sekunden, Key = Anlass aus AlarmReasons) oder endet (0). Source, Pos.</summary>
         AlarmChanged,
 
         /// <summary>Verstärkung ist gerufen. Pos = gemeldeter Ort, Amount = Zahl, Amount2 = Sekunden bis zur Ankunft.</summary>

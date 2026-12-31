@@ -28,6 +28,7 @@
     ],
     "gang": ["Falsches Viertel!", "Her mit den Credits!", "Die Brüder! Schnappt sie!", "Das wird teuer für euch!"],
     "corp": ["Eindringling!", "Sektor sichern!", "POLARIS-Eigentum! Stehenbleiben!", "Ziel erfasst."],
+    "restricted_warn": ["Halt. Sperrbereich.", "Hier kein Zutritt. Umdrehen.", "Sperrbereich. Letzte Warnung."],
     "law": ["Keine Bewegung!", "Waffe fallen lassen!", "Verstärkung anfordern!"],
     "psycho": [
       "ES JUCKT UNTER DEM CHROM!",

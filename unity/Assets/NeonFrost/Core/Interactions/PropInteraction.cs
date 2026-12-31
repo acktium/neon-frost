@@ -2,6 +2,7 @@ using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Levels;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
+using NeonFrost.Core.Objectives;
 using NeonFrost.Core.Systems;
 
 namespace NeonFrost.Core.Interactions
@@ -14,7 +15,18 @@ namespace NeonFrost.Core.Interactions
     {
         public override bool TryFind(FloorContext c, Player player, out InteractionTarget target)
         {
-            float nearest = c.Tuning.Interaction.PropRangePx;
+            return TryFind(c, player, c.Tuning.Interaction.PropRangePx, isObjective: false, out target);
+        }
+
+        /// <summary>Das nächste Ding, das ein offener Auftrag verlangt; es darf etwas weiter weg sein als alles andere.</summary>
+        public bool TryFindObjective(FloorContext c, Player player, out InteractionTarget target)
+        {
+            return TryFind(c, player, c.Tuning.Interaction.ObjectiveRangePx, isObjective: true, out target);
+        }
+
+        private bool TryFind(FloorContext c, Player player, float range, bool isObjective, out InteractionTarget target)
+        {
+            float nearest = range;
             target = default;
             bool isFound = false;
             foreach (Prop prop in c.Floor.PropList)
@@ -26,7 +38,8 @@ namespace NeonFrost.Core.Interactions
                 }
 
                 float distance = Vec2.Distance(EdgeOf(prop, player), player.Pos);
-                if (distance > nearest || !StationDevices.TryOffer(c, player, prop, out ServiceOffer offer))
+                if (distance > nearest || isObjective && !ObjectiveTargets.IsOpen(c.Floor, prop.Id)
+                    || !StationDevices.TryOffer(c, player, prop, out ServiceOffer offer))
                 {
                     continue;
                 }

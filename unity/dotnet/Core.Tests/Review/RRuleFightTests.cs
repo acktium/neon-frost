@@ -94,7 +94,7 @@ namespace NeonFrost.Core.Tests.Review
             rows[11] = "#" + new string('.', 28) + "#";
             var world = new TestWorld(new TestMap(rows) { RestrictedTiles = "1, 1, 28, 12" }, floor: floor);
             world.Step();
-            AlarmService.Raise(world.Context, world.Big.Pos, 0);
+            AlarmService.Raise(world.Context, world.Big.Pos, 0, AlarmReasons.Noise);
             for (int i = 0; i < 10; i++)
             {
                 NoiseService.Make(world.Context, world.Big.Pos, world.Context.Tuning.Combat.ExplosionNoiseRadiusPx, world.Big.Id,

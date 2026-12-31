@@ -26,9 +26,6 @@ namespace NeonFrost.Core.Defs.Tuning
             ReinforcementHeavyFloor = r.Int("reinforcementHeavyFloor", 1, 20, "ab dieser Ebene ist ein Schwerer dabei");
             ReinforcementMinDistancePx = r.Float("reinforcementMinDistancePx", 0f, 3000f,
                 "so weit entfernt von jedem Bruder kommt sie herein");
-            TurretsHostileFromFloor = r.Int("turretsHostileFromFloor", 1, 20, "ab dieser Ebene schießen Geschütze auch ohne Alarm");
-            GangHostileFromFloor = r.Int("gangHostileFromFloor", 1, 20, "ab dieser Ebene greifen Gangs ohne Anlass an");
-            CorpHostileFromFloor = r.Int("corpHostileFromFloor", 1, 20, "ab dieser Ebene greifen Konzernwachen ohne Anlass an");
             GangCallFactor = r.Float("gangCallFactor", 0f, 5f, "Zeitfaktor auf den Funkruf einer Gang");
             ReinforcementNoisePerShot = r.Float("reinforcementNoisePerShot", 0f, 20f,
                 "Lärm eines Schusses, geteilt durch die Schüsse je Sekunde; höchstens 1");
@@ -68,9 +65,6 @@ namespace NeonFrost.Core.Defs.Tuning
         public int ReinforcementLateFloor { get; }
         public int ReinforcementHeavyFloor { get; }
         public float ReinforcementMinDistancePx { get; }
-        public int TurretsHostileFromFloor { get; }
-        public int GangHostileFromFloor { get; }
-        public int CorpHostileFromFloor { get; }
         public float GangCallFactor { get; }
         public float ReinforcementNoisePerShot { get; }
         public float ReinforcementSearchSeconds { get; }

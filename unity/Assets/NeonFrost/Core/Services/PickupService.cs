@@ -238,7 +238,11 @@ namespace NeonFrost.Core.Services
             WeaponDef old = ReplacedBy(player, weapon);
             if (old != null)
             {
-                LootService.Drop(c, old.Id, player.Pos);
+                Pickup dropped = LootService.Drop(c, old.Id, player.Pos);
+                if (dropped != null)
+                {
+                    dropped.IsLaidDown = true;
+                }
             }
 
             player.Weapons.Melee = weapon;
@@ -285,6 +289,7 @@ namespace NeonFrost.Core.Services
             {
                 dropped.Ammo = gun.Reserve;
                 dropped.Magazine = gun.Magazine;
+                dropped.IsLaidDown = true;
             }
         }
     }

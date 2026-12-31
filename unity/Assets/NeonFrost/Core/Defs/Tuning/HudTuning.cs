@@ -18,6 +18,8 @@ namespace NeonFrost.Core.Defs.Tuning
             StationTipRangePx = r.Float("stationTipRangePx", 0f, 2000f, "so nah an Bar, Doc oder Händler kommt einmal je Lauf ein Tipp");
             SuspicionPauseSeconds = r.Float("suspicionPauseSeconds", 0f, 600f,
                 "Mindestabstand zweier Meldungen über einen bloßen Verdacht");
+            AttackReasonPauseSeconds = r.Float("attackReasonPauseSeconds", 0f, 600f,
+                "Mindestabstand zweier Meldungen, warum dieselbe Seite angreift");
             HeldBackSeconds = r.Float("heldBackSeconds", 0f, 5f, "so lange zeigt ein Pfeil zum Bruder, wenn die Leine bremst");
             WitnessSeconds = r.Float("witnessSeconds", 0f, 10f, "so lange steht über dem Zeugen, dass er die Tat meldet");
             NearbyPx = r.Float("nearbyPx", 0f, 1000f, "so nah heißt es ganz in der Nähe statt einer Himmelsrichtung");
@@ -35,6 +37,7 @@ namespace NeonFrost.Core.Defs.Tuning
         public float HeatGaugeFrom { get; }
         public float StationTipRangePx { get; }
         public float SuspicionPauseSeconds { get; }
+        public float AttackReasonPauseSeconds { get; }
         public float HeldBackSeconds { get; }
         public float WitnessSeconds { get; }
         public float NearbyPx { get; }

@@ -37,7 +37,7 @@ namespace NeonFrost.Presentation.Hud
                 ViewPlan view = plan.View(i);
                 Player self = view.Brother == ViewPlan.BothBrothers ? null : floor.PlayerOf((BrotherId)view.Brother);
                 Vec2 from = self != null ? self.Pos : view.Center;
-                if (TryGoal(floor, from, out Vec2 goal))
+                if (TryGoal(plan, floor, from, out Vec2 goal))
                 {
                     PaintOne(ui, view, from, goal, floor.Elevator.IsOpen ? _icons.Exit : _icons.Objective,
                         floor.Elevator.IsOpen ? HudStyle.Good : HudStyle.Amber);
@@ -80,7 +80,7 @@ namespace NeonFrost.Presentation.Hud
             return center + way * MathF.Min(1f, MathF.Min(scaleX, scaleY));
         }
 
-        private static bool TryGoal(FloorState floor, Vec2 from, out Vec2 goal)
+        private static bool TryGoal(FramePlan plan, FloorState floor, Vec2 from, out Vec2 goal)
         {
             goal = floor.Elevator.Pos;
             if (floor.Elevator.IsOpen)
@@ -96,7 +96,7 @@ namespace NeonFrost.Presentation.Hud
                     if (HudBlockers.TryLocate(floor, objective.Targets[i], out Vec2 pos) && Vec2.DistanceSquared(from, pos) < best)
                     {
                         best = Vec2.DistanceSquared(from, pos);
-                        goal = pos;
+                        goal = plan.PlaceToShow(floor, objective.Targets[i], pos);
                     }
                 }
             }

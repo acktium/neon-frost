@@ -1298,9 +1298,6 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `reinforcementLateFloor` | ganze Zahl | 1 bis 20 | ja | ab dieser Ebene kommt einer mehr |
 | `reinforcementHeavyFloor` | ganze Zahl | 1 bis 20 | ja | ab dieser Ebene ist ein Schwerer dabei |
 | `reinforcementMinDistancePx` | Kommazahl | 0 bis 3000 | ja | so weit entfernt von jedem Bruder kommt sie herein in Pixeln |
-| `turretsHostileFromFloor` | ganze Zahl | 1 bis 20 | ja | ab dieser Ebene schießen Geschütze auch ohne Alarm |
-| `gangHostileFromFloor` | ganze Zahl | 1 bis 20 | ja | ab dieser Ebene greifen Gangs ohne Anlass an |
-| `corpHostileFromFloor` | ganze Zahl | 1 bis 20 | ja | ab dieser Ebene greifen Konzernwachen ohne Anlass an |
 | `gangCallFactor` | Kommazahl | 0 bis 5 | ja | Zeitfaktor auf den Funkruf einer Gang |
 | `reinforcementNoisePerShot` | Kommazahl | 0 bis 20 | ja | Lärm eines Schusses, geteilt durch die Schüsse je Sekunde; höchstens 1 |
 | `reinforcementSearchSeconds` | Kommazahl | 0 bis 120 | ja | so lange sucht die Verstärkung am gemeldeten Ort in Sekunden |
@@ -1936,6 +1933,19 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `soloStreet.keep[].count` | ganze Zahl | 1 bis 50 | ja | so viele bleiben mindestens |
 | `soloStreet.keep[].fromFloor` | ganze Zahl | 1 bis 100 | ja | erst ab dieser Ebene |
 
+## tuning/entrances
+
+| Feld | Art | Erlaubt | Pflicht | Bedeutung |
+|---|---|---|---|---|
+| `rangePx` | Kommazahl | 100 bis 2000 | ja | so nah an einem Bruder und in Sicht beginnt ein Auftritt; ein Boss immer in Pixeln |
+| `bossSeconds` | Kommazahl | 0,2 bis 5 | ja | Dauer bei einem Boss; so lange steht er höchstens still in Sekunden |
+| `psychoSeconds` | Kommazahl | 0,2 bis 5 | ja | Dauer bei einem Cyberpsycho in Sekunden |
+| `eliteSeconds` | Kommazahl | 0,2 bis 5 | ja | Dauer bei einer Elitetruppe in Sekunden |
+| `pauseSeconds` | Kommazahl | 0 bis 20 | ja | Ruhe bis zum nächsten Auftritt in Sekunden |
+| `eliteKinds` | Verweis-Liste | 1 bis 10 Kennungen aus enemies | ja | diese Arten treten auf, wenn sie Implantate tragen |
+| `bossRingPx` | Kommazahl | 10 bis 300 | ja | Radius des Rings um einen Boss in Pixeln |
+| `ringPx` | Kommazahl | 10 bis 300 | ja | Radius des Rings um alle anderen in Pixeln |
+
 ## tuning/feedback
 
 | Feld | Art | Erlaubt | Pflicht | Bedeutung |
@@ -1961,6 +1971,13 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `numberWeakFactor` | Kommazahl | 0 bis 1 | ja | unter diesem Wirkfaktor steht die Zahl als schwach da |
 | `numberSeconds` | Kommazahl | 0,1 bis 5 | ja | Anzeigedauer eines schwebenden Textes in Sekunden |
 | `numberRisePxPerSecond` | Kommazahl | 0 bis 200 | ja | Aufstieg eines schwebenden Textes in Pixeln je Sekunde |
+| `numberSmallMax` | ganze Zahl | 1 bis 12 | ja | so viele gewöhnliche Schadenszahlen stehen höchstens zugleich im Bild |
+| `numberLargeMax` | ganze Zahl | 1 bis 14 | ja | so viele starke und kritische dazu |
+| `signSearchersMax` | ganze Zahl | 0 bis 20 | ja | bei so vielen Suchenden läuft die Uhr über dem Kopf, den nächsten zuerst |
+| `signSuspiciousMax` | ganze Zahl | 1 bis 20 | ja | über so vielen Arglosen steht das Zeichen für Verdacht, der stärkste zuerst |
+| `signNamesMax` | ganze Zahl | 1 bis 20 | ja | über so vielen Gegnern stehen höchstens Namen, den nächsten zuerst |
+| `signNamesLateMax` | ganze Zahl | 1 bis 20 | ja | dasselbe auf späten Ebenen |
+| `signNamesLateFloor` | ganze Zahl | 1 bis 20 | ja | ab dieser Ebene gilt signNamesLateMax |
 | `numberStackMax` | ganze Zahl | 1 bis 10 | ja | höchstens gestapelte Texte |
 | `flinchGapSeconds` | Kommazahl | 0 bis 5 | ja | Mindestabstand, in dem ein Gegner taumelt in Sekunden |
 | `flinchMaxSeconds` | Kommazahl | 0 bis 2 | ja | längster Anteil des Taumelns durch verlorenes Leben; Schlag und Rückstoß kommen dazu in Sekunden |
@@ -2134,6 +2151,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `heatGaugeFrom` | Kommazahl | 0 bis 1 | ja | ab diesem Anteil ist Hitze zu sehen |
 | `stationTipRangePx` | Kommazahl | 0 bis 2000 | ja | so nah an Bar, Doc oder Händler kommt einmal je Lauf ein Tipp in Pixeln |
 | `suspicionPauseSeconds` | Kommazahl | 0 bis 600 | ja | Mindestabstand zweier Meldungen über einen bloßen Verdacht in Sekunden |
+| `attackReasonPauseSeconds` | Kommazahl | 0 bis 600 | ja | Mindestabstand zweier Meldungen, warum dieselbe Seite angreift in Sekunden |
 | `heldBackSeconds` | Kommazahl | 0 bis 5 | ja | so lange zeigt ein Pfeil zum Bruder, wenn die Leine bremst in Sekunden |
 | `witnessSeconds` | Kommazahl | 0 bis 10 | ja | so lange steht über dem Zeugen, dass er die Tat meldet in Sekunden |
 | `nearbyPx` | Kommazahl | 0 bis 1000 | ja | so nah heißt es ganz in der Nähe statt einer Himmelsrichtung in Pixeln |
@@ -2162,6 +2180,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 |---|---|---|---|---|
 | `pickupRangePx` | Kommazahl | 10 bis 200 | ja | Reichweite zu Funden und Waren in Pixeln |
 | `propRangePx` | Kommazahl | 10 bis 200 | ja | Reichweite bis zur Kante eines Props in Pixeln |
+| `objectiveRangePx` | Kommazahl | 10 bis 200 | ja | Reichweite bis zur Kante eines Dings, das ein Auftrag verlangt in Pixeln |
 | `personRangePx` | Kommazahl | 10 bis 200 | ja | Reichweite zu Personen in Pixeln |
 | `doorRangePx` | Kommazahl | 10 bis 200 | ja | Reichweite zu Türen in Pixeln |
 | `touchRangePx` | Kommazahl | 0 bis 60 | ja | so nah an Gerät, Person oder Schloss gilt die Aktionstaste ihnen und nicht einer Waffe am Boden in Pixeln |
@@ -2585,6 +2604,8 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `takedownFacingCosine` | Kommazahl | -1 bis 1 | ja | der Bruder schaut hin, wenn der Kosinus darüber liegt |
 | `takedownGripRangeFactor` | Kommazahl | 1 bis 5 | ja | Vielfaches von takedownRangePx, um das sich das Opfer im Griff entfernen darf |
 | `suspicionInGrip` | Kommazahl | 0 bis 0,99 | ja | höchster Verdacht im Griff; unter 1 entdeckt das Opfer niemanden mehr |
+| `restrictedWarnAtSuspicion` | Kommazahl | 0 bis 1 | ja | ab diesem Verdacht ruft eine Wache im Sperrbereich erst eine Warnung |
+| `restrictedWarnPauseSeconds` | Kommazahl | 0 bis 60 | ja | Mindestabstand zweier solcher Warnungen in Sekunden |
 | `suspicionAfterGrip` | Kommazahl | 0 bis 1 | ja | Verdacht nach einem abgebrochenen Griff |
 
 ## tuning/terminal
