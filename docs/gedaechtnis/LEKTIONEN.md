@@ -345,3 +345,12 @@ Schnee. Der Test findet nur Bilder, die schon eine haben. Texte: Endung `_mild`.
 
 **L-201 Ein Eintrag in `tracks` (`music.json`) ohne Datei bricht den Unity-Bau ab.** Gewünschte, noch
 fehlende Stücke gehören in `moments`; dort spielt so lange das Ersatzstück. [2026-12-31 L]
+
+**L-202 Sobald eine Regel eine Statistikzahl liest, muss die Zahl einen Rückfall aushalten.** Geheimräume
+zählten nach einem Rückfall doppelt und schalteten das geheime Ende frei. [2026-12-31 L]
+
+**L-203 Reichweiten über 48 px (eine Wand) brauchen eine Sichtprüfung.** Mit 74 px ließ sich ein Tresor
+von draußen durch die Hauswand knacken. [2026-12-31 L]
+
+**L-204 Die Vorschau (`preview`) zeichnet mit einer breiteren Ersatzschrift.** Überlaufender Text ist dort
+kein Befund, dunkle Flächen dagegen zeigt erst der Bildtest in Unity richtig. [2026-12-31 L]
