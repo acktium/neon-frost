@@ -64,7 +64,7 @@ namespace NeonFrost.EditorTools
                 return "Das Projekt ist nicht eingerichtet. Menü NEON FROST > Projekt einrichten.";
             }
 
-            if (Process.GetProcessesByName(GameName).Length > 0)
+            if (IsGameRunning())
             {
                 return "Das Spiel läuft gerade. Beende es und baue dann noch einmal.";
             }
@@ -101,6 +101,24 @@ namespace NeonFrost.EditorTools
             }
 
             return AddContent(content.Db) ?? RunSelfTest() ?? Publish();
+        }
+
+        // Nur ein Spiel aus diesem Projekt stört; Kopien in anderen Ordnern dürfen weiterlaufen.
+        private static bool IsGameRunning()
+        {
+            string own = Path.GetFullPath(Root) + Path.DirectorySeparatorChar;
+            foreach (Process game in Process.GetProcessesByName(GameName))
+            {
+                using (game)
+                {
+                    if (!game.HasExited && game.MainModule.FileName.StartsWith(own, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         // Für Unity gelingt ein Bau auch mit kaputtem Shader; im Spiel wäre dann alles rosa, und der Selbsttest sieht nichts.
