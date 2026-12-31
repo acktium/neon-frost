@@ -14,7 +14,8 @@ namespace NeonFrost.Tools.Commands
     /// <summary>
     /// Spielt ein Stück der Partie ohne Fenster und legt das letzte Bild als PNG ab. Mit --kampf läuft Kai zum nächsten
     /// Gegner und schießt, mit --ansage endet es bei der ersten sichtbaren Ansage. Aufruf:
-    /// preview --ebene 3 [--etage 2] --schritte 300 --split --out bild.png [--karte e03_v02] [--klassen tank,pyro] [--kampf] [--ansage] [--zoom x120]
+    /// preview --ebene 3 [--etage 2] --schritte 300 --split --out bild.png [--karte e03_v02] [--klassen tank,pyro] [--kampf] [--ansage]
+    /// [--zoom x120]
     /// </summary>
     internal sealed class PreviewCommand : ICommand
     {

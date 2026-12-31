@@ -14,7 +14,7 @@ InputReader  ->  GameApp.Update  ->  FrameRenderer  ->  AudioPlayer  ->  Vibrati
 | Start, Fehler | `Boot`, `GameHost`, `HostArguments`, `ErrorScreen`, `DisplaySettings` |
 | Dateien | `ContentFolder`, `SaveFiles` |
 | Welt | `FrameRenderer`, `CameraRig`, `ScreenFrame`, `WorldUnits`, `SpriteStore`, `AtlasPacker`, `SpritePool`, `SpriteSlot`, `HostMaterials`, `Resources/NeonFrostLit.shader` (alle Bilder der Welt: beleuchtet, unbeleuchtet, Leuchten, Trefferblitz), `Resources/NeonFrostLight.hlsl` (Licht an einer Stelle, weich begrenzt) |
-| Licht, Wirkung, Wetter | `LightPool` (auch Umgebungslicht), `PostFx` (Farben aus `Presentation/Frame/PictureGrade`), `WeatherView` mit `Resources/NeonFrostWeather.shader` (Schnee, Regen, Sturmnebel), `HostTextures`. Nebel und Wolken malt der Bildplan (`SkyPainter`) |
+| Licht, Wirkung, Wetter | `LightPool` (auch Umgebungslicht), `PostFx` (Farben aus `Presentation/Frame/PictureGrade`), `WeatherView` mit `Resources/NeonFrostWeather.shader` (Schnee, Regen, Nebel, Sturm), `HostTextures`. Wolken malt der Bildplan (`SkyPainter`) |
 | Oberfläche | `UiCanvas`, `UiRenderer`, `ScreenOverlays` |
 | Bildtest | `Diagnose/`: `PictureScene` (Liste der Szenen), `PictureTest`, `PicturePilot`, `PictureStage`, `FrameMeter`. Die gestellten Inhalte macht `Presentation/Diagnose` (`StartPlaces`, `PictureEdits`) |
 | Ton | `AudioPlayer`, `MusicPlayer`, `WavFile` |
@@ -36,6 +36,7 @@ Die beiden letzten reichen Startparameter durch:
 | Parameter | Wirkung |
 |---|---|
 | `-ebene 3` | beginnt auf dieser Ebene, ohne Menüs |
+| `-ebene 10 -etage 2` | beginnt auf dieser Etage des End Towers |
 | `-raum e03_v02` | beginnt auf dieser Karte (Dateiname in `Content/levels`) |
 | `-seed 42` | fester Zufall |
 | `-content ordner` | anderer Inhaltsordner |
@@ -106,7 +107,6 @@ Von oben nach unten; jede Zeile setzt die vorigen voraus.
 ## Unsicher
 | Stelle | Annahme | Folge, wenn falsch |
 |---|---|---|
-| `LightPool` | Der Abfall von `Light2D` ist `1 - d`, die Vorlage rechnet `(1 - d²)²`: innen etwas dunkler, am Rand etwas heller. Am Bild fällt es nicht auf | Lichtkegel wirken anders groß |
 | Schatten | Der Bildplan nennt keine Hindernisse; Licht scheint durch Wände | fehlt bewusst, braucht eine Erweiterung von `FramePlan` |
 | Wetter in Bewegung | Schnee, Regen und Schneesturm sind nur als Standbild angesehen | flimmert, zu schnell |
 | Lautstärke | Viele Klänge zugleich werden gedämpft (`VoicePool.DampingFor`); gerechnet, nicht gehört | zu leise oder verzerrt |
@@ -146,6 +146,8 @@ Gemessen im Bildtest am 31.12.2026 auf der Intel Arc A350M, 1920 x 1080, je 660 
 - Darum liegen alle Bilder samt Leuchtebenen jetzt auf einer großen Fläche. Das spart rund ein Fünftel der Wechsel (229 auf 179); ein Zeitgewinn war im Rauschen der Last nicht nachweisbar. Der nächste Schritt wäre, Leuchtebene und Bild in einem Zug zu zeichnen.
 - Das Wegenetz (`NavCache`) entsteht beim Laden der Ebene (`GameSession.Prepare`, 0,1 bis 0,3 s) statt beim ersten längeren Weg. Einzelne Ausreißer im Anteil von Spiel und Bildaufbau gab es unter Last weiter (einmal 62 ms im schlechtesten 1 %); ihre Ursache ist nicht geklärt.
 - Ladezeit vom Programmstart bis zum fertigen Aufbau: meist 3 bis 5,5 s, zweimal 15 und 27 s (vermutlich kalter Dateispeicher oder Last). Sie steht als `LADEZEIT` in jedem Protokoll.
+- **Mit Dächern, neuem Licht und Wetter (31.12. abends, je zwei Läufe im Wechsel, sonst ruhiger Rechner):** eine Ansicht hoch 20,1 / 22,9, mittel 18,9 / 21,0, niedrig 17,1 / 21,1 ms; geteilt hoch 25,8 / 28,8, mittel 28,3 / 30,3, niedrig 27,9 / 27,9 ms. Schlechtestes 1 %: 36 bis 133 ms. Auch der Bau von mittags war abends langsamer (12,7 statt rund 20 ms); warum, ist offen.
+- **Die Grafikstufe (`options/detail.json`, `renderScale`) hilft hier kaum,** weil der Prozessor bremst, nicht die Grafikkarte. Auf dem Laptop der Brüder ist das Ziel 30 Bilder je Sekunde (W-52); das ist die Vorgabe in `options/frame_rate.json` (Wert = Rechenschritte je Bild).
 - **Was die Messung nicht beweist:** Sie wartet nach jedem Bild auf die Grafikkarte (im Spiel arbeiten beide nebeneinander) und zeichnet die Oberfläche über ein Zwischenbild; beides macht sie eher zu schlecht. Dafür fehlen Fenster, Ton, Gamepads und die Ausgabe auf dem Bildschirm. Ob es sich flüssig anfühlt, zeigt nur das Spiel im Fenster.
 
 ## VSync (L-01)

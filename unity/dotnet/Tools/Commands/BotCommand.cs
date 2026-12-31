@@ -12,7 +12,8 @@ namespace NeonFrost.Tools.Commands
         /// <summary>Exit-Code, wenn der Bot irgendwo nicht weiterkam; ein Absturz endet mit 1.</summary>
         public const int StuckExitCode = 3;
 
-        private const string Usage = "Aufruf: bot [--ebene n] [--etage n] [--karte e07_v02] [--seed s oder s1,s2] [--schritte k] [--klassen big,small]";
+        private const string Usage = "Aufruf: bot [--ebene n] [--etage n] "
+            + "[--karte e07_v02] [--seed s oder s1,s2] [--schritte k] [--klassen big,small]";
 
         public string Name => "bot";
         public string Summary => "spielt Ebenen einzeln und ohne Bild "

@@ -37,6 +37,9 @@ Kein eigenes System: Sie laufen in den Systemen oben oder nur in Presentation. K
 | Raumkommentare, stiller Moment am Feuerfass | `Systems/{RoomTalk,QuietMoment}` | `tuning/city.json`, `texts/rooms.json` | RoomTalkTests |
 | Verkehr: Streifenwagen mit Durchfahrt, Ansage, Aufprall | `Systems/Traffic*` | `tuning/wanted.json` (`vehicle…`) | TrafficTests |
 | Verstecke: einsteigen, Zeugen, Suche, Herausziehen | `Services/Hideout*`, `Interactions/HideoutInteraction` | `tuning/hideout.json`; Haltezeiten am Prop | HideoutTests, HideoutHuntTests, HideoutViewTests |
+| Frage am Lagerfeuer und Stadtgedächtnis (Spuren, Folgen, Werte für die Enden) | `Services/{CampfireService,CityEffects}`, `Systems/CityEcho`, `Api/{CampfirePreview,CityFate}` | `tuning/campfire.json`, `texts/campfire.json` | CampfireTests, RestTests |
+| Terminal: fünf Funktionen, Wahl mit der Hack-Taste | `Systems/TerminalService` | `tuning/terminal.json` | TerminalTests |
+| Hilfestufe; Heiligabend-Modus nach Siegen | `Defs/Tuning/AssistTuning`, `Services/Spawner` | `tuning/assist.json`, `tuning/run.json` (`holiday…`) | ChoiceTests, CampfireTests, OptionTests |
 | Lampen: Schalter, Dunkelheit, Spur einer gelöschten Lampe | `Services/Lamp*`, `Interactions/LampInteraction` | `tuning/lamps.json` | LampTests |
 | Razzia: Streife sieht in Verstecken nach | `Systems/AlarmRaid` | `tuning/wanted.json` (`raid…`) | RaidTests |
 | Verhalten der Figuren: Umherlaufen, Mitkämpfen, Kreisen, Warten | `Brains` | `tuning/behavior.json` | CalmTests, PeopleTests, HostilityTests |
@@ -59,7 +62,7 @@ Alle Bausteine, die der Inhalt nennt, sind programmiert; die `Planned…`-Listen
 |---|---|---|
 | GameApp, StepClock | GameAppTests, WholeGameTests (Titel bis Partie, dann Zufallseingaben) | - |
 | PlanBuilder, Maler für Welt, Ansagen, Effekte, Licht, Wetter | PlanBuilderTests, RealLevelTests, TelegraphTests, LightAndWeatherTests, CombatSignsTests; Standbilder mit `preview` | Schatten an Wänden, abgeschrägte Ecken |
-| PlayerProfile, ProfileBook, Statistikseite | ProfileTests, MenuPromiseTests | Heiligabend-Modus, goldene Spur nach einem Sieg |
+| PlayerProfile, ProfileBook, Statistikseite | ProfileTests, MenuPromiseTests, OptionTests | - |
 | Kamera, Split, Eingabe | eigene Tests; Werte aus Content | - |
 | Aktionszeile (Name, Preis, Grund) | PromptTests, DoorTests | - |
 | FeedbackDirector | FeedbackTests | - |
@@ -81,7 +84,7 @@ Gebaut mit Unity 6000.7.1f1; Selbsttest und Bildtest bestehen. `PRUEFEN.bat` üb
 | Befehl | Zweck |
 |---|---|
 | `check`, `rules` | alles prüfen (bequemer: `PRUEFEN.bat`); nur die Regeln |
-| `levels [karte]`, `bot [--ebene n] [--karte e07_v02] [--seed 1,2]`, `campaign` | Karte messen und prüfen; Ebenen oder ganze Läufe spielen lassen |
+| `levels [karte]`, `bot [--ebene n] [--etage n] [--karte e07_v02] [--seed 1,2]`, `campaign` | Karte messen und prüfen; Ebenen oder ganze Läufe spielen lassen |
 | `calm`, `speed`, `ttk` | Ruhe im Kampf, Rechenzeit je Schritt, Zeit bis zum Sieg |
 | `sounds`, `music` | Klänge und Musik gegen ihre Einträge messen |
 | `new`, `explain`, `fields` | aus Vorlage anlegen; Felder, Folgen, Kaufweg und Fundstellen; `docs/felder.md` schreiben |

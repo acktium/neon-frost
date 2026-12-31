@@ -125,7 +125,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         private void PaintFires(List<UiItem> ui, float lift, float fire, float seconds)
         {
             float horizon = Roofs[0] - lift;
-            Shine(ui, new RectF(Window.X, horizon - 130f, Window.Width, 300f), new Rgba(255, 84, 30), 0.5f * fire);
+            Shine(ui, new RectF(Window.X, MathF.Max(0f, horizon - 130f), Window.Width, 300f), new Rgba(255, 84, 30), 0.5f * fire);
             for (int i = 0; i < Fires; i++)
             {
                 float strength = MathUtil.Clamp01(fire * Fires - i);
@@ -212,7 +212,7 @@ namespace NeonFrost.Presentation.Menu.Screens
                 Rgba color = isGoal ? HudStyle.Cyan : i < _to - 1 ? HudStyle.Text : HudStyle.Dim;
                 ui.Add(UiItem.Panel(RectF.FromCenter(new Vec2(RailX, y), 10f, 4f), color));
                 ui.Add(TextFit.Line(new RectF(RailX + 16f, y - 13f, ViewPlan.LogicalWidth - RailX - 28f, 26f), _floor.Stages[i].Name,
-                    HudStyle.NormalFont, color, UiAlign.Left, isBold: isGoal));
+                    HudStyle.NormalFont, color, UiAlign.Left));
             }
 
             float at = RailBottom - (_to - 2 + Eased(way)) * step;

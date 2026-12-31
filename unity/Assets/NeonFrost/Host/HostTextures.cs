@@ -14,6 +14,10 @@ namespace NeonFrost.Host
         /// <summary>Rand für Treffer: innen frei, außen voll; Maße aus der Vorlage.</summary>
         public static Sprite Vignette() => Make(128, 72, (u, v) => new Color(1f, 1f, 1f, EdgeAt(u, v, 1.15f, 0.34f, 0.8f)));
 
+        /// <summary>Lichtschein, der wie in der Vorlage mit (1 - d²)² zum Rand hin ausläuft.</summary>
+        public static Sprite Light() => Make(128, 128, (u, v) =>
+            new Color(1f, 1f, 1f, Mathf.Pow(Mathf.Max(0f, 1f - 4f * new Vector2(u - 0.5f, v - 0.5f).sqrMagnitude), 2f)));
+
         /// <summary>Verlauf Cyan nach Magenta von links oben nach rechts unten; passt für beide Richtungen der Linie.</summary>
         public static Sprite Divider() => Make(32, 32, (u, v) => Color.Lerp(LineStart, LineEnd, (u + 1f - v) * 0.5f));
 

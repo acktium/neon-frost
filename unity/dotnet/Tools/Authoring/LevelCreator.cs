@@ -26,7 +26,8 @@ namespace NeonFrost.Tools.Authoring
                 ? Path.Combine(folder, "_vorlagen", "levels.json")
                 : Path.Combine(folder, ContentKinds.Levels, source + ".json");
             string refusal = !shape.Success
-                ? "\"" + id + "\" geht nicht als Kennung einer Karte. Sie heißt e<Ebene>_v<Nummer>, je zwei Ziffern; auf einer Etage e10_core_v02."
+                ? "\"" + id + "\" geht nicht als Kennung einer Karte. Sie heißt e<Ebene>_v<Nummer>, "
+                    + "je zwei Ziffern; auf einer Etage e10_core_v02."
                 : !File.Exists(floorFile) ? "Die Ebene " + floorNumber + " gibt es nicht: Content/floors/" + floorNumber + ".json fehlt."
                 : File.Exists(target) ? "\"" + id + "\" gibt es schon. Nimm die nächste freie Nummer."
                 : !File.Exists(origin) ? "Die Karte \"" + source + "\" gibt es nicht."
@@ -36,7 +37,8 @@ namespace NeonFrost.Tools.Authoring
             Match list = ListFor(shape.Groups["group"].Value, floorText);
             if (refusal.Length > 0 || !list.Success)
             {
-                context.Out.WriteLine(refusal.Length > 0 ? refusal : "In Content/floors/" + floorNumber + ".json fehlt eine Liste levels für diese Karte.");
+                context.Out.WriteLine(refusal.Length > 0 ? refusal
+                    : "In Content/floors/" + floorNumber + ".json fehlt eine Liste levels für diese Karte.");
                 context.Out.WriteLine("Zum Beispiel: " + Example);
                 return 2;
             }

@@ -1,0 +1,7 @@
+{
+  "doorRadiusPx": 624,
+  "turretRadiusPx": 624,
+  "turretSeconds": 20,
+  "turretRestSeconds": 4,
+  "decoySeconds": 25
+}

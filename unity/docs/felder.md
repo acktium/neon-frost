@@ -874,13 +874,19 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `district` | Text | Text, nicht leer | ja | Viertel: undercity, neon_bazaar, frost_harbor, corporate, north_tower |
 | `boss` | Verweis | Kennung aus bosses | nein, sonst leer | Boss dieser Ebene |
 | `track` | Verweis | Kennung aus music | ja | Musikstück |
-| `levels` | Verweis-Liste | 1 bis 20 Kennungen aus levels | ja | Level-Varianten; je Lauf wird eine gewählt |
+| `stages` | Objekt-Liste | 0 bis 9 Objekte | nein, sonst leer | Etagen von unten nach oben, statt levels; der Boss wartet nur auf der letzten |
+| `levels` | Verweis-Liste | 1 bis 20 Kennungen aus levels | ja | Level-Varianten; je Lauf wird eine gewählt. Entfällt mit stages |
 | `objectives` | Verweis-Liste | 1 bis 10 Kennungen aus objectives | ja | Auftragsarten, die hier vorkommen |
 | `enemyMix` | Zahlen-Tabelle | ein Objekt mit einem Eintrag je Kennung | ja | Bewohner und Gegner mit ihrer Häufigkeit über alle Varianten |
 | `ambientLight` | Zahlen-Liste | 3 Zahlen, je 0 bis 2 | ja | Umgebungslicht als Anteil Rot, Grün, Blau |
 | `accentColor` | Text | Text, nicht leer | ja | Leitfarbe des Viertels als #rrggbb |
 | `bulbColors` | Text-Liste | 1 bis 10 Texte | ja | Farben der Lichterketten als #rrggbb |
 | `windowColor` | Text | Text, nicht leer | ja | Farbe erleuchteter Fenster als #rrggbb |
+| `laneColors` | Text-Liste | 2 Texte | ja | Farben der Neonbahnen um die Häuser, abwechselnd; die zweite trägt auch der Hauptweg als #rrggbb |
+| `landmarkColor` | Text | Text, nicht leer | ja | Farbe des Bodenbilds am Wahrzeichen als #rrggbb |
+| `stages[].id` | Text | Text, nicht leer | ja | Kennung der Etage, zum Beispiel lobby |
+| `stages[].name` | Text | Text, nicht leer | ja | Name der Etage im Spiel |
+| `stages[].levels` | Verweis-Liste | 1 bis 20 Kennungen aus levels | ja | Karten dieser Etage; je Lauf wird eine gewählt |
 
 ## items
 
@@ -1312,6 +1318,23 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `loudShotMinPerSecond` | Kommazahl | 0,05 bis 10 | ja | ein lauter Schuss zählt umso weniger, je schneller die Waffe feuert; langsamer als so zählt keiner mehr |
 | `reinforcementHeavyEvery` | ganze Zahl | 1 bis 20 | ja | jeder wievielte Mann der Verstärkung ein Schwerer ist |
 
+## tuning/assist
+
+| Feld | Art | Erlaubt | Pflicht | Bedeutung |
+|---|---|---|---|---|
+| `normal` | Objekt | ein Objekt { ... } | ja | Vorgabe: das Spiel, wie es gedacht ist |
+| `normal.damageTakenFactor` | Kommazahl | 0,1 bis 1 | ja | Faktor auf Schaden durch Gegner und Umwelt |
+| `normal.reviveSecondsFactor` | Kommazahl | 0,1 bis 1 | ja | Faktor auf die Dauer des Aufhelfens |
+| `normal.reviveHealthFactor` | Kommazahl | 1 bis 3 | ja | Faktor auf das Leben nach dem Aufhelfen |
+| `gentle` | Objekt | ein Objekt { ... } | ja | Hilfe Sanft |
+| `gentle.damageTakenFactor` | Kommazahl | 0,1 bis 1 | ja | Faktor auf Schaden durch Gegner und Umwelt |
+| `gentle.reviveSecondsFactor` | Kommazahl | 0,1 bis 1 | ja | Faktor auf die Dauer des Aufhelfens |
+| `gentle.reviveHealthFactor` | Kommazahl | 1 bis 3 | ja | Faktor auf das Leben nach dem Aufhelfen |
+| `strong` | Objekt | ein Objekt { ... } | ja | Hilfe Stark |
+| `strong.damageTakenFactor` | Kommazahl | 0,1 bis 1 | ja | Faktor auf Schaden durch Gegner und Umwelt |
+| `strong.reviveSecondsFactor` | Kommazahl | 0,1 bis 1 | ja | Faktor auf die Dauer des Aufhelfens |
+| `strong.reviveHealthFactor` | Kommazahl | 1 bis 3 | ja | Faktor auf das Leben nach dem Aufhelfen |
+
 ## tuning/audio
 
 | Feld | Art | Erlaubt | Pflicht | Bedeutung |
@@ -1375,6 +1398,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `farSounds[].hope[].gain` | Kommazahl | 0 bis 1 | ja | Pegel, nicht mit der Lautstärke des Klangs malgenommen |
 | `events` | Objekt | ein Objekt { ... } | ja | Klänge einzelner Ereignisse |
 | `events.rollFactor` | Kommazahl | 0 bis 2 | ja | Faktor auf ability_dash bei jeder Rolle |
+| `events.chillFactor` | Kommazahl | 0 bis 2 | ja | Faktor auf freeze, wenn Eis jemanden neu verlangsamt |
 | `events.takedownFactor` | Kommazahl | 0 bis 2 | ja | Faktor auf melee_hit beim stillen Niederschlag |
 | `events.secretRoomFactor` | Kommazahl | 0 bis 2 | ja | Faktor auf jingle beim Fund des Geheimraums |
 | `events.wantedSirenFactor` | Kommazahl | 0 bis 2 | ja | Faktor auf siren_far bei einem neuen Fahndungsstern |
@@ -1517,6 +1541,60 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `marginBottomPx` | Kommazahl | 0 bis 300 | ja | Rand unter der Karte in Pixeln |
 | `maxFrameSeconds` | Kommazahl | 0,02 bis 1 | ja | längere Bilder rechnet die Kamera nur mit dieser Dauer in Sekunden |
 
+## tuning/campfire
+
+| Feld | Art | Erlaubt | Pflicht | Bedeutung |
+|---|---|---|---|---|
+| `quarrelSeconds` | Kommazahl | 1 bis 60 | ja | so lange dürfen sich uneinige Brüder noch umentscheiden in Sekunden |
+| `brotherTrustStart` | ganze Zahl | 0 bis 100 | ja | Vertrauen der Brüder zu Beginn eines Laufs |
+| `agreeTrust` | ganze Zahl | 0 bis 100 | ja | so viel Vertrauen bringt eine einige Antwort |
+| `quarrelTrust` | ganze Zahl | 0 bis 100 | ja | so viel Vertrauen kostet ein Streit |
+| `effects` | Objekt | ein Objekt { ... } | ja | ab wann die Werte der Stadt auf einer Ebene wirken |
+| `effects.lowestValue` | ganze Zahl | -100 bis 0 | ja | tiefster Stand eines Wertes |
+| `effects.highestValue` | ganze Zahl | 1 bis 100 | ja | höchster Stand eines Wertes |
+| `effects.dearFromFear` | ganze Zahl | 1 bis 100 | ja | ab so viel Angst wird alles teurer |
+| `effects.dearFromGang` | ganze Zahl | 1 bis 100 | ja | ab so viel Macht der Gangs wird alles teurer |
+| `effects.dearFactor` | Kommazahl | 1 bis 3 | ja | Faktor auf die Preise bei Angst, mächtigen Gangs oder dunklen Läden |
+| `effects.cheapFromTrust` | ganze Zahl | 1 bis 100 | ja | ab so viel Vertrauen wird alles billiger |
+| `effects.cheapFromFestival` | ganze Zahl | 1 bis 100 | ja | ab so viel Fest wird alles billiger |
+| `effects.cheapFactor` | Kommazahl | 0,2 bis 1 | ja | Faktor auf die Preise bei Vertrauen oder Fest |
+| `effects.healFromResistance` | ganze Zahl | 1 bis 100 | ja | ab so viel Widerstand versorgen Bewohner die Brüder |
+| `effects.healFraction` | Kommazahl | 0 bis 1 | ja | Lebensanteil dafür zu Beginn jeder Ebene |
+| `effects.strongFromGang` | ganze Zahl | 1 bis 100 | ja | ab so viel Macht haben die Gangs mehr Leben |
+| `effects.gangHealthFactor` | Kommazahl | 1 bis 3 | ja | Faktor auf ihr Leben |
+| `effects.watchedFromPolice` | ganze Zahl | 1 bis 100 | ja | ab so viel Wissen der Polizei zählen Taten mehr |
+| `effects.watchedHeatFactor` | Kommazahl | 1 bis 3 | ja | Faktor auf die Hitze jeder Tat dann |
+| `effects.unknownToPolice` | ganze Zahl | -100 bis 0 | ja | bis zu diesem Stand hat sie die Spur verloren |
+| `effects.unknownHeatFactor` | Kommazahl | 0 bis 1 | ja | Faktor auf die Hitze jeder Tat dann |
+| `effects.newsSeconds` | Kommazahl | 0 bis 60 | ja | so lange nach der Ankunft kommt die Nachricht zur letzten Antwort in Sekunden |
+| `effects.facePx` | Kommazahl | 50 bis 2000 | ja | so nah spricht ein Bewohner die Brüder auf ihre letzte Antwort an in Pixeln |
+| `questions` | Objekt-Liste | 1 bis 20 Objekte | ja | Fragen der Reihe nach, eine je Rast |
+| `questions[].id` | Text | Text, nicht leer | ja | Kennung; danach heißen auch ihre Texte in texts/campfire.json |
+| `questions[].first` | Objekt | ein Objekt { ... } | ja | erste Antwort; sie gilt auch, wenn sich die Brüder nicht einigen |
+| `questions[].first.credits` | ganze Zahl | -1000 bis 1000 | nein, sonst 0 | Credits sofort; negativ kostet, aber nie mehr, als da ist |
+| `questions[].first.healthFraction` | Kommazahl | 0 bis 1 | nein, sonst 0 | Lebensanteil, den jeder zu Beginn der nächsten Ebene dazubekommt |
+| `questions[].first.gangTruce` | Ja/Nein | true oder false | nein, sonst false | Gangs mit Revier geben auf der nächsten Ebene freies Geleit |
+| `questions[].first.closesShops` | Ja/Nein | true oder false | nein, sonst false | Läden sind auf der nächsten Ebene dunkel und darum teurer |
+| `questions[].first.trust` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Vertrauen der Bewohner |
+| `questions[].first.resistance` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Widerstand gegen den Tower |
+| `questions[].first.festival` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Fest auf den Straßen |
+| `questions[].first.fear` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Angst |
+| `questions[].first.ruin` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Zerstörung |
+| `questions[].first.gang` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Macht der Gangs |
+| `questions[].first.police` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Wissen der Polizei |
+| `questions[].second` | Objekt | ein Objekt { ... } | ja | zweite Antwort |
+| `questions[].second.credits` | ganze Zahl | -1000 bis 1000 | nein, sonst 0 | Credits sofort; negativ kostet, aber nie mehr, als da ist |
+| `questions[].second.healthFraction` | Kommazahl | 0 bis 1 | nein, sonst 0 | Lebensanteil, den jeder zu Beginn der nächsten Ebene dazubekommt |
+| `questions[].second.gangTruce` | Ja/Nein | true oder false | nein, sonst false | Gangs mit Revier geben auf der nächsten Ebene freies Geleit |
+| `questions[].second.closesShops` | Ja/Nein | true oder false | nein, sonst false | Läden sind auf der nächsten Ebene dunkel und darum teurer |
+| `questions[].second.trust` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Vertrauen der Bewohner |
+| `questions[].second.resistance` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Widerstand gegen den Tower |
+| `questions[].second.festival` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Fest auf den Straßen |
+| `questions[].second.fear` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Angst |
+| `questions[].second.ruin` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Zerstörung |
+| `questions[].second.gang` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Macht der Gangs |
+| `questions[].second.police` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Wissen der Polizei |
+
 ## tuning/city
 
 | Feld | Art | Erlaubt | Pflicht | Bedeutung |
@@ -1575,6 +1653,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `blessing` | Objekt | ein Objekt { ... } | ja | Weihnachtssegen an der Spendenbox |
 | `blessing.priceCredits` | ganze Zahl | 1 bis 2000 | ja | Spende in Credits |
 | `blessing.pricePerFloor` | ganze Zahl | 0 bis 500 | ja | weitere Credits je Ebene |
+| `blessing.holdSeconds` | Kommazahl | 0,2 bis 5 | ja | Haltezeit, damit ihn niemand beim Beschenken aus Versehen kauft in Sekunden |
 | `blessing.healthFraction` | Kommazahl | 0,01 bis 1 | ja | Anteil des Lebens, mit dem der Gefallene aufsteht |
 | `blessing.invulnerableSeconds` | Kommazahl | 0 bis 10 | ja | Schutzzeit danach in Sekunden |
 | `slot` | Objekt | ein Objekt { ... } | ja | Glücksautomat |
@@ -2182,6 +2261,12 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `campLitPerFloor` | Kommazahl | 0 bis 1 | ja | Lagerfeuer: so viel heller wird die Stadt mit jeder geschafften Ebene |
 | `treeBlinkSeconds` | Kommazahl | 0,5 bis 30 | ja | so lange dauert ein Blinken des langsamsten Lichts am Weihnachtsbaum in Sekunden |
 | `sparkRiseSeconds` | Kommazahl | 0,2 bis 30 | ja | so lange steigt ein Funke aus der Feuertonne in Sekunden |
+| `rideSeconds` | Kommazahl | 1 bis 60 | ja | so lange fährt der Aufzug im End Tower von einer Etage zur nächsten in Sekunden |
+| `rideLockSeconds` | Kommazahl | 0 bis 10 | ja | Aufzug: so lange nach der Abfahrt gilt noch kein Überspringen in Sekunden |
+| `rideLiftStart` | Kommazahl | 0 bis 260 | ja | Aufzug: so viele Pixel liegt die Stadt in der untersten Etage höher als im Titel |
+| `rideLiftEnd` | Kommazahl | 0 bis 260 | ja | Aufzug: dasselbe in der obersten Etage; weniger heißt, die Stadt sinkt |
+| `rideFireStart` | Kommazahl | 0 bis 1 | ja | Aufzug: wie stark die Stadt unten brennt, 0 bis 1 |
+| `rideFireEnd` | Kommazahl | 0 bis 1 | ja | Aufzug: wie stark die Stadt oben brennt, 0 bis 1 |
 
 ## tuning/outbreak
 
@@ -2327,6 +2412,8 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `chipsSolo` | ganze Zahl | 0 bis 20 | ja | Klon-Chips allein |
 | `maxSetbacks` | ganze Zahl | 0 bis 20 | ja | Rückfälle, bevor der Lauf endet |
 | `storyYear` | ganze Zahl | 2000 bis 3000 | ja | Jahr der Geschichte, für den Vorspann |
+| `holidayMax` | ganze Zahl | 0 bis 20 | ja | höchste Stufe des Heiligabend-Modus; jeder Sieg schaltet eine frei |
+| `holidayHealthPerLevel` | Kommazahl | 0 bis 2 | ja | Anteil Leben, den Gegner und Bosse je Stufe dazubekommen |
 
 ## tuning/scene
 
@@ -2359,16 +2446,19 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `sky.gustDarkening` | Kommazahl | 0 bis 1 | ja | so viel dunkler macht eine Böe |
 | `sky.gustFog` | Kommazahl | 0 bis 1 | ja | so dicht wird der Nebel in einer vollen Böe |
 | `sky.blizzardFromStorm` | Kommazahl | 0 bis 1 | ja | ab dieser Sturmstärke wird Schneefall als Schneesturm gezeichnet |
-| `sky.fogCellPx` | Kommazahl | 50 bis 2000 | ja | Abstand der Nebelschwaden in Pixeln |
 | `sky.fogMin` | Kommazahl | 0 bis 1 | ja | Dichte der dünnsten Schwade |
 | `sky.fogSpread` | Kommazahl | 0 bis 1 | ja | so viel dichter ist die dichteste |
 | `sky.fogMax` | Kommazahl | 0 bis 1 | ja | dichter wird keine Schwade |
-| `sky.fogGlow` | Kommazahl | 0 bis 2 | ja | Helligkeit des Nebels im Umgebungslicht |
+| `sky.fogNearShare` | Kommazahl | 0 bis 1 | ja | so viel vom Nebel bleibt direkt an den Brüdern |
+| `sky.fogClearPx` | Kommazahl | 0 bis 2000 | ja | ab diesem Abstand zu den Brüdern ist der Nebel ganz dicht in Pixeln |
+| `sky.stormVeil` | Kommazahl | 0 bis 1 | ja | so viel Sicht nehmen die Schleier eines vollen Sturms |
+| `sky.stormDrift` | Kommazahl | 0 bis 1 | ja | Stärke der Schneeverwehungen, die über den Boden jagen |
+| `sky.rainVeil` | Kommazahl | 0 bis 1 | ja | so viel Dunst legt starker Regen über alles |
+| `sky.rainSplash` | Kommazahl | 0 bis 2 | ja | Helligkeit der Ringe, wo Tropfen aufschlagen |
+| `sky.wetShine` | Kommazahl | 0 bis 1 | ja | so stark spiegelt nasser Boden das Licht der Lampen |
 | `sky.cloudCellPx` | Kommazahl | 50 bis 2000 | ja | Abstand der Wolkenschatten in Pixeln |
 | `sky.cloudDarkness` | Kommazahl | 0 bis 1 | ja | so dunkel ist der tiefste Wolkenschatten |
-| `sky.driftPxPerSecond` | Kommazahl | 0 bis 500 | ja | so schnell ziehen beide bei vollem Wind in Pixeln je Sekunde |
-| `sky.fogWidthPerCell` | Kommazahl | 0,1 bis 5 | ja | Breite einer Schwade je Abstand; über 1 fließen sie ineinander |
-| `sky.fogHeightPerCell` | Kommazahl | 0,1 bis 5 | ja | Höhe einer Schwade je Abstand |
+| `sky.driftPxPerSecond` | Kommazahl | 0 bis 500 | ja | so schnell ziehen sie bei vollem Wind in Pixeln je Sekunde |
 | `sky.cloudWidthPerCell` | Kommazahl | 0,1 bis 5 | ja | Breite eines Wolkenschattens je Abstand |
 | `sky.cloudHeightPerCell` | Kommazahl | 0,1 bis 5 | ja | Höhe eines Wolkenschattens je Abstand |
 | `sky.jitterShare` | Kommazahl | 0 bis 0,5 | ja | so weit rückt jeder Fleck höchstens aus seinem Raster, als Anteil des Abstands |
@@ -2401,6 +2491,50 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `smoke.steamProps.frost_harbor` | Verweis-Liste | 0 bis 20 Kennungen aus props | ja | Dinge mit Dampf in diesem Viertel |
 | `smoke.steamProps.corporate` | Verweis-Liste | 0 bis 20 Kennungen aus props | ja | Dinge mit Dampf in diesem Viertel |
 | `smoke.steamProps.north_tower` | Verweis-Liste | 0 bis 20 Kennungen aus props | ja | Dinge mit Dampf in diesem Viertel |
+| `ground` | Objekt | ein Objekt { ... } | ja | Neonbahnen, Hauptweg, Türvorplätze, Tanzfläche und Spuren am Boden |
+| `ground.snowTone` | Kommazahl | 0,2 bis 1 | ja | Helligkeit liegender Schneefelder; 1 blendet unter Laternen |
+| `ground.laneAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft der Neonbahnen um die Häuser |
+| `ground.laneGlow` | Kommazahl | 0 bis 1 | ja | so stark leuchten sie auch im Dunkeln |
+| `ground.wayAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft des Hauptwegs vom Start über das Wahrzeichen zum Aufzug |
+| `ground.wayDashAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft der hellen Striche auf dem Hauptweg |
+| `ground.porchAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft der Vorplätze vor Außentüren |
+| `ground.porchGlow` | Kommazahl | 0 bis 1 | ja | so stark leuchten sie auch im Dunkeln |
+| `ground.landmarkPx` | Kommazahl | 0 bis 1000 | ja | Durchmesser des Bodenbilds am Wahrzeichen in Pixeln |
+| `ground.landmarkAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft dieses Bodenbilds |
+| `ground.islandCellPx` | Kommazahl | 200 bis 4000 | ja | Abstand der großen Lichtinseln auf den Straßen in Pixeln |
+| `ground.islandStrength` | Kommazahl | 0 bis 1 | ja | Helligkeit einer Lichtinsel auf trockenem Boden |
+| `ground.islandWetGain` | Kommazahl | 0 bis 1 | ja | Zuschlag auf nassem Boden |
+| `ground.danceStrength` | Kommazahl | 0 bis 1 | ja | Helligkeit der Felder einer Tanzfläche |
+| `ground.danceBeatsPerSecond` | Kommazahl | 0 bis 5 | ja | so oft wechseln die Felder ihre Farbe |
+| `ground.danceRingStrength` | Kommazahl | 0 bis 1 | ja | Helligkeit der Lichtringe darauf |
+| `ground.trackSeconds` | Kommazahl | 1 bis 300 | ja | so lange bleiben Fußspuren im Schnee zu sehen in Sekunden |
+| `ground.trackAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft einer Spur in tiefem Schnee |
+| `ground.trackAlphaStreet` | Kommazahl | 0 bis 1 | ja | Deckkraft auf Straße und Gehweg im Freien |
+| `ground.forecourtDistrict` | ganze Zahl | 1 bis 5 | ja | Viertel, dessen Kacheln unter freiem Himmel liegen, wenn eine Karte sonst überdacht ist; gezählt ab 1 |
+| `lamps` | Objekt | ein Objekt { ... } | ja | Stärke der Lichter in der Welt |
+| `lamps.ambientFactor` | Kommazahl | 0 bis 3 | ja | Faktor auf das Umgebungslicht aller Ebenen |
+| `lamps.lampFactor` | Kommazahl | 0 bis 5 | ja | Faktor auf die Helligkeit fester Lampen |
+| `lamps.reachFactor` | Kommazahl | 0,1 bis 3 | ja | Faktor auf ihre Reichweite |
+| `lamps.brotherLightPx` | Kommazahl | 0 bis 1000 | ja | Reichweite des Lichts um jeden Bruder in Pixeln |
+| `lamps.brotherLight` | Kommazahl | 0 bis 5 | ja | seine Helligkeit |
+| `roofs` | Objekt | ein Objekt { ... } | ja | geschlossene Dächer |
+| `roofs.fadeSeconds` | Kommazahl | 0,01 bis 5 | ja | so lange blendet ein Dach aus oder ein in Sekunden |
+| `roofs.alarmAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft, solange darunter ein Gegner kämpft; so sieht man, woher er schießt |
+| `roofs.alarmHoldSeconds` | Kommazahl | 0 bis 20 | ja | so lange bleibt es nach dem Kampf noch durchscheinend in Sekunden |
+| `roofs.colors` | Objekt | ein Objekt { ... } | ja | Farben je Hausart: Deckung und Vordach |
+| `roofs.colors.home` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.bar` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.shop` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.office` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.factory` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.hideout` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.police` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.bank` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `signs` | Objekt | ein Objekt { ... } | ja | Leuchtschilder an Hauswänden |
+| `signs.maxCount` | ganze Zahl | 0 bis 50 | ja | höchstens so viele Schilder je Ebene |
+| `signs.minWallTiles` | ganze Zahl | 1 bis 50 | ja | so viele Kacheln glatte Wand nebeneinander braucht ein Schild |
+| `signs.glow` | Kommazahl | 0 bis 1 | ja | Leuchtkraft der Schrift |
+| `signs.poolStrength` | Kommazahl | 0 bis 1 | ja | Helligkeit des Lichtflecks vor dem Schild |
 
 ## tuning/split
 
@@ -2462,6 +2596,16 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `takedownGripRangeFactor` | Kommazahl | 1 bis 5 | ja | Vielfaches von takedownRangePx, um das sich das Opfer im Griff entfernen darf |
 | `suspicionInGrip` | Kommazahl | 0 bis 0,99 | ja | höchster Verdacht im Griff; unter 1 entdeckt das Opfer niemanden mehr |
 | `suspicionAfterGrip` | Kommazahl | 0 bis 1 | ja | Verdacht nach einem abgebrochenen Griff |
+
+## tuning/terminal
+
+| Feld | Art | Erlaubt | Pflicht | Bedeutung |
+|---|---|---|---|---|
+| `doorRadiusPx` | Kommazahl | 0 bis 5000 | ja | so weit öffnet das Terminal verriegelte Türen in Pixeln |
+| `turretRadiusPx` | Kommazahl | 0 bis 5000 | ja | so weit übernimmt das Terminal Geschütze in Pixeln |
+| `turretSeconds` | Kommazahl | 0 bis 300 | ja | so lange schießen übernommene Geschütze für die Brüder in Sekunden |
+| `turretRestSeconds` | Kommazahl | 0 bis 60 | ja | so lange ruhen sie danach in Sekunden |
+| `decoySeconds` | Kommazahl | 0 bis 300 | ja | so lange sucht die Polizei eng um das falsche Signal, danach breiter in Sekunden |
 
 ## tuning/tiles
 

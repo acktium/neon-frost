@@ -1,5 +1,6 @@
 using System;
 using NeonFrost.Core.Defs.Levels;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
@@ -71,6 +72,19 @@ namespace NeonFrost.Core.Brains
             }
 
             return npc.Origin.Role == SpawnRole.Guest ? Guest : c.Floor.Elevator.IsOpen ? Hope : Idle;
+        }
+
+        /// <summary>Gewöhnlicher Bewohner ohne eigene Rolle; nicht Rudi, Geiseln, Einsatzkräfte oder Sänger.</summary>
+        public static bool IsResident(Npc npc)
+        {
+            if (npc.IsBoss)
+            {
+                return false;
+            }
+
+            string own = npc.Enemy.Barks;
+            return npc.Faction == Faction.Civil && npc.Origin.Role != SpawnRole.Informant && npc.Origin.Role != SpawnRole.Singer
+                && (own.Length == 0 || own == Idle || own == Fleeing);
         }
 
         private static bool IsBrotherNear(FloorContext c, Vec2 pos, float range)

@@ -26,7 +26,7 @@ namespace NeonFrost.Presentation.Frame
         /// <summary>0 nichts, 1 volle Stärke; schon weich überblendet.</summary>
         public float Strength;
 
-        /// <summary>Nebel 0 bis 1, in Böen dichter. Die Schwaden stehen schon als Bilder im Plan (Schicht Weather).</summary>
+        /// <summary>Nebel 0 bis 1, in Böen dichter. Er hängt an der Welt; nahe den Brüdern ist er dünner.</summary>
         public float Fog;
 
         /// <summary>Wolken 0 bis 1. Ihre Schatten stehen schon als Bilder im Plan (Schicht Weather).</summary>
@@ -52,6 +52,11 @@ namespace NeonFrost.Presentation.Frame
 
         /// <summary>Aufgelaufene Winddrift, zu lesen wie FallPhase; nach links negativ.</summary>
         public float DriftPhase;
+
+        /// <summary>Orte der beiden Brüder in der Welt: Dort bleibt die Sicht frei. Fehlt einer, stehen beide am selben.</summary>
+        public Vec2 FirstBrother;
+
+        public Vec2 SecondBrother;
 
         /// <summary>Neigung der Regenstriche: Weg nach rechts je Weg nach unten.</summary>
         public float Slant;

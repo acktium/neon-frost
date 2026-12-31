@@ -14,7 +14,7 @@
     "hideout_opened": ["HERAUSGEZOGEN!"],
     "hideout_forgotten": ["Sie haben dein Versteck aufgegeben."],
     "raid": ["Razzia in {n} s, {name}: Sie sehen in den Verstecken am gemeldeten Ort nach."],
-    "elevator_open": ["Der Strom ist da. Zum Aufzug!"],
+    "elevator_open": ["Der Strom ist zurück! Die Lichter gehen an. Ab zum Aufzug!"],
     "elevator_wait": ["Der Aufzug wartet, bis ihr beide steht."],
     "objective_done": ["Auftrag erledigt: {text}"],
     "objective_failed": ["Auftrag gescheitert: {text}"],

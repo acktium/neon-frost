@@ -30,6 +30,7 @@ namespace NeonFrost.Core.Services
             }
 
             float left = MathF.Max(target.Status.Left(kind), seconds);
+            bool isNew = target.Status.Left(kind) <= 0f;
             target.Status.Set(kind, left);
             if (kind == StatusKind.Burning)
             {
@@ -43,7 +44,8 @@ namespace NeonFrost.Core.Services
             }
 
             string key = StatusTable.Of(kind).Key;
-            c.Emit(new SimEvent(SimEventKind.StatusStarted, sourceId, target.Id, target.Pos, amount: left, key: key));
+            c.Emit(new SimEvent(SimEventKind.StatusStarted, sourceId, target.Id, target.Pos, amount: left, amount2: isNew ? 1f : 0f,
+                key: key));
             return true;
         }
 

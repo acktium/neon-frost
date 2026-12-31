@@ -25,15 +25,17 @@ namespace NeonFrost.Tools.Commands
                 .Select(setup => new BotRun(content, setup).PlayFloor(options.Steps));
         }
 
-        /// <summary>Die einzelnen Ebenen, die gespielt werden sollen: je Startzahl alle oder die gewählte, im Turm jede Etage für sich.</summary>
+        /// <summary>
+        /// Die einzelnen Ebenen, die gespielt werden sollen: je Startzahl alle oder die gewählte, im Turm jede Etage für sich.
+        /// </summary>
         public static IEnumerable<RunSetup> Setups(ContentDb content, BotOptions options)
         {
             int chosen = options.Level.Length > 0 ? content.Levels[options.Level].Floor : options.Floor;
             int first = chosen > 0 ? chosen : 1;
             int last = chosen > 0 ? chosen : content.Tuning.Run.FloorCount;
-            return options.Seeds.SelectMany(seed => Enumerable.Range(first, last - first + 1).SelectMany(floor => StagesOf(content, options, floor),
-                (floor, stage) => new RunSetup(seed, options.BigClass, options.SmallClass, startFloor: floor, level: options.Level,
-                    startStage: stage)));
+            return options.Seeds.SelectMany(seed => Enumerable.Range(first, last - first + 1)
+                .SelectMany(floor => StagesOf(content, options, floor), (floor, stage) => new RunSetup(
+                    seed, options.BigClass, options.SmallClass, startFloor: floor, level: options.Level, startStage: stage)));
         }
 
         // Eine feste Karte legt ihre Etage selbst fest; dafür steht die 0.
@@ -64,7 +66,8 @@ namespace NeonFrost.Tools.Commands
             if (options.Stage > 0 && (options.Level.Length > 0 || options.Floor < 1 || options.Floor > content.Tuning.Run.FloorCount
                 || options.Stage > content.Floors.All[options.Floor - 1].LastStage))
             {
-                context.Out.WriteLine("--etage braucht --ebene mit einer Ebene, die so viele Etagen hat, zum Beispiel --ebene 10 --etage 2, "
+                context.Out.WriteLine("--etage braucht --ebene mit einer Ebene, die so viele Etagen hat, "
+                    + "zum Beispiel --ebene 10 --etage 2, "
                     + "und geht nicht zusammen mit --karte.");
                 return false;
             }
@@ -112,7 +115,8 @@ namespace NeonFrost.Tools.Commands
 
         public static string Describe(BotFloorResult result)
         {
-            string text = "Ebene " + result.Floor + (result.Stage > 0 ? ", Etage " + result.Stage : "") + " (" + result.Level + "): " + NameOf(result.Outcome) + " nach Schritt " + result.Steps
+            string text = "Ebene " + result.Floor + (result.Stage > 0 ? ", Etage " + result.Stage : "") + " (" + result.Level + "): "
+                + NameOf(result.Outcome) + " nach Schritt " + result.Steps
                 + " (" + (result.Steps / Sim.TickRate) + " s), besiegt " + result.Kills + ", am Boden " + result.Downs;
             return result.Outcome == BotOutcome.Done
                 ? text

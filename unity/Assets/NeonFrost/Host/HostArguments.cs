@@ -13,10 +13,8 @@ namespace NeonFrost.Host
     /// </summary>
     internal sealed class HostArguments
     {
-        private static readonly IReadOnlyList<string> WithValue = new[]
-        {
-            "-ebene", "-etage", "-raum", "-seed", "-content", "-bildtest", "-szene"
-        };
+        private static readonly IReadOnlyList<string> WithValue =
+            new[] { "-ebene", "-etage", "-raum", "-seed", "-content", "-bildtest", "-szene" };
 
         private readonly Dictionary<string, string> _values = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly List<string> _problems = new List<string>();

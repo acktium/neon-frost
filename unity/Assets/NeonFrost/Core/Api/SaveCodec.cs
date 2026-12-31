@@ -47,6 +47,7 @@ namespace NeonFrost.Core.Api
             var run = new RunState(seed, options);
             isResting = r.Bool("resting", "am Lagerfeuer gespeichert");
             ReadRun(r, run);
+            run.City = CityMemoryCodec.Read(r, content.Tuning.Campfire);
             ReadWanted(r.Object("wanted", "Fahndung"), run.Wanted);
             ReadStatistics(r.Object("statistics", "Statistik"), run.Statistics);
             foreach (FieldReader brother in r.ObjectList("brothers", 1, RunState.BrotherCount, "Gepäck der Brüder"))
@@ -77,6 +78,9 @@ namespace NeonFrost.Core.Api
             run.IsChipBought = r.Bool("chipBought", "Rückkauf verbraucht");
             run.Setbacks = r.Int("setbacks", 0, MaxCount, "Rückfälle");
             run.HighestFloorDone = r.Int("highestFloorDone", 0, 99, "höchste geschaffte Ebene");
+
+            // Mit Ersatzwert: Spielstände von früher kennen den Heiligabend-Modus nicht.
+            run.HolidayLevel = r.IntOr("holidayLevel", 0, 99, 0, "Stufe des Heiligabend-Modus");
         }
 
         // Ein alter Stand auf einer Ebene, die inzwischen Etagen hat, nennt eine Karte von ganz oben: Er beginnt jetzt ganz unten.

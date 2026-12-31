@@ -115,6 +115,82 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Ausprobieren mit `-ebene`, `-raum`, `-content` | schreibt in dieselben Dateien | eigene Dateien `probe_…` für Lauf, Statistik und Protokolle | eine Probe verfälscht keine Partie |
 | Klang der Konzernverstärkung | Tür und Warnton bei der Ankunft | zusätzlich ein Warnton beim Ruf | man hört, dass jemand gerufen wurde; die Sirene gehört der Polizei |
 
+## Lagerfeuer, Terminal, Hilfen
+| Was | Vorlage | Remake | Grund |
+|---|---|---|---|
+| Stadtgedächtnis | Werte je Viertel, wirken über alle Läufe | ein Satz Werte je Lauf, liegt im Spielstand | Festlegung der Projektleitung; jeder Lauf erzählt neu |
+| Uneinig am Lagerfeuer | die erste Antwort gilt sofort | erst läuft eine kurze Frist zum Umentscheiden, dann gilt die linke Karte | niemand verliert durch einen Fehldruck |
+| Frage nach einem Rückfall | kommt erneut | jede Ebene fragt nur, wenn sie zum ersten Mal ansteht | Zurückfallen soll keine Credits bringen |
+| Mächtige Gangs | schicken einen eigenen Trupp | ihre Leute haben mehr Leben | W-10: niemand kommt zusätzlich |
+| Wissen der Polizei | bestimmt Trupps und Wege | Faktor auf die Fahndung je Tat | dieselbe Richtung ohne mehr Gleichzeitigkeit |
+| Freies Geleit | keine Gang-Welle | Gangs mit Revier sind auf der nächsten Ebene freundlich, bis man sie angreift | Wellen gibt es hier nicht |
+| Spuren der Antwort | Nachricht, Gesicht, Preisgrund, veränderter Ort, Wärme | Nachricht, Gesicht, Preisgrund | feste Orte und Wärme gibt es hier nicht |
+| Preisgrund | immer | nur, wenn der Preis sich wirklich ändert, mit der Antwort, die ihn bewegt | W-19 |
+| Frage "Festung" | Polizeifestung | heißt "Wachposten" | Festungen gibt es hier nicht |
+| Terminal | sieben Funktionen, Kosten und Zufallsrisiko | fünf: Sensoren, Türen, Geschütze, Ablenkung, Akte; ohne Kosten und Zufall | Blackout und Zellen brauchen eine Festung; Würfeln wäre nicht lesbar |
+| Hilfestufe Sanft und Stark, Leben nach dem Aufhelfen | feste Werte 50 und 60 % | Faktor auf den Wert der Klasse | gleiche Wirkung, eine Regel |
+| Figuren und Fahrzeuge | laufen teils durch Wagen | der Wagen ist fest; wer im Weg steht, weicht zur Seite | niemand wird überfahren, niemand klemmt |
+| N.I.K.O.L.A.U.S., Spirale und Ringe der letzten Phase | 15 Kugeln je Arm alle 0,16 s, Ringe alle 0,75 s | Phase eins 11 alle 0,22 s, letzte Phase 10 alle 0,28 s, Ringe alle 1,3 s | gemessene Spitze sank von 34 auf 23 Kugeln (W-10); Schaden je Kugel unverändert |
+| Ebene 5, Karte `e05_v04` | acht Leute an einer Gang-Ecke | fünf an der Ecke, drei als eigener Posten im Süden | höchstens sechs statt neun zugleich im Kampf (W-10) |
+
+## Dächer
+| Was | Vorlage | Remake | Grund |
+|---|---|---|---|
+| Dach, wenn drinnen gekämpft wird | bleibt zu | 30 % durchscheinend | man sieht, woher geschossen wird (W-09) |
+| Dach an der Tür | öffnet erst im Raum | öffnet schon in der Tür | ein Bruder ist nie verdeckt |
+| Dachschnee in der Turmhalle | ja | nein | die Halle ist überdacht |
+
+## Fehlt noch
+Was es in der Vorlage gibt und hier noch nicht. Diese Liste ist die einzige Stelle dafür: Wer etwas davon baut, streicht die Zeile; wer
+etwas weglässt, trägt es ein. Quelle: Abschnitte SPAETER in `docs/vorlage/`. Was oben mit "fehlt" steht, gehört dazu.
+
+**Vier Enden (Stadt retten, verdammen, übernehmen, dazu die Brüder):** Die Werte liegen in `Core/Api/CityFate.cs`, die Enden selbst fehlen.
+
+**Welt und Haus**
+- Fliegende Drohnen, schwebende Schilder und Leuchtkanten an Dächern; die Minikarte zeigt Innenräume statt geschlossener Häuser.
+- Fenster öffnen und durchsteigen.
+- Feste Orte je Viertel (Markt, Klinik, Bahnhof, Festung, Schiefer Baum) mit einer Wirkung; Ruheort und Entdeckungsort stehen in den Karten, tun aber nichts.
+- Markttreiben, Plakate, Nachrichtentafeln.
+- Stadt jenseits der Karte: Häuserblöcke, Lichter und Verkehr hinter dem Rand.
+- Verschiedene Fassadenhöhen, abgeschrägte Hausecken, einstellbare Kamera-Neigung, Umsehen mit der Maus.
+- Kleine Stadtdetails: Katze, Figuren hinter Fenstern.
+- Karten entstehen nicht neu, es gibt fünf feste je Ebene.
+- Jahreszeiten (Frühling, Sommer, Herbst) in Wetter, Farbe und Klang.
+
+**Menschen und Geschichten**
+- 15 benannte Bewohner, die die Brüder wiedererkennen.
+- Ruf je Viertel; das Stadtgedächtnis gilt für die ganze Stadt.
+- Kommentare der Brüder zu Wetter, Nachrichten und Kälte.
+- Zuschauer, die bei Vorfällen stehen bleiben.
+- Bosse friedlich lösen: verhandeln oder vertreiben.
+- Belohnung je nach Lösungsweg eines Auftrags.
+
+**Polizei und Vorfälle**
+- Fahndung 4 bis 6 mit Großfahndung, MaxTac und Terminator.
+- Polizeifestungen mit Gefangenen, Knast und Zellen; dazu Blackout und Zellen am Terminal.
+- Polizei, Feuerwehr und Krankenwagen, die mit dem Wagen anrücken.
+- Streife ohne Anlass; fremde Schießerei als Vorfall.
+
+**Kampf und Schleichen**
+- Frostbund-Kombo: zwei Fähigkeiten kurz nacheinander frieren alles ringsum ein; dazu der Beziehungswert dahinter.
+- Nahkampf-Kombo: Der dritte Treffer hintereinander ist stärker.
+- Verkleidung, Fesseln, Ergeben, Verhör, Körper tragen und verstecken, Leichenfunde.
+- Funk-Kontrolle zwischen Wachen; angeschlagene Schützen gehen in Deckung.
+- Helligkeit, Glas und niedrige Deckung als Sichtfaktoren überall.
+- Pausen des Rentiers beim Mitkämpfen.
+- Spur und Gegenhack des Netzläufers.
+- Stiller Moment, der Abklingzeiten verkürzt.
+
+**Bild und Ton**
+- Schatten von Wänden im Licht, Atemwolken, Funkeln im Schnee, Lichtstrahlen, Regenringe, Rauch vor dem Lauf je nach Wetter.
+- Geräusch-Hinweise als Text.
+
+**Bedienung**
+- Bildrate anzeigen, große Karte.
+- Textgröße, Größe und Deckkraft der Anzeigen, Feindzeichen wählbar.
+- Zweite Tastaturhälfte für den Mitspieler (W-01 verlangt sie nicht).
+- Vorschau der Folgen in allen Rückfragen; ausführliche Statistik mit letzten Läufen.
+
 ## Texte (W-19)
 | Was | Vorlage | Remake | Grund |
 |---|---|---|---|

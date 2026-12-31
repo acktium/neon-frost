@@ -43,6 +43,16 @@ namespace NeonFrost.Host.Tests
         }
 
         [Test]
+        public void StageOfTheTowerReachesTheRun()
+        {
+            var start = new StartOptions();
+
+            Assert.That(Parse("-ebene", "10", "-etage", "3").Apply(start, _content), Is.Empty);
+            Assert.That(start.StartStage, Is.EqualTo(3));
+            Assert.That(Parse("-ebene", "10", "-etage", "6").Apply(new StartOptions(), _content), Has.Count.EqualTo(1));
+        }
+
+        [Test]
         public void KnownRoomIsChosen()
         {
             string room = FirstId(_content.Levels);
@@ -57,6 +67,8 @@ namespace NeonFrost.Host.Tests
         [TestCase("-ebene", "zwei")]
         [TestCase("-ebene", null)]
         [TestCase("-ebene", "-fenster")]
+        [TestCase("-etage", "2")]
+        [TestCase("-etage", "0")]
         [TestCase("-seed", "1.5")]
         [TestCase("-raum", "gibtesnicht")]
         [TestCase("-bildtest", null)]

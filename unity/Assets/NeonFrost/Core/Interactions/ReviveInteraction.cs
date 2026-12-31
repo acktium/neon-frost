@@ -16,7 +16,8 @@ namespace NeonFrost.Core.Interactions
             {
                 if (other.IsDowned && other.Id != player.Id && Vec2.Distance(other.Pos, player.Pos) <= tuning.ReviveRangePx)
                 {
-                    float seconds = PlayerStats.Of(c, player, Stat.ReviveTime, tuning.ReviveSeconds);
+                    float seconds = PlayerStats.Of(c, player, Stat.ReviveTime,
+                        tuning.ReviveSeconds * c.Run.Options.ReviveSecondsFactor);
                     target = new InteractionTarget(this, other.Id, other.Pos, seconds, textKey: "stations.revive");
                     return true;
                 }
@@ -35,7 +36,8 @@ namespace NeonFrost.Core.Interactions
         {
             ReviveTuning tuning = c.Tuning.Revive;
             var other = (Player)c.Floor.FindActor(target.Id);
-            HealService.Revive(c, other, tuning.ReviveHealthFraction, tuning.ReviveInvulnerableSeconds, player.Id, "revive");
+            float health = tuning.ReviveHealthFraction * c.Run.Options.ReviveHealthFactor;
+            HealService.Revive(c, other, health, tuning.ReviveInvulnerableSeconds, player.Id, "revive");
             c.Run.Statistics.Revives++;
         }
     }

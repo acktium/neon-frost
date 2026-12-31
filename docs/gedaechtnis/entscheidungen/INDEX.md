@@ -43,3 +43,4 @@ Entscheidungen werden nie geändert, sondern durch eine neue abgelöst.
 | 0072 | [Im Remake liegen die Spielregeln in engine-freiem C#, Inhalte in geprüften JSON-Dateien](0072-remake-engine-freier-kern-und-daten.md) | angenommen | 2026-12-30 |
 | 0073 | [Das Remake nutzt Unity 6000.7 LTS mit URP 2D](0073-unity-6000-7-lts.md) | angenommen | 2026-12-30 |
 | 0074 | [Häuser im Remake haben geschlossene Dächer, die beim Betreten verschwinden](0074-daecher-im-remake.md) | angenommen | 2026-12-31 |
+| 0075 | [Das Stadtgedächtnis gilt je Lauf; bei Streit am Lagerfeuer gilt nach Bedenkzeit die linke Karte](0075-stadtgedaechtnis-je-lauf.md) | angenommen | 2026-12-31 |

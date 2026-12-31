@@ -54,7 +54,8 @@ namespace NeonFrost.Core.Systems
             // Der Treffer davor ist schon verbucht; der Tod zählt nur noch den Rest.
             float points = HeatOf(tuning, kind, victim) - (isCounted ? HeatOf(tuning, Hit, victim) : 0f);
             int witnesses = CountWitnesses(c, pos, out Npc witness);
-            wanted.Heat += MathF.Max(0f, points) * WitnessFactor(tuning, witnesses, victim);
+            wanted.Heat += MathF.Max(0f, points) * WitnessFactor(tuning, witnesses, victim)
+                * CampfireService.CrimeHeatFactor(c);
             wanted.Heat = MathF.Min(wanted.Heat, tuning.StarHeat[tuning.StarHeat.Count - 1] + tuning.HeatAboveTop);
             police.SecondsSinceCrime = 0f;
             if (victim != null)

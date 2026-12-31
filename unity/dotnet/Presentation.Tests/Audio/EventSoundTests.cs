@@ -28,6 +28,15 @@ namespace NeonFrost.Presentation.Tests.Audio
 
         private Player Big => _rig.World.Big;
 
+        [TestCase("chilled", 1f, 1)]
+        [TestCase("chilled", 0f, 0)]
+        [TestCase("frozen", 0f, 1)]
+        public void IceIsHeardWhenItTakesHold(string status, float isNew, int count)
+        {
+            _rig.Hear(new SimEvent(SimEventKind.StatusStarted, 0, Big.Id, Big.Pos, amount: 2f, amount2: isNew, key: status));
+            Assert.That(_rig.Heard.Count(heard => heard.Sound == "freeze"), Is.EqualTo(count));
+        }
+
         [TestCase("streetlamp", "glass", 1f)]
         [TestCase("neon_sign", "glass", 1f)]
         [TestCase("vending", "robot_death", 0.91f)]

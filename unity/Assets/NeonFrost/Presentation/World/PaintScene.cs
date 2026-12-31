@@ -10,6 +10,9 @@ namespace NeonFrost.Presentation.World
         public ViewCanvas Canvas { get; } = new ViewCanvas();
         public FloorState Floor { get; private set; }
 
+        /// <summary>Welche Häuser gerade zu sind; gilt für alle Ansichten.</summary>
+        public RoofStates Roofs { get; set; }
+
         /// <summary>Sichtbarer Ausschnitt in Weltpixeln.</summary>
         public RectF Seen { get; private set; }
 

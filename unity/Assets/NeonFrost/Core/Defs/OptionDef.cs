@@ -38,7 +38,7 @@ namespace NeonFrost.Core.Defs
         {
             FieldReader r = reader.Fields;
             Name = r.Text("name", "Name im Menü");
-            Help = r.Text("help", "Hilfetext unter der Zeile");
+            Help = reader.Describe("help", "Hilfetext unter der Zeile");
             Group = r.Enum<OptionGroup>("group", "Abschnitt im Menü");
             Order = r.Int("order", 0, 100, "Platz im Abschnitt");
             DefaultChoice = r.Text("defaultChoice", "Kennung der voreingestellten Stufe");

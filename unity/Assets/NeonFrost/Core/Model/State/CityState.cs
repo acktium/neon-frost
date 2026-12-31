@@ -55,6 +55,12 @@ namespace NeonFrost.Core.Model
         public int AnswerSpeakerId { get; internal set; }
         public float AnswerLeft { get; internal set; }
 
+        /// <summary>Die Nachricht über die letzte Antwort am Lagerfeuer war schon zu lesen.</summary>
+        public bool IsNewsShown { get; internal set; }
+
+        /// <summary>Ein Bewohner hat die Brüder schon darauf angesprochen.</summary>
+        public bool IsFaceShown { get; internal set; }
+
         /// <summary>So lange stehen alle schon am selben warmen Ort.</summary>
         public float WarmSeconds { get; internal set; }
 

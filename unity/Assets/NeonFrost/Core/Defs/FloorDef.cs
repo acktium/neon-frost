@@ -18,6 +18,7 @@ namespace NeonFrost.Core.Defs
     {
         private const int AmbientParts = 3;
         private const int MaxStages = 9;
+        private const int LaneColorCount = 2;
 
         /// <summary>Kennungen der Viertel in allen Dateien, in der Reihenfolge von District.</summary>
         public static readonly IReadOnlyList<string> DistrictKeys = new[]
@@ -44,6 +45,9 @@ namespace NeonFrost.Core.Defs
             AccentColor = r.Color("accentColor", "Leitfarbe des Viertels");
             BulbColors = r.ColorList("bulbColors", 1, 10, "Farben der Lichterketten");
             WindowColor = r.Color("windowColor", "Farbe erleuchteter Fenster");
+            LaneColors = r.ColorList("laneColors", LaneColorCount, LaneColorCount,
+                "Farben der Neonbahnen um die Häuser, abwechselnd; die zweite trägt auch der Hauptweg");
+            LandmarkColor = r.Color("landmarkColor", "Farbe des Bodenbilds am Wahrzeichen");
         }
 
         public int Number { get; }
@@ -68,6 +72,8 @@ namespace NeonFrost.Core.Defs
         public ColorRgb AccentColor { get; }
         public IReadOnlyList<ColorRgb> BulbColors { get; }
         public ColorRgb WindowColor { get; }
+        public IReadOnlyList<ColorRgb> LaneColors { get; }
+        public ColorRgb LandmarkColor { get; }
 
         /// <summary>Nummer der obersten Etage; 1 ohne Etagen.</summary>
         public int LastStage => System.Math.Max(1, Stages.Count);

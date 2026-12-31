@@ -12,9 +12,10 @@ namespace NeonFrost.Core.Api
         /// <param name="options">Wahl der Brüder; null heißt: Vorgaben.</param>
         /// <param name="startFloor">Erste Ebene ab 1.</param>
         /// <param name="level">Feste Karte für die erste Ebene (Kennung aus levels); leer heißt: auslosen.</param>
+        /// <param name="holidayLevel">Stufe des Heiligabend-Modus; 0 ist das gewöhnliche Spiel.</param>
         /// <param name="startStage">Erste Etage ab 1; 0 heißt: die der festen Karte, sonst die unterste.</param>
         public RunSetup(ulong seed, string bigClass, string smallClass, RunOptions options = null, int startFloor = 1,
-            string level = "", int startStage = 0)
+            string level = "", int holidayLevel = 0, int startStage = 0)
         {
             if (string.IsNullOrEmpty(bigClass) && string.IsNullOrEmpty(smallClass))
             {
@@ -28,6 +29,7 @@ namespace NeonFrost.Core.Api
             StartFloor = startFloor;
             Level = level ?? "";
             StartStage = startStage;
+            HolidayLevel = holidayLevel;
         }
 
         public ulong Seed { get; }
@@ -37,6 +39,7 @@ namespace NeonFrost.Core.Api
         public int StartFloor { get; }
         public string Level { get; }
         public int StartStage { get; }
+        public int HolidayLevel { get; }
 
         public string ClassOf(BrotherId brother)
         {

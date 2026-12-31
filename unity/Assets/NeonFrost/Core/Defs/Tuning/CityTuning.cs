@@ -178,12 +178,14 @@ namespace NeonFrost.Core.Defs.Tuning
         {
             PriceCredits = r.Int("priceCredits", 1, 2000, "Spende in Credits");
             PricePerFloor = r.Int("pricePerFloor", 0, 500, "weitere Credits je Ebene");
+            HoldSeconds = r.Float("holdSeconds", 0.2f, 5f, "Haltezeit, damit ihn niemand beim Beschenken aus Versehen kauft");
             HealthFraction = r.Float("healthFraction", 0.01f, 1f, "Anteil des Lebens, mit dem der Gefallene aufsteht");
             InvulnerableSeconds = r.Float("invulnerableSeconds", 0f, 10f, "Schutzzeit danach");
         }
 
         public int PriceCredits { get; }
         public int PricePerFloor { get; }
+        public float HoldSeconds { get; }
         public float HealthFraction { get; }
         public float InvulnerableSeconds { get; }
     }

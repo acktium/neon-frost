@@ -154,7 +154,8 @@ namespace NeonFrost.Presentation.World
                 return;
             }
 
-            float sortY = tile.Bottom + 0.02f;
+            // Über Dachkante und Vordach: Ob eine Tür offen ist, muss man immer sehen.
+            float sortY = tile.Bottom + 0.6f;
             var lintel = new Vec2(tile.Center.X, tile.Bottom - FaceHeightPx - LintelAboveFacePx + LintelBar.Y * 0.5f);
             Stand(scene, _dot, lintel, LintelBar, LintelColor, sortY);
             Stand(scene, _dot, lintel, LintelStrip, color, sortY + 0.001f);
