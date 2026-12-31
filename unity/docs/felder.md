@@ -1995,6 +1995,17 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `captureMaxSeconds` | Kommazahl | 1 bis 60 | ja | so lange wartet das Umbelegen auf eine Taste in Sekunden |
 | `dawnLightSeconds` | Kommazahl | 1 bis 120 | ja | nach dem Sieg: bis alle Fenster wieder leuchten in Sekunden |
 | `dawnSunSeconds` | Kommazahl | 1 bis 120 | ja | nach dem Sieg: bis es Morgen ist in Sekunden |
+| `cityDriftSeconds` | Kommazahl | 5 bis 600 | ja | die Stadt hinter den Menüs wandert in dieser Zeit einmal hin und her in Sekunden |
+| `towerBlinkSeconds` | Kommazahl | 0,5 bis 30 | ja | so lange dauert ein Blinken des roten Lichts auf dem Polaris-Turm in Sekunden |
+| `snowFlakes` | ganze Zahl | 0 bis 300 | ja | Schneeflocken in Titel, Heldenwahl, Statistik und Siegbild |
+| `campSnowFlakes` | ganze Zahl | 0 bis 300 | ja | Schneeflocken am Lagerfeuer |
+| `snowMinPxPerSecond` | Kommazahl | 1 bis 300 | ja | Tempo der langsamsten Flocke in den Menüs in Pixeln je Sekunde |
+| `snowMaxPxPerSecond` | Kommazahl | 1 bis 300 | ja | Tempo der schnellsten Flocke in den Menüs in Pixeln je Sekunde |
+| `snowWindFactor` | Kommazahl | -2 bis 2 | ja | Wind in den Menüs: seitliches Tempo als Anteil des Falltempos, negativ weht nach links |
+| `campLitStart` | Kommazahl | 0 bis 1 | ja | Lagerfeuer: Anteil heller Fenster in der Stadt, bevor eine Ebene geschafft ist |
+| `campLitPerFloor` | Kommazahl | 0 bis 1 | ja | Lagerfeuer: so viel heller wird die Stadt mit jeder geschafften Ebene |
+| `treeBlinkSeconds` | Kommazahl | 0,5 bis 30 | ja | so lange dauert ein Blinken des langsamsten Lichts am Weihnachtsbaum in Sekunden |
+| `sparkRiseSeconds` | Kommazahl | 0,2 bis 30 | ja | so lange steigt ein Funke aus der Feuertonne in Sekunden |
 
 ## tuning/outbreak
 

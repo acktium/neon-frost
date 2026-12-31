@@ -20,6 +20,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         private const string StatisticsId = "statistics";
 
         private readonly SaveGame _save;
+        private readonly RectF _menuBack;
         private readonly SaveSummary _summary;
         private readonly SecretCode _secret = new SecretCode();
         private readonly string[] _saveLines;
@@ -55,19 +56,26 @@ namespace NeonFrost.Presentation.Menu.Screens
             entries.Add(MenuEntry.Submenu(ControlsId, texts.Get("menu.controls")));
             entries.Add(MenuEntry.Submenu(StatisticsId, texts.Get("menu.profile_title")));
             entries.Add(MenuEntry.Action(QuitId, texts.Get("menu.quit")));
-            _list = new MenuList(entries, new RectF(440f, 330f, 400f, 310f), new MenuModelStyle());
+            var style = new MenuModelStyle();
+            _list = new MenuList(entries, new RectF(440f, 330f, 400f, 310f), style);
+            _menuBack = new RectF(428f, 318f, 424f, 24f - style.RowGap + entries.Count * (style.RowHeight + style.RowGap));
         }
+
+        // Dunkle Fläche hinter Text, der sonst vor hellen Fenstern stünde.
+        private static Rgba Shade => new Rgba(6, 8, 18, 205);
 
         public override void Paint(List<UiItem> ui)
         {
             UiTexts texts = Services.Texts;
-            ScreenArt.Backdrop(ui, Services.Icons, 110);
+            ScreenArt.Backdrop(ui, Services, 0);
             ui.Add(UiItem.Sprite(new RectF(280f, 50f, 720f, 200f), Services.Icons.Logo, Rgba.White));
             ui.Add(TextFit.Line(new RectF(240f, 252f, 800f, 28f), texts.Get("menu.subtitle"), HudStyle.NormalFont + 2f, HudStyle.Text,
                 UiAlign.Center));
+            ui.Add(UiItem.Panel(_menuBack, Shade));
             _list.Paint(ui);
             if (_save != null && _list.Selected.Id == ContinueId)
             {
+                ui.Add(UiItem.Panel(new RectF(852f, 322f, 406f, 16f + _saveLines.Length * 26f), Shade));
                 for (int i = 0; i < _saveLines.Length; i++)
                 {
                     ui.Add(TextFit.Line(new RectF(860f, 330f + i * 26f, 390f, 26f), _saveLines[i], HudStyle.NormalFont,
@@ -77,6 +85,8 @@ namespace NeonFrost.Presentation.Menu.Screens
 
             if (_version.Length > 0)
             {
+                float width = TextFit.Width(_version, HudStyle.SmallFont) + 16f;
+                ui.Add(UiItem.Panel(new RectF(1268f - width, 648f, width, 20f), Shade));
                 ui.Add(TextFit.Line(new RectF(1000f, 648f, 260f, 20f), _version, HudStyle.SmallFont, HudStyle.Dim, UiAlign.Right));
             }
 

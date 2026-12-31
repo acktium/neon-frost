@@ -31,6 +31,9 @@ namespace NeonFrost.Presentation.Menu.Screens
         /// <summary>Nummer der laufenden Zeile.</summary>
         public int Index { get; private set; }
 
+        /// <summary>So viele Buchstaben der laufenden Zeile sind getippt.</summary>
+        public int Letters => IsDone ? 0 : (int)MathUtil.Clamp(_letters, 0f, _lines[Index].Length);
+
         public bool IsDone => Index >= _lines.Count;
 
         public void Update(in MenuInput input, float deltaSeconds)

@@ -37,7 +37,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         public override void Paint(List<UiItem> ui)
         {
             UiTexts texts = Services.Texts;
-            ScreenArt.Backdrop(ui, Services.Icons, 175);
+            ScreenArt.Backdrop(ui, Services, 160);
             ScreenArt.Title(ui, texts.Get("menu.profile_title"));
             PaintColumn(ui, LeftColumn, texts.Get("menu.profile_runs"), _runs, HudStyle.Cyan);
             if (_classWins != null)

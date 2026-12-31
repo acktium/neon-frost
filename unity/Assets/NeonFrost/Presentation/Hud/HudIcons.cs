@@ -51,15 +51,6 @@ namespace NeonFrost.Presentation.Hud
             StarOn = sprites.Find("icons/wanted_star_on");
             StarOff = sprites.Find("icons/wanted_star_off");
             Logo = sprites.Find("ui/logo");
-            Skyline = sprites.Find("ui/skyline_dawn");
-            Fire = sprites.Find("props/fire_barrel_0");
-            NightSky = sprites.Find("ui/skyline_sky");
-            CityFront = sprites.Find("ui/skyline_front");
-            CityDark = new[] { sprites.Find("ui/skyline_far"), sprites.Find("ui/skyline_middle"), sprites.Find("ui/skyline_near") };
-            CityLit = new[]
-            {
-                sprites.Find("ui/skyline_far_lit"), sprites.Find("ui/skyline_middle_lit"), sprites.Find("ui/skyline_near_lit")
-            };
         }
 
         public SpriteRef Credits { get; }
@@ -71,16 +62,6 @@ namespace NeonFrost.Presentation.Hud
         public SpriteRef StarOn { get; }
         public SpriteRef StarOff { get; }
         public SpriteRef Logo { get; }
-        public SpriteRef Skyline { get; }
-        public SpriteRef Fire { get; }
-        public SpriteRef NightSky { get; }
-        public SpriteRef CityFront { get; }
-
-        /// <summary>Häuserreihen von hinten nach vorn, mit wenigen hellen Fenstern.</summary>
-        public IReadOnlyList<SpriteRef> CityDark { get; }
-
-        /// <summary>Dieselben Reihen mit allen Fenstern hell.</summary>
-        public IReadOnlyList<SpriteRef> CityLit { get; }
 
         /// <summary>Bild einer Waffe, eines Items oder Implantats; ohne Eintrag "kein Bild".</summary>
         public SpriteRef Of(string item)

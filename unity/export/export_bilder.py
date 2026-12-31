@@ -29,6 +29,9 @@ FLOOR_NAMES = {0: 'void', 1: 'street', 2: 'sidewalk', 3: 'snow', 4: 'ice', 5: 'f
 WALL_NAMES = {20: 'wall', 21: 'wall_steel', 22: 'window', 23: 'door', 24: 'door_locked'}
 SIDES = {'n': (0, -1), 'e': (1, 0), 's': (0, 1), 'w': (-1, 0)}
 HUMAN_REACH_RADIUS = 13     # Körperradius einer Figur in der Vorlage
+HALO = ((4, 0.9), (14, 0.6))        # Weichzeichner-Radius und Stärke: Ersatz für den Bloom der Vorlage
+STRIP_WIDTH = 20            # so breit höchstens ist ein Randstreifen einer Häuserreihe
+TOWER_AT, TOWER_CUT = (1046, 96), 54    # Platz des Turms im Titel; am Feuer steht er 150 px höher und die Spitze fällt weg
 
 
 class ExportError(Exception):
@@ -324,12 +327,63 @@ def export_ui(sheet, t):
     for suffix, lit in (('', 0.32), ('_lit', 1.0)):
         sky = ui.Skyline(7, lit)
         for name, layer in zip(('far', 'middle', 'near'), sky.layers):
-            sheet.add('ui/skyline_%s%s' % (name, suffix), layer.fs, layer.gs, (layer.margin, -layer.y0))
-    sheet.add('ui/skyline_front', sky.fg.fs, sky.fg.gs, (sky.fg.margin, -sky.fg.y0))
-    sheet.add('ui/skyline_tower', sky.tower, sky.tower_g, (0, 0))
+            add_row(sheet, 'ui/skyline_%s%s' % (name, suffix), layer)
+    add_row(sheet, 'ui/skyline_front', sky.fg)
+    tower = with_halo(sky.tower, sky.tower_g)
+    width, height = tower.get_size()
+    sheet.add('ui/skyline_tower_top', tower.subsurface((0, 0, width, TOWER_CUT)), anchor=(-TOWER_AT[0], -TOWER_AT[1]))
+    sheet.add('ui/skyline_tower', tower.subsurface((0, TOWER_CUT, width, height - TOWER_CUT)),
+              anchor=(-TOWER_AT[0], -TOWER_AT[1] - TOWER_CUT))
     sheet.add('ui/skyline_sky', sky.sky, anchor=corner)
     sheet.add('ui/skyline_dawn', sky.dawn, anchor=corner)
     sheet.add('ui/skyline_dawn_light', sky.dawn_glow, anchor=corner, additive=True)
+
+
+def with_halo(surf, glow):
+    """Farbbild samt weichem Schein der hellen Fenster und Schilder: Menüs haben weder Leuchtebene noch Bloom."""
+    light = pygame.Surface(glow.get_size(), 0, 32)
+    light.blit(glow, (0, 0))
+    halo = sum(pygame.surfarray.array3d(pygame.transform.gaussian_blur(light, radius)) * strength for radius, strength in HALO)
+    alpha = pygame.surfarray.array_alpha(surf)[..., None] / 255.0
+    color = np.clip(pygame.surfarray.array3d(surf) * alpha + halo, 0, 255)
+    cover = np.maximum(alpha * 255, color.max(axis=2, keepdims=True))
+    out = canvas(*surf.get_size())
+    rgb = np.rint(np.divide(color * 255, cover, out=np.zeros_like(color), where=cover > 0)).astype(np.uint8)
+    rgb[(rgb == (255, 0, 255)).all(axis=2)] = (254, 0, 254)     # Schein eines rosa Schildes, kein Platzhalter
+    pygame.surfarray.blit_array(out, rgb)
+    pixels = pygame.surfarray.pixels_alpha(out)
+    pixels[:] = np.rint(cover[..., 0]).astype(np.uint8)
+    del pixels
+    return out
+
+
+def add_row(sheet, key, layer):
+    """Häuserreihe in Stücken: Der Rand, der beim Wandern aus dem Bild gleitet, ist in schmale Streifen geteilt.
+
+    Der Anker nennt den Platz im Bild ohne Verschiebung (negativ, von der linken oberen Bildecke)."""
+    surf = with_halo(layer.fs, layer.gs)
+    width, height = surf.get_size()
+    edge = 2 * layer.margin
+    strips = math.ceil(edge / STRIP_WIDTH)
+    left = [round(i * edge / strips) for i in range(strips)]
+    cuts = left + [edge] + [width - x for x in reversed(left)]
+    for i, (start, end) in enumerate(zip(cuts, cuts[1:])):
+        sheet.add('%s_%02d' % (key, i), surf.subsurface((start, 0, end - start, height)), anchor=(layer.margin - start, -layer.y0))
+
+
+def export_campfire(sheet, t):
+    """Boden, Flammen und Sprechblasen-Zipfel der Lagerfeuerszene."""
+    rest = t['ui'].RestScreen(1, [], [], [], {})
+    sheet.add('ui/campfire_ground', rest.ground, anchor=(0, -rest.GROUND_Y))
+    for name, color in (('red', (255, 110, 30)), ('orange', (255, 170, 50)), ('yellow', (255, 225, 120))):
+        for lean, tip in (('left', 3), ('up', 7), ('right', 11)):
+            flame = canvas(15, 40)
+            pygame.draw.polygon(flame, color, [(2, 39), (12, 39), (tip, 0)])
+            sheet.add('ui/flame_%s_%s' % (name, lean), flame, anchor=(7, 40))
+    tail = canvas(19, 15)       # Rand weiß, wird eingefärbt; Füllung wie die Blase
+    pygame.draw.polygon(tail, (12, 14, 26), [(0, 0), (18, 0), (9, 14)])
+    pygame.draw.lines(tail, WHITE, False, [(0, 0), (9, 14), (18, 0)])
+    sheet.add('ui/bubble_tail', tail, anchor=(9, 0))
 
 
 # ------------------------------------------------------------------ Effekte
@@ -462,6 +516,7 @@ def main():
     props = export_props(sheet, t)
     export_weapons_and_icons(sheet, t)
     export_ui(sheet, t)
+    export_campfire(sheet, t)
     export_fx(sheet, t)
     check_names('\n'.join(sheet.images) + json.dumps([characters, props]), t)
     write(sheet, sys.argv[2], characters, props)

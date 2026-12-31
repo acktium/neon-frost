@@ -71,6 +71,11 @@ namespace NeonFrost.Presentation.Menu.Screens
             Texts = new UiTexts(content);
             Keys = new KeyNames(Texts, settings);
             Icons = new HudIcons(content, sprites);
+
+            // Stadt und Lagerfeuer legen ihre Bilder nach Größe und Anker aus; beides muss vorher bekannt sein.
+            sprites.Describe(content.Sprites);
+            City = new CityBackdrop(new CityPictures(sprites), content.Tuning.Menu);
+            Camp = new CampPictures(content, sprites);
         }
 
         public ContentDb Content { get; }
@@ -79,6 +84,13 @@ namespace NeonFrost.Presentation.Menu.Screens
         public UiTexts Texts { get; }
         public KeyNames Keys { get; }
         public HudIcons Icons { get; }
+
+        /// <summary>Die Stadt hinter den Menüs.</summary>
+        public CityBackdrop City { get; }
+        public CampPictures Camp { get; }
+
+        /// <summary>Zeit in den Menüs; sie läuft über Bildschirme hinweg, damit Stadt und Schnee beim Wechsel nicht springen.</summary>
+        public float Seconds { get; set; }
 
         /// <summary>Klänge der Oberfläche in diesem Bild (Kennungen aus sounds.json).</summary>
         public List<string> Sounds { get; } = new List<string>(4);
@@ -130,6 +142,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         public FlowStep Update(in ScreenInput input)
         {
             Age += input.DeltaSeconds;
+            Services.Seconds += input.DeltaSeconds;
             return Age < _lockSeconds ? FlowStep.None : Step(input);
         }
 

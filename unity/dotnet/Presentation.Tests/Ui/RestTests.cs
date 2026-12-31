@@ -15,7 +15,7 @@ namespace NeonFrost.Presentation.Tests.Ui
     /// <summary>Prüft das Lagerfeuer: jeder wählt an seinem Gerät, alles passt aufs Bild, Gewähltes ist gespeichert.</summary>
     public sealed class RestTests
     {
-        private const float RowHeight = 96f;
+        private const float RowHeight = 84f;
 
         [Test]
         public void EachBrotherChoosesHisOwnImplantOnHisOwnDevice()

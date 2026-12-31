@@ -17,8 +17,11 @@ namespace NeonFrost.Presentation.Menu.Screens
         private const string ChipId = "@chip";
         private const string ReadyId = "@ready";
         private const float Width = 560f;
-        private const float Top = 176f;
+        private const float Top = 148f;
         private const float IconSize = 40f;
+
+        // Drei Angebote und der Klon-Chip enden über den Köpfen der Brüder, die darunter am Feuer stehen.
+        private const float OfferHeight = 84f;
 
         private readonly ScreenServices _services;
         private readonly GameSession _session;
@@ -26,7 +29,10 @@ namespace NeonFrost.Presentation.Menu.Screens
         private readonly List<MenuEntry> _entries = new List<MenuEntry>();
         private readonly List<TextBlock> _blocks = new List<TextBlock>();
         private readonly List<string> _effects = new List<string>();
-        private readonly MenuModelStyle _style = new MenuModelStyle { RowHeight = 92f, RowGap = 6f };
+        private readonly MenuModelStyle _style = new MenuModelStyle
+        {
+            RowHeight = OfferHeight, RowGap = 4f, Row = new Rgba(10, 14, 28, 235), SelectedRow = new Rgba(30, 60, 90, 245)
+        };
         private MenuList _list;
         private string _message;
 
@@ -108,7 +114,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             }
 
             // Mit Angeboten sind die Zeilen hoch genug für die Beschreibung, sonst so hoch wie überall.
-            _style.RowHeight = MustChoose ? 96f : 46f;
+            _style.RowHeight = MustChoose ? OfferHeight : 46f;
             _list = new MenuList(_entries, new RectF(Left, Top, Width, 420f), _style,
                 _entries.Exists(entry => entry.Id == selected) ? selected : null);
         }
@@ -118,15 +124,17 @@ namespace NeonFrost.Presentation.Menu.Screens
             UiTexts texts = _services.Texts;
             int brother = (int)_brother;
             string playableClass = _session.Run.LoadoutOf(_brother).Class;
-            ui.Add(UiItem.Panel(new RectF(Left, 92f, Width, 4f), HudStyle.OfBrother(brother)));
-            ui.Add(UiItem.Sprite(new RectF(Left, 100f, 64f, 64f), _services.Icons.Portrait(brother, playableClass), Rgba.White));
-            ui.Add(UiItem.Text(new RectF(Left + 76f, 100f, 200f, 30f), texts.Get(HudStyle.NameKey(brother)), HudStyle.BigFont,
+            ui.Add(UiItem.Panel(new RectF(Left, 84f, Width, Top - 88f), _style.Row));
+            ui.Add(UiItem.Panel(new RectF(Left, 80f, Width, 4f), HudStyle.OfBrother(brother)));
+            ui.Add(UiItem.Sprite(new RectF(Left, 88f, 56f, 56f), _services.Icons.Portrait(brother, playableClass), Rgba.White));
+            ui.Add(UiItem.Text(new RectF(Left + 68f, 86f, 200f, 30f), texts.Get(HudStyle.NameKey(brother)), HudStyle.BigFont,
                 HudStyle.OfBrother(brother)));
-            ui.Add(TextFit.Line(new RectF(Left + 76f, 130f, Width - 76f, 28f), Headline(), HudStyle.NormalFont, HudStyle.Text));
+            ui.Add(TextFit.Line(new RectF(Left + 68f, 114f, Width - 68f, 28f), Headline(), HudStyle.NormalFont, HudStyle.Text));
             if (IsReady)
             {
-                ui.Add(UiItem.Text(new RectF(Left, 260f, Width, 60f), texts.Get("menu.rest_done"), 30f, HudStyle.Good, UiAlign.Center));
-                ui.Add(TextFit.Line(new RectF(Left, 320f, Width, 30f), texts.Fill("menu.rest_wait", "other", otherName),
+                ui.Add(UiItem.Panel(new RectF(Left, 222f, Width, 106f), _style.Row));
+                ui.Add(UiItem.Text(new RectF(Left, 230f, Width, 60f), texts.Get("menu.rest_done"), 30f, HudStyle.Good, UiAlign.Center));
+                ui.Add(TextFit.Line(new RectF(Left, 290f, Width, 30f), texts.Fill("menu.rest_wait", "other", otherName),
                     HudStyle.NormalFont, HudStyle.Dim, UiAlign.Center));
                 return;
             }
@@ -141,13 +149,15 @@ namespace NeonFrost.Presentation.Menu.Screens
             {
                 bool isPad = _services.Seats.Device(brother) == SeatDevice.Gamepad;
                 InputSource back = isPad ? InputSource.Of(PadButtons.B) : InputSource.Of(GameKey.Escape);
-                ui.Add(TextFit.Line(new RectF(Left, 578f, Width, 26f), texts.Fill("menu.ready_hint", "key", _services.Keys.Of(back)),
+                var place = new RectF(Left, 260f, Width, 30f);
+                ui.Add(UiItem.Panel(place, _style.Row));
+                ui.Add(TextFit.Line(place, texts.Fill("menu.ready_hint", "key", _services.Keys.Of(back)),
                     HudStyle.NormalFont, HudStyle.Dim, UiAlign.Center));
             }
 
             if (_message != null)
             {
-                ui.Add(TextFit.Line(new RectF(Left, 604f, Width, 26f), _message, HudStyle.NormalFont, HudStyle.Amber, UiAlign.Center));
+                ui.Add(TextFit.Line(new RectF(Left, 646f, Width, 26f), _message, HudStyle.NormalFont, HudStyle.Amber, UiAlign.Center));
             }
         }
 
@@ -196,7 +206,7 @@ namespace NeonFrost.Presentation.Menu.Screens
                     HudStyle.SmallFont + 1f, HudStyle.Amber, UiAlign.Right));
             }
 
-            block.Paint(ui, def.Description, new RectF(text.X, row.Y + 28f, text.Width, row.Height - 30f), HudStyle.SmallFont,
+            block.Paint(ui, def.Description, new RectF(text.X, row.Y + 27f, text.Width, row.Height - 29f), HudStyle.SmallFont,
                 HudStyle.Text);
         }
     }

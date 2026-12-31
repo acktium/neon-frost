@@ -17,7 +17,8 @@ namespace NeonFrost.Presentation.Menu.Screens
         private const float LockSeconds = 0.4f;
 
         private readonly GameSession _session;
-        private readonly Dialogue _talk;
+        private readonly CampScene _scene;
+        private readonly CampTalk _talk;
         private readonly RestColumn[] _columns = new RestColumn[DeviceSeats.BrotherCount];
         private readonly string _skipHint;
         private float _chooseAge;
@@ -26,7 +27,9 @@ namespace NeonFrost.Presentation.Menu.Screens
         public RestScreen(ScreenServices services, GameSession session) : base(services)
         {
             _session = session;
-            _talk = new Dialogue(services.Texts.All("dialogs.campfire_" + services.Texts.Number(session.Run.Floor - 1)),
+            int floorDone = session.Run.Floor - 1;
+            _scene = new CampScene(services, session.Run, floorDone);
+            _talk = new CampTalk(services, _scene, services.Texts.All("dialogs.campfire_" + services.Texts.Number(floorDone)),
                 services.Content.Tuning.Menu);
             for (int i = 0; i < _columns.Length; i++)
             {
@@ -43,7 +46,13 @@ namespace NeonFrost.Presentation.Menu.Screens
         public override void Paint(List<UiItem> ui)
         {
             UiTexts texts = Services.Texts;
-            ScreenArt.Backdrop(ui, Services.Icons, 175);
+            _scene.Paint(ui, Services.Seconds);
+            if (_talk.IsDone)
+            {
+                // Nur die Stadt tritt hinter die Karten zurück; Brüder und Feuer bleiben hell.
+                ui.Add(UiItem.Panel(new RectF(0f, 0f, ViewPlan.LogicalWidth, CampScene.GroundTop), new Rgba(6, 8, 20, 150)));
+            }
+
             ScreenArt.Title(ui, texts.Fill("menu.rest_title", _session.Run.Floor - 1));
             if (!_talk.IsDone)
             {
@@ -91,19 +100,9 @@ namespace NeonFrost.Presentation.Menu.Screens
 
         private void PaintTalk(List<UiItem> ui)
         {
-            UiItem fire = UiItem.Sprite(new RectF(592f, 380f, 96f, 138f), Services.Icons.Fire, Rgba.White);
-            ui.Add(fire);
-            for (int i = 0; i < _columns.Length; i++)
-            {
-                BrotherLoadout loadout = _session.Run.LoadoutOf((BrotherId)i);
-                if (loadout != null)
-                {
-                    ui.Add(UiItem.Sprite(new RectF(i == 0 ? 400f : 752f, 390f, 128f, 128f), Services.Icons.Portrait(i, loadout.Class),
-                        Rgba.White));
-                }
-            }
-
-            _talk.Paint(ui, new RectF(140f, 130f, 1000f, 220f));
+            ui.Add(TextFit.Line(new RectF(340f, 72f, 600f, 24f), Services.Texts.Get("menu.rest_subtitle"), HudStyle.NormalFont + 1f,
+                HudStyle.Text, UiAlign.Center));
+            _talk.Paint(ui);
             ScreenArt.Footer(ui, _skipHint, HudStyle.Dim);
         }
 

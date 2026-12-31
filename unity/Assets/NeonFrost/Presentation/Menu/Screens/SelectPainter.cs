@@ -49,7 +49,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         public void Paint(List<UiItem> ui, HeroCard[] cards, bool isStarting)
         {
             UiTexts texts = _services.Texts;
-            ScreenArt.Backdrop(ui, _services.Icons, 170);
+            ScreenArt.Backdrop(ui, _services, 105);
             ScreenArt.Title(ui, texts.Get(cards[0].IsFixed ? "menu.resume_title" : "menu.select_title"));
             foreach (HeroCard card in cards)
             {

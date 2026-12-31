@@ -7,5 +7,16 @@
   "restLeaveSeconds": 0.6,
   "captureMaxSeconds": 6,
   "dawnLightSeconds": 16,
-  "dawnSunSeconds": 24
+  "dawnSunSeconds": 24,
+  "cityDriftSeconds": 90,
+  "towerBlinkSeconds": 2.4,
+  "snowFlakes": 70,
+  "campSnowFlakes": 110,
+  "snowMinPxPerSecond": 26,
+  "snowMaxPxPerSecond": 80,
+  "snowWindFactor": -0.2,
+  "campLitStart": 0.06,
+  "campLitPerFloor": 0.1,
+  "treeBlinkSeconds": 4.2,
+  "sparkRiseSeconds": 2.2
 }

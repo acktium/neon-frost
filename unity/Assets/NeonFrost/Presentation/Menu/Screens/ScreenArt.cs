@@ -12,11 +12,10 @@ namespace NeonFrost.Presentation.Menu.Screens
 
         public static RectF Whole => new RectF(0f, 0f, ViewPlan.LogicalWidth, ViewPlan.LogicalHeight);
 
-        /// <summary>Skyline der Stadt, abgedunkelt.</summary>
-        public static void Backdrop(List<UiItem> ui, HudIcons icons, byte darkness)
+        /// <summary>Die verschneite Stadt bei Nacht, abgedunkelt.</summary>
+        public static void Backdrop(List<UiItem> ui, ScreenServices services, byte darkness)
         {
-            ui.Add(UiItem.Sprite(Whole, icons.Skyline, Rgba.White));
-            ui.Add(UiItem.Panel(Whole, new Rgba(6, 8, 20, darkness)));
+            services.City.PaintNight(ui, services.Seconds, darkness);
         }
 
         /// <summary>Dunkler Schleier über dem stehenden Spielbild.</summary>

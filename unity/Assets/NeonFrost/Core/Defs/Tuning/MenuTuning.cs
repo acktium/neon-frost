@@ -16,6 +16,28 @@ namespace NeonFrost.Core.Defs.Tuning
             CaptureMaxSeconds = r.Float("captureMaxSeconds", 1f, 60f, "so lange wartet das Umbelegen auf eine Taste");
             DawnLightSeconds = r.Float("dawnLightSeconds", 1f, 120f, "nach dem Sieg: bis alle Fenster wieder leuchten");
             DawnSunSeconds = r.Float("dawnSunSeconds", 1f, 120f, "nach dem Sieg: bis es Morgen ist");
+            CityDriftSeconds = r.Float("cityDriftSeconds", 5f, 600f,
+                "die Stadt hinter den Menüs wandert in dieser Zeit einmal hin und her");
+            TowerBlinkSeconds = r.Float("towerBlinkSeconds", 0.5f, 30f,
+                "so lange dauert ein Blinken des roten Lichts auf dem Polaris-Turm");
+            SnowFlakes = r.Int("snowFlakes", 0, 300,
+                "Schneeflocken in Titel, Heldenwahl, Statistik und Siegbild");
+            CampSnowFlakes = r.Int("campSnowFlakes", 0, 300,
+                "Schneeflocken am Lagerfeuer");
+            SnowMinPxPerSecond = r.Float("snowMinPxPerSecond", 1f, 300f,
+                "Tempo der langsamsten Flocke in den Menüs");
+            SnowMaxPxPerSecond = r.Float("snowMaxPxPerSecond", 1f, 300f,
+                "Tempo der schnellsten Flocke in den Menüs");
+            SnowWindFactor = r.Float("snowWindFactor", -2f, 2f,
+                "Wind in den Menüs: seitliches Tempo als Anteil des Falltempos, negativ weht nach links");
+            CampLitStart = r.Float("campLitStart", 0f, 1f,
+                "Lagerfeuer: Anteil heller Fenster in der Stadt, bevor eine Ebene geschafft ist");
+            CampLitPerFloor = r.Float("campLitPerFloor", 0f, 1f,
+                "Lagerfeuer: so viel heller wird die Stadt mit jeder geschafften Ebene");
+            TreeBlinkSeconds = r.Float("treeBlinkSeconds", 0.5f, 30f,
+                "so lange dauert ein Blinken des langsamsten Lichts am Weihnachtsbaum");
+            SparkRiseSeconds = r.Float("sparkRiseSeconds", 0.2f, 30f,
+                "so lange steigt ein Funke aus der Feuertonne");
         }
 
         public float LettersPerSecond { get; }
@@ -27,5 +49,16 @@ namespace NeonFrost.Core.Defs.Tuning
         public float CaptureMaxSeconds { get; }
         public float DawnLightSeconds { get; }
         public float DawnSunSeconds { get; }
+        public float CityDriftSeconds { get; }
+        public float TowerBlinkSeconds { get; }
+        public int SnowFlakes { get; }
+        public int CampSnowFlakes { get; }
+        public float SnowMinPxPerSecond { get; }
+        public float SnowMaxPxPerSecond { get; }
+        public float SnowWindFactor { get; }
+        public float CampLitStart { get; }
+        public float CampLitPerFloor { get; }
+        public float TreeBlinkSeconds { get; }
+        public float SparkRiseSeconds { get; }
     }
 }

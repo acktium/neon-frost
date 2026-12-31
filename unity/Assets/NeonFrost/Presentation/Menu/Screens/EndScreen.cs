@@ -50,7 +50,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             UiTexts texts = Services.Texts;
             if (_isVictory)
             {
-                CityDawn.Paint(ui, Services.Icons, Services.Content.Tuning.Menu, Age, (byte)(_outro.IsDone ? 150 : 90));
+                CityDawn.Paint(ui, Services, Age, (byte)(_outro.IsDone ? 150 : 90));
             }
             else
             {

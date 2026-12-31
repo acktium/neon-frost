@@ -80,6 +80,7 @@
     "bind_cancelled": ["Nichts geändert."],
     "zoom_help": ["Zoom: + und - auf der Tastatur, R-Stick drücken am Gamepad."],
     "rest_title": ["Lagerfeuer nach Ebene {n}"],
+    "rest_subtitle": ["Ein Moment am Feuer."],
     "rest_skip": ["{key} weiter, {other} überspringt"],
     "rest_choose": ["Such dir ein Implantat aus"],
     "rest_nothing": ["Heute gibt es nichts zu wählen"],
