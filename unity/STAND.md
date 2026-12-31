@@ -6,6 +6,7 @@ Stand: 2026-12-31, abends, Runde 1 des Ausbaus. Höchstens 60 Zeilen, wird über
 
 ## Gebaut
 - Kern: 21 Systeme, 10 Ebenen auf 50 Karten vom Start bis zum Sieg, zwei Bosse, Klassen, Implantate, Items, Aufträge, Läden, Alarm, Fahndung, Wetter, Vorfälle (Klon-Ausbruch, Gang-Reviere, Bandenkrieg, Streifenwagen, Weihnachtsmann, Sternsinger, Brand, Sanitäter), Weihnachtssegen, Glücksautomat, Rast, Klon-Chips, Rückfall, Speichern.
+- Turm auf Ebene 10: vier Etagenkarten (`e10_lobby_v01`, `e10_security_v01`, `e10_panorama_v01`, `e10_core_v01`), geprüft und als Bild angesehen, nicht gespielt. Ins Spiel kommen sie erst mit `stages` in `Content/floors/10.json`.
 - Presentation: Bildplan, Splitscreen, Kamera, HUD, Menüs, Optionen, Statistik, Ton- und Musikwahl, Vibration, Protokoll einer Partie.
 - Host für Unity samt `BAUEN.bat`, `SPIELEN.bat`, `AUSPROBIEREN.bat`.
 - Werkzeuge: `PRUEFEN.bat`, Bot, Messungen, Vorschaubilder, Vorlagen (auch Karten), 19 Rezepte.

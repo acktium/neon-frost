@@ -6,13 +6,15 @@ namespace NeonFrost.Core.Content.Rules
 {
     /// <summary>
     /// Prüft, dass eine Karte zu ihrer Ebene passt: Nummer, Viertel, Aufträge, Gegner und Boss. Eine Etage hat genau einen
-    /// Auftrag; auf der obersten ist das der Boss, darunter gibt es keinen.
+    /// Auftrag; auf der obersten ist das der Boss, darunter gibt es keinen. Eine Karte mit stage steht genau auf dieser Etage.
     /// </summary>
     internal static class LevelFloorRule
     {
         public static void Check(FloorDef floor, LevelDef level, string field, RuleReport report)
         {
-            string bossHere = floor.BossOn(floor.StageOf(level.Id));
+            int number = floor.StageOf(level.Id);
+            string bossHere = floor.BossOn(number);
+            CheckMark(floor, level, number, field, report);
             if (level.Floor != floor.Number)
             {
                 Report(report, field, "Karte gehört zu einer anderen Ebene", level.Id + " gehört zu Ebene " + level.Floor,
@@ -41,8 +43,8 @@ namespace NeonFrost.Core.Content.Rules
                 hasBoss |= spawn.Role == SpawnRole.Boss && spawn.Kind == bossHere;
                 if (spawn.Role == SpawnRole.Boss && bossHere.Length == 0)
                 {
-                    Report(report, field, "Boss am falschen Ort", level.Id + ": " + spawn.Kind,
-                        "kein Boss, außer auf der obersten Etage einer Ebene mit boss");
+                    Report(report, field, "Boss auf einer Turm-Etage", level.Id + ": " + spawn.Kind,
+                        "keine Figur mit role boss; er wartet an der Spitze");
                 }
 
                 if (spawn.Role != SpawnRole.Boss && !floor.EnemyMix.ContainsKey(spawn.Kind))
@@ -62,6 +64,18 @@ namespace NeonFrost.Core.Content.Rules
             if (bossHere.Length > 0 && !hasBoss)
             {
                 Report(report, field, "Karte ohne Boss", level.Id, "eine Figur " + bossHere + " mit role boss");
+            }
+        }
+
+        // An der Spitze steht eine ganze Ebene; dort fehlt das Feld.
+        private static void CheckMark(FloorDef floor, LevelDef level, int number, string field, RuleReport report)
+        {
+            string wanted = number < floor.LastStage ? floor.Stages[number - 1].Id : "";
+            if (level.Stage != wanted)
+            {
+                Report(report, field, "Karte und Etage passen nicht zusammen",
+                    level.Id + ": stage " + (level.IsStage ? level.Stage : "fehlt"),
+                    wanted.Length > 0 ? "stage " + wanted : "eine Karte ohne stage");
             }
         }
 

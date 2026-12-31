@@ -220,7 +220,9 @@ namespace NeonFrost.Core.Tests.Run
         {
             MemoryContentSource swapped = RealContent.Damaged("floors/10.json", "[\"e10_lobby_v01\"]", "[\"e10_v01\"]");
             string text = ContentLoader.Load(swapped).Problems.Format();
-            Assert.That(text, Does.Contain("Boss am falschen Ort"));
+            Assert.That(text, Does.Contain("Boss auf einer Turm-Etage"));
+            Assert.That(text, Does.Contain("Karte doppelt eingetragen"), "e10_v01 steht jetzt unten und oben.");
+            Assert.That(text, Does.Contain("Karte gehört zu keiner Ebene"), "Die Lobby fehlt.");
         }
 
         private static int Foes(string level)

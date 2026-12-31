@@ -6,7 +6,7 @@
   "theme": "north_tower",
   "seed": 1,
   "checked": true,
-  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 1, "stations": 9, "rooms": 12, "pickups": 10, "spawns": 24, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
+  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 1, "stations": 9, "rooms": 12, "pickups": 10, "spawns": 27, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
   "repairs": [
     {"removed": "plant", "tileX": 47, "tileY": 48, "blocked": "Station terminal"},
     {"removed": "desk", "tileX": 52, "tileY": 47, "blocked": "Station terminal"}
@@ -192,11 +192,14 @@
     {"id": "n13", "kind": "hobo", "xPx": 2712, "yPx": 1464, "faction": "civil", "behavior": "idle"},
     {"id": "n14", "kind": "guard", "xPx": 3384, "yPx": 1560, "faction": "corp", "behavior": "patrol", "room": 0, "patrolPx": [[3384, 1560], [3336, 1512]]},
     {"id": "n15", "kind": "cop", "xPx": 1176, "yPx": 1944, "faction": "law", "behavior": "patrol", "patrolPx": [[1176, 1944], [1896, 1944], [1896, 2424], [1176, 2424]]},
+    {"id": "n16", "kind": "cop", "xPx": 2184, "yPx": 1944, "faction": "law", "behavior": "patrol", "patrolPx": [[2184, 1944], [2760, 1944], [2760, 2424], [2184, 2424]]},
     {"id": "n17", "kind": "hobo", "xPx": 456, "yPx": 2088, "faction": "civil", "behavior": "idle"},
+    {"id": "n18", "kind": "ninja", "xPx": 1560, "yPx": 2088, "faction": "corp", "behavior": "patrol", "room": 8, "affixes": ["frost"], "patrolPx": [[1560, 2088], [1656, 2184], [1608, 2088], [1560, 2184]]},
     {"id": "n19", "kind": "guard", "xPx": 2376, "yPx": 2136, "faction": "corp", "behavior": "guard", "room": 6, "role": "keyholder", "drops": "keycard"},
     {"id": "n20", "kind": "civilian", "xPx": 264, "yPx": 2184, "faction": "civil", "behavior": "wander", "room": 10},
     {"id": "n21", "kind": "scientist", "xPx": 1608, "yPx": 2184, "faction": "corp", "behavior": "wander", "room": 8},
     {"id": "n22", "kind": "scientist", "xPx": 1656, "yPx": 2184, "faction": "corp", "behavior": "wander", "room": 8},
+    {"id": "n23", "kind": "heavy", "xPx": 2472, "yPx": 2216, "faction": "corp", "behavior": "guard", "room": 7},
     {"id": "n24", "kind": "civilian", "xPx": 1128, "yPx": 2232, "faction": "civil", "behavior": "wander"},
     {"id": "n26", "kind": "scientist", "xPx": 2376, "yPx": 2280, "faction": "corp", "behavior": "wander", "room": 6},
     {"id": "n27", "kind": "scientist", "xPx": 2376, "yPx": 2328, "faction": "corp", "behavior": "wander", "room": 6},

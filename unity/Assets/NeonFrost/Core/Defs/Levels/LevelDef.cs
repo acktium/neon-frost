@@ -16,6 +16,7 @@ namespace NeonFrost.Core.Defs.Levels
             FieldReader r = reader.Fields;
             r.Int("formatVersion", FormatVersion, FormatVersion, "Fassung des Levelformats");
             Floor = r.Int("floor", 1, 99, "Ebene");
+            Stage = r.TextOr("stage", "", "Kennung der Turm-Etage; fehlt bei einer ganzen Ebene und an der Spitze des Turms");
             Name = r.Text("name", "Anzeigename");
             DistrictNumber = r.Int("district", 1, 5, "Viertel, gezählt ab 1");
             Theme = r.Text("theme", "Kennung des Viertels: undercity, neon_bazaar, frost_harbor, corporate oder north_tower");
@@ -51,6 +52,13 @@ namespace NeonFrost.Core.Defs.Levels
         }
 
         public int Floor { get; }
+
+        /// <summary>Kennung der Turm-Etage oder leer, wenn die Karte eine ganze Ebene ist.</summary>
+        public string Stage { get; }
+
+        /// <summary>Etage des Turms: kleiner als eine Ebene, ohne Boss, mit einem einzigen Auftrag und einem Balkon.</summary>
+        public bool IsStage => Stage.Length > 0;
+
         public string Name { get; }
         public int DistrictNumber { get; }
         public string Theme { get; }

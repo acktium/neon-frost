@@ -14,6 +14,8 @@
   ],
   "objectives": ["boss", "destroy", "hack", "kill", "steal"],
   "enemyMix": {
+    "barkeeper": 6,
+    "streetdoc": 5,
     "civilian": 42,
     "scientist": 15,
     "heavy": 14,

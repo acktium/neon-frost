@@ -908,6 +908,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 |---|---|---|---|---|
 | `formatVersion` | ganze Zahl | 1 bis 1 | ja | Fassung des Levelformats |
 | `floor` | ganze Zahl | 1 bis 99 | ja | Ebene |
+| `stage` | Text | Text, nicht leer | nein, sonst leer | Kennung der Turm-Etage; fehlt bei einer ganzen Ebene und an der Spitze des Turms |
 | `name` | Text | Text, nicht leer | ja | Anzeigename |
 | `district` | ganze Zahl | 1 bis 5 | ja | Viertel, gezählt ab 1 |
 | `theme` | Text | Text, nicht leer | ja | Kennung des Viertels: undercity, neon_bazaar, frost_harbor, corporate oder north_tower |
@@ -958,7 +959,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `cutCorners[].tileY` | ganze Zahl | 0 bis 400 | ja | Kachel von oben |
 | `cutCorners[].towards` | Zahlen-Liste | 2 Zahlen, je -1 bis 1 | ja | Richtung ins Haus [dx, dy] |
 | `zones` | Objekt-Liste | 0 bis 5000 Objekte | ja | Gebiete |
-| `zones[].kind` | Auswahl | start, safe, gangTerritory, danceFloor, arena, secret, lobby | ja | Art des Gebiets |
+| `zones[].kind` | Auswahl | start, safe, gangTerritory, danceFloor, arena, secret, lobby, balcony | ja | Art des Gebiets |
 | `zones[].xPx` | Kommazahl | 0 bis 20000 | ja | Ort von links in Pixeln |
 | `zones[].yPx` | Kommazahl | 0 bis 20000 | ja | Ort von oben in Pixeln |
 | `zones[].radiusPx` | Kommazahl | 1 bis 20000 | nein, sonst 0 | Radius eines Kreises in Pixeln |

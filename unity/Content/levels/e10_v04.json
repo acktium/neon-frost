@@ -6,7 +6,7 @@
   "theme": "north_tower",
   "seed": 4,
   "checked": true,
-  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 1, "stations": 15, "rooms": 12, "pickups": 11, "spawns": 28, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
+  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 1, "stations": 15, "rooms": 12, "pickups": 11, "spawns": 31, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
   "repairs": [
     {"removed": "desk", "tileX": 48, "tileY": 47, "blocked": "Auftragsziel mainframe"},
     {"removed": "plant", "tileX": 73, "tileY": 29, "blocked": "Station terminal"},
@@ -208,7 +208,10 @@
     {"id": "n22", "kind": "hobo", "xPx": 456, "yPx": 2184, "faction": "civil", "behavior": "idle"},
     {"id": "n23", "kind": "civilian", "xPx": 744, "yPx": 2184, "faction": "civil", "behavior": "idle", "room": 11},
     {"id": "n24", "kind": "guard", "xPx": 1800, "yPx": 2184, "faction": "corp", "behavior": "patrol", "room": 6, "patrolPx": [[1800, 2184], [1752, 2328], [1704, 2184], [1608, 2232]]},
+    {"id": "n25", "kind": "guard", "xPx": 2472, "yPx": 2184, "faction": "corp", "behavior": "guard", "room": 0},
     {"id": "n26", "kind": "civilian", "xPx": 312, "yPx": 2232, "faction": "civil", "behavior": "idle", "room": 10},
+    {"id": "n27", "kind": "heavy", "xPx": 1800, "yPx": 2232, "faction": "corp", "behavior": "guard", "room": 6},
+    {"id": "n28", "kind": "guard", "xPx": 2280, "yPx": 2232, "faction": "corp", "behavior": "patrol", "room": 1, "patrolPx": [[2280, 2232], [2328, 2136], [2376, 2232], [2376, 2184]]},
     {"id": "n29", "kind": "scientist", "xPx": 2568, "yPx": 2232, "faction": "corp", "behavior": "wander", "room": 0},
     {"id": "n30", "kind": "scientist", "xPx": 2616, "yPx": 2232, "faction": "corp", "behavior": "wander", "room": 0},
     {"id": "n31", "kind": "civilian", "xPx": 2808, "yPx": 2376, "faction": "civil", "behavior": "wander"}
