@@ -33,6 +33,7 @@ namespace NeonFrost.Presentation.App
         private bool _justResumed;
         private bool _zoomChanged;
         private bool _mustWarn;
+        private bool _hasSeenIntro;
         private MenuInput _keyboard;
 
         public AppFlow(ContentDb content, ISaveStore saves, AppSettings settings, StartOptions start, DeviceSeats seats,
@@ -159,7 +160,12 @@ namespace NeonFrost.Presentation.App
                 }
             }
 
-            Top?.Paint(plan.Ui);
+            if (Top != null)
+            {
+                // Ein Menü steht allein da: Karte, Kästen und Schilder des Spiels schienen sonst durch.
+                plan.Ui.Clear();
+                Top.Paint(plan.Ui);
+            }
         }
 
         private void Follow(FlowStep step)
@@ -200,6 +206,9 @@ namespace NeonFrost.Presentation.App
                     break;
                 case FlowStep.StartRun:
                     LeaveSelect((SelectScreen)Top);
+                    break;
+                case FlowStep.EndIntro:
+                    StartRun(_start.StartFloor, _start.Level);
                     break;
                 case FlowStep.PlayAgain:
                     StartRun(1, "");
@@ -298,6 +307,14 @@ namespace NeonFrost.Presentation.App
 
             _bigClass = select.ClassOf(0);
             _smallClass = select.ClassOf(1);
+            if (_book.Profile.RunsStarted == 0 && !_hasSeenIntro)
+            {
+                _hasSeenIntro = true;
+                _screens.Clear();
+                _screens.Add(new IntroScreen(_services));
+                return;
+            }
+
             StartRun(_start.StartFloor, _start.Level);
         }
 

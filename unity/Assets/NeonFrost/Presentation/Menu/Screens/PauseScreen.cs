@@ -17,6 +17,8 @@ namespace NeonFrost.Presentation.Menu.Screens
         private const string RestartId = "restart";
         private const string MenuId = "menu";
         private const int MaxObjectives = 4;
+        private const float LeftColumn = 60f;
+        private const float LeftWidth = 440f;
 
         private readonly GameSession _session;
         private readonly string _reason;
@@ -44,7 +46,7 @@ namespace NeonFrost.Presentation.Menu.Screens
                 MenuEntry.Action(MenuId, texts.Get("menu.to_menu"))
             };
             entries[3].Enabled = AnyoneStands(session.Floor);
-            _list = new MenuList(entries, new RectF(70f, 150f, 400f, 240f), new MenuModelStyle());
+            _list = new MenuList(entries, new RectF(LeftColumn + 20f, 134f, LeftWidth - 40f, 216f), ScreenArt.Style(services));
             for (int i = 0; i < _blocks.Length; i++)
             {
                 _blocks[i] = new TextBlock();
@@ -56,20 +58,27 @@ namespace NeonFrost.Presentation.Menu.Screens
             UiTexts texts = Services.Texts;
             ScreenArt.Veil(ui);
             ScreenArt.Title(ui, texts.Get("menu.pause_title"));
-            _list.Paint(ui);
+            NeonFrame.Box(ui, Services.Icons, new RectF(LeftColumn, 116f, LeftWidth, 262f), HudStyle.Cyan);
+            _list.Paint(ui, Services.Seconds);
             if (_reason != null)
             {
-                ui.Add(TextFit.Line(new RectF(70f, 92f, 1140f, 30f), _reason, HudStyle.NormalFont + 2f, HudStyle.Amber, UiAlign.Center));
+                ui.Add(TextFit.Line(new RectF(70f, 80f, 1140f, 30f), _reason, HudStyle.NormalFont + 2f, HudStyle.Amber, UiAlign.Center));
             }
 
             if (!AnyoneStands(_session.Floor))
             {
-                ui.Add(TextFit.Line(new RectF(70f, 376f, 400f, 24f), texts.Get("menu.restart_blocked"), HudStyle.SmallFont, HudStyle.Dim));
+                ui.Add(TextFit.Line(new RectF(LeftColumn + 20f, 351f, LeftWidth - 40f, 24f), texts.Get("menu.restart_blocked"),
+                    HudStyle.SmallFont,
+                    HudStyle.Dim, UiAlign.Center));
             }
 
-            PaintObjectives(ui, new RectF(530f, 150f, 680f, 420f));
+            PaintObjectives(ui, new RectF(524f, 116f, 696f, 502f));
             PaintMods(ui);
-            _tipBlock.Paint(ui, _tip, new RectF(160f, 648f, 960f, 50f), HudStyle.NormalFont, HudStyle.Dim, UiAlign.Center);
+            float tipHeight = _tipBlock.Fit(_tip, 1000f, HudStyle.NormalFont);
+            var tip = new RectF(120f, 634f, 1040f, tipHeight + 16f);
+            ui.Add(UiItem.Panel(tip, new Rgba(6, 9, 20, 190)));
+            NeonFrame.Border(ui, tip, HudStyle.Dim);
+            _tipBlock.PaintFitted(ui, new RectF(140f, tip.Y + 8f, 1000f, tipHeight), HudStyle.Text, UiAlign.Center);
             _dialog?.Paint(ui);
         }
 
@@ -142,9 +151,9 @@ namespace NeonFrost.Presentation.Menu.Screens
         private void PaintObjectives(List<UiItem> ui, RectF area)
         {
             UiTexts texts = Services.Texts;
-            ui.Add(UiItem.Panel(area, HudStyle.Panel));
+            NeonFrame.Box(ui, Services.Icons, area, HudStyle.Amber);
             ui.Add(UiItem.Text(new RectF(area.X + 20f, area.Y + 10f, area.Width - 40f, 30f), texts.Get("menu.objectives"),
-                HudStyle.BigFont, HudStyle.Cyan));
+                HudStyle.BigFont, HudStyle.Amber, isBold: true));
             float top = area.Y + 50f;
             IReadOnlyList<Objective> objectives = _session.Floor.Objectives;
             for (int i = 0; i < objectives.Count && i < _blocks.Length; i++)
@@ -153,7 +162,7 @@ namespace NeonFrost.Presentation.Menu.Screens
                 bool isOpen = !objective.IsResolved;
                 string title = objective.Title.Length > 0 ? objective.Title : objective.Def.Name;
                 ui.Add(TextFit.Line(new RectF(area.X + 20f, top, area.Width - 180f, 24f), title, HudStyle.NormalFont + 1f,
-                    isOpen ? HudStyle.Amber : HudStyle.Dim));
+                    isOpen ? HudStyle.Text : HudStyle.Dim, isBold: true));
                 if (!isOpen)
                 {
                     bool isDone = objective.State.Status == ObjectiveStatus.Done;
@@ -163,7 +172,7 @@ namespace NeonFrost.Presentation.Menu.Screens
                 }
 
                 top = _blocks[i].Paint(ui, objective.Description, new RectF(area.X + 20f, top + 24f, area.Width - 40f, 60f), 15f,
-                    isOpen ? HudStyle.Text : HudStyle.Dim) + 14f;
+                    HudStyle.Dim) + 14f;
             }
         }
 
@@ -171,12 +180,24 @@ namespace NeonFrost.Presentation.Menu.Screens
         {
             foreach (Player player in _session.Floor.Players)
             {
-                float top = 420f + (int)player.Brother * 76f;
-                ui.Add(UiItem.Text(new RectF(70f, top, 400f, 22f), Services.Texts.Get(HudStyle.NameKey((int)player.Brother)),
-                    HudStyle.NormalFont, HudStyle.OfBrother((int)player.Brother)));
+                int brother = (int)player.Brother;
+                var area = new RectF(LeftColumn, 392f + brother * 115f, LeftWidth, 111f);
+                NeonFrame.Box(ui, Services.Icons, area, HudStyle.OfBrother(brother));
+                ui.Add(UiItem.Sprite(new RectF(area.X + 12f, area.Y + 10f, 40f, 40f), Services.Icons.Face(brother, player.Class.Id),
+                    Rgba.White));
+                ui.Add(TextFit.Line(new RectF(area.X + 62f, area.Y + 8f, 200f, 22f), Services.Texts.Get(HudStyle.NameKey(brother)),
+                    HudStyle.NormalFont + 2f, HudStyle.OfBrother(brother), isBold: true));
+                ui.Add(TextFit.Line(new RectF(area.X + 62f, area.Y + 29f, 200f, 20f), player.Class.Name, HudStyle.SmallFont + 1f,
+                    HudStyle.Dim));
+                if (player.Mods.Mods.Count == 0)
+                {
+                    ui.Add(TextFit.Line(new RectF(area.X + 12f, area.Y + 62f, LeftWidth - 24f, 28f),
+                        Services.Texts.Get("menu.no_implants"), HudStyle.SmallFont + 1f, HudStyle.Dim));
+                }
+
                 for (int i = 0; i < player.Mods.Mods.Count; i++)
                 {
-                    var place = new RectF(70f + i % 12 * 33f, top + 24f + i / 12 * 24f, 28f, 28f);
+                    var place = new RectF(area.X + 12f + i % 13 * 32f, area.Y + 54f + i / 13 * 28f, 28f, 28f);
                     ui.Add(UiItem.Sprite(place, Services.Icons.Of(player.Mods.Mods[i]), Rgba.White));
                 }
             }

@@ -40,7 +40,12 @@ namespace NeonFrost.Presentation.Menu.Screens
 
         private static string Show(ModEffectKind kind, float value)
         {
-            bool isWhole = kind == ModEffectKind.Speed || kind == ModEffectKind.DamageTaken;
+            if (kind == ModEffectKind.Speed)
+            {
+                return UiNumbers.Short(value / Sim.TilePx);
+            }
+
+            bool isWhole = kind == ModEffectKind.DamageTaken;
             float shown = kind == ModEffectKind.DamageTaken ? value * Percent : value;
             return UiNumbers.Short(isWhole ? System.MathF.Round(shown) : shown);
         }

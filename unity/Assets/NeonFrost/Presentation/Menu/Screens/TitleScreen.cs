@@ -56,7 +56,8 @@ namespace NeonFrost.Presentation.Menu.Screens
             entries.Add(MenuEntry.Submenu(ControlsId, texts.Get("menu.controls")));
             entries.Add(MenuEntry.Submenu(StatisticsId, texts.Get("menu.profile_title")));
             entries.Add(MenuEntry.Action(QuitId, texts.Get("menu.quit")));
-            var style = new MenuModelStyle();
+            MenuModelStyle style = ScreenArt.Style(services);
+            style.FontSize = 24f;
             _list = new MenuList(entries, new RectF(440f, 330f, 400f, 310f), style);
             _menuBack = new RectF(428f, 318f, 424f, 24f - style.RowGap + entries.Count * (style.RowHeight + style.RowGap));
         }
@@ -68,18 +69,20 @@ namespace NeonFrost.Presentation.Menu.Screens
         {
             UiTexts texts = Services.Texts;
             ScreenArt.Backdrop(ui, Services, 0);
+            Services.Lights.Paint(ui, Services.Seconds);
             ui.Add(UiItem.Sprite(new RectF(280f, 50f, 720f, 200f), Services.Icons.Logo, Rgba.White));
-            ui.Add(TextFit.Line(new RectF(240f, 252f, 800f, 28f), texts.Get("menu.subtitle"), HudStyle.NormalFont + 2f, HudStyle.Text,
+            ui.Add(TextFit.Line(new RectF(240f, 252f, 800f, 28f), texts.Get("menu.subtitle"), HudStyle.BigFont, HudStyle.Text,
                 UiAlign.Center));
-            ui.Add(UiItem.Panel(_menuBack, Shade));
-            _list.Paint(ui);
+            NeonFrame.Rule(ui, new Vec2(ViewPlan.LogicalWidth * 0.5f, 288f), 360f);
+            NeonFrame.Box(ui, Services.Icons, _menuBack, HudStyle.Cyan);
+            _list.Paint(ui, Services.Seconds);
             if (_save != null && _list.Selected.Id == ContinueId)
             {
-                ui.Add(UiItem.Panel(new RectF(852f, 322f, 406f, 16f + _saveLines.Length * 26f), Shade));
+                NeonFrame.Box(ui, Services.Icons, new RectF(866f, 318f, 396f, 20f + _saveLines.Length * 26f), HudStyle.Amber);
                 for (int i = 0; i < _saveLines.Length; i++)
                 {
-                    ui.Add(TextFit.Line(new RectF(860f, 330f + i * 26f, 390f, 26f), _saveLines[i], HudStyle.NormalFont,
-                        i == 0 ? HudStyle.Amber : HudStyle.Text));
+                    ui.Add(TextFit.Line(new RectF(880f, 328f + i * 26f, 368f, 26f), _saveLines[i], HudStyle.NormalFont,
+                        i == 0 ? HudStyle.Amber : HudStyle.Text, UiAlign.Left, i == 0));
                 }
             }
 

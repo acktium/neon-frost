@@ -72,6 +72,7 @@ namespace NeonFrost.Presentation.Tests.Ui
             game.Tap(PadButtons.A);
             Assert.That(select.ClassOf(0), Is.Not.EqualTo(select.ClassOf(1)));
             game.Wait(TestContent.Real.Tuning.Menu.StartHoldSeconds + 0.2f);
+            game.SkipIntro();
             Assert.That(game.Session.Floor.PlayerOf(BrotherId.Small).Class.Id, Is.EqualTo(select.ClassOf(1)));
         }
 
@@ -88,6 +89,7 @@ namespace NeonFrost.Presentation.Tests.Ui
             game.Tap(GameKey.Down);
             game.Tap(GameKey.Enter);
             game.Wait(TestContent.Real.Tuning.Menu.StartHoldSeconds + 0.3f);
+            game.SkipIntro();
             Assert.That(game.Session.Floor.Players.Count, Is.EqualTo(1));
         }
 

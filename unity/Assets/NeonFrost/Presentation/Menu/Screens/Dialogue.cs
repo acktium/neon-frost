@@ -13,7 +13,7 @@ namespace NeonFrost.Presentation.Menu.Screens
     /// </summary>
     public sealed class Dialogue
     {
-        private const float RowHeight = 40f;
+        private const float DefaultRowHeight = 40f;
 
         private readonly IReadOnlyList<string> _lines;
         private readonly string[] _typed;
@@ -69,7 +69,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         }
 
         /// <summary>Schreibt alle Zeilen bis zur laufenden untereinander, mittig in area.</summary>
-        public void Paint(List<UiItem> ui, RectF area)
+        public void Paint(List<UiItem> ui, RectF area, float rowHeight = DefaultRowHeight)
         {
             for (int i = 0; i < _lines.Count && i <= Index; i++)
             {
@@ -79,7 +79,7 @@ namespace NeonFrost.Presentation.Menu.Screens
 
                 // Schriftgröße nach der ganzen Zeile, sonst schrumpft sie beim Tippen.
                 float size = TextFit.SizeFor(line, area.Width, 22f);
-                ui.Add(UiItem.Text(new RectF(area.X, area.Y + i * RowHeight, area.Width, RowHeight), shown, size,
+                ui.Add(UiItem.Text(new RectF(area.X, area.Y + i * rowHeight, area.Width, rowHeight), shown, size,
                     isCurrent ? HudStyle.Text : HudStyle.Dim, UiAlign.Center));
             }
         }

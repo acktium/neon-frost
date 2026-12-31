@@ -12,6 +12,9 @@ namespace NeonFrost.Presentation.Menu.Screens
     public sealed class EndScreen : Screen
     {
         private const float LockSeconds = 0.5f;
+        private const float RowHeight = 36f;
+
+        private readonly RectF _box;
 
         private const string AgainId = "again";
         private const string HeroesId = "heroes";
@@ -41,7 +44,8 @@ namespace NeonFrost.Presentation.Menu.Screens
                 MenuEntry.Action(AgainId, texts.Get("menu.again")), MenuEntry.Action(HeroesId, texts.Get("menu.new_heroes")),
                 MenuEntry.Action(MenuId, texts.Get("menu.to_menu"))
             };
-            _list = new MenuList(entries, new RectF(440f, 520f, 400f, 132f), new MenuModelStyle());
+            _box = new RectF(390f, 148f, 500f, 28f + _statistics.Count * RowHeight);
+            _list = new MenuList(entries, new RectF(425f, 500f, 430f, 132f), ScreenArt.Style(services, HudStyle.Amber));
             CollectStatistics(session.Run, records);
         }
 
@@ -54,7 +58,9 @@ namespace NeonFrost.Presentation.Menu.Screens
             }
             else
             {
-                ScreenArt.Veil(ui);
+                // Dieselbe Stadt wie im Titel, aber dunkel und rötlich: Heute gehen die Lichter nicht an.
+                ScreenArt.Backdrop(ui, Services, 120);
+                ui.Add(UiItem.Panel(ScreenArt.Whole, new Rgba(96, 12, 26, 70)));
             }
 
             if (_isVictory && !_outro.IsDone)
@@ -63,27 +69,49 @@ namespace NeonFrost.Presentation.Menu.Screens
                 return;
             }
 
-            var title = new RectF(60f, 60f, 1160f, 60f);
-            ui.Add(UiItem.Text(title, texts.Get(_isVictory ? "menu.victory_title" : "menu.over_title"), 40f,
-                _isVictory ? HudStyle.Amber : HudStyle.Danger, UiAlign.Center));
-            ui.Add(TextFit.Line(new RectF(140f, 124f, 1000f, 30f), _line, HudStyle.NormalFont + 2f, HudStyle.Text, UiAlign.Center));
+            PaintTitle(ui, texts.Get(_isVictory ? "menu.victory_title" : "menu.over_title"));
+            ui.Add(TextFit.Line(new RectF(140f, 108f, 1000f, 30f), _line, HudStyle.NormalFont + 3f, HudStyle.Amber, UiAlign.Center));
+            NeonFrame.Box(ui, Services.Icons, _box, _isVictory ? HudStyle.Amber : HudStyle.Danger);
             for (int i = 0; i < _statistics.Count; i++)
             {
-                float top = 172f + i * 38f;
+                float top = _box.Y + 14f + i * RowHeight;
                 Row row = _statistics[i];
-                ui.Add(UiItem.Panel(new RectF(400f, top, 480f, 34f), HudStyle.Panel));
-                ui.Add(UiItem.Text(new RectF(420f, top, 220f, 34f), row.Name, HudStyle.NormalFont + 1f, HudStyle.Dim));
-                ui.Add(TextFit.Line(new RectF(640f, top, 220f, 34f), row.Value, HudStyle.NormalFont + 1f,
-                    row.IsRecord ? HudStyle.Amber : HudStyle.Text, UiAlign.Right));
+                if (i > 0)
+                {
+                    ui.Add(UiItem.Panel(new RectF(_box.X + 20f, top, _box.Width - 40f, 1f), HudStyle.Dim.Faded(0.18f)));
+                }
+
+                ui.Add(UiItem.Text(new RectF(_box.X + 24f, top, 220f, RowHeight), row.Name, HudStyle.NormalFont + 1f, HudStyle.Dim));
+                ui.Add(TextFit.Line(new RectF(_box.X + 244f, top, 232f, RowHeight), row.Value, HudStyle.NormalFont + 2f,
+                    row.IsRecord ? HudStyle.Amber : HudStyle.Text, UiAlign.Right, isBold: true));
                 if (row.IsRecord)
                 {
-                    ui.Add(UiItem.Sprite(new RectF(890f, top + 7f, 20f, 20f), Services.Icons.StarOn, Rgba.White));
-                    ui.Add(UiItem.Text(new RectF(916f, top, 200f, 34f), _record, HudStyle.NormalFont, HudStyle.Amber));
+                    var tag = new RectF(_box.Right + 10f, top + 4f, 170f, RowHeight - 8f);
+                    ui.Add(UiItem.Panel(tag, new Rgba(40, 26, 6, 225)));
+                    NeonFrame.Border(ui, tag, HudStyle.Amber);
+                    ui.Add(UiItem.Sprite(new RectF(tag.X + 8f, tag.Y + 4f, 20f, 20f), Services.Icons.StarOn, Rgba.White));
+                    ui.Add(TextFit.Line(new RectF(tag.X + 34f, tag.Y, tag.Width - 40f, tag.Height), _record, HudStyle.NormalFont,
+                        HudStyle.Amber, isBold: true));
                 }
             }
 
             ScreenArt.Footer(ui, _profileLine, HudStyle.Dim);
-            _list.Paint(ui);
+            NeonFrame.Box(ui, Services.Icons, _list.Area.Inflate(12f), HudStyle.Amber);
+            _list.Paint(ui, Services.Seconds);
+        }
+
+        // Beim Verlieren steht ein kalter Schatten neben der roten Schrift, wie eine defekte Leuchtreklame.
+        private void PaintTitle(List<UiItem> ui, string title)
+        {
+            const float size = 62f;
+            var place = new RectF(60f, 30f, 1160f, 74f);
+            if (!_isVictory)
+            {
+                var shadow = new RectF(place.X + 3f, place.Y + 2f, place.Width, place.Height);
+                ui.Add(TextFit.Line(shadow, title, size, new Rgba(60, 200, 255, 110), UiAlign.Center, isBold: true));
+            }
+
+            ui.Add(TextFit.Line(place, title, size, _isVictory ? HudStyle.Amber : HudStyle.Danger, UiAlign.Center, isBold: true));
         }
 
         protected override FlowStep Step(in ScreenInput input)

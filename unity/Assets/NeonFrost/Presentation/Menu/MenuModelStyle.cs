@@ -1,4 +1,5 @@
 using NeonFrost.Presentation.Frame;
+using NeonFrost.Presentation.Hud;
 
 namespace NeonFrost.Presentation.Menu
 {
@@ -7,7 +8,7 @@ namespace NeonFrost.Presentation.Menu
     {
         public float RowHeight { get; set; } = 40f;
         public float RowGap { get; set; } = 4f;
-        public float FontSize { get; set; } = 20f;
+        public float FontSize { get; set; } = 21f;
         public float Padding { get; set; } = 16f;
 
         /// <summary>Breite des Bereichs rechts, in dem der Wert steht.</summary>
@@ -17,10 +18,20 @@ namespace NeonFrost.Presentation.Menu
         public float SliderTextWidth { get; set; } = 80f;
 
         public float SliderHeight { get; set; } = 8f;
-        public Rgba Row { get; set; } = new Rgba(10, 14, 28, 170);
-        public Rgba SelectedRow { get; set; } = new Rgba(30, 60, 90, 230);
+
+        /// <summary>Zeilen ohne Wert stehen mittig wie im Hauptmenü der Vorlage.</summary>
+        public bool IsCentered { get; set; } = true;
+
+        /// <summary>Bilder für Auswahlband und Pfeile; ohne sie gibt es nur Flächen.</summary>
+        public HudIcons Icons { get; set; }
+
+        public Rgba Row { get; set; } = new Rgba(6, 9, 20, 120);
+        public Rgba SelectedRow { get; set; } = new Rgba(22, 46, 74, 225);
         public Rgba Marker { get; set; } = new Rgba(80, 220, 255);
-        public Rgba Label { get; set; } = new Rgba(235, 240, 255);
+        public Rgba Label { get; set; } = new Rgba(202, 212, 236);
+
+        /// <summary>Schrift der gewählten Zeile; sie ist außerdem fett.</summary>
+        public Rgba SelectedLabel { get; set; } = new Rgba(255, 255, 255);
         public Rgba DisabledLabel { get; set; } = new Rgba(172, 182, 208, 110);
         public Rgba Value { get; set; } = new Rgba(255, 190, 90);
         public Rgba SliderBack { get; set; } = new Rgba(60, 70, 100);

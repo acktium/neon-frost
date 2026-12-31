@@ -16,13 +16,18 @@ namespace NeonFrost.Presentation.Hud
     /// </summary>
     public sealed class MinimapPainter
     {
-        private const float MaxWidth = 168f;
-        private const float MaxHeight = 116f;
+        private const float MaxWidth = 184f;
+        private const float MaxHeight = 128f;
         private const float DoorSize = 3f;
         private const float DotSize = 5f;
         private const float FrameWidth = 1.5f;
+
+        // Ziele und Brüder sind größer als Läden und stehen auf einem dunklen Rand, damit sie sich vom Boden abheben.
+        private const float GoalSize = 7f;
+        private const float RimWidth = 1.5f;
         private const int Wall = -1;
 
+        private static Rgba Rim => new Rgba(5, 7, 16, 230);
         private static Rgba SecretColor => new Rgba(255, 120, 220);
 
         private readonly List<UiItem> _tiles = new List<UiItem>(256);
@@ -47,7 +52,8 @@ namespace NeonFrost.Presentation.Hud
                 Rebuild(floor);
             }
 
-            ui.Add(UiItem.Panel(_area, HudStyle.Panel));
+            ui.Add(UiItem.Panel(_area, new Rgba(6, 9, 20, 215)));
+            NeonFrame.Border(ui, _area, HudStyle.Cyan);
             for (int i = 0; i < _tiles.Count; i++)
             {
                 ui.Add(_tiles[i]);
@@ -75,7 +81,7 @@ namespace NeonFrost.Presentation.Hud
             PaintGoals(ui, floor);
             foreach (Player player in floor.Players)
             {
-                Dot(ui, floor.Map, player.Pos, player.IsDowned ? HudStyle.Danger : HudStyle.OfBrother((int)player.Brother));
+                Goal(ui, floor.Map, player.Pos, player.IsDowned ? HudStyle.Danger : HudStyle.OfBrother((int)player.Brother));
             }
         }
 
@@ -102,11 +108,15 @@ namespace NeonFrost.Presentation.Hud
 
         private void PaintGoals(List<UiItem> ui, FloorState floor)
         {
+            // Der Aufzug steht immer auf der Karte: geschlossen als dunkler Kern im hellen Rahmen, offen ganz grün.
+            Goal(ui, floor.Map, floor.Elevator.Pos, HudStyle.Good);
             if (floor.Elevator.IsOpen)
             {
-                Dot(ui, floor.Map, floor.Elevator.Pos, HudStyle.Good);
                 return;
             }
+
+            Vec2 lift = PlaceOf(floor.Map, floor.Elevator.Pos);
+            ui.Add(UiItem.Panel(RectF.FromCenter(lift, GoalSize - 4f, GoalSize - 4f), Rim));
 
             foreach (Objective objective in floor.Objectives)
             {
@@ -114,7 +124,7 @@ namespace NeonFrost.Presentation.Hud
                 {
                     if (HudBlockers.TryLocate(floor, objective.Targets[i], out Vec2 pos))
                     {
-                        Dot(ui, floor.Map, pos, HudStyle.Amber);
+                        Goal(ui, floor.Map, pos, HudStyle.Amber);
                     }
                 }
             }
@@ -122,8 +132,20 @@ namespace NeonFrost.Presentation.Hud
 
         private void Dot(List<UiItem> ui, TileMap map, Vec2 pos, Rgba color)
         {
+            ui.Add(UiItem.Panel(RectF.FromCenter(PlaceOf(map, pos), DotSize, DotSize), color));
+        }
+
+        private void Goal(List<UiItem> ui, TileMap map, Vec2 pos, Rgba color)
+        {
+            Vec2 place = PlaceOf(map, pos);
+            ui.Add(UiItem.Panel(RectF.FromCenter(place, GoalSize + RimWidth * 2f, GoalSize + RimWidth * 2f), Rim));
+            ui.Add(UiItem.Panel(RectF.FromCenter(place, GoalSize, GoalSize), color));
+        }
+
+        private Vec2 PlaceOf(TileMap map, Vec2 pos)
+        {
             float scale = _pxPerTile / map.TileSize;
-            ui.Add(UiItem.Panel(RectF.FromCenter(new Vec2(_area.X + pos.X * scale, _area.Y + pos.Y * scale), DotSize, DotSize), color));
+            return new Vec2(_area.X + pos.X * scale, _area.Y + pos.Y * scale);
         }
 
         private void Rebuild(FloorState floor)

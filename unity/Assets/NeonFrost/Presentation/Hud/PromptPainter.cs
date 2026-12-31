@@ -76,7 +76,7 @@ namespace NeonFrost.Presentation.Hud
 
             _taken = place;
             _takenDetail = detail;
-            ui.Add(UiItem.Panel(place, HudStyle.Panel));
+            NeonFrame.Plate(ui, place, isBlocked ? HudStyle.Dim : HudStyle.OfBrother(brother));
             ui.Add(TextFit.Line(new RectF(place.X + Gap, place.Y, place.Width - Gap * 2f, Height), text, HudStyle.NormalFont,
                 isBlocked ? HudStyle.Dim : HudStyle.Text, UiAlign.Center));
             if (detail != null)

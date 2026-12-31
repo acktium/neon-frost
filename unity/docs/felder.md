@@ -2089,6 +2089,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `dawnSunSeconds` | Kommazahl | 1 bis 120 | ja | nach dem Sieg: bis es Morgen ist in Sekunden |
 | `cityDriftSeconds` | Kommazahl | 5 bis 600 | ja | die Stadt hinter den Menüs wandert in dieser Zeit einmal hin und her in Sekunden |
 | `towerBlinkSeconds` | Kommazahl | 0,5 bis 30 | ja | so lange dauert ein Blinken des roten Lichts auf dem Polaris-Turm in Sekunden |
+| `searchLightSeconds` | Kommazahl | 5 bis 300 | ja | so lange schwenkt ein Suchscheinwerfer im Titel einmal hin und her in Sekunden |
 | `snowFlakes` | ganze Zahl | 0 bis 300 | ja | Schneeflocken in Titel, Heldenwahl, Statistik und Siegbild |
 | `campSnowFlakes` | ganze Zahl | 0 bis 300 | ja | Schneeflocken am Lagerfeuer |
 | `snowMinPxPerSecond` | Kommazahl | 1 bis 300 | ja | Tempo der langsamsten Flocke in den Menüs in Pixeln je Sekunde |

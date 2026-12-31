@@ -143,6 +143,7 @@ namespace NeonFrost.Presentation.Hud
             float height = isShort ? HudLayout.LineHeight : _lineBlocks[brother].Fit(line, width, HudStyle.SmallFont) + 6f;
             var place = new RectF(panel.X, panel.Y - height - 2f, panel.Width, height);
             ui.Add(UiItem.Panel(place, HudStyle.Panel));
+            ui.Add(UiItem.Panel(new RectF(place.X, place.Y, 3f, place.Height), color));
             var inner = new RectF(place.X + 8f, place.Y, width, height);
             if (isShort)
             {
@@ -160,8 +161,8 @@ namespace NeonFrost.Presentation.Hud
         {
             FloorState floor = input.Floor;
             int from = ui.Count;
-            _runPanel.PaintObjective(ui, HudLayout.Objective, floor);
-            FadeFrom(ui, from, _topFaders[0], HudLayout.Objective, input.DeltaSeconds, isNew);
+            RectF objectives = _runPanel.PaintObjectives(ui, floor);
+            FadeFrom(ui, from, _topFaders[0], objectives, input.DeltaSeconds, isNew);
             from = ui.Count;
             _runPanel.PaintRun(ui, HudLayout.Run, input.Session);
             FadeFrom(ui, from, _topFaders[1], HudLayout.Run, input.DeltaSeconds, isNew);

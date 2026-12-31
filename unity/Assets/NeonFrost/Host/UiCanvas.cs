@@ -61,10 +61,11 @@ namespace NeonFrost.Host
             return image;
         }
 
-        /// <summary>Text in Unitys mitgelieferter Schrift, senkrecht mittig; er bricht nie von selbst um.</summary>
+        /// <summary>Text mit Schatten, senkrecht mittig; er bricht nie von selbst um.</summary>
         public static Text NewText(Transform parent, string name, Font font)
         {
             Text text = NewRect(parent, name).gameObject.AddComponent<Text>();
+            text.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.75f);
             text.font = font;
             text.raycastTarget = false;
             text.supportRichText = false;
@@ -73,7 +74,8 @@ namespace NeonFrost.Host
             return text;
         }
 
-        public static Font LoadFont() => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        /// <summary>Schrift der Vorlage; fehlt sie, zeigt Unitys eigene wenigstens die Fehlerseite.</summary>
+        public static Font LoadFont() => Resources.Load<Font>("Fonts/ui") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         public static void Place(RectTransform rect, RectF logical)
         {

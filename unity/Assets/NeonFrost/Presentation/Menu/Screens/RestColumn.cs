@@ -16,31 +16,32 @@ namespace NeonFrost.Presentation.Menu.Screens
     {
         private const string ChipId = "@chip";
         private const string ReadyId = "@ready";
-        private const float Width = 560f;
-        private const float Top = 148f;
-        private const float IconSize = 40f;
+        private const float Width = 600f;
+        private const float ListInset = 90f;
+        private const float Top = 78f;
+        private const float CardTop = 138f;
 
-        // Drei Angebote und der Klon-Chip enden über den Köpfen der Brüder, die darunter am Feuer stehen.
-        private const float OfferHeight = 84f;
+        // Karten, Weiter und Klon-Chip enden über den Köpfen der Brüder, die darunter am Feuer stehen.
+        private const float ListTop = CardTop + OfferCards.Height + 10f;
 
         private readonly ScreenServices _services;
         private readonly GameSession _session;
         private readonly BrotherId _brother;
         private readonly List<MenuEntry> _entries = new List<MenuEntry>();
-        private readonly List<TextBlock> _blocks = new List<TextBlock>();
-        private readonly List<string> _effects = new List<string>();
-        private readonly MenuModelStyle _style = new MenuModelStyle
-        {
-            RowHeight = OfferHeight, RowGap = 4f, Row = new Rgba(10, 14, 28, 235), SelectedRow = new Rgba(30, 60, 90, 245)
-        };
+        private readonly OfferCards _cards;
+        private readonly MenuModelStyle _style;
         private MenuList _list;
         private string _message;
+        private bool _isOnCards;
 
         public RestColumn(ScreenServices services, GameSession session, BrotherId brother)
         {
             _services = services;
             _session = session;
             _brother = brother;
+            _cards = new OfferCards(services, new RectF(Left, CardTop, Width, OfferCards.Height));
+            _style = ScreenArt.Style(services);
+            _style.Row = Shade;
             Build();
         }
 
@@ -50,7 +51,10 @@ namespace NeonFrost.Presentation.Menu.Screens
         public bool MustChoose => Rest.OffersOf(_brother).Count > 0 && string.IsNullOrEmpty(Rest.ChosenOf(_brother));
 
         private RestState Rest => _session.Run.Rest;
-        private float Left => _brother == BrotherId.Big ? 60f : 660f;
+        private float Left => _brother == BrotherId.Big ? 24f : 656f;
+
+        // Kräftiger als sonst: Dahinter leuchten die Fenster der Stadt.
+        private static Rgba Shade => new Rgba(8, 11, 24, 235);
 
         /// <summary>Wahr, wenn in diesem Bild etwas entschieden wurde, das gespeichert werden soll.</summary>
         public bool Update(in MenuInput input)
@@ -61,13 +65,26 @@ namespace NeonFrost.Presentation.Menu.Screens
                 return false;
             }
 
-            MenuEvent result = _list.Update(input);
-            if (result.Kind == MenuEventKind.Back)
+            if (input.Has(MenuButtons.Back))
             {
                 // Eine Wahl, die schon eingebaut ist (Spielstand von früher), bleibt; dann tut Zurück nichts.
                 return _session.Execute(RunCommand.UndoMod(_brother)).IsDone && PlayBack();
             }
 
+            if (MustChoose && ChangeFocus(input))
+            {
+                _services.Play(MenuEventKind.Moved);
+                return false;
+            }
+
+            if (_isOnCards)
+            {
+                MenuEventKind kind = _cards.Update(input);
+                _services.Play(kind);
+                return kind == MenuEventKind.Activated && Execute(RunCommand.ChooseMod(_brother, _cards.SelectedMod), "powerup");
+            }
+
+            MenuEvent result = _list.Update(input);
             _services.Play(result.Kind);
             if (result.Kind != MenuEventKind.Activated)
             {
@@ -80,43 +97,34 @@ namespace NeonFrost.Presentation.Menu.Screens
                 return false;
             }
 
-            return result.Entry.Id == ChipId
-                ? Execute(RunCommand.BuyChip(), "buy")
-                : Execute(RunCommand.ChooseMod(_brother, result.Entry.Id), "powerup");
+            return Execute(RunCommand.BuyChip(), "buy");
         }
 
-        /// <summary>Baut die Zeilen neu, weil sich Angebot oder Kasse geändert haben.</summary>
+        /// <summary>Baut Karten und Zeilen neu, weil sich Angebot oder Kasse geändert haben.</summary>
         public void Build()
         {
-            // Kauft der eine, bleibt der andere auf seiner Zeile stehen.
-            string selected = _list?.Selected.Id;
+            // Kauft der eine, bleibt der andere auf seiner Zeile stehen. Wer eben eine Karte nahm, steht danach auf Weiter.
+            string selected = _isOnCards ? null : _list?.Selected?.Id;
             _entries.Clear();
-            _blocks.Clear();
-            _effects.Clear();
-            if (MustChoose)
+            _cards.Clear();
+            foreach (string mod in Rest.OffersOf(_brother))
             {
-                foreach (string mod in Rest.OffersOf(_brother))
-                {
-                    _entries.Add(MenuEntry.Action(mod, ""));
-                    _blocks.Add(new TextBlock());
-                    _effects.Add(ModEffectText.Of(_services, _session, _brother, mod));
-                }
+                _cards.Add(mod, ModEffectText.Of(_services, _session, _brother, mod));
             }
-            else
+
+            if (!MustChoose)
             {
                 _entries.Add(MenuEntry.Action(ReadyId, _services.Texts.Get("menu.rest_go_on")));
             }
 
             if (!_session.Run.IsChipBought)
             {
-                MenuEntry chip = MenuEntry.Action(ChipId, _services.Texts.Fill("menu.rest_buy_chip", Preview.ChipPriceAtRest(_session)));
-                _entries.Add(chip);
+                _entries.Add(MenuEntry.Action(ChipId, _services.Texts.Fill("menu.rest_buy_chip", Preview.ChipPriceAtRest(_session))));
             }
 
-            // Mit Angeboten sind die Zeilen hoch genug für die Beschreibung, sonst so hoch wie überall.
-            _style.RowHeight = MustChoose ? OfferHeight : 46f;
-            _list = new MenuList(_entries, new RectF(Left, Top, Width, 420f), _style,
+            _list = new MenuList(_entries, new RectF(Left + ListInset, ListTop, Width - ListInset * 2f, 90f), _style,
                 _entries.Exists(entry => entry.Id == selected) ? selected : null);
+            _isOnCards = MustChoose && (_isOnCards || selected != ChipId || _entries.Count == 0);
         }
 
         public void Paint(List<UiItem> ui, string otherName)
@@ -124,33 +132,34 @@ namespace NeonFrost.Presentation.Menu.Screens
             UiTexts texts = _services.Texts;
             int brother = (int)_brother;
             string playableClass = _session.Run.LoadoutOf(_brother).Class;
-            ui.Add(UiItem.Panel(new RectF(Left, 84f, Width, Top - 88f), _style.Row));
-            ui.Add(UiItem.Panel(new RectF(Left, 80f, Width, 4f), HudStyle.OfBrother(brother)));
-            ui.Add(UiItem.Sprite(new RectF(Left, 88f, 56f, 56f), _services.Icons.Portrait(brother, playableClass), Rgba.White));
-            ui.Add(UiItem.Text(new RectF(Left + 68f, 86f, 200f, 30f), texts.Get(HudStyle.NameKey(brother)), HudStyle.BigFont,
-                HudStyle.OfBrother(brother)));
-            ui.Add(TextFit.Line(new RectF(Left + 68f, 114f, Width - 68f, 28f), Headline(), HudStyle.NormalFont, HudStyle.Text));
+            var head = new RectF(Left, Top, Width, 48f);
+            NeonFrame.Box(ui, _services.Icons, head, HudStyle.OfBrother(brother));
+            ui.Add(UiItem.Sprite(new RectF(Left + 6f, Top + 4f, 40f, 40f), _services.Icons.Face(brother, playableClass), Rgba.White));
+            ui.Add(UiItem.Text(new RectF(Left + 56f, Top, 110f, head.Height), texts.Get(HudStyle.NameKey(brother)), HudStyle.BigFont,
+                HudStyle.OfBrother(brother), isBold: true));
+            ui.Add(TextFit.Line(new RectF(Left + 170f, Top, Width - 186f, head.Height), Headline(), HudStyle.NormalFont + 1f,
+                HudStyle.Text, UiAlign.Right));
+            _cards.Paint(ui, Rest.ChosenOf(_brother) ?? "", _isOnCards);
             if (IsReady)
             {
-                ui.Add(UiItem.Panel(new RectF(Left, 222f, Width, 106f), _style.Row));
-                ui.Add(UiItem.Text(new RectF(Left, 230f, Width, 60f), texts.Get("menu.rest_done"), 30f, HudStyle.Good, UiAlign.Center));
-                ui.Add(TextFit.Line(new RectF(Left, 290f, Width, 30f), texts.Fill("menu.rest_wait", "other", otherName),
+                var done = new RectF(Left + ListInset, ListTop, Width - ListInset * 2f, 70f);
+                NeonFrame.Box(ui, _services.Icons, done, HudStyle.Good);
+                ui.Add(UiItem.Text(new RectF(done.X, done.Y + 4f, done.Width, 38f), texts.Get("menu.rest_done"), 28f, HudStyle.Good,
+                    UiAlign.Center, isBold: true));
+                ui.Add(TextFit.Line(new RectF(done.X, done.Y + 40f, done.Width, 24f), texts.Fill("menu.rest_wait", "other", otherName),
                     HudStyle.NormalFont, HudStyle.Dim, UiAlign.Center));
                 return;
             }
 
-            _list.Paint(ui);
-            for (int i = 0; i < _blocks.Count; i++)
-            {
-                PaintOffer(ui, _list.RowRect(i), _entries[i].Id, _blocks[i], _effects[i]);
-            }
-
+            _list.HasFocus = !_isOnCards;
+            _list.Paint(ui, _services.Seconds);
             if (Rest.ChosenOf(_brother).Length > 0)
             {
                 bool isPad = _services.Seats.Device(brother) == SeatDevice.Gamepad;
                 InputSource back = isPad ? InputSource.Of(PadButtons.B) : InputSource.Of(GameKey.Escape);
-                var place = new RectF(Left, 260f, Width, 30f);
-                ui.Add(UiItem.Panel(place, _style.Row));
+                float top = _list.RowRect(_entries.Count - 1).Bottom + 4f;
+                var place = new RectF(Left + ListInset, top, Width - ListInset * 2f, 24f);
+                ui.Add(UiItem.Panel(place, Shade));
                 ui.Add(TextFit.Line(place, texts.Fill("menu.ready_hint", "key", _services.Keys.Of(back)),
                     HudStyle.NormalFont, HudStyle.Dim, UiAlign.Center));
             }
@@ -192,22 +201,30 @@ namespace NeonFrost.Presentation.Menu.Screens
                 : texts.Fill("menu.rest_chosen", "name", _services.Content.Mods[chosen].Name);
         }
 
-        private void PaintOffer(List<UiItem> ui, RectF row, string mod, TextBlock block, string effect)
+        // Runter führt von den Karten zum Klon-Chip, hoch oder seitlich zurück; die Maus wechselt durch Zeigen.
+        private bool ChangeFocus(in MenuInput input)
         {
-            Core.Defs.ModDef def = _services.Content.Mods[mod];
-            ui.Add(UiItem.Sprite(new RectF(row.X + 14f, row.Center.Y - IconSize * 0.5f, IconSize, IconSize), _services.Icons.Of(mod),
-                Rgba.White));
-            var text = new RectF(row.X + 68f, row.Y + 5f, row.Width - 80f, 22f);
-            ui.Add(TextFit.Line(text, def.Name, HudStyle.NormalFont + 1f, HudStyle.Cyan));
-            float nameWidth = TextFit.Width(def.Name, HudStyle.NormalFont + 1f) + 16f;
-            if (effect.Length > 0)
+            bool before = _isOnCards;
+            bool points = input.HasPointer && (input.PointerMoved || input.PointerClicked);
+            if (points && _cards.CardAt(input.Pointer) >= 0)
             {
-                ui.Add(TextFit.Line(new RectF(text.X + nameWidth, text.Y, text.Width - nameWidth, text.Height), effect,
-                    HudStyle.SmallFont + 1f, HudStyle.Amber, UiAlign.Right));
+                _isOnCards = true;
+            }
+            else if (points && _entries.Count > 0 && _list.RowRect(0).Contains(input.Pointer))
+            {
+                _isOnCards = false;
+            }
+            else if (_isOnCards && _entries.Count > 0 && input.Has(MenuButtons.Down))
+            {
+                _isOnCards = false;
+            }
+            else if (!_isOnCards && (input.Has(MenuButtons.Up) || input.Has(MenuButtons.Left) || input.Has(MenuButtons.Right)))
+            {
+                _isOnCards = true;
             }
 
-            block.Paint(ui, def.Description, new RectF(text.X, row.Y + 27f, text.Width, row.Height - 29f), HudStyle.SmallFont,
-                HudStyle.Text);
+            // Ein Klick wechselt und bestätigt zugleich; nur das bloße Wechseln verbraucht die Eingabe.
+            return before != _isOnCards && !input.PointerClicked;
         }
     }
 }
