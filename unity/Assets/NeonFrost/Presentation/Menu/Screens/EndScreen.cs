@@ -56,7 +56,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             {
                 MenuTuning tuning = services.Content.Tuning.Menu;
                 _outro = new Dialogue(texts.All("endings." + _ending.Id), tuning);
-                _snow = new SnowFall(tuning, tuning.SnowFlakes, _ending.SnowWindFactor);
+                _snow = new SnowFall(tuning, tuning.SnowFlakes, Rgba.White, _ending.SnowWindFactor);
                 _lights = new EndingLights(services, _ending);
                 _unlockLine = UnlockLine(profile);
                 _seenLine = SeenEndings.Count(services, profile);

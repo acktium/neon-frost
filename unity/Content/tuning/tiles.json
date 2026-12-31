@@ -30,7 +30,8 @@
       "outdoor": true,
       "tall": false,
       "slippery": false,
-      "minimapColor": "#a5b2c8"
+      "minimapColor": "#a5b2c8",
+      "minimapColorMild": "#5f7a56"
     },
     "ice": {
       "solid": false,
@@ -38,7 +39,8 @@
       "outdoor": true,
       "tall": false,
       "slippery": true,
-      "minimapColor": "#82afcd"
+      "minimapColor": "#82afcd",
+      "minimapColorMild": "#6a5a86"
     },
     "floor_home": {
       "solid": false,

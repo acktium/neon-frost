@@ -3,6 +3,7 @@
   "name": "Die Plaza",
   "districtName": "Konzernviertel",
   "district": "corporate",
+  "season": "autumn",
   "track": "konzern",
   "levels": ["e07_v01", "e07_v02", "e07_v03", "e07_v04", "e07_v05"],
   "objectives": ["destroy", "hack", "kill", "rescue", "steal"],

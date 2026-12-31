@@ -1,3 +1,4 @@
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Levels;
 using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
@@ -22,11 +23,13 @@ namespace NeonFrost.Presentation.World
         private readonly EdgeSet _sidewalk;
         private readonly EdgeSet _snow;
         private readonly EdgeSet _ice;
+        private readonly EdgeSet _slick;
         private readonly EdgeSet _shade;
         private readonly SpriteRef _shadeCorner;
         private readonly SpriteRef _sill;
         private readonly EdgeSet[] _inlays;
         private readonly Rgba _snowTint;
+        private bool _isMild;
 
         public FloorPainter(TileSet tiles, SpriteCatalog sprites, float snowTone)
         {
@@ -39,6 +42,7 @@ namespace NeonFrost.Presentation.World
             _sidewalk = new EdgeSet(sprites, Overlay + "sidewalk_edge_");
             _snow = new EdgeSet(sprites, Overlay + "snow_edge_");
             _ice = new EdgeSet(sprites, Overlay + "ice_edge_");
+            _slick = new EdgeSet(sprites, "season/mild/" + Overlay + "ice_edge_");
             _shade = new EdgeSet(sprites, Overlay + "ao_");
             _shadeCorner = sprites.Find(Overlay + "ao_nw");
             _sill = sprites.Find(Overlay + "door_sill");
@@ -48,7 +52,8 @@ namespace NeonFrost.Presentation.World
         public void Paint(FloorState floor, TileRows ground, TileRows edges, TileRows shades)
         {
             TileMap map = floor.Map;
-            _tiles.Use(floor.Level);
+            _tiles.Use(floor.Level, floor.Season);
+            _isMild = floor.Season != Season.Winter;
             ground.Begin(map.Height);
             edges.Begin(map.Height);
             shades.Begin(map.Height);
@@ -162,7 +167,8 @@ namespace NeonFrost.Presentation.World
 
         private SpriteDraw Snowy(SpriteDraw draw)
         {
-            draw.Color = _snowTint;
+            // Nur Schnee blendet; Wiese und Laub sind schon dunkel genug.
+            draw.Color = _isMild ? Rgba.White : _snowTint;
             return draw;
         }
 
@@ -191,7 +197,7 @@ namespace NeonFrost.Presentation.World
                 case Snow:
                     return neighbor.Id == "street" ? _sidewalk : neighbor.Id == "sidewalk" ? _snow : null;
                 case "ice":
-                    return neighbor.Id != "ice" ? _ice : null;
+                    return neighbor.Id != "ice" ? _isMild ? _slick : _ice : null;
                 default:
                     return null;
             }

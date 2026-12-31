@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NeonFrost.Core.Defs;
 
 namespace NeonFrost.Core.Model
 {
@@ -193,6 +194,9 @@ namespace NeonFrost.Core.Model
         /// <summary>Stufe des Heiligabend-Modus, 0 bis run.holidayMax; steht für den ganzen Lauf fest.</summary>
         public int HolidayLevel { get; internal set; }
 
+        /// <summary>Auf jeder Ebene ist Winter statt der Jahreszeit aus floors; steht für den ganzen Lauf fest.</summary>
+        public bool IsAlwaysWinter { get; internal set; }
+
         /// <summary>Was sich die Stadt in diesem Lauf merkt.</summary>
         public CityMemory City { get; internal set; } = new CityMemory();
 
@@ -207,6 +211,12 @@ namespace NeonFrost.Core.Model
 
         /// <summary>Angebot am Lagerfeuer; gilt nur in der Phase Rest.</summary>
         public RestState Rest { get; } = new RestState();
+
+        /// <summary>Jahreszeit, die dieser Lauf auf einer Ebene hat.</summary>
+        public Season SeasonOf(FloorDef floor)
+        {
+            return IsAlwaysWinter ? Season.Winter : floor.Season;
+        }
 
         /// <summary>Gepäck eines Bruders; null, wenn er nicht mitspielt.</summary>
         public BrotherLoadout LoadoutOf(BrotherId brother)

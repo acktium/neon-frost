@@ -19,6 +19,7 @@ namespace NeonFrost.Core.Defs.Tuning
             Lamps = new SceneLamps(r.Object("lamps", "Stärke der Lichter in der Welt"));
             Roofs = new SceneRoofs(r.Object("roofs", "geschlossene Dächer"));
             TowerView = new SceneTowerView(r.Object("towerView", "Aussicht vom Balkon des Turms"));
+            Seasons = new SceneSeasons(r.Object("seasons", "Aussehen der Jahreszeiten"));
             Signs = new SceneSigns(r.Object("signs", "Leuchtschilder an Hauswänden"));
         }
 
@@ -35,6 +36,7 @@ namespace NeonFrost.Core.Defs.Tuning
         public SceneLamps Lamps { get; }
         public SceneRoofs Roofs { get; }
         public SceneSigns Signs { get; }
+        public SceneSeasons Seasons { get; }
     }
 
     /// <summary>Hält die Werte für Licht vor und nach der Rückkehr des Stroms.</summary>

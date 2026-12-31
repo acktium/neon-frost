@@ -100,6 +100,7 @@ namespace NeonFrost.Core.Systems
             weather.Clouds *= open;
             weather.Sun *= open;
             weather.Wind *= open;
+            weather.Leaves *= open;
             weather.LightFactor = MathUtil.Lerp(1f, weather.LightFactor, open);
         }
 
@@ -136,7 +137,7 @@ namespace NeonFrost.Core.Systems
                 }
             }
 
-            return calm.Count > 0 ? c.World.Pick(calm) : tuning.StartState;
+            return calm.Count > 0 ? c.World.Pick(calm) : tuning.StartOf(c.Floor.Season);
         }
 
         private static void Blend(FloorContext c, WeatherState weather)
@@ -153,6 +154,7 @@ namespace NeonFrost.Core.Systems
             weather.Clouds = MathUtil.Lerp(from.Clouds, to.Clouds, t);
             weather.Sun = MathUtil.Lerp(from.Sun, to.Sun, t);
             weather.Wind = MathUtil.Lerp(from.Wind, to.Wind, t);
+            weather.Leaves = MathUtil.Lerp(from.Leaves, to.Leaves, t);
             weather.LightFactor = MathUtil.Lerp(from.LightFactor, to.LightFactor, t);
             if (t >= 1f)
             {

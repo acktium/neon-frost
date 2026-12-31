@@ -35,6 +35,12 @@ namespace NeonFrost.Presentation.Frame
             return CoolShare * (1f - SunWarmth * MathUtil.Clamp(sun, 0f, 1f));
         }
 
+        /// <summary>Anteil des kühlen Tons in dieser Ansicht; Sonne und warme Jahreszeiten nehmen ihn zurück.</summary>
+        public static float Coolness(in WeatherLook weather)
+        {
+            return Coolness(weather.Sun) * (1f - weather.Warmth);
+        }
+
         private static float ToPicture(float linear)
         {
             return linear <= 0.0031308f ? linear * 12.92f : 1.055f * MathF.Pow(linear, 1f / 2.4f) - 0.055f;

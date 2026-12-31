@@ -23,10 +23,6 @@ namespace NeonFrost.Presentation.World
         private const int MaxProjectileLights = 6;
         private const int MaxFireLights = 6;
 
-        // Winterliche Grundstimmung: etwas kühler als die Angabe im Viertel.
-        private const float WinterRed = 0.94f;
-        private const float WinterGreen = 0.99f;
-        private const float WinterBlue = 1.08f;
         private const float SunRed = 0.12f;
         private const float SunGreen = 0.08f;
 
@@ -71,14 +67,15 @@ namespace NeonFrost.Presentation.World
         public static Rgba AmbientOf(FloorState floor, SceneTuning tuning, float powerFactor, float openShare)
         {
             IReadOnlyList<float> light = floor.Def.AmbientLight;
+            IReadOnlyList<float> tint = tuning.Seasons.Of(floor.Season).Tint;
             WeatherState weather = floor.Weather;
             float rain = weather.Rain * openShare;
             float factor = weather.LightFactor * powerFactor * tuning.Lamps.AmbientFactor
                 * (1f - tuning.Sky.GustDarkening * weather.Gust)
                 * (1f - tuning.WetFloor.RainDarkening * rain);
-            float red = light[0] * factor * WinterRed + weather.Sun * SunRed;
-            float green = light[1] * factor * WinterGreen + weather.Sun * SunGreen;
-            float blue = light[2] * factor * WinterBlue;
+            float red = light[0] * factor * tint[0] + weather.Sun * SunRed;
+            float green = light[1] * factor * tint[1] + weather.Sun * SunGreen;
+            float blue = light[2] * factor * tint[2];
             float gray = red * 0.299f + green * 0.587f + blue * 0.114f;
             float grayness = tuning.WetFloor.RainGrayness * rain;
             return new Rgba(ToByte(MathUtil.Lerp(red, gray, grayness)), ToByte(MathUtil.Lerp(green, gray, grayness)),

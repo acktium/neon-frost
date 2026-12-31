@@ -3,6 +3,7 @@
   "name": "Die Arkaden",
   "districtName": "Neon-Basar",
   "district": "neon_bazaar",
+  "season": "autumn",
   "track": "neonbasar",
   "levels": ["e04_v01", "e04_v02", "e04_v03", "e04_v04", "e04_v05"],
   "objectives": ["destroy", "kill", "rescue", "steal"],

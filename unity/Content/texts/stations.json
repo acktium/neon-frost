@@ -34,6 +34,7 @@
     "safe_crack": ["Safe knacken (laut, löst Alarm aus)"],
     "safe_crack_detail": ["Mit Schlüsselkarte geht es leise. Darin liegen {props.safe.interaction.creditsMin} bis {props.safe.interaction.creditsMax} Credits."],
     "tree": ["Weihnachtsbaum: +{loot.treeHealth} Leben für jeden, und darunter liegen Geschenke"],
+    "tree_mild": ["Stadtbaum: +{loot.treeHealth} Leben für jeden, und darunter liegen Geschenke"],
     "wine": ["Glühwein: +{economy.barWineHealth} Leben, {economy.barWineSeconds} s lang {economy.barWineDamageFactor:bonus} % mehr Schaden"],
     "wine_enough": ["Erst austrinken, dann nachbestellen."],
     "doc_heal": ["Zusammenflicken: alle, die stehen, wieder volles Leben"],

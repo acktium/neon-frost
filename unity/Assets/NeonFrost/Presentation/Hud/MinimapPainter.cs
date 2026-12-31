@@ -33,6 +33,7 @@ namespace NeonFrost.Presentation.Hud
         private readonly List<UiItem> _tiles = new List<UiItem>(256);
         private TileMap _map;
         private int _version = -1;
+        private bool _isMild;
         private float _pxPerTile;
         private RectF _area;
 
@@ -156,6 +157,7 @@ namespace NeonFrost.Presentation.Hud
         private void Rebuild(FloorState floor)
         {
             _map = floor.Map;
+            _isMild = floor.Season != Season.Winter;
             _version = floor.Map.Version;
             _area = MapOf(floor);
             _pxPerTile = _area.Width / _map.Width;
@@ -175,9 +177,9 @@ namespace NeonFrost.Presentation.Hud
         }
 
         // Begehbare Kacheln gleicher Farbe (tiles.json, minimapColor) wachsen zu einer Fläche zusammen.
-        private static int KindOf(TileDef tile)
+        private int KindOf(TileDef tile)
         {
-            ColorRgb color = tile.MinimapColor;
+            ColorRgb color = _isMild ? tile.MinimapColorMild : tile.MinimapColor;
             return tile.IsSolid ? Wall : color.R << 16 | color.G << 8 | color.B;
         }
 

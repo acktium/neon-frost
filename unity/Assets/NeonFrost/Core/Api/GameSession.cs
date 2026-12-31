@@ -59,6 +59,7 @@ namespace NeonFrost.Core.Api
                 Level = setup.Level,
                 Credits = content.Tuning.Economy.StartCredits,
                 HolidayLevel = MathUtil.Clamp(setup.HolidayLevel, 0, content.Tuning.Run.HolidayMax),
+                IsAlwaysWinter = setup.IsAlwaysWinter,
                 City = new CityMemory { BrotherTrust = content.Tuning.Campfire.BrotherTrustStart }
             };
             for (int i = 0; i < RunState.BrotherCount; i++)

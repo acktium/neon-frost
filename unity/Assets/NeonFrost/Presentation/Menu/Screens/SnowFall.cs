@@ -6,7 +6,10 @@ using NeonFrost.Presentation.Frame;
 
 namespace NeonFrost.Presentation.Menu.Screens
 {
-    /// <summary>Lässt Flocken über das ganze Bild fallen; unten heraus geht es oben wieder hinein.</summary>
+    /// <summary>
+    /// Lässt Flocken, im Rest des Jahres Blüten oder Blätter, über das ganze Bild fallen; unten heraus geht es oben wieder
+    /// hinein.
+    /// </summary>
     internal sealed class SnowFall
     {
         private const ulong Seed = 9UL;
@@ -17,14 +20,16 @@ namespace NeonFrost.Presentation.Menu.Screens
 
         private readonly Flake[] _flakes;
         private readonly float _wind;
+        private readonly Rgba _color;
 
-        public SnowFall(MenuTuning tuning, int count) : this(tuning, count, tuning.SnowWindFactor)
+        public SnowFall(MenuTuning tuning, int count, Rgba color) : this(tuning, count, color, tuning.SnowWindFactor)
         {
         }
 
         /// <param name="wind">Seitliches Tempo als Anteil des Falltempos.</param>
-        public SnowFall(MenuTuning tuning, int count, float wind)
+        public SnowFall(MenuTuning tuning, int count, Rgba color, float wind)
         {
+            _color = color;
             var random = new Rng(Seed);
             _wind = wind;
             _flakes = new Flake[count];
@@ -47,8 +52,14 @@ namespace NeonFrost.Presentation.Menu.Screens
                 float y = flake.Start.Y + flake.Speed * seconds;
                 byte gray = (byte)(140f + flake.Size * 34f);
                 ui.Add(UiItem.Panel(new RectF(Wrap(x, ViewPlan.LogicalWidth - flake.Size), Wrap(y, ViewPlan.LogicalHeight - flake.Size),
-                    flake.Size, flake.Size), new Rgba(gray, gray, (byte)MathF.Min(255f, gray + 14f))));
+                    flake.Size, flake.Size),
+                    new Rgba(Part(_color.R, gray), Part(_color.G, gray), Part(_color.B, MathF.Min(255f, gray + 14f)))));
             }
+        }
+
+        private static byte Part(byte color, float bright)
+        {
+            return (byte)(color * bright / 255f);
         }
 
         private static float Wrap(float value, float length)

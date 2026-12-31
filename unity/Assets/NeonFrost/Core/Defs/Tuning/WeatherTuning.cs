@@ -20,7 +20,8 @@ namespace NeonFrost.Core.Defs.Tuning
             LightFactor = r.Float("lightFactor", 0.1f, 3f, "Faktor auf das Umgebungslicht");
             MinSeconds = r.Float("minSeconds", 1f, 1000f, "kürzeste Dauer");
             MaxSeconds = r.Float("maxSeconds", 1f, 1000f, "längste Dauer");
-            SightGain = r.FloatOr("sightGain", 0f, 1f, 0f, "so viel weiter sehen Gegner im Freien, als Anteil");
+            Leaves = r.FloatOr("leaves", 0f, 1f, 0f, "Blüten oder Blätter in der Luft; nur Bild");
+            SightGain = r.FloatOr("sightGain", -0.5f, 1f, 0f, "so viel weiter sehen Gegner im Freien, als Anteil; negativ heißt kürzer");
             Next = r.TextList("next", 1, 10, "mögliche Folgen; doppelte Nennung heißt doppelt so wahrscheinlich");
         }
 
@@ -33,6 +34,7 @@ namespace NeonFrost.Core.Defs.Tuning
         public float Clouds { get; }
         public float Sun { get; }
         public float Wind { get; }
+        public float Leaves { get; }
         public float LightFactor { get; }
         public float SightGain { get; }
         public float MinSeconds { get; }
@@ -43,9 +45,17 @@ namespace NeonFrost.Core.Defs.Tuning
     /// <summary>Hält Wetterzustände, Böen und Blitze. Datei: tuning/weather.json.</summary>
     public sealed class WeatherTuning
     {
+        // In der Reihenfolge von Season.
+        private readonly string[] _starts;
+
         internal WeatherTuning(FieldReader r)
         {
-            StartState = r.Text("startState", "Wetter beim Betreten einer Ebene");
+            StartState = r.Text("startState", "Wetter beim Betreten einer Ebene im Winter");
+            FieldReader starts = r.Object("seasonStarts", "Wetter beim Betreten einer Ebene in den übrigen Jahreszeiten");
+            _starts = new[]
+            {
+                StartState, starts.Text("spring", "im Frühling"), starts.Text("summer", "im Sommer"), starts.Text("autumn", "im Herbst")
+            };
             BlendSeconds = r.Float("blendSeconds", 0.1f, 60f, "Dauer der Überblendung zwischen zwei Wetterzuständen");
             SnowSlowdown = r.Float("snowSlowdown", 0f, 1f, "so viel Tempo nimmt voller Schneesturm, als Anteil");
             StormSightLoss = r.Float("stormSightLoss", 0f, 1f, "so viel Sicht nimmt voller Sturm den Gegnern, als Anteil");
@@ -93,7 +103,10 @@ namespace NeonFrost.Core.Defs.Tuning
             }
 
             States = new DefTable<WeatherStateDef>("weather.states", states);
-            CheckNames(r, ids);
+            if (CheckNames(r, ids))
+            {
+                CheckSnow(r);
+            }
         }
 
         public string StartState { get; }
@@ -138,9 +151,51 @@ namespace NeonFrost.Core.Defs.Tuning
         public float ThunderDelayMaxSeconds { get; }
         public DefTable<WeatherStateDef> States { get; }
 
-        private void CheckNames(FieldReader r, List<string> known)
+        /// <summary>Wetter, mit dem eine Ebene in dieser Jahreszeit beginnt; von dort führen nur ihre eigenen Zustände weiter.</summary>
+        public string StartOf(Season season)
         {
-            var used = new List<string> { StartState };
+            return _starts[(int)season];
+        }
+
+        /// <summary>Alle Zustände, die in dieser Jahreszeit vorkommen können, der erste zuerst.</summary>
+        public IReadOnlyList<string> StatesOf(Season season)
+        {
+            var found = new List<string> { StartOf(season) };
+            for (int i = 0; i < found.Count; i++)
+            {
+                foreach (string next in States[found[i]].Next)
+                {
+                    if (!found.Contains(next))
+                    {
+                        found.Add(next);
+                    }
+                }
+            }
+
+            return found;
+        }
+
+        // Außerhalb des Winters fällt kein Schnee, auch nicht über drei Ecken.
+        private void CheckSnow(FieldReader r)
+        {
+            for (int i = 1; i < _starts.Length; i++)
+            {
+                foreach (string id in StatesOf((Season)i))
+                {
+                    if (States[id].Snow > 0f)
+                    {
+                        r.ReportRule("seasonStarts", "Schnee außerhalb des Winters", "\"" + id + "\" nach \"" + _starts[i] + "\"",
+                            "Zustände mit snow 0", "Es schneite mitten im " + (i == 1 ? "Frühling" : i == 2 ? "Sommer" : "Herbst") + ".",
+                            "Nimm den Zustand aus next oder setze sein snow auf 0.");
+                    }
+                }
+            }
+        }
+
+        private bool CheckNames(FieldReader r, List<string> known)
+        {
+            bool isFine = true;
+            var used = new List<string>(_starts);
             foreach (WeatherStateDef state in States.All)
             {
                 used.AddRange(state.Next);
@@ -148,12 +203,15 @@ namespace NeonFrost.Core.Defs.Tuning
 
             foreach (string name in used)
             {
+                isFine &= known.Contains(name);
                 if (!string.IsNullOrEmpty(name) && !known.Contains(name))
                 {
                     r.ReportRule("states", "Wetterzustand gibt es nicht", "\"" + name + "\"", string.Join(", ", known),
                         ProblemFactory.DefaultConsequence, "Berichtige den Namen oder lege den Zustand an.");
                 }
             }
+
+            return isFine;
         }
     }
 }

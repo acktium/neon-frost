@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NeonFrost.Core.Content;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Assets;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
@@ -54,7 +55,8 @@ namespace NeonFrost.Presentation.Audio
             MusicStateDef state = _music.States[isKnown ? usual : name];
             bool hasOwn = isKnown && _music.Tracks.Contains(moment);
             string track = hasOwn ? moment : state.TargetId;
-            if (!hasOwn && state.Source == MusicSource.District && (floor == null || !_music.TrackByFloor.TryGetValue(floor.Number, out track)))
+            if (!hasOwn && state.Source == MusicSource.District
+                && (floor == null || !_music.TrackByFloor.TryGetValue(floor.Number, out track)))
             {
                 track = "";
             }
@@ -136,7 +138,8 @@ namespace NeonFrost.Presentation.Audio
                 }
             }
 
-            _isAtTree = isNear;
+            // Das Weihnachtslied gehört in den Winter; unter dem Stadtbaum läuft die Musik der Ebene weiter.
+            _isAtTree = isNear && floor.Season == Season.Winter;
         }
 
         private float DuckFor(in CombatMood mood)
