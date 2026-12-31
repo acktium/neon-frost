@@ -139,8 +139,7 @@
     {"id": "n11", "kind": "ninja", "xPx": 1896, "yPx": 888, "faction": "corp", "behavior": "guard", "room": 2, "affixes": ["tarn"], "facingDeg": 180},
     {"id": "n12", "kind": "guard", "xPx": 2040, "yPx": 984, "faction": "corp", "behavior": "guard", "room": 2, "facingDeg": 180},
     {"id": "n13", "kind": "heavy", "xPx": 1944, "yPx": 1464, "faction": "corp", "behavior": "guard", "room": 4, "affixes": ["panzer"], "facingDeg": 180},
-    {"id": "n14", "kind": "guard", "xPx": 1320, "yPx": 504, "faction": "corp", "behavior": "guard", "facingDeg": 180},
-    {"id": "n15", "kind": "ninja", "xPx": 1176, "yPx": 552, "faction": "corp", "behavior": "guard", "facingDeg": 90}
+    {"id": "n14", "kind": "ninja", "xPx": 1176, "yPx": 552, "faction": "corp", "behavior": "guard", "facingDeg": 90}
   ],
   "pickups": [
     {"item": "medkit", "xPx": 264, "yPx": 1512, "priceCredits": 50},

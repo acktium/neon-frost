@@ -126,8 +126,7 @@
     {"id": "n12", "kind": "ninja", "xPx": 696, "yPx": 1128, "faction": "corp", "behavior": "guard", "room": 1, "affixes": ["frost"]},
     {"id": "n13", "kind": "scientist", "xPx": 600, "yPx": 1032, "faction": "corp", "behavior": "wander", "room": 1},
     {"id": "n14", "kind": "heavy", "xPx": 2136, "yPx": 1032, "faction": "corp", "behavior": "guard", "room": 2, "armorPlates": true},
-    {"id": "n15", "kind": "guard", "xPx": 2088, "yPx": 1128, "faction": "corp", "behavior": "guard", "room": 2, "facingDeg": 180},
-    {"id": "n16", "kind": "guard", "xPx": 456, "yPx": 744, "faction": "corp", "behavior": "guard", "facingDeg": 0}
+    {"id": "n15", "kind": "guard", "xPx": 456, "yPx": 744, "faction": "corp", "behavior": "guard", "facingDeg": 0}
   ],
   "pickups": [
     {"item": "medkit", "xPx": 696, "yPx": 1368, "priceCredits": 50},
