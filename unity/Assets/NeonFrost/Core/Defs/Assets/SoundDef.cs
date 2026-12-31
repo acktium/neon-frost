@@ -42,6 +42,7 @@ namespace NeonFrost.Core.Defs.Assets
             PitchJitter = r.Float("pitchJitter", 0f, 1f, "zufällige Tonhöhe als Anteil");
             VariantRates = r.FloatList("variantRates", 0.1f, 4f, 0, 20, "Abspieltempo je Datei");
             MinGapSeconds = r.Float("minGapSeconds", 0f, 10f, "Wiederholsperre");
+            IsGapEverywhere = r.BoolOr("gapEverywhere", false, "die Wiederholsperre gilt überall statt je Ort");
             Priority = r.Int("priority", 0, 100, "Vorrang bei Platzmangel; höher gewinnt");
             IsMandatory = r.Bool("mandatory", "darf nie wegfallen");
             RadiusPx = r.Float("radiusPx", 0f, 5000f, "Hörweite");
@@ -63,6 +64,7 @@ namespace NeonFrost.Core.Defs.Assets
         public float PitchJitter { get; }
         public IReadOnlyList<float> VariantRates { get; } = Array.Empty<float>();
         public float MinGapSeconds { get; }
+        public bool IsGapEverywhere { get; }
         public int Priority { get; }
         public bool IsMandatory { get; }
         public float RadiusPx { get; }

@@ -1225,6 +1225,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `sounds.<kennung>.pitchJitter` | Kommazahl | 0 bis 1 | ja | zufällige Tonhöhe als Anteil |
 | `sounds.<kennung>.variantRates` | Zahlen-Liste | 0 bis 20 Zahlen, je 0,1 bis 4 | ja | Abspieltempo je Datei |
 | `sounds.<kennung>.minGapSeconds` | Kommazahl | 0 bis 10 | ja | Wiederholsperre in Sekunden |
+| `sounds.<kennung>.gapEverywhere` | Ja/Nein | true oder false | nein, sonst false | die Wiederholsperre gilt überall statt je Ort |
 | `sounds.<kennung>.priority` | ganze Zahl | 0 bis 100 | ja | Vorrang bei Platzmangel; höher gewinnt |
 | `sounds.<kennung>.mandatory` | Ja/Nein | true oder false | ja | darf nie wegfallen |
 | `sounds.<kennung>.radiusPx` | Kommazahl | 0 bis 5000 | ja | Hörweite in Pixeln |
@@ -1350,6 +1351,16 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `impactFactor` | Kommazahl | 0 bis 1 | ja | Pegelfaktor für Einschläge in Stein und Holz |
 | `indoorStepFactor` | Kommazahl | 0 bis 1 | ja | Pegelfaktor für Schritte drinnen |
 | `npcStepFactor` | Kommazahl | 0 bis 1 | ja | Pegelfaktor für Schritte anderer Figuren |
+| `steps` | Objekt | ein Objekt { ... } | ja | welcher Schritt auf welchem Boden klingt |
+| `steps.indoorSound` | Verweis | Kennung aus sounds | ja | Schritt drinnen auf gewöhnlichem Boden |
+| `steps.outdoorSound` | Verweis | Kennung aus sounds | ja | Schritt im Freien auf trockenem Boden |
+| `steps.wetSound` | Verweis | Kennung aus sounds | ja | Schritt im Freien bei Regen |
+| `steps.wetFromRain` | Kommazahl | 0 bis 1 | ja | ab dieser Regenstärke klingt der Boden nass |
+| `steps.sneakFactor` | Kommazahl | 0 bis 1 | ja | Pegelfaktor beim Schleichen |
+| `steps.grounds` | Objekt-Liste | 0 bis 20 Objekte | ja | Böden mit eigenem Schritt; sie gehen dem Regen vor |
+| `steps.grounds[].tiles` | Text-Liste | 1 bis 20 Texte | ja | Kacheln aus tuning/tiles.json |
+| `steps.grounds[].sound` | Verweis | Kennung aus sounds | nein, sonst leer | Schritt auf diesen Kacheln; ohne Angabe wie auf gewöhnlichem Boden |
+| `steps.grounds[].winterSound` | Verweis | Kennung aus sounds | nein, sonst leer | Schritt im Winter; ohne Angabe gilt sound |
 | `metalKinds` | Text-Liste | 0 bis 60 Texte | ja | Kacheln und Props, die beim Einschlag metallisch klingen |
 | `nearFraction` | Kommazahl | 0,01 bis 1 | ja | Anteil der Hörweite, bei dem der halbe Pegel erreicht ist |
 | `nearPower` | Kommazahl | 0,5 bis 4 | ja | Steilheit des Abfalls mit der Entfernung |

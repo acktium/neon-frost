@@ -841,7 +841,7 @@
       "mandatory": false,
       "radiusPx": 850.0,
       "wallKeep": 0.55,
-      "lengthSeconds": 0.04
+      "lengthSeconds": 0.07
     },
     "ui_select": {
       "category": "ui",
@@ -861,7 +861,7 @@
       "mandatory": false,
       "radiusPx": 850.0,
       "wallKeep": 0.55,
-      "lengthSeconds": 0.175
+      "lengthSeconds": 0.18
     },
     "ui_back": {
       "category": "ui",
@@ -881,7 +881,7 @@
       "mandatory": false,
       "radiusPx": 850.0,
       "wallKeep": 0.55,
-      "lengthSeconds": 0.175
+      "lengthSeconds": 0.18
     },
     "mission_done": {
       "category": "ui",
@@ -1048,6 +1048,126 @@
       "wallKeep": 0.42,
       "lengthSeconds": 0.138
     },
+    "step_asphalt": {
+      "category": "world",
+      "files": [
+        "step_asphalt_0.wav",
+        "step_asphalt_1.wav",
+        "step_asphalt_2.wav"
+      ],
+      "loop": false,
+      "volume": 0.13,
+      "volumeMin": 0.06,
+      "volumeMax": 0.3,
+      "pitchJitter": 0.0,
+      "variantRates": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "minGapSeconds": 0.09,
+      "priority": 3,
+      "mandatory": false,
+      "radiusPx": 430.0,
+      "wallKeep": 0.42,
+      "lengthSeconds": 0.12
+    },
+    "step_wet": {
+      "category": "world",
+      "files": [
+        "step_wet_0.wav",
+        "step_wet_1.wav",
+        "step_wet_2.wav"
+      ],
+      "loop": false,
+      "volume": 0.13,
+      "volumeMin": 0.06,
+      "volumeMax": 0.3,
+      "pitchJitter": 0.0,
+      "variantRates": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "minGapSeconds": 0.09,
+      "priority": 3,
+      "mandatory": false,
+      "radiusPx": 430.0,
+      "wallKeep": 0.42,
+      "lengthSeconds": 0.17
+    },
+    "step_wood": {
+      "category": "world",
+      "files": [
+        "step_wood_0.wav",
+        "step_wood_1.wav",
+        "step_wood_2.wav"
+      ],
+      "loop": false,
+      "volume": 0.13,
+      "volumeMin": 0.06,
+      "volumeMax": 0.3,
+      "pitchJitter": 0.0,
+      "variantRates": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "minGapSeconds": 0.09,
+      "priority": 3,
+      "mandatory": false,
+      "radiusPx": 430.0,
+      "wallKeep": 0.42,
+      "lengthSeconds": 0.14
+    },
+    "step_metal": {
+      "category": "world",
+      "files": [
+        "step_metal_0.wav",
+        "step_metal_1.wav",
+        "step_metal_2.wav"
+      ],
+      "loop": false,
+      "volume": 0.13,
+      "volumeMin": 0.06,
+      "volumeMax": 0.3,
+      "pitchJitter": 0.0,
+      "variantRates": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "minGapSeconds": 0.09,
+      "priority": 3,
+      "mandatory": false,
+      "radiusPx": 430.0,
+      "wallKeep": 0.42,
+      "lengthSeconds": 0.17
+    },
+    "step_indoor": {
+      "category": "world",
+      "files": [
+        "step_indoor_0.wav",
+        "step_indoor_1.wav",
+        "step_indoor_2.wav"
+      ],
+      "loop": false,
+      "volume": 0.13,
+      "volumeMin": 0.06,
+      "volumeMax": 0.3,
+      "pitchJitter": 0.0,
+      "variantRates": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "minGapSeconds": 0.09,
+      "priority": 3,
+      "mandatory": false,
+      "radiusPx": 430.0,
+      "wallKeep": 0.42,
+      "lengthSeconds": 0.11
+    },
     "empty_click": {
       "category": "weapon",
       "files": [
@@ -1180,8 +1300,8 @@
         "speech_blip_2.wav"
       ],
       "loop": false,
-      "volume": 0.5,
-      "volumeMin": 0.45,
+      "volume": 0.35,
+      "volumeMin": 0.35,
       "volumeMax": 1.0,
       "pitchJitter": 0.0,
       "variantRates": [
@@ -1189,12 +1309,13 @@
         1.0,
         1.07
       ],
-      "minGapSeconds": 0.03,
+      "minGapSeconds": 0.2,
+      "gapEverywhere": true,
       "priority": 4,
       "mandatory": false,
       "radiusPx": 520.0,
       "wallKeep": 0.44,
-      "lengthSeconds": 0.048
+      "lengthSeconds": 0.075
     },
     "thunder": {
       "category": "world",

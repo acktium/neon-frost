@@ -30,6 +30,6 @@ Hören kann es nur ein Mensch. Sag im Bericht ausdrücklich, dass niemand den Kl
 ## Häufige Fehler
 - MP3 oder OGG: Klänge sind WAV.
 - Zu laut: `volume` senken, nicht die Datei verändern. Vergleiche mit ähnlichen Klängen.
-- Dauerfeuer dröhnt: `minGapSeconds` ist die Sperre, bis derselbe Klang wieder spielt.
+- Dauerfeuer dröhnt: `minGapSeconds` ist die Sperre, bis derselbe Klang am selben Ort wieder spielt; mit `"gapEverywhere": true` gilt sie überall.
 - Datei liegt da, wird aber nirgends genannt: Sie klingt nie.
 - Fremde Klänge: nur eigene oder frei nutzbare. Das Repository ist öffentlich.

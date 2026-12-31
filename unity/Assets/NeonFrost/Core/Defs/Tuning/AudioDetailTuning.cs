@@ -42,6 +42,51 @@ namespace NeonFrost.Core.Defs.Tuning
         public float CombatLingerSeconds { get; }
     }
 
+    /// <summary>Beschreibt den Schritt auf bestimmten Kacheln.</summary>
+    public sealed class StepGroundDef
+    {
+        internal StepGroundDef(FieldReader r)
+        {
+            Tiles = r.TextList("tiles", 1, 20, "Kacheln aus tuning/tiles.json");
+            Sound = r.KeyOr("sound", ContentKinds.Sounds, "", "Schritt auf diesen Kacheln; ohne Angabe wie auf gewöhnlichem Boden");
+            WinterSound = r.KeyOr("winterSound", ContentKinds.Sounds, "", "Schritt im Winter; ohne Angabe gilt sound");
+        }
+
+        public IReadOnlyList<string> Tiles { get; }
+        public string Sound { get; }
+        public string WinterSound { get; }
+    }
+
+    /// <summary>
+    /// Hält die Wahl des Schrittklangs. Kacheln im Freien, die unter einem Dach liegen, klingen wie drinnen. Block steps in
+    /// tuning/audio.json.
+    /// </summary>
+    public sealed class AudioStepTuning
+    {
+        internal AudioStepTuning(FieldReader r)
+        {
+            IndoorSound = r.Key("indoorSound", ContentKinds.Sounds, "Schritt drinnen auf gewöhnlichem Boden");
+            OutdoorSound = r.Key("outdoorSound", ContentKinds.Sounds, "Schritt im Freien auf trockenem Boden");
+            WetSound = r.Key("wetSound", ContentKinds.Sounds, "Schritt im Freien bei Regen");
+            WetFromRain = r.Float("wetFromRain", 0f, 1f, "ab dieser Regenstärke klingt der Boden nass");
+            SneakFactor = r.Float("sneakFactor", 0f, 1f, "Pegelfaktor beim Schleichen");
+            var grounds = new List<StepGroundDef>();
+            foreach (FieldReader entry in r.ObjectList("grounds", 0, 20, "Böden mit eigenem Schritt; sie gehen dem Regen vor"))
+            {
+                grounds.Add(new StepGroundDef(entry));
+            }
+
+            Grounds = grounds;
+        }
+
+        public string IndoorSound { get; }
+        public string OutdoorSound { get; }
+        public string WetSound { get; }
+        public float WetFromRain { get; }
+        public float SneakFactor { get; }
+        public IReadOnlyList<StepGroundDef> Grounds { get; }
+    }
+
     /// <summary>Beschreibt einen Klang, der nach der Rückkehr des Stroms einmal verzögert erklingt.</summary>
     public sealed class HopeSoundDef
     {

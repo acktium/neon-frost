@@ -110,8 +110,8 @@ namespace NeonFrost.Presentation.Audio
         {
             for (int i = 0; i < _recent.Length; i++)
             {
-                if (_recent[i].Sound == sound && _recent[i].CellX == cellX && _recent[i].CellY == cellY
-                    && _time - _recent[i].At < sound.MinGapSeconds)
+                bool isHere = sound.IsGapEverywhere || _recent[i].CellX == cellX && _recent[i].CellY == cellY;
+                if (_recent[i].Sound == sound && isHere && _time - _recent[i].At < sound.MinGapSeconds)
                 {
                     return true;
                 }

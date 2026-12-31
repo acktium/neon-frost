@@ -115,6 +115,8 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Hinweise beim ersten Mal | einmal je Lauf | einmal je Lauf, nach einem Neustart des Programms im selben Lauf noch einmal | sie stehen nicht im Spielstand |
 | Protokoll einer Partie | nennt auch, auf welchem Weg ein Auftrag gelöst wurde | nennt nur, dass er gelöst wurde | der Kern unterscheidet die Wege nicht |
 | Ausprobieren mit `-ebene`, `-raum`, `-content` | schreibt in dieselben Dateien | eigene Dateien `probe_…` für Lauf, Statistik und Protokolle | eine Probe verfälscht keine Partie |
+| Schritte, Menütöne, Sprechblasenton | eigene Rechenwege der Vorlage | neu gerechnet (`export/klaenge.py`), Menü leiser, tiefer und weicher | eigene Klänge statt Kopien, ruhiger (W-10) |
+| Sprechblasenton | je Ort gesperrt | sehr leise, überall zusammen höchstens alle 0,2 s (`gapEverywhere`) | viele Stimmen zugleich nerven nicht (W-10) |
 | Klang der Konzernverstärkung | Tür und Warnton bei der Ankunft | zusätzlich ein Warnton beim Ruf | man hört, dass jemand gerufen wurde; die Sirene gehört der Polizei |
 
 ## Anlass, Alarm und Auftritte (Stand 20)
@@ -180,7 +182,8 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Weihnachtsbaum, Schneemann außerhalb des Winters | teils verschneit | geschmückter Stadtbaum mit Geschenken; Blumenkübel oder Kürbismann | die Wirkung bleibt, Text und Bild passen zur Jahreszeit (W-19) |
 | Blüten und Laub in der Luft | viele, auch vor Figuren | wenige, unter allen Figuren, nie in Häusern | Lesbarkeit (W-10), Rechenzeit (W-52) |
 | Musik am Stadtbaum, neue Stücke je Jahreszeit | eigene Stücke | Weihnachtslied nur im Winter, sonst die Musik der Ebene | die Rechte an den neuen Stücken sind nicht geklärt |
-| Schritte und Spuren ohne Schnee | eigene Klänge | derselbe Schritt, leiser; Spuren nur bei Regen | es gibt keinen anderen Schrittklang |
+| Schrittklang | Schneeschritt auch bei dichtem Schneefall auf der Straße; Schankräume klingen drinnen | Schnee knirscht nur auf Schneekacheln, im Winter, unter freiem Himmel; Schankräume klingen nach Holz; Ölfilm klingt nass | man hört, was man sieht; Zuordnung in `tuning/audio.json`, `steps` |
+| Spuren ohne Schnee | eigene Spuren | nur bei Regen | ohne Schnee und Nässe bleibt keine Spur |
 | Spielstände von davor | - | laufen im Winter weiter | ein Lauf ändert sich nicht mittendrin |
 
 ## Enden und Aussicht

@@ -41,6 +41,19 @@
   "impactFactor": 0.5,
   "indoorStepFactor": 0.5,
   "npcStepFactor": 0.6,
+  "steps": {
+    "indoorSound": "step_indoor",
+    "outdoorSound": "step_asphalt",
+    "wetSound": "step_wet",
+    "wetFromRain": 0.25,
+    "sneakFactor": 0.58,
+    "grounds": [
+      { "tiles": ["snow"], "winterSound": "step_snow" },
+      { "tiles": ["ice"], "winterSound": "step_metal", "sound": "step_wet" },
+      { "tiles": ["floor_home", "floor_bar"], "sound": "step_wood" },
+      { "tiles": ["floor_factory", "floor_vault"], "sound": "step_metal" }
+    ]
+  },
   "metalKinds": [
     "wall_steel",
     "door_locked",

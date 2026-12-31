@@ -200,6 +200,9 @@ namespace NeonFrost.Presentation.Tests.Audio
             used.UnionWith(content.Tuning.Tiles.Kinds.All.Select(def => def.BreakSound));
             used.UnionWith(content.Bosses.All.SelectMany(def => new[] { def.RoarSound, def.DeathSound }));
             used.UnionWith(content.Tuning.Audio.FarSounds.SelectMany(set => set.Dark.Concat(set.Hope)).Select(def => def.Sound));
+            AudioStepTuning steps = content.Tuning.Audio.Steps;
+            used.UnionWith(new[] { steps.IndoorSound, steps.OutdoorSound, steps.WetSound });
+            used.UnionWith(steps.Grounds.SelectMany(ground => new[] { ground.Sound, ground.WinterSound }));
             string code = string.Concat(Directory.GetFiles(CodeFolder(), "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText));
             string[] silent = content.Sounds.All.Where(def => !def.IsLoop && !used.Contains(def.Id) && !code.Contains("\"" + def.Id + "\""))
                 .Select(def => def.Id).ToArray();

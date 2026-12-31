@@ -16,6 +16,7 @@ namespace NeonFrost.Presentation.Audio
         private readonly ContentDb _content;
         private readonly AudioTuning _tuning;
         private readonly HashSet<string> _metal;
+        private readonly Dictionary<string, StepGroundDef> _grounds = new Dictionary<string, StepGroundDef>(StringComparer.Ordinal);
         private readonly HitSounds _hits;
         private List<SoundRequest> _target;
         private FloorState _floor;
@@ -26,6 +27,13 @@ namespace NeonFrost.Presentation.Audio
             _tuning = content.Tuning.Audio;
             _metal = new HashSet<string>(_tuning.MetalKinds, StringComparer.Ordinal);
             _hits = new HitSounds(content);
+            foreach (StepGroundDef ground in _tuning.Steps.Grounds)
+            {
+                foreach (string tile in ground.Tiles)
+                {
+                    _grounds.Add(tile, ground);
+                }
+            }
         }
 
         /// <summary>Beginnt ein neues Bild; danach folgt Collect je Ereignis.</summary>
@@ -253,13 +261,33 @@ namespace NeonFrost.Presentation.Audio
 
         private void Footstep(in SimEvent simEvent)
         {
-            bool isBrother = _floor.FindActor(simEvent.SourceId) is Player;
+            var brother = _floor.FindActor(simEvent.SourceId) as Player;
             bool isInside = _floor.IsInside(simEvent.Pos) || !_floor.Map.At(simEvent.Pos).IsOutdoor;
+            float factor = (brother != null ? 1f : _tuning.NpcStepFactor) * (isInside ? _tuning.IndoorStepFactor : 1f)
+                * (brother != null && brother.Motion.IsSneaking ? _tuning.Steps.SneakFactor : 1f);
+            Placed(StepSound(simEvent.Pos, isInside), simEvent.Pos, factor);
+        }
 
-            // Es gibt nur knirschende Schritte; wo kein Schnee liegt, sind sie leise.
-            bool isMuffled = isInside || _floor.Season != Season.Winter;
-            float factor = (isBrother ? 1f : _tuning.NpcStepFactor) * (isMuffled ? _tuning.IndoorStepFactor : 1f);
-            Placed("step_snow", simEvent.Pos, factor);
+        // Schnee, Eis und Straße unter einem Dach klingen wie drinnen: Dort liegt weder Schnee, noch regnet es hinein.
+        private string StepSound(Vec2 pos, bool isInside)
+        {
+            AudioStepTuning steps = _tuning.Steps;
+            TileDef tile = _floor.Map.At(pos);
+            if (tile.IsOutdoor && isInside)
+            {
+                return steps.IndoorSound;
+            }
+
+            if (_grounds.TryGetValue(tile.Id, out StepGroundDef ground))
+            {
+                string sound = _floor.Season == Season.Winter && ground.WinterSound.Length > 0 ? ground.WinterSound : ground.Sound;
+                if (sound.Length > 0)
+                {
+                    return sound;
+                }
+            }
+
+            return isInside ? steps.IndoorSound : _floor.Weather.Rain >= steps.WetFromRain ? steps.WetSound : steps.OutdoorSound;
         }
 
         // Manche Ereignisse tragen keinen Ort; dann gilt der ihrer Figur.

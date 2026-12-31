@@ -60,6 +60,7 @@ namespace NeonFrost.Core.Defs.Tuning
             ImpactFactor = r.Float("impactFactor", 0f, 1f, "Pegelfaktor für Einschläge in Stein und Holz");
             IndoorStepFactor = r.Float("indoorStepFactor", 0f, 1f, "Pegelfaktor für Schritte drinnen");
             NpcStepFactor = r.Float("npcStepFactor", 0f, 1f, "Pegelfaktor für Schritte anderer Figuren");
+            Steps = new AudioStepTuning(r.Object("steps", "welcher Schritt auf welchem Boden klingt"));
             MetalKinds = r.TextList("metalKinds", 0, 60, "Kacheln und Props, die beim Einschlag metallisch klingen");
             NearFraction = r.Float("nearFraction", 0.01f, 1f, "Anteil der Hörweite, bei dem der halbe Pegel erreicht ist");
             NearPower = r.Float("nearPower", 0.5f, 4f, "Steilheit des Abfalls mit der Entfernung");
@@ -118,6 +119,7 @@ namespace NeonFrost.Core.Defs.Tuning
         public float ImpactFactor { get; }
         public float IndoorStepFactor { get; }
         public float NpcStepFactor { get; }
+        public AudioStepTuning Steps { get; }
         public IReadOnlyList<string> MetalKinds { get; }
         public float NearFraction { get; }
         public float NearPower { get; }

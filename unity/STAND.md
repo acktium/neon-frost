@@ -14,6 +14,7 @@ Stand: 2026-12-31, abends, Runde 1 des Ausbaus. Höchstens 60 Zeilen, wird über
 - Neu in Runde 1: eigene Schrift und gerahmte Menüs, Stadt im Hauptmenü und am Lagerfeuer, Dächer, Licht der Vorlage, vier Hacks, Verstecke, Lichtschalter, lebende Welt (Clubs, Markt, Taxis, Funde), Frage am Lagerfeuer mit Stadtgedächtnis, fünf Funktionen am Terminal, Hilfestufe, Heiligabend-Modus, Goldspur, Grafikstufe und Bildrate. Was fehlt, steht in `ABWEICHUNGEN.md` unter "Fehlt noch".
 - Neu in Runde 2: Reise durchs Jahr (Jahreszeit je Ebene mit eigenem Wetter, Boden, Bäumen und Dächern; Option "Jahreszeiten"), hellere Dächer mit Terrassen, Solarfeldern und Schornsteinen. In Unity noch nicht gebaut oder gesehen.
 - Neu in Runde 2, Angriff nur mit Grund (W-51): Gangs und Konzern brauchen auf jeder Ebene einen Anlass, Meldungen nennen ihn; Vorwarnung im Sperrbereich; Auftritte von Bossen, Cyberpsychos und Elite-SWAT; Aktionstaste mit Auftrag zuerst; weniger Zahlen und Zeichen; Dächer verraten keine Gegner.
+- Neu in Runde 2, Töne: fünf Schrittklänge nach Boden, Dach, Jahreszeit und Regen (`steps` in `tuning/audio.json`), weichere Menütöne, leiser Sprechblasenton; erzeugt mit `export/klaenge.py`. Gemessen, von niemandem gehört.
 
 ## Geprüft, und wie
 - `PRUEFEN` am 31.12.2026 abends mit Namensliste: `ALLES GUT`. Darin 2.198 Tests des Kerns, der Presentation und der Werkzeuge, 46 Tests der Host-Klassen, 50 Karten ohne Fehler, 144 Klangdateien gemessen, letzter Unity-Bau aktuell.

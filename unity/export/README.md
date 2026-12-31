@@ -21,6 +21,9 @@ Lebendig ist außerdem `turm/`: Dort sind die Karten der vier unteren Turm-Etage
 Dateien. Aufruf im Ordner `unity`: `PY -I export/turm/turm_karten.py Content`. Es ersetzt die vier Karten `e10_<etage>_v01`;
 wer eine davon von Hand ändert, trägt die Änderung auch dort ein.
 
+Ebenso lebendig ist `klaenge.py`: Es rechnet die Schritte (außer Schnee), die Menütöne und den Sprechblasenton und druckt Messwerte.
+Aufruf im Ordner `unity`: `PY -I export/klaenge.py Content`. Es überschreibt nur diese WAV-Dateien; `sounds.json` bleibt Handarbeit.
+
 ## Ordner
 - `export_daten.py`: Zahlen und Texte nach `roh/daten/` (eine JSON-Datei je Tabelle). Bericht: `unity/docs/vorlage/exportbericht_daten.md`
 - `export_bilder.py`, `export_ton.py`, `export_level.py`: eigene Skripte; Aufruf und Ziel stehen in ihrem Kopf, Berichte

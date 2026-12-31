@@ -19,9 +19,13 @@ namespace NeonFrost.Presentation.Tests.Audio
         private readonly AudioDirector _director = new AudioDirector(TestContent.Db);
         private readonly AppSettings _settings = new AppSettings(TestContent.Db);
 
-        public AudioRig(params string[] rows)
+        public AudioRig(params string[] rows) : this(new TestWorld(rows))
         {
-            World = new TestWorld(rows);
+        }
+
+        public AudioRig(TestWorld world)
+        {
+            World = world;
         }
 
         public static ContentDb Content => TestContent.Db;
