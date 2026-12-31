@@ -302,3 +302,24 @@ meist erst nach dem Code schreiben. [2026-12-31 L]
 ergaben rund 530 saubere Übernahmen und 60 Konflikte, fast alle an Listenenden (Ereignisarten,
 Stellwert-Klassen, Textdateien). Erzeugte Dateien (`docs/felder.md`) nie mischen, sondern neu erzeugen.
 [2026-12-31 L]
+
+**L-190 Grüne Tests sagen nichts über das Aussehen.** Das erste Remake bestand 1.900 Tests, und
+trotzdem fehlten die Stadt im Hauptmenü und Hinweise an Personen; der Bruder sah es sofort. Vor jeder
+Übergabe Bildpaare Vorlage gegen Remake ansehen, und was Agenten als offen melden, sofort in "Fehlt
+noch" (`unity/ABWEICHUNGEN.md`) übertragen: die einzige Liste für Fehlendes. [2026-12-31 L]
+
+**L-191 Tausende Einzeldateien machen den ersten Start langsam.** Der Virenscanner prüft jede: 2.537
+PNG brauchten beim ersten Lesen 62,6 s, beim zweiten 1,7 s. Der Bau packt sie darum in `bilder.pack`
+(`ImagePack`); im Projekt bleiben Einzeldateien. [2026-12-31 L]
+
+**L-192 Zu wenig Arbeitsspeicher sieht wie ein Hänger aus.** Mit 600 MB frei blieb Unity schon beim
+Start über 200 s stehen. Bei Hängern zuerst den freien Speicher ansehen, höchstens zwei bauende
+Agenten zugleich, fremde Programme nicht schließen. [2026-12-31 L]
+
+**L-193 Der volle Bildexport überschreibt von Hand gesetzte Werte** (`glowStrength` in
+`sprites.json`). Neue Bilder nur mit ergänzenden Skripten wie `export/menuebilder.py` holen. Nach einem
+Schriftwechsel `FontWidths` neu erzeugen, sonst stimmen alle Textbreiten nicht. [2026-12-31 L]
+
+**L-194 `Interaction.TargetId` ist nur während des Haltens gesetzt.** Wer wissen will, wovor ein Bruder
+steht, fragt `InteractionList.TryFind`. Sonst schaltete X am Terminal Hack und Terminal zugleich.
+[2026-12-31 L]
