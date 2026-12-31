@@ -42,9 +42,13 @@ namespace NeonFrost.Presentation.Tests.Ui
         }
 
         [Test]
-        public void NoTextPromisesRaids()
+        public void OnlyARealRaidIsCalledARaid()
         {
-            foreach (string key in TestContent.Real.Texts.Keys)
+            var patrol = new SimEvent(SimEventKind.PatrolAnnounced, pos: Big.Pos, amount: 11f);
+            var raid = new SimEvent(SimEventKind.PatrolAnnounced, pos: Big.Pos, amount: 11f, amount2: 1f);
+            Assert.That(ToastAfter(patrol), Does.Contain("Streife").And.Not.Contain("Razzia"));
+            Assert.That(ToastAfter(raid), Does.Contain("Razzia in 11 s"));
+            foreach (string key in TestContent.Real.Texts.Keys.Where(key => key != "notices.raid"))
             {
                 Assert.That(TestContent.Real.Texts.All(key).Any(text => text.Contains("Razzi")), Is.False, key);
             }

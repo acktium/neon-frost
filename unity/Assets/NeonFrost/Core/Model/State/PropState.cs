@@ -45,5 +45,14 @@ namespace NeonFrost.Core.Model
 
         /// <summary>Lampe ist an.</summary>
         public bool IsLit { get; internal set; } = true;
+
+        /// <summary>Restliche Sekunden, in denen die gelöschte Lampe Gegnern auffällt; 0 ohne Spur.</summary>
+        public float TraceLeft { get; internal set; }
+
+        /// <summary>Wie sicher ein Gegner die dunkle Stelle schon bemerkt hat, 0 bis 1.</summary>
+        public float TraceSeen { get; internal set; }
+
+        /// <summary>Kennung dessen, der gerade nachsehen geht; 0 ohne.</summary>
+        public int TraceFinderId { get; internal set; }
     }
 }

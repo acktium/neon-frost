@@ -37,6 +37,11 @@ namespace NeonFrost.Core.Services
         /// </summary>
         public static Vec2 Move(FloorContext c, Actor actor, Vec2 distance)
         {
+            if (IsHidden(actor))
+            {
+                return Vec2.Zero;
+            }
+
             if (actor is Player player && c.Run.Options.KeepTogether)
             {
                 distance = Leash.Limit(c, player, distance);
@@ -124,6 +129,12 @@ namespace NeonFrost.Core.Services
             return actor.Radius * (actor is Player ? tuning.Player.CollisionRadiusFactor : tuning.Enemies.CollisionRadiusFactor);
         }
 
+        // Im Versteck rührt sich niemand, auch nicht durch Stöße oder einen Boss, der sich dagegen lehnt.
+        private static bool IsHidden(Actor actor)
+        {
+            return actor is Player player && player.IsHidden;
+        }
+
         private static bool IsStopped(float wanted, float moved)
         {
             return wanted != 0f && moved / wanted < StoppedShare;
@@ -196,6 +207,11 @@ namespace NeonFrost.Core.Services
 
         private static float PushFactor(CombatTuning combat, Actor actor)
         {
+            if (IsHidden(actor))
+            {
+                return 0f;
+            }
+
             if (actor is Player)
             {
                 return combat.PlayerKnockbackFactor;

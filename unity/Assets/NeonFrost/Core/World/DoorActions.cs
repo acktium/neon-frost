@@ -127,7 +127,7 @@ namespace NeonFrost.Core.World
         /// </summary>
         public static bool IsQuiet(Player player)
         {
-            return player.Motion.IsSneaking || player.Input.IsHeld(Buttons.Sneak);
+            return player.IsHidden || player.Motion.IsSneaking || player.Input.IsHeld(Buttons.Sneak);
         }
 
         public static Vec2 CenterOf(FloorContext c, Door door)

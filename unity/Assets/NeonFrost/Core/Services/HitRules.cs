@@ -21,7 +21,7 @@ namespace NeonFrost.Core.Services
 
             if (target is Player player)
             {
-                return IsAllowedOnBrother(player, request);
+                return IsAllowedOnBrother(player, request) && (!player.IsHidden || ReachesHideout(c, request));
             }
 
             var npc = (Npc)target;
@@ -135,6 +135,14 @@ namespace NeonFrost.Core.Services
             // Ohne die Schadensarten schliefe ein Bruder durch die Betäubungspistole des anderen ein.
             return (request.Flags & (HitFlags.Melee | HitFlags.OverTime)) == 0
                 && request.Type != DamageType.Fire && request.Type != DamageType.Cryo && request.Type != DamageType.Tranq;
+        }
+
+        // Kugeln und Schläge fängt das Versteck ab. Explosion, Feuer und Umwelt reichen hinein, und ein Boss schlägt hindurch.
+        private static bool ReachesHideout(FloorContext c, in HitRequest request)
+        {
+            Npc source = request.Side == SourceSide.Npc ? c.Floor.FindNpc(request.SourceId) : null;
+            return (request.Flags & (HitFlags.Explosion | HitFlags.OverTime)) != 0 || request.Side == SourceSide.World
+                || source != null && source.IsBoss;
         }
 
         private static bool ShattersIce(in HitRequest request)

@@ -23,7 +23,9 @@
       "Bosse lassen sich nicht einfrieren und kaum betäuben. Erholt sich einer: jetzt ran.",
       "Cyberpsychos jagen Bewohner. Wer sie befreit, muss sie danach stoppen.",
       "Spezialangriffe der Cyberpsychos sind angesagt: Ein Treffer bricht die Ansage.",
-      "Gepanzerte Cyberpsychos: Schock und Explosionen wirken besser als normale Kugeln."
+      "Gepanzerte Cyberpsychos: Schock und Explosionen wirken besser als normale Kugeln.",
+      "Spinde und Müllcontainer sind Verstecke: {hold:interact}. Sieht dich dabei jemand, holt er dich heraus.",
+      "Laternen und Neonreklamen lassen sich ausmachen. Im Dunkeln sehen euch Gegner schlechter, aber eine gelöschte Lampe fällt ihnen auf."
     ],
     "start": [
       "{key:fire} schießt, {key:dodge} rollt weg, {key:interact} benutzt und hilft auf.",

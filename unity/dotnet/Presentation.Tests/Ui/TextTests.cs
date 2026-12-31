@@ -62,10 +62,10 @@ namespace NeonFrost.Presentation.Tests.Ui
             TextTable table = TestContent.Real.Texts;
             string[] texts = table.Keys.Where(key => key != "hud.prompt_hold").SelectMany(table.All)
                 .Where(text => text.Contains("{key:") || text.Contains("{hold:") || text.Contains("{key}")).ToArray();
-            Assert.That(texts.Count(text => keys.FillShared(text).Contains(" halten")), Is.EqualTo(3));
+            Assert.That(texts.Count(text => keys.FillShared(text).Contains(" halten")), Is.EqualTo(7));
             settings.Set("interact_mode", "tap");
             Assert.That(texts.Select(keys.FillShared).Where(text => text.Contains(" halten")), Is.Empty);
-            Assert.That(texts.Count(text => text.Contains("{hold:") && keys.FillShared(text).Contains(" drücken")), Is.EqualTo(3));
+            Assert.That(texts.Count(text => text.Contains("{hold:") && keys.FillShared(text).Contains(" drücken")), Is.EqualTo(7));
         }
 
         [Test]

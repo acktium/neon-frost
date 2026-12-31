@@ -11,8 +11,8 @@ using NeonFrost.Core.World;
 namespace NeonFrost.Core.Systems
 {
     /// <summary>
-    /// Regeln der Geräte: Automat, Geldautomat, Terminal, Mainframe, Tresor und Weihnachtsbaum. Verstecke und Lichtschalter sind
-    /// Daten ohne Wirkung; sie finden darum nie ein Ziel.
+    /// Regeln der Geräte: Automat, Geldautomat, Terminal, Mainframe, Tresor und Weihnachtsbaum. Verstecke und Lichtschalter
+    /// haben eigene Handlungen (HideoutInteraction, LampInteraction); hier finden sie nie ein Ziel.
     /// </summary>
     internal static class StationDevices
     {

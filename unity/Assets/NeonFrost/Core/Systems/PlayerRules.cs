@@ -30,7 +30,8 @@ namespace NeonFrost.Core.Systems
             0, // Stunned
             0, // Frozen
             0, // Asleep
-            0 // Downed
+            0, // Downed
+            Interact // Hidden: nur aussteigen
         };
 
         public static bool Can(Player player, PlayerAction action)

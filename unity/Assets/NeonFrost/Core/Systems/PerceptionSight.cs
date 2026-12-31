@@ -15,6 +15,11 @@ namespace NeonFrost.Core.Systems
         /// <summary>Ist dieses Ziel gerade zu sehen? Nur Lesefunktion.</summary>
         public static bool CanSee(FloorContext c, Npc npc, Actor target)
         {
+            if (target is Player hidden && hidden.IsHidden)
+            {
+                return false;
+            }
+
             StealthTuning stealth = c.Tuning.Stealth;
             Vec2 offset = target.Pos - npc.Pos;
             float distance = offset.Length;
@@ -43,7 +48,15 @@ namespace NeonFrost.Core.Systems
                 * (IsAlarmed(npc) ? stealth.DetectAlertFactor : 1f)
                 * (npc.Origin.Role == SpawnRole.Psycho ? c.Tuning.Psycho.DetectFactor : 1f)
                 * (seen.Motion.IsSneaking ? stealth.SneakDetectFactor : 1f)
-                * PropCover.DetectFactor(c, npc.Pos, seen);
+                * LampService.DetectFactor(c, seen) * PropCover.DetectFactor(c, npc.Pos, seen);
+        }
+
+        /// <summary>Liegt dieser Ort in ihrem Sichtkegel? Entfernung und Wände zählen hier nicht.</summary>
+        public static bool IsFacing(FloorContext c, Npc npc, Vec2 pos)
+        {
+            Vec2 offset = pos - npc.Pos;
+            return offset.LengthSquared <= 0f
+                || MathF.Abs(MathUtil.WrapAngle(offset.Angle - npc.Facing.Angle)) <= HalfAngleOf(c.Tuning.Stealth, npc);
         }
 
         public static Player FindNearestVisible(FloorContext c, Npc npc)
@@ -99,7 +112,7 @@ namespace NeonFrost.Core.Systems
                 return c.Tuning.Stealth.CloakedSightPx;
             }
 
-            return sight * (player.Motion.IsSneaking ? c.Tuning.Stealth.SneakSightFactor : 1f);
+            return sight * LampService.SightFactor(c, player) * (player.Motion.IsSneaking ? c.Tuning.Stealth.SneakSightFactor : 1f);
         }
 
         /// <summary>Sturm, Regen, Nebel und Böen verkürzen die Sicht im Freien, eine klare Nacht

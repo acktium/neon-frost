@@ -108,7 +108,12 @@ namespace NeonFrost.Core.Model
         public ReviveState Revive { get; } = new ReviveState();
         public InteractionState Interaction { get; } = new InteractionState();
 
+        public HideoutState Hideout { get; } = new HideoutState();
+
         public bool IsDowned => Mode == PlayerMode.Downed;
+
+        /// <summary>Steckt in einem Versteck: Niemand sieht ihn, und er kann nur aussteigen.</summary>
+        public bool IsHidden => Mode == PlayerMode.Hidden;
     }
 
     /// <summary>Beschreibt eine Figur, die kein Bruder ist: Gegner, Boss, Passant, Händler, Geisel, Verbündeter.</summary>

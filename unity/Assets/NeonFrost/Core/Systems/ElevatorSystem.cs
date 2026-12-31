@@ -57,7 +57,8 @@ namespace NeonFrost.Core.Systems
                 }
 
                 standing++;
-                inside += Vec2.Distance(player.Pos, elevator.Pos) <= radius ? 1 : 0;
+                // Wer noch im Versteck steckt, fährt nicht mit; der Aufzug wartet auf ihn.
+                inside += !player.IsHidden && Vec2.Distance(player.Pos, elevator.Pos) <= radius ? 1 : 0;
             }
         }
     }

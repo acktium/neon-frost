@@ -21,9 +21,11 @@ namespace NeonFrost.Core.Defs.Tuning
             Enemies = Read(open, "enemies", r => new EnemyTuning(r));
             Feedback = Read(open, "feedback", r => new FeedbackTuning(r));
             Gangs = Read(open, "gangs", r => new GangTuning(r));
+            Hideout = Read(open, "hideout", r => new HideoutTuning(r));
             Hud = Read(open, "hud", r => new HudTuning(r));
             Input = Read(open, "input", r => new InputTuning(r));
             Interaction = Read(open, "interaction", r => new InteractionTuning(r));
+            Lamps = Read(open, "lamps", r => new LampTuning(r));
             Loot = Read(open, "loot", r => new LootTuning(r));
             Player = Read(open, "player", r => new PlayerTuning(r));
             Psycho = Read(open, "psycho", r => new PsychoTuning(r));
@@ -50,9 +52,11 @@ namespace NeonFrost.Core.Defs.Tuning
         public EnemyTuning Enemies { get; }
         public FeedbackTuning Feedback { get; }
         public GangTuning Gangs { get; }
+        public HideoutTuning Hideout { get; }
         public HudTuning Hud { get; }
         public InputTuning Input { get; }
         public InteractionTuning Interaction { get; }
+        public LampTuning Lamps { get; }
         public LootTuning Loot { get; }
         public PlayerTuning Player { get; }
         public PsychoTuning Psycho { get; }
@@ -81,9 +85,11 @@ namespace NeonFrost.Core.Defs.Tuning
             "enemies",
             "feedback",
             "gangs",
+            "hideout",
             "hud",
             "input",
             "interaction",
+            "lamps",
             "loot",
             "menu",
             "player",

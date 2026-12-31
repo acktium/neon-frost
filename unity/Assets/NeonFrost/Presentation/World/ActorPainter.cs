@@ -47,14 +47,17 @@ namespace NeonFrost.Presentation.World
         private readonly ActorMarks _marks;
         private readonly HeadSigns _signs;
         private readonly WeaponInHand _hands;
+        private readonly HideoutPainter _hideouts;
         private readonly SpriteRef _shadow;
 
-        public ActorPainter(HitLookTuning hit, SpriteCatalog sprites, CharacterArt art, ActorLooks looks, ActorMarks marks)
+        public ActorPainter(HitLookTuning hit, SpriteCatalog sprites, CharacterArt art, ActorLooks looks, ActorMarks marks,
+            HideoutPainter hideouts)
         {
             _hit = hit;
             _art = art;
             _looks = looks;
             _marks = marks;
+            _hideouts = hideouts;
             _signs = new HeadSigns(sprites);
             _hands = new WeaponInHand(art);
             _shadow = sprites.Find("fx/shadow");
@@ -148,6 +151,12 @@ namespace NeonFrost.Presentation.World
 
         private void PaintPlayer(PaintScene scene, Player player, ActorLook look)
         {
+            if (player.IsHidden)
+            {
+                _hideouts.Paint(scene, player);
+                return;
+            }
+
             CharacterPictures pictures = _art.Of(look.Character);
             _marks.PaintPlayerRing(scene, player, look.Pos);
             float sortY = look.Pos.Y + PlayerSortBonus;

@@ -18,8 +18,11 @@ namespace NeonFrost.Core.Systems
             StationWares.Step(c);
             SecretRoomService.Step(c);
             StationGifts.Step(c);
+            HideoutService.Step(c);
+            LampService.Step(c);
             foreach (Player player in c.Floor.PlayerList)
             {
+                player.Interaction.DoneId = player.Input.IsHeld(Buttons.Interact) ? player.Interaction.DoneId : 0;
                 if (!PlayerRules.Can(player, PlayerAction.Interact) || !InteractionList.TryFind(c, player, out InteractionTarget target))
                 {
                     Reset(player);
@@ -50,7 +53,7 @@ namespace NeonFrost.Core.Systems
                 return;
             }
 
-            if (!KeepsUsing(c, player))
+            if (!KeepsUsing(c, player, target.Id))
             {
                 Reset(player);
                 return;
@@ -61,6 +64,7 @@ namespace NeonFrost.Core.Systems
             if (player.Interaction.HeldSeconds >= target.Seconds)
             {
                 Reset(player);
+                player.Interaction.DoneId = target.Id;
                 target.Interaction.Complete(c, player, target);
             }
         }
@@ -69,12 +73,12 @@ namespace NeonFrost.Core.Systems
         /// Läuft die lange Handlung weiter? Üblich: solange die Taste gehalten wird. Mit "Antippen statt Halten" beginnt sie
         /// ein Druck, und der nächste bricht sie ab.
         /// </summary>
-        private static bool KeepsUsing(FloorContext c, Player player)
+        private static bool KeepsUsing(FloorContext c, Player player, int targetId)
         {
             if (!c.Run.Options.TapsToInteract)
             {
                 player.Interaction.IsTapped = false;
-                return player.Input.IsHeld(Buttons.Interact);
+                return player.Input.IsHeld(Buttons.Interact) && player.Interaction.DoneId != targetId;
             }
 
             if (player.Input.InteractBuffer > 0f)

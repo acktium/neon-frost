@@ -33,6 +33,7 @@ namespace NeonFrost.Presentation.World
         private const float BrotherLightPx = 210f;
         private const float BrotherIntensity = 0.62f;
         private const float DownedIntensity = 0.3f;
+        private const float HiddenIntensity = 0.2f;
         private const float ChestPx = 16f;
         private const float FireExtraPx = 150f;
         private const float ProjectileLightPx = 80f;
@@ -227,7 +228,8 @@ namespace NeonFrost.Presentation.World
             {
                 Player player = scene.Floor.Players[i];
                 Vec2 pos = scene.Between(player.PrevPos, player.Pos) - new Vec2(0f, ChestPx);
-                Add(scene, view, pos, BrotherLightPx, BrotherLight, player.IsDowned ? DownedIntensity : BrotherIntensity);
+                Add(scene, view, pos, BrotherLightPx, BrotherLight,
+                    player.IsDowned ? DownedIntensity : player.IsHidden ? HiddenIntensity : BrotherIntensity);
             }
         }
 

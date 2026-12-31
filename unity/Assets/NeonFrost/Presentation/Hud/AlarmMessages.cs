@@ -47,7 +47,8 @@ namespace NeonFrost.Presentation.Hud
                     ShowStage(simEvent, input);
                     break;
                 case SimEventKind.PatrolAnnounced:
-                    _toasts.Show(_texts.Fill("notices.patrol", "n", _texts.Number(Seconds(simEvent.Amount)), "name",
+                    string announcement = simEvent.Amount2 > 0f ? "notices.raid" : "notices.patrol";
+                    _toasts.Show(_texts.Fill(announcement, "n", _texts.Number(Seconds(simEvent.Amount)), "name",
                         HudCompass.From(_texts, input.Floor, simEvent.Pos, _tuning.NearbyPx)), 2);
                     break;
                 case SimEventKind.AlarmChanged when simEvent.Amount <= 0f && !IsStillWatched(input):

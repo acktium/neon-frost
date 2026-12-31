@@ -58,6 +58,9 @@ namespace NeonFrost.Core.Model
         internal readonly List<Pickup> NewPickups = new List<Pickup>();
         internal readonly List<Zone> NewZones = new List<Zone>();
 
+        // Zu jedem Licht der Karte sein Ding, in derselben Reihenfolge; null ohne.
+        internal readonly List<Prop> LightOwners = new List<Prop>();
+
         private int lastId;
 
         internal FloorState(FloorDef def, LevelDef level, TileMap map)

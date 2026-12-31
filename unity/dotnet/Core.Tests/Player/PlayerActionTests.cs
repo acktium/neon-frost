@@ -29,6 +29,7 @@ namespace NeonFrost.Core.Tests.PlayerActions
         [TestCase(PlayerMode.Frozen, "")]
         [TestCase(PlayerMode.Asleep, "")]
         [TestCase(PlayerMode.Downed, "")]
+        [TestCase(PlayerMode.Hidden, "Interact")]
         public void ModeAllowsExactlyTheseActions(PlayerMode mode, string expected)
         {
             IEnumerable<PlayerAction> actions = ((PlayerAction[])Enum.GetValues(typeof(PlayerAction)))

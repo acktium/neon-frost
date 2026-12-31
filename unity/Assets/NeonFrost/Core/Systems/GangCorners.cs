@@ -264,7 +264,7 @@ namespace NeonFrost.Core.Systems
             foreach (Player player in c.Floor.PlayerList)
             {
                 float distance = Vec2.Distance(player.Pos, pos);
-                if (distance < nearest && player.IsStanding && !(onlyVisible && player.Ability.IsCloaked))
+                if (distance < nearest && player.IsStanding && !(onlyVisible && (player.Ability.IsCloaked || player.IsHidden)))
                 {
                     best = player;
                     nearest = distance;

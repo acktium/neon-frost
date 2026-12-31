@@ -33,6 +33,11 @@ namespace NeonFrost.Core.Systems
                     continue;
                 }
 
+                if (HideoutHunt.IsOpening(c, npc))
+                {
+                    continue;
+                }
+
                 if (npc.IsBoss)
                 {
                     BossBrain.Think(c, npc);

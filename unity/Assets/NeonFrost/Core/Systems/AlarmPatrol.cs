@@ -33,10 +33,13 @@ namespace NeonFrost.Core.Systems
             if (c.Run.Wanted.Stars == 0)
             {
                 police.IsPatrolComing = false;
+                police.IsRaidComing = false;
+                police.HasRaidClock = false;
                 LeaveQuietly(c);
                 return;
             }
 
+            AlarmRaid.Step(c);
             KeepSearching(c);
             if (!WorldGate.AllowsStreetLife(c))
             {
@@ -54,6 +57,7 @@ namespace NeonFrost.Core.Systems
             {
                 Arrive(c, police);
                 police.IsPatrolComing = false;
+                police.IsRaidComing = false;
                 police.PatrolLeft = c.World.Range(c.Tuning.Wanted.PatrolGapMinSeconds, c.Tuning.Wanted.PatrolGapMaxSeconds);
             }
             else
@@ -76,7 +80,8 @@ namespace NeonFrost.Core.Systems
             police.PatrolPos = spot;
             police.IsPatrolComing = true;
             police.PatrolLeft = c.Tuning.Wanted.PatrolWarningSeconds;
-            c.Emit(new SimEvent(SimEventKind.PatrolAnnounced, pos: spot, amount: police.PatrolLeft));
+            c.Emit(new SimEvent(SimEventKind.PatrolAnnounced, pos: spot, amount: police.PatrolLeft,
+                amount2: AlarmRaid.TryAnnounce(c) ? 1f : 0f));
         }
 
         private static void Arrive(FloorContext c, PoliceState police)
@@ -92,6 +97,11 @@ namespace NeonFrost.Core.Systems
                 Npc npc = Spawner.Spawn(c, i < swats ? Swat : Cop, new NpcOrigin(SpawnSpots.Beside(c, police.PatrolPos, i)));
                 npc.Brain.IsAlerted = true;
                 SearchMoves.Begin(c, npc, PickGoal(c), tuning.PatrolSearchSeconds);
+                if (police.IsRaidComing)
+                {
+                    AlarmRaid.SendToHideout(c, npc, i);
+                }
+
                 Barks.TrySay(c, npc, Barks.PoliceArrives);
             }
         }

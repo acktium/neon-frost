@@ -198,7 +198,7 @@ namespace NeonFrost.Core.Brains
                 return false;
             }
 
-            return target is Npc other ? FactionRules.IsHostileTo(c, npc, other) : !npc.IsAlly;
+            return target is Npc other ? FactionRules.IsHostileTo(c, npc, other) : !npc.IsAlly && !((Player)target).IsHidden;
         }
 
         private static bool TryNextWaypoint(Npc npc, out Vec2 next)

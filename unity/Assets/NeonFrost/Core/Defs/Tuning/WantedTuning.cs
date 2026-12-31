@@ -67,8 +67,16 @@ namespace NeonFrost.Core.Defs.Tuning
             VehicleForgottenSeconds = r.Float("vehicleForgottenSeconds", 10f, 600f,
                 "ein festsitzender Wagen verschwindet danach, wenn niemand in der Nähe ist");
             VehicleLongestSeconds = r.Float("vehicleLongestSeconds", 10f, 900f, "spätestens danach verschwindet er");
+            RaidFromStars = r.Int("raidFromStars", 1, 6, "ab so vielen Sternen wird ab und zu aus einer Streife eine Razzia");
+            RaidGapMinSeconds = r.Float("raidGapMinSeconds", 0f, 900f, "kürzester Abstand zweier Razzien");
+            RaidGapMaxSeconds = r.Float("raidGapMaxSeconds", 0f, 900f, "längster Abstand zweier Razzien");
+            RaidRangePx = r.Float("raidRangePx", 0f, 2000f, "so weit um den gemeldeten Ort sieht sie in Verstecken nach");
         }
 
+        public int RaidFromStars { get; }
+        public float RaidGapMinSeconds { get; }
+        public float RaidGapMaxSeconds { get; }
+        public float RaidRangePx { get; }
         public float PatrolRetrySeconds { get; }
         public float VehicleNearerEndChance { get; }
         public float VehicleColumnRunSeconds { get; }

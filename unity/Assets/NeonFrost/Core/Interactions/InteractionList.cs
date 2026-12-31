@@ -6,7 +6,8 @@ using NeonFrost.Core.Systems;
 namespace NeonFrost.Core.Interactions
 {
     /// <summary>
-    /// Nennt alle Handlungen der Aktionstaste in der Reihenfolge ihres Vorrangs: Aufhelfen zuerst, Türen zuletzt. Eine
+    /// Nennt alle Handlungen der Aktionstaste in der Reihenfolge ihres Vorrangs: Aufhelfen zuerst, dann für
+    /// Schleichende das Versteck; nach den Türen kommen Verstecke für alle und zuletzt Lampen. Eine
     /// Ausnahme: Steht man näher an der Tür als am Ding, gilt die Tür; sonst wäre ein Schloss neben einem Automaten nie zu öffnen.
     /// </summary>
     internal static class InteractionList
@@ -16,14 +17,25 @@ namespace NeonFrost.Core.Interactions
         private static readonly IReadOnlyList<Interaction> ByPriority = new Interaction[]
         {
             new ReviveInteraction(),
+            new HideoutInteraction(needsSneaking: true),
             new PickupInteraction(),
             new PropInteraction(),
             new PersonInteraction(),
-            Doors
+            Doors,
+            new HideoutInteraction(needsSneaking: false),
+            new LampInteraction()
         };
+
+        // Wer im Versteck steckt, kann nur aussteigen.
+        private static readonly HideoutInteraction Exit = new HideoutInteraction(needsSneaking: false);
 
         public static bool TryFind(FloorContext c, Player player, out InteractionTarget target)
         {
+            if (player.IsHidden)
+            {
+                return Exit.TryFind(c, player, out target);
+            }
+
             for (int i = 0; i < ByPriority.Count; i++)
             {
                 if (ByPriority[i].TryFind(c, player, out target))

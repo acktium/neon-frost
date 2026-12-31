@@ -24,6 +24,13 @@ namespace NeonFrost.Core.Systems
                 else
                 {
                     Buffer(c.Tuning.Player, player, input);
+                    if (player.IsHidden)
+                    {
+                        // Im Versteck zählt nur die Aktionstaste; sonst schösse er beim Aussteigen von selbst.
+                        float interact = input.InteractBuffer;
+                        Clear(input);
+                        input.InteractBuffer = interact;
+                    }
                 }
             }
         }

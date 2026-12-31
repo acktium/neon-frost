@@ -13,6 +13,9 @@ namespace NeonFrost.Presentation.Hud
         private const int MaxShown = 3;
         private const float Gap = 8f;
 
+        // Erst wenn es wirklich hilft, steht es da.
+        private const float DarkFrom = 0.5f;
+
         private readonly UiTexts _texts;
         private readonly List<string> _found = new List<string>();
         private readonly List<Rgba> _colors = new List<Rgba>();
@@ -77,6 +80,7 @@ namespace NeonFrost.Presentation.Hud
             _found.Clear();
             _colors.Clear();
             StatusState status = player.Status;
+            AddHideout(player);
             Add(status.Left(StatusKind.Frozen), "hud.frozen", HudStyle.Cyan);
             Add(status.Left(StatusKind.Stunned), "hud.stunned", HudStyle.Warn);
             Add(status.Left(StatusKind.Asleep), "hud.asleep", HudStyle.Dim);
@@ -87,6 +91,34 @@ namespace NeonFrost.Presentation.Hud
             Add(player.Ability.IsCloaked ? player.Ability.ActiveLeft : 0f, "hud.cloaked", HudStyle.Good);
             Add(player.Inventory.StimLeft, "hud.stim", HudStyle.Good);
             Add(player.Inventory.WineLeft, "hud.wine", HudStyle.Amber);
+        }
+
+        // Erst das Versteck: Ob jemand davon weiß, ist dort das Wichtigste.
+        private void AddHideout(Player player)
+        {
+            HideoutState hideout = player.Hideout;
+            if (hideout.OpenSeconds > 0f)
+            {
+                AddWord("hud.hideout_opening", HudStyle.Danger);
+            }
+            else if (hideout.KnownLeft > 0f)
+            {
+                Add(hideout.KnownLeft, "hud.hideout_known", HudStyle.Danger);
+            }
+            else if (player.IsHidden)
+            {
+                AddWord("hud.hidden", HudStyle.Good);
+            }
+            else if (player.Motion.Darkness > DarkFrom)
+            {
+                AddWord("hud.in_dark", HudStyle.Good);
+            }
+        }
+
+        private void AddWord(string key, Rgba color)
+        {
+            _found.Add(_texts.Get(key));
+            _colors.Add(color);
         }
 
         private void Add(float seconds, string key, Rgba color)

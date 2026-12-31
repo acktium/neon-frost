@@ -29,7 +29,8 @@ namespace NeonFrost.Presentation.Hud
         {
             int brother = (int)player.Brother;
             SeatDevice device = input.Seats.Device(brother);
-            if (player.IsDowned || device == SeatDevice.None || (device == SeatDevice.KeyboardMouse && !input.HasPointer))
+            if (player.IsDowned || player.IsHidden || device == SeatDevice.None
+                || (device == SeatDevice.KeyboardMouse && !input.HasPointer))
             {
                 return;
             }

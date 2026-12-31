@@ -55,7 +55,9 @@ namespace NeonFrost.Core.Tests.Review
             Need(float.IsFinite(actor.Shield) && actor.Shield >= 0f, name + ": Schild " + actor.Shield);
             Need(c.Map.Contains(c.Map.ToTile(actor.Pos.X), c.Map.ToTile(actor.Pos.Y)), name + ": außerhalb der Karte " + actor.Pos);
             float depth = Collision.Depth(c.Floor, actor.Pos, MotionService.CollisionRadius(c.Tuning, actor), actor.IsFlying);
-            Need(depth <= MaxDepthPx, name + ": steckt " + depth + " px tief in der Wand bei " + actor.Pos);
+            // Wer sich versteckt, steckt mit Absicht in einem Ding.
+            Need(depth <= MaxDepthPx || actor is Player { IsHidden: true },
+                name + ": steckt " + depth + " px tief in der Wand bei " + actor.Pos);
         }
 
         private void CheckPlayer(FloorState floor, Player player)
@@ -64,6 +66,7 @@ namespace NeonFrost.Core.Tests.Review
             Need(player.IsDowned == player.Health <= 0f, name + ": Modus " + player.Mode + " bei Leben " + player.Health);
             bool isHeld = player.Mode == PlayerMode.Stunned || player.Mode == PlayerMode.Frozen || player.Mode == PlayerMode.Asleep;
             Need(isHeld == player.Status.IsDisabled, name + ": Modus " + player.Mode + ", festgehalten " + player.Status.IsDisabled);
+            Need(player.IsHidden == (player.Hideout.PropId != 0), name + ": Modus " + player.Mode + ", Versteck " + player.Hideout.PropId);
             Need(player.Weapons.Guns.Count == 0 || player.Weapons.ActiveGun < player.Weapons.Guns.Count, name + ": Waffenplatz");
             foreach (WeaponSlot gun in player.Weapons.Guns)
             {
