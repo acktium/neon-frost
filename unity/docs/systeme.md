@@ -32,6 +32,9 @@ Kein eigenes System: Sie laufen in den Systemen oben oder nur in Presentation. K
 | Klon-Ausbruch: Klone kommen, stecken Besiegte an | `Systems/WorldOutbreak` | `tuning/outbreak.json` | OutbreakTests |
 | Gang-Reviere: Anführer und Leute stehen an ihrer Ecke | `Systems/Gang*` | `tuning/gangs.json` | GangCornerTests |
 | Bandenkrieg: zwei Gangs, bis zu zwölf Kämpfer, danach Streife | `Systems/GangWar*` | `tuning/gangs.json` | GangWarTests |
+| Friedliche Vorfälle: betrunkener Weihnachtsmann, Sternsinger, Brand mit Feuerwehr, Sanitäter | `Systems/Street*`, `Systems/StationCity` | `tuning/city.json` | StreetLifeTests, CityPainterTests |
+| Weihnachtssegen, Glücksautomat | `Systems/Station{Blessing,Slot}`, `World/SlotSpot` | `tuning/city.json` | CityServiceTests |
+| Raumkommentare, stiller Moment am Feuerfass | `Systems/{RoomTalk,QuietMoment}` | `tuning/city.json`, `texts/rooms.json` | RoomTalkTests |
 | Verkehr: Streifenwagen mit Durchfahrt, Ansage, Aufprall | `Systems/Traffic*` | `tuning/wanted.json` (`vehicle…`) | TrafficTests |
 | Verstecke: einsteigen, Zeugen, Suche, Herausziehen | `Services/Hideout*`, `Interactions/HideoutInteraction` | `tuning/hideout.json`; Haltezeiten am Prop | HideoutTests, HideoutHuntTests, HideoutViewTests |
 | Lampen: Schalter, Dunkelheit, Spur einer gelöschten Lampe | `Services/Lamp*`, `Interactions/LampInteraction` | `tuning/lamps.json` | LampTests |

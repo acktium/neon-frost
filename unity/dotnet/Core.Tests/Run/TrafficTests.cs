@@ -58,7 +58,11 @@ namespace NeonFrost.Core.Tests.Run
             c.Floor.Gangs.War.IsPlanned = false;
             incident.NextLeft = 0f;
             incident.CalmSeconds = c.Tuning.Economy.Incidents.CalmSeconds;
-            incident.RecentList.AddRange(new[] { IncidentKind.Shakedown, IncidentKind.Delivery, IncidentKind.Quarrel });
+            incident.RecentList.AddRange(new[]
+            {
+                IncidentKind.Shakedown, IncidentKind.Delivery, IncidentKind.Quarrel, IncidentKind.Santa, IncidentKind.Carol,
+                IncidentKind.Fire, IncidentKind.Medics
+            });
             StreetWorlds.Run(session, 0.1f);
             Assert.That(incident.Recent.Last(), Is.EqualTo(IncidentKind.Patrol));
             Assert.That(c.Floor.Traffic.Vehicles, Has.Count.EqualTo(1));

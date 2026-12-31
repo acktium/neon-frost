@@ -16,6 +16,7 @@ namespace NeonFrost.Core.Systems
     {
         internal static void Step(FloorContext c)
         {
+            StationBlessing.Step(c);
             bool isAnyStanding = false;
             foreach (Player player in c.Floor.PlayerList)
             {

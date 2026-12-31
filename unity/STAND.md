@@ -5,7 +5,7 @@ Stand: 2026-12-31, nach dem Aufräumen. Höchstens 60 Zeilen, wird überschriebe
 **Kurz: Das Spiel ist gebaut, geprüft und in Standbildern angesehen. Gespielt, gehört oder im echten Fenster gesehen hat es niemand.**
 
 ## Gebaut
-- Kern: 21 Systeme, 10 Ebenen auf 50 Karten vom Start bis zum Sieg, zwei Bosse, Klassen, Implantate, Items, Aufträge, Läden, Alarm, Fahndung, Wetter, Vorfälle (Klon-Ausbruch, Gang-Reviere, Bandenkrieg, Streifenwagen), Rast, Klon-Chips, Rückfall, Speichern.
+- Kern: 21 Systeme, 10 Ebenen auf 50 Karten vom Start bis zum Sieg, zwei Bosse, Klassen, Implantate, Items, Aufträge, Läden, Alarm, Fahndung, Wetter, Vorfälle (Klon-Ausbruch, Gang-Reviere, Bandenkrieg, Streifenwagen, Weihnachtsmann, Sternsinger, Brand, Sanitäter), Weihnachtssegen, Glücksautomat, Rast, Klon-Chips, Rückfall, Speichern.
 - Presentation: Bildplan, Splitscreen, Kamera, HUD, Menüs, Optionen, Statistik, Ton- und Musikwahl, Vibration, Protokoll einer Partie.
 - Host für Unity samt `BAUEN.bat`, `SPIELEN.bat`, `AUSPROBIEREN.bat`.
 - Werkzeuge: `PRUEFEN.bat`, Bot, Messungen, Vorschaubilder, Vorlagen (auch Karten), 19 Rezepte.

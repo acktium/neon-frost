@@ -1,0 +1,31 @@
+{
+  "name": "Glücksautomat",
+  "sprites": ["props/slot_0"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "high",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 90,
+  "body": {
+    "xPx": -19,
+    "yPx": -6,
+    "widthPx": 38,
+    "heightPx": 24
+  },
+  "light": {
+    "xPx": 0,
+    "yPx": -0.8,
+    "radiusPx": 130,
+    "intensity": 0.7,
+    "colors": ["#ff5aaa"]
+  },
+  "interaction": {
+    "kind": "slot",
+    "holdSeconds": 0
+  },
+  "breakSound": "robot_death",
+  "breakSoundFactor": 0.91
+}

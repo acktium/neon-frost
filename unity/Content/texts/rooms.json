@@ -1,0 +1,28 @@
+{
+  "entries": {
+    "home": ["Jemand hat hier Tee stehen lassen. Noch warm.", "Fotos an der Wand. Eine Familie, kein Tower-Logo."],
+    "home_answer": ["Dann war hier gerade noch jemand. Vorsichtig.", "Die Stadt ist nicht nur Kulisse. Merk dir das."],
+    "bar": ["Musik, Gläser, Leute, die kurz vergessen wollen.", "Hier riecht es nach Gläsern und Geschichten."],
+    "bar_answer": ["Kurz vergessen ist auch eine Art Wärme.", "Und nach Leuten, die reden. Gut für uns."],
+    "club": ["Bass bis in die Knochen. Hier tanzt die Angst weg.", "Lichter wie ein Herzschlag. Schön und laut."],
+    "club_answer": ["Lass sie tanzen. Wir stören nicht.", "Laut ist gut. Dann hört uns keiner kommen."],
+    "clinic": ["Hier flickt jemand Leute, ohne Fragen zu stellen.", "Verband, Tee, ruhige Hände. Mehr braucht es oft nicht."],
+    "clinic_answer": ["Solche Orte halten die Stadt am Leben.", "Und jemand, der nicht wegschaut."],
+    "shop": ["Regale halb leer, aber der Laden hält durch.", "Preisschilder von Hand. Jemand rechnet noch in Hoffnung."],
+    "shop_answer": ["Jeder offene Laden ist ein kleines Nein zum Tower.", "Dann kaufen wir fair. Wenn wir kaufen."],
+    "office": ["Bildschirme aus, Stühle leer. Als wäre die Zeit stehen geblieben.", "Akten, Kaffee, ein Kalender von letztem Jahr."],
+    "office_answer": ["Der Tower nennt das Effizienz. Ich nenne es Flucht.", "Jemand wollte hier noch etwas zu Ende bringen."],
+    "factory": ["Maschinen kalt, aber die Werkzeuge liegen bereit.", "Öl, Metall, ehrliche Arbeit. Riecht nach Zuhause."],
+    "factory_answer": ["Die Leute hier geben nicht auf. Man sieht es.", "Zuhause war nie so groß. Aber der Geruch stimmt."],
+    "hideout": ["Versteck. Jemand hat hier auf bessere Tage gewartet.", "Decken, Dosen, ein Ausgang, den man nicht sieht."],
+    "hideout_answer": ["Oder auf uns. Hoffen wir auf bessere Tage.", "Kluge Leute. Die Stadt lernt zu überleben."],
+    "vault": ["Tresorraum. Kalt wie ein Versprechen vom Tower.", "Hier lagert Geld, während draußen Leute frieren."],
+    "vault_answer": ["Nimm, was der Stadt gehört. Lass den Rest.", "Dann verteilen wir ein bisschen Gerechtigkeit."],
+    "secret": ["Ein Raum, den es offiziell nicht gibt.", "Versteckt und trotzdem gepflegt. Jemand kommt hierher zurück."],
+    "secret_answer": ["Die besten Räume der Stadt stehen in keinem Plan.", "Dann hinterlassen wir ihn so, wie wir ihn fanden."],
+    "arena": ["Hier wurde gekämpft, damit andere zusehen konnten.", "Sand, Blut, Applaus von gestern. Widerlich."],
+    "arena_answer": ["Heute kämpfen wir, damit andere leben können.", "Machen wir daraus einen Ort ohne Publikum."],
+    "weapon_shop": ["Waffen an der Wand wie Werkzeuge. Traurig, dass es stimmt.", "Hier kauft man Sicherheit in Metall."],
+    "weapon_shop_answer": ["Werkzeuge für eine Stadt, die sich wehren muss.", "Echte Sicherheit wäre, keine zu brauchen."]
+  }
+}

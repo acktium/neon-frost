@@ -52,6 +52,9 @@
     "ability_hint": ["{name}: {text}"],
     "hack_hint": ["{key:nexthack} wechselt den Hack: Übernahme, Kurzschluss, Überhitzung, Systemreset."],
     "weather": ["Wetter: {name}"],
-    "weather_hint": ["Wetter: {name} - {text}"]
+    "weather_hint": ["Wetter: {name} - {text}"],
+    "mercenary_joined": ["Die Söldnerin kämpft auf dieser Ebene für euch."],
+    "blessed": ["Weihnachtssegen: Der erste Gefallene steht einmal mit {city.blessing.healthFraction:percent} % Leben wieder auf, nur auf dieser Ebene."],
+    "blessing_used": ["Ein Weihnachtswunder! Der Segen hilft dem Gefallenen wieder auf."]
   }
 }

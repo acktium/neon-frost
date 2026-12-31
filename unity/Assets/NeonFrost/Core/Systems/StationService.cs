@@ -89,6 +89,8 @@ namespace NeonFrost.Core.Systems
             new StationBribe(),
             new StationHobo(),
             new StationReindeer(),
+            new StationSanta(),
+            new StationSinger(),
             new StationSmallTalk(),
             new StationGang()
         };

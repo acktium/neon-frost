@@ -31,21 +31,14 @@ namespace NeonFrost.Core.Content
             }
 
             var pack = new ImagePack();
-            try
+            using (var reader = new BinaryReader(new MemoryStream(File.ReadAllBytes(file))))
             {
-                using (var reader = new BinaryReader(new MemoryStream(File.ReadAllBytes(file))))
+                int count = reader.ReadInt32();
+                for (int i = 0; i < count; i++)
                 {
-                    int count = reader.ReadInt32();
-                    for (int i = 0; i < count; i++)
-                    {
-                        string path = reader.ReadString();
-                        pack._images.Add(path, reader.ReadBytes(reader.ReadInt32()));
-                    }
+                    string path = reader.ReadString();
+                    pack._images.Add(path, reader.ReadBytes(reader.ReadInt32()));
                 }
-            }
-            catch (IOException error)
-            {
-                throw new ContentReadException(FileName, "Das Bilderpaket ist beschädigt. Das Spiel neu bauen.", error);
             }
 
             return pack;

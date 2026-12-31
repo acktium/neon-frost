@@ -108,6 +108,11 @@
       "Im Osten hockt eine Gang. Ihr Boss lässt mit sich reden: Wegezoll oder Arbeit.",
       "Im Süden hockt eine Gang. Ihr Boss lässt mit sich reden: Wegezoll oder Arbeit.",
       "Im Westen hockt eine Gang. Ihr Boss lässt mit sich reden: Wegezoll oder Arbeit."
-    ]
+    ],
+    "help_santa": ["Dem Weihnachtsmann aufhelfen"],
+    "donate_singers": ["Sternsingern spenden: +{city.carol.health} Leben für alle, die stehen"],
+    "donate_healthy": ["Ihr steht schon aufrecht. Hebt euch die Credits auf."],
+    "bless": ["Segen: Rettet den ersten Gefallenen ({city.blessing.healthFraction:percent} % Leben)"],
+    "slot": ["Glücksspiel: zurück {city.slot.backChance:percent} %, ×{city.slot.doubleFactor} {city.slot.doubleChance:percent} %, ×{city.slot.quadFactor} {city.slot.quadChance:percent} %, ×{city.slot.jackpotFactor} {city.slot.jackpotChance:percent} %"]
   }
 }

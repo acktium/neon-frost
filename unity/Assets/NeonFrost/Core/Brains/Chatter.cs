@@ -16,6 +16,7 @@ namespace NeonFrost.Core.Brains
         private const string Idle = "barks.civil_idle";
         private const string Hope = "barks.civil_hope";
         private const string Watching = "barks.ev_watch";
+        public const string Singer = "barks.singer";
         private const string Informant = "barks.informant";
         private const string Guest = "barks.guest";
 
@@ -44,13 +45,19 @@ namespace NeonFrost.Core.Brains
             }
         }
 
-        private static string GroupOf(FloorContext c, Npc npc)
+        /// <summary>Worüber diese Figur gerade redet, von selbst wie auf Ansprache.</summary>
+        public static string GroupOf(FloorContext c, Npc npc)
         {
             IncidentState incident = c.Floor.Stations.Incident;
             string own = npc.Enemy.Barks;
             if (npc.Origin.Role == SpawnRole.Informant)
             {
                 return Informant;
+            }
+
+            if (npc.Origin.Role == SpawnRole.Singer)
+            {
+                return Singer;
             }
 
             if (own.Length > 0 && own != Idle && own != Fleeing)

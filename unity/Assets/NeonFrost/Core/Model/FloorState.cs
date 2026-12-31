@@ -125,6 +125,7 @@ namespace NeonFrost.Core.Model
         public bool IsPsychoAnnounced { get; internal set; }
 
         public GangState Gangs { get; } = new GangState();
+        public CityState City { get; } = new CityState();
         public TrafficState Traffic { get; } = new TrafficState();
 
         /// <summary>Verzeichnis der Prop-Körper je Kachel für Kollision und Sicht.</summary>

@@ -44,6 +44,7 @@ namespace NeonFrost.Presentation.Frame
         private readonly LightPainter _lights;
         private readonly OutbreakPainter _outbreak;
         private readonly GangPainter _gangs;
+        private readonly CityPainter _city;
         private readonly VehiclePainter _vehicles;
         private readonly WeatherPainter _weather;
         private readonly PowerLight _power;
@@ -73,6 +74,7 @@ namespace NeonFrost.Presentation.Frame
             Effects = new WorldEffects(content, sprites, art, _looks);
             _outbreak = new OutbreakPainter(content, sprites, art, Effects);
             _gangs = new GangPainter(sprites);
+            _city = new CityPainter(sprites, Effects);
             _vehicles = new VehiclePainter(sprites);
             SceneTuning scene = content.Tuning.Scene;
             _power = new PowerLight(scene.Power);
@@ -134,6 +136,7 @@ namespace NeonFrost.Presentation.Frame
             _weather.Update(floor, delta);
             Effects.Update(delta);
             _outbreak.Update(floor, delta);
+            _city.Update(floor, delta);
             Numbers.Update(delta);
             Gains.Update(delta);
             Words.Update(delta);
@@ -183,6 +186,7 @@ namespace NeonFrost.Presentation.Frame
             _districtLights.Paint(_scene);
             _props.Paint(_scene);
             _outbreak.Paint(_scene);
+            _city.Paint(_scene);
             _smoke.Paint(_scene);
             _pickups.Paint(_scene);
             _actors.Paint(_scene);

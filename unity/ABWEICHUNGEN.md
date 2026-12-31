@@ -61,7 +61,16 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Waffenverkauf beim Laden | gibt es nicht | für 40 % des Preises | neu, Frage an die Brüder |
 | Große Karte, Option Grafik-Stufe | vorhanden | fehlt | keine Taste, keine Wirkung (W-19) |
 | Licht an Wänden | Wände werfen Schatten | Licht scheint durch | erste Fassung |
-| Fahrzeuge | Streifen, SEK, Krankenwagen, Feuerwehr, Straßensperre | nur Streifenwagen: Durchfahrt als Vorfall und nach dem Bandenkrieg | erste Fassung; die Fahndung bleibt zu Fuß |
+| Fahrzeuge | Streifen, SEK, Krankenwagen, Feuerwehr, Straßensperre | nur Streifenwagen: Durchfahrt als Vorfall und nach dem Bandenkrieg; Feuerwehr und Sanitäter kommen zu Fuß | erste Fassung; die Fahndung bleibt zu Fuß |
+| Brand | an der Straße oder überall im Umkreis | nie neben Figuren oder am Aufzug; der Anmarsch der Feuerwehr führt nicht durch das Feuer | niemand verbrennt ohne Zutun der Brüder |
+| Feuerwehr und Sanitäter | halten mit dem Wagen am Ort | tauchen außer Sicht auf und laufen hin; erst dann wird die Feuerwehr angekündigt | kein Versprechen ohne Einlösung (W-19) |
+| Sanitäter | kommen zu jeder Leiche im Freien | kommen als Vorfall zum letzten Gefallenen, frühestens nach der üblichen Ruhezeit | höchstens ein Vorfall zugleich (W-10) |
+| Sternsinger | singen 50 s, egal wo die Brüder sind | ihre Zeit läuft nur, wenn ein Bruder nah ist; spätestens nach der Frist aller Vorfälle gehen sie | sonst wären sie weg, bevor jemand den Baum erreicht |
+| Glücksautomat, Platz | freie Stelle nach Zufall, oft gar keine | an einer freien Wand, sonst am Platz eines Möbelstücks; folgt allein aus der Karte; nur auf `e04_v03` ist kein Platz | die Räume sind eng, und kein Weg darf zugehen |
+| Glücksautomat und Spendenbox, Schild | Leuchtschrift darüber | keine; der Automat hat ein eigenes Bild, der Segen steht an der Aktionstaste | erste Fassung |
+| Glücksautomat, Statistik | zählt nur den Reingewinn | Einsatz zählt als ausgegeben, Auszahlung als verdient | wie jeder andere Kauf |
+| Warme Orte für den stillen Moment | Tee-Automaten, Märkte und andere Orte | jedes Feuerfass; verbraucht wird es nur, wenn jemand verletzt war | Tee-Orte und Wärme gibt es hier nicht |
+| Kommentare der Brüder | Räume, Nachrichten, Wetter, Festungen, Kälte | nur Räume | die übrigen Anlässe gibt es hier nicht oder noch nicht |
 | Bestellter Bandenkrieg ohne freien Platz | entfällt still | wird später noch einmal versucht | der Auftrag ist ein Versprechen (W-19) |
 | Kamera | leicht geneigt, mit Skyline am Horizont; die Maus schiebt das Bild | gerade von oben; Vorausblick nur in der eigenen Bildhälfte | URP 2D zeichnet flach; Umsehen mit der Maus ist eine Frage an die Brüder |
 | Laufbild der Figuren | wechselt nach Zeit | wechselt nach zurückgelegtem Weg | niemand gleitet über den Boden |
@@ -101,7 +110,6 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Feuer, Neon und Maschinen drinnen | pauschal 55 % leiser | gedämpft nach den Wänden dazwischen | ein Feuer im selben Raum bleibt nah |
 | Klangbett nach Jahreszeit, Sonne, Stimmung | viele kleine Faktoren | nur Niederschlag, Sturm, Wind, Schnee, Nebel | kaum hörbar, kaum einstellbar |
 | Sirene | Fahndungsmeldung ohne Ort, danach der Streifenwagen mit Ort | eine ohne Ort bei jedem neuen Stern, dazu eine je angekündigter Streife aus deren Richtung | man hört, woher sie kommt; Streifen gehen zu Fuß |
-| Rufe von Sternsingern | Text vorhanden, Figur auch | keine | Sternsinger gibt es im Remake nicht; ein Text ohne Sprecher wäre leer |
 | Hinweise beim ersten Mal | einmal je Lauf | einmal je Lauf, nach einem Neustart des Programms im selben Lauf noch einmal | sie stehen nicht im Spielstand |
 | Protokoll einer Partie | nennt auch, auf welchem Weg ein Auftrag gelöst wurde | nennt nur, dass er gelöst wurde | der Kern unterscheidet die Wege nicht |
 | Ausprobieren mit `-ebene`, `-raum`, `-content` | schreibt in dieselben Dateien | eigene Dateien `probe_…` für Lauf, Statistik und Protokolle | eine Probe verfälscht keine Partie |

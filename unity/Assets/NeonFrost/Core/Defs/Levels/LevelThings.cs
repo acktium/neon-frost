@@ -60,6 +60,16 @@ namespace NeonFrost.Core.Defs.Levels
             Tag = r.TextOr("tag", "", "Marke des Auftrags");
         }
 
+        /// <summary>Für ein Ding, das erst beim Bau der Ebene dazukommt und in keiner Datei steht.</summary>
+        internal LevelProp(string id, string kind, Vec2 position, int room)
+        {
+            Id = id;
+            Kind = kind;
+            Position = position;
+            Room = room;
+            Tag = "";
+        }
+
         public string Id { get; }
         public string Kind { get; }
         public Vec2 Position { get; }

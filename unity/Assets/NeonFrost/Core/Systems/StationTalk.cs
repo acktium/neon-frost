@@ -1,4 +1,5 @@
 using NeonFrost.Core.Api;
+using NeonFrost.Core.Brains;
 using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Levels;
 using NeonFrost.Core.Defs.Tuning;
@@ -117,7 +118,8 @@ namespace NeonFrost.Core.Systems
             }
         }
 
-        private static bool IsAnyHurt(FloorContext c)
+        /// <summary>Steht ein Bruder, dem Leben fehlt?</summary>
+        internal static bool IsAnyHurt(FloorContext c)
         {
             foreach (Player brother in c.Floor.PlayerList)
             {
@@ -187,16 +189,22 @@ namespace NeonFrost.Core.Systems
             station.UseCount++;
             npc.AllyLeft = float.PositiveInfinity;
             npc.AllyOf = player.Brother;
-            Say(c, npc, npc.Enemy.Barks);
+            float health = npc.MaxHealth + c.Tuning.City.MercenaryHealthPerFloor * c.Floor.Number;
+            HealService.Initialize(npc, health, health, npc.Shield, npc.MaxShield);
+            Say(c, npc, "barks.merc_hired");
+            c.Notice("notices.mercenary_joined", importance: 2);
         }
     }
 
-    /// <summary>Alle übrigen friedlichen Leute mit Sprüchen: Gäste, DJ, Türsteher, Passanten sagen etwas, wenn man sie anspricht.</summary>
+    /// <summary>
+    /// Alle übrigen friedlichen Leute mit Sprüchen: Gäste, DJ, Türsteher, Passanten sagen etwas, wenn man sie anspricht, und zwar
+    /// dasselbe wie von selbst (Chatter): nach dem Einschalten des Stroms also etwas Hoffnungsvolles.
+    /// </summary>
     internal sealed class StationSmallTalk : StationService
     {
         public override bool TryOffer(FloorContext c, Player player, Npc npc, Station station, out ServiceOffer offer)
         {
-            if (npc.Faction != Faction.Civil || npc.IsAlly || npc.Enemy.Attack != null || BarksOf(npc).Length == 0)
+            if (npc.Faction != Faction.Civil || npc.IsAlly || npc.Brain.Mood == NpcMood.Combat || !HasWords(npc))
             {
                 return Reject(out offer);
             }
@@ -208,12 +216,12 @@ namespace NeonFrost.Core.Systems
         public override void Perform(FloorContext c, Player player, Npc npc, Station station)
         {
             npc.Facing = (player.Pos - npc.Pos).LengthSquared > 0f ? (player.Pos - npc.Pos).Normalized : npc.Facing;
-            Say(c, npc, BarksOf(npc));
+            Say(c, npc, Chatter.GroupOf(c, npc));
         }
 
-        private static string BarksOf(Npc npc)
+        private static bool HasWords(Npc npc)
         {
-            return npc.Origin.Role == SpawnRole.Guest ? "barks.guest" : npc.Enemy.Barks ?? "";
+            return npc.Origin.Role == SpawnRole.Guest || !string.IsNullOrEmpty(npc.Enemy.Barks);
         }
     }
 }

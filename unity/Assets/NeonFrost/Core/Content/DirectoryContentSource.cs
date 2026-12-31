@@ -27,7 +27,7 @@ namespace NeonFrost.Core.Content
                 files.Add(ContentPaths.Inside(root, file));
             }
 
-            images = ImagePack.Open(root);
+            images = OpenImages(root);
             if (images != null)
             {
                 files.UnionWith(images.Paths);
@@ -74,6 +74,18 @@ namespace NeonFrost.Core.Content
             }
 
             return images != null && images.TryRead(path, out byte[] bytes) ? bytes : File.ReadAllBytes(Path.Combine(root, path));
+        }
+
+        private static ImagePack OpenImages(string root)
+        {
+            try
+            {
+                return ImagePack.Open(root);
+            }
+            catch (IOException error)
+            {
+                throw new ContentReadException(ImagePack.FileName, "Das Bilderpaket ist beschädigt. Das Spiel neu bauen.", error);
+            }
         }
 
         public bool Exists(string path)

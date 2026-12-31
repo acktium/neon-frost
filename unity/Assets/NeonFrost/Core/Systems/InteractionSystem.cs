@@ -20,6 +20,8 @@ namespace NeonFrost.Core.Systems
             StationGifts.Step(c);
             HideoutService.Step(c);
             LampService.Step(c);
+            RoomTalk.Step(c);
+            QuietMoment.Step(c);
             foreach (Player player in c.Floor.PlayerList)
             {
                 player.Interaction.DoneId = player.Input.IsHeld(Buttons.Interact) ? player.Interaction.DoneId : 0;

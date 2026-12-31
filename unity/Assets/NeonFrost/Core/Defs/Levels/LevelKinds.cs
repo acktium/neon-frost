@@ -106,7 +106,10 @@ namespace NeonFrost.Core.Defs.Levels
         Psycho,
         GangLeader,
         Guest,
-        Informant
+        Informant,
+
+        /// <summary>Sternsinger; er kommt nur im Spiel dazu, nie aus einer Karte.</summary>
+        Singer
     }
 
     /// <summary>Nennt die beiden Brüder in Dateien: big ist Kai, small ist Milo.</summary>
