@@ -91,6 +91,7 @@ namespace NeonFrost.Presentation.Input
                 case GameAction.Sneak: return InputSource.Of(GameKey.LeftCtrl);
                 case GameAction.Distract: return InputSource.Of(GameKey.G);
                 case GameAction.Reload: return InputSource.Of(GameKey.T);
+                case GameAction.NextHack: return InputSource.Of(GameKey.X);
                 case GameAction.Pause: return InputSource.Of(GameKey.Escape);
                 default: return InputSource.None; // PrevItem liegt nur auf dem Mausrad.
             }
@@ -111,6 +112,7 @@ namespace NeonFrost.Presentation.Input
                 case GameAction.PrevItem: return PadButtons.DpadLeft;
                 case GameAction.Distract: return PadButtons.LeftStick;
                 case GameAction.Reload: return PadButtons.DpadDown;
+                case GameAction.NextHack: return PadButtons.DpadUp;
                 case GameAction.Pause: return PadButtons.Start;
                 default: return PadButtons.None; // Laufen und Schleichen liegen auf dem linken Stick.
             }

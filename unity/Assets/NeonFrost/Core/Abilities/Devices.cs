@@ -66,74 +66,60 @@ namespace NeonFrost.Core.Abilities
             lamp.State.OffLeft = MathF.Max(lamp.State.OffLeft, seconds);
         }
 
-        /// <summary>Lässt ein Geschütz eine Weile für die Brüder schießen, auch wenn es gerade abgeschaltet war.</summary>
-        public static void TakeOver(FloorContext c, Prop turret, float seconds, int sourceId)
+        /// <summary>Lässt ein Geschütz eine Weile für die Brüder schießen, auch wenn es gerade aus war; danach ruht es kurz.</summary>
+        public static void TakeOver(FloorContext c, Prop turret, float seconds, float restSeconds, int sourceId)
         {
             AttackDirector.CancelAll(c, turret.Id);
             turret.State.TargetId = 0;
             turret.State.OffLeft = 0f;
             turret.State.AllyLeft = seconds;
+            turret.State.RestSeconds = restSeconds;
             c.Emit(new SimEvent(SimEventKind.AllyChanged, sourceId, turret.Id, turret.Pos, amount: seconds));
         }
 
-        /// <summary>Leert Safe, Terminal, Geldautomat oder Automat und zieht Daten vom Mainframe.</summary>
-        public static void Empty(FloorContext c, Prop prop, Player player)
+        /// <summary>Schaltet Kameras und feindliche Geschütze im Umkreis ab.</summary>
+        public static void SwitchOffAround(FloorContext c, Vec2 center, float radiusPx, float seconds, int sourceId)
         {
-            PropInteractionDef def = prop.Def.Interaction;
-            prop.State.UseCount++;
-            if (def.Kind == PropInteractionKind.Safe)
+            foreach (Prop prop in c.Floor.PropList)
             {
-                // Derselbe Weg wie Knacken und Sprengen; er meldet das Ding selbst als benutzt.
-                c.Emit(new SimEvent(SimEventKind.Unlocked, player.Id, prop.Id, prop.Pos));
-                PropActions.OpenSafe(c, prop, player.Id);
-                return;
-            }
-
-            prop.State.IsUsed = true;
-            switch (def.Kind)
-            {
-                case PropInteractionKind.Terminal:
-                    DropCredits(c, prop, c.Loot.RangeInt(def.CreditsMin, def.CreditsMax + 1));
-                    break;
-                case PropInteractionKind.Atm:
-                    DropCredits(c, prop, def.HackerCredits);
-                    break;
-                case PropInteractionKind.Vending:
-                    DropWare(c, prop);
-                    break;
-                case PropInteractionKind.Mainframe:
-                    if (def.RaisesAlarm)
-                    {
-                        AlarmService.Raise(c, prop.Pos, player.Id);
-                    }
-
-                    break;
-            }
-
-            c.Emit(new SimEvent(SimEventKind.PropUsed, player.Id, prop.Id, prop.Pos, key: prop.Def.Id));
-        }
-
-        /// <summary>Freie Stelle vor einem Ding, auf der ein Fund erreichbar liegt; sonst neben dem Bruder.</summary>
-        private static Vec2 DropSpot(FloorContext c, Prop prop)
-        {
-            RectF body = prop.Body;
-            Vec2 side = Vec2.Down;
-            for (int i = 0; i < SideCount; i++)
-            {
-                float half = side.X == 0f ? body.Height * 0.5f : body.Width * 0.5f;
-                Vec2 spot = body.Center + side * (half + DropGapPx);
-                if (Collision.IsFree(c.Floor, spot, DropRoomPx))
+                if (IsWatching(prop) && Vec2.Distance(prop.Pos, center) <= radiusPx)
                 {
-                    return spot;
+                    SwitchOff(c, prop, seconds, sourceId);
                 }
-
-                side = side.Perpendicular;
             }
-
-            return prop.Pos;
         }
 
-        private static void DropCredits(FloorContext c, Prop prop, int credits)
+        /// <summary>Wahr, wenn im Umkreis eine Kamera oder ein feindliches Geschütz läuft.</summary>
+        public static bool HasActiveAround(FloorState floor, Vec2 center, float radiusPx)
+        {
+            foreach (Prop prop in floor.PropList)
+            {
+                if (IsWatching(prop) && prop.State.OffLeft <= 0f && Vec2.Distance(prop.Pos, center) <= radiusPx)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Öffnet einen Safe aus der Ferne, auf demselben Weg wie Knacken; der meldet ihn selbst als benutzt.</summary>
+        public static void OpenSafe(FloorContext c, Prop safe, int sourceId)
+        {
+            safe.State.UseCount++;
+            c.Emit(new SimEvent(SimEventKind.Unlocked, sourceId, safe.Id, safe.Pos));
+            PropActions.OpenSafe(c, safe, sourceId);
+        }
+
+        /// <summary>Danach gibt das Ding nichts mehr her; Aufträge zählen es als erledigt.</summary>
+        public static void MarkUsed(FloorContext c, Prop prop, int sourceId)
+        {
+            prop.State.UseCount++;
+            prop.State.IsUsed = true;
+            c.Emit(new SimEvent(SimEventKind.PropUsed, sourceId, prop.Id, prop.Pos, key: prop.Def.Id));
+        }
+
+        public static void DropCredits(FloorContext c, Prop prop, int credits)
         {
             if (credits > 0)
             {
@@ -141,7 +127,7 @@ namespace NeonFrost.Core.Abilities
             }
         }
 
-        private static void DropWare(FloorContext c, Prop prop)
+        public static void DropWare(FloorContext c, Prop prop)
         {
             IReadOnlyList<ItemDef> items = c.Content.Items.All;
             int total = 0;
@@ -162,6 +148,31 @@ namespace NeonFrost.Core.Abilities
 
                 roll -= weight;
             }
+        }
+
+        private static bool IsWatching(Prop prop)
+        {
+            return !prop.IsDestroyed && (prop.Def.Camera != null || prop.Def.Turret != null && prop.State.AllyLeft <= 0f);
+        }
+
+        /// <summary>Freie Stelle vor einem Ding, auf der ein Fund erreichbar liegt; sonst neben dem Bruder.</summary>
+        private static Vec2 DropSpot(FloorContext c, Prop prop)
+        {
+            RectF body = prop.Body;
+            Vec2 side = Vec2.Down;
+            for (int i = 0; i < SideCount; i++)
+            {
+                float half = side.X == 0f ? body.Height * 0.5f : body.Width * 0.5f;
+                Vec2 spot = body.Center + side * (half + DropGapPx);
+                if (Collision.IsFree(c.Floor, spot, DropRoomPx))
+                {
+                    return spot;
+                }
+
+                side = side.Perpendicular;
+            }
+
+            return prop.Pos;
         }
 
         private static int WeightOf(FloorContext c, ItemDef item)

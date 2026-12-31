@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NeonFrost.Core.Abilities;
 using NeonFrost.Core.Api;
 using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
@@ -173,7 +174,16 @@ namespace NeonFrost.Core.Systems
         {
             PropState state = prop.State;
             state.CooldownLeft = MathF.Max(0f, state.CooldownLeft - c.Dt);
-            state.AllyLeft = MathF.Max(0f, state.AllyLeft - c.Dt);
+            if (state.AllyLeft > 0f)
+            {
+                state.AllyLeft = MathF.Max(0f, state.AllyLeft - c.Dt);
+                if (state.AllyLeft <= 0f && state.RestSeconds > 0f)
+                {
+                    Devices.SwitchOff(c, prop, state.RestSeconds, 0);
+                    state.RestSeconds = 0f;
+                }
+            }
+
             CountDownOff(c, prop);
         }
 

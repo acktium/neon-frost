@@ -13,7 +13,7 @@ Alle 21 Systeme sind gebaut. "Integration" meint `Core.Tests/Integration`: Der B
 | HitStop | BlastAndHitStopTests | - |
 | Player | RollTests, MovementTests, PlayerActionTests | Griff an Robotern ohne Test |
 | Weapon, Projectile, Zone | WeaponContractTests (alle 22 Waffen), AttackBlockTests, HitEffectTests, ShootingTests, CombatParityTests | - |
-| Ability | AbilityTests, DashTests, HackTests, ItemTests | Generatoren und Server sind nicht hackbar |
+| Ability | AbilityTests, DashTests, HackTests, HackProgramTests, ItemTests | Server sind nicht hackbar |
 | Interaction | HoldingTests, DoorTests, StationTests, SecretRoomTests, PickupTests, ReviveTests | mehrere Stationen ohne eigenen Test (Baum, Geldautomat, Polizeibestechung) |
 | Perception, Alarm, Brain | PerceptionTests, CoverTests, HostilityTests, AlarmTests, ReinforcementTests, WantedTests, PoliceSearchTests, EveryEnemyTests, SpecialRoleTests, PsychoCounterTests, CalmTests, PeopleTests | niemand findet liegende Leichen; Polizei kommt zu Fuß; Verstärkung ohne Drohnen |
 | Movement | MovementTests, CollisionTests, Integration | - |

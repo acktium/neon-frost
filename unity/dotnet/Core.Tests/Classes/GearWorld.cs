@@ -45,9 +45,16 @@ namespace NeonFrost.Core.Tests.Classes
             return Inputs.AimAt(aim, pressed: Buttons.UseItem);
         }
 
-        /// <summary>Zahl aus der Fähigkeit dieser Klasse.</summary>
+        /// <summary>Zahl aus der Fähigkeit dieser Klasse; eine aus einer Gruppe heißt "gruppe.feld".</summary>
         public static float AbilityValue(string classId, string field)
         {
+            int dot = field.IndexOf('.');
+            if (dot > 0)
+            {
+                return TestContent.Real.Classes[classId].Ability.OpenReader().Object(field.Substring(0, dot), "Gruppe")
+                    .Float(field.Substring(dot + 1), float.MinValue, float.MaxValue, "Zahl");
+            }
+
             return TestContent.Real.Classes[classId].Ability.NumberOr(field, float.NaN);
         }
 

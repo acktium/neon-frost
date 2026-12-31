@@ -83,6 +83,51 @@ namespace NeonFrost.Presentation.Tests.Ui
         }
 
         [Test]
+        public void HackLabelSaysWhatTheChosenHackDoesAndWhenItIsReady()
+        {
+            Npc target = Floor.Npcs[0];
+            target.Pos = Big.Pos + new Vec2(180f, 0f);
+            Small.Ability.HackTargetId = target.Id;
+            Small.Ability.HackPos = target.Pos;
+            Small.Ability.HackCost = 2f;
+            Small.Ability.Memory = 9f;
+            Small.Ability.MemoryMax = 10f;
+            Small.Ability.HackKind = HackTargetKind.Robot;
+            Settle();
+            Assert.That(Texts(), Does.Contain("kämpft 25 s für euch, brennt dann durch"));
+            Small.Ability.HackProgram = HackProgram.Short;
+            Settle();
+            Assert.That(Texts(), Does.Contain("betäubt 3 s, 25 Schockschaden"));
+            Assert.That(Texts().Any(text => text.StartsWith("Kurzschluss [")), Is.True, "Der Kasten nennt den gewählten Hack.");
+            Small.Ability.HackKind = HackTargetKind.Safe;
+            Small.Ability.IsHackRisky = true;
+            Small.Ability.CooldownTotal = 7f;
+            Settle();
+            Assert.That(_plan.Ui.Single(item => item.Content == "öffnet, löst Alarm aus").Color.R, Is.EqualTo(HudStyle.Amber.R));
+            Small.Ability.CooldownLeft = 6f;
+            Settle();
+            Assert.That(Texts().Any(text => text.StartsWith("bereit in ")), Is.True);
+            TextTests.Check(_plan.Ui, "Hacks");
+        }
+
+        [Test]
+        public void EveryHackHasATextForEveryTarget()
+        {
+            var hacks = new HackTexts(new UiTexts(TestContent.Real));
+            foreach (HackProgram program in System.Enum.GetValues(typeof(HackProgram)))
+            {
+                Assert.That(hacks.HintOf(program), Does.Not.Contain("hud.").And.Not.Empty);
+                foreach (HackTargetKind kind in System.Enum.GetValues(typeof(HackTargetKind)))
+                {
+                    if (kind != HackTargetKind.None)
+                    {
+                        Assert.That(hacks.EffectOf(program, kind), Does.Not.Contain("hud.").And.Not.Empty, program + " " + kind);
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void ComingPatrolHasAMarkerAtTheEdge()
         {
             Settle();

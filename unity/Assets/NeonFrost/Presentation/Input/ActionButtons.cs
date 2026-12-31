@@ -21,6 +21,7 @@ namespace NeonFrost.Presentation.Input
                 case GameAction.Sneak: return Buttons.Sneak;
                 case GameAction.Distract: return Buttons.Distract;
                 case GameAction.Reload: return Buttons.Reload;
+                case GameAction.NextHack: return Buttons.NextHack;
                 default: return Buttons.None;
             }
         }

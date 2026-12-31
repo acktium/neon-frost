@@ -20,6 +20,9 @@ namespace NeonFrost.Core.Model
         /// <summary>Restliche Sekunden, in denen es für die Brüder kämpft.</summary>
         public float AllyLeft { get; internal set; }
 
+        /// <summary>So viele Sekunden ist es aus, sobald AllyLeft abgelaufen ist.</summary>
+        public float RestSeconds { get; internal set; }
+
         /// <summary>Restliche Sekunden bis zur Kettenexplosion; 0 ohne.</summary>
         public float FuseLeft { get; internal set; }
 

@@ -40,6 +40,41 @@ namespace NeonFrost.Presentation.Tests
         }
 
         [Test]
+        public void NextHackHasAKeyOnBothDevices()
+        {
+            var bindings = new Bindings();
+            Assert.That(bindings.Primary(Keyboard, GameAction.NextHack), Is.EqualTo(InputSource.Of(GameKey.X)));
+            Assert.That(bindings.Primary(DeviceKind.Gamepad, GameAction.NextHack), Is.EqualTo(InputSource.Of(PadButtons.DpadUp)));
+        }
+
+        [Test]
+        public void OldSettingsKeepTheirKeysWhenOneCollidesWithNextHack()
+        {
+            var data = new[]
+            {
+                new KeyValuePair<string, string>("KeyboardMouse.Interact", InputSource.Of(GameKey.X).ToString()),
+                new KeyValuePair<string, string>("KeyboardMouse.Dodge", InputSource.Of(GameKey.K).ToString()),
+                new KeyValuePair<string, string>("Gamepad.Distract", InputSource.Of(PadButtons.DpadUp).ToString())
+            };
+            var bindings = new Bindings();
+            var problems = new List<string>();
+            bindings.Read(data, problems);
+            Assert.That(problems, Is.Empty);
+            Assert.That(bindings.Primary(Keyboard, GameAction.Interact), Is.EqualTo(InputSource.Of(GameKey.X)));
+            Assert.That(bindings.Primary(Keyboard, GameAction.Dodge), Is.EqualTo(InputSource.Of(GameKey.K)));
+            Assert.That(bindings.Primary(Keyboard, GameAction.NextHack).Kind, Is.EqualTo(SourceKind.None));
+            Assert.That(bindings.Primary(DeviceKind.Gamepad, GameAction.NextHack).Kind, Is.EqualTo(SourceKind.None));
+
+            var written = new List<KeyValuePair<string, string>>();
+            bindings.Write(written);
+            var again = new Bindings();
+            again.Read(written, problems);
+            Assert.That(problems, Is.Empty);
+            Assert.That(again.Primary(Keyboard, GameAction.NextHack).Kind, Is.EqualTo(SourceKind.None));
+            Assert.That(again.Rebind(Keyboard, GameAction.NextHack, InputSource.Of(GameKey.J)), Is.EqualTo(RebindOutcome.Done));
+        }
+
+        [Test]
         public void TakenKeySwaps()
         {
             var bindings = new Bindings();

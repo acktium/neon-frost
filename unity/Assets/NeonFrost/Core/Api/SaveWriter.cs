@@ -121,6 +121,7 @@ namespace NeonFrost.Core.Api
             Close(']');
             Number("activeGun", loadout.ActiveGun);
             Number("selectedItem", loadout.SelectedItem);
+            Text("hackProgram", NameOf(loadout.HackProgram));
             Texts("mods", loadout.Mods);
             Texts("offers", rest.OffersOf(loadout.Brother));
             if (rest.ChosenOf(loadout.Brother).Length > 0)
@@ -145,6 +146,17 @@ namespace NeonFrost.Core.Api
         }
 
         // Alle Texte sind Kennungen oder Ziffern; Sonderzeichen kommen darin nicht vor.
+        private static string NameOf(HackProgram program)
+        {
+            switch (program)
+            {
+                case HackProgram.Short: return "short";
+                case HackProgram.Overheat: return "overheat";
+                case HackProgram.Reset: return "reset";
+                default: return "takeover";
+            }
+        }
+
         private void Text(string name, string value)
         {
             Begin(name);

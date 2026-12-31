@@ -44,6 +44,7 @@
     "patrol": ["Eine Streife kommt in {n} s, {name}."],
     "objective_silent": ["Lautlos erledigt: {text} (+{n} Credits Bonus)"],
     "ability_hint": ["{name}: {text}"],
+    "hack_hint": ["{key:nexthack} wechselt den Hack: Übernahme, Kurzschluss, Überhitzung, Systemreset."],
     "weather": ["Wetter: {name}"],
     "weather_hint": ["Wetter: {name} - {text}"]
   }

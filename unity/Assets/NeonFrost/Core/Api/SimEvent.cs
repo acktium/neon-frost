@@ -237,7 +237,10 @@ namespace NeonFrost.Core.Api
         HeldBack,
 
         /// <summary>Bruder blättert durch seine Items. Source, Key = Item, das jetzt gewählt ist.</summary>
-        ItemSelected
+        ItemSelected,
+
+        /// <summary>Netzläufer wählt einen anderen Hack. Source, Pos, Amount = Nummer in HackProgram.</summary>
+        HackChanged
     }
 
     /// <summary>Beschreibt einen Treffer oder Tod genauer. Dieselben Kennzeichen trägt schon die Anfrage an DamageService.</summary>

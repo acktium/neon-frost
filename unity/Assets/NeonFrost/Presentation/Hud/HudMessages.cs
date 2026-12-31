@@ -24,6 +24,7 @@ namespace NeonFrost.Presentation.Hud
         private readonly AlarmMessages _alarm;
         private readonly FirstHints _hints;
         private readonly GearMessages _gear;
+        private readonly HackTexts _hacks;
 
         public HudMessages(ContentDb content, UiTexts texts, KeyNames keys)
         {
@@ -32,9 +33,10 @@ namespace NeonFrost.Presentation.Hud
             _keys = keys;
             Toasts = new ToastQueue(content.Tuning.Feedback);
             _alarm = new AlarmMessages(content.Tuning.Hud, texts, Toasts);
-            _hints = new FirstHints(content, texts, Toasts);
+            _hints = new FirstHints(content, texts, Toasts, keys);
             Lines = new BrotherLines(content.Tuning);
             _gear = new GearMessages(content, texts, Toasts, Lines, _hints);
+            _hacks = new HackTexts(texts);
         }
 
         public ToastQueue Toasts { get; }
@@ -76,7 +78,7 @@ namespace NeonFrost.Presentation.Hud
                 Read(simEvent, input);
                 _gear.Read(simEvent, input.Floor);
                 _alarm.Read(simEvent, input);
-                _hints.Read(simEvent, input.Floor);
+                _hints.Read(simEvent, input);
             }
         }
 
@@ -90,6 +92,9 @@ namespace NeonFrost.Presentation.Hud
                     break;
                 case SimEventKind.Refused:
                     ShowRefusal(simEvent, input);
+                    break;
+                case SimEventKind.HackChanged:
+                    ShowHack(simEvent, input.Floor);
                     break;
                 case SimEventKind.ObjectiveChanged:
                     ShowObjective(simEvent, input.Floor);
@@ -141,6 +146,17 @@ namespace NeonFrost.Presentation.Hud
             if (brother >= 0 && simEvent.Key.Length > 0)
             {
                 Lines.Set(brother, _keys.Fill(_texts.Get(simEvent.Key), input.KindOf(brother)), isRefusal: true);
+            }
+        }
+
+        private void ShowHack(in SimEvent simEvent, FloorState floor)
+        {
+            int brother = BrotherOf(floor, simEvent.SourceId);
+            if (brother >= 0)
+            {
+                var program = (HackProgram)(int)simEvent.Amount;
+                Lines.Set(brother, _texts.Fill("hud.hack_chosen", "name", _hacks.NameOf(program), "text", _hacks.HintOf(program)),
+                    isRefusal: false);
             }
         }
 

@@ -423,17 +423,60 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `closeRangePx` | Kommazahl | 0 bis 500 | ja | näher muss man nicht genau hinsehen in Pixeln |
 | `memoryMax` | Kommazahl | 1 bis 50 | ja | Speicher für Hacks (RAM) |
 | `memoryPerSecond` | Kommazahl | 0 bis 10 | ja | Speicher, der je Sekunde nachlädt |
-| `memoryCostPerson` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Menschen |
-| `memoryCostRobot` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Roboter |
-| `memoryCostTurret` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Geschütze |
-| `memoryCostDoor` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Türen und Kameras |
-| `memoryCostSafe` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Safe und Terminal |
-| `memoryCostMainframe` | Kommazahl | 0 bis 50 | ja | Speicherkosten für den Mainframe |
-| `takeoverSeconds` | Kommazahl | 1 bis 120 | ja | so lange kämpfen übernommene Roboter und Geschütze für die Brüder in Sekunden |
-| `takeoverStunSeconds` | Kommazahl | 0 bis 5 | ja | so lange steht ein übernommener Roboter erst still in Sekunden |
-| `personStunSeconds` | Kommazahl | 0 bis 10 | ja | Betäubung von Menschen in Sekunden |
-| `personDamage` | Kommazahl | 0 bis 200 | ja | Schockschaden an Menschen |
-| `cameraOffSeconds` | Kommazahl | 0 bis 120 | ja | so lange bleibt eine Kamera aus in Sekunden |
+| `memoryCosts` | Objekt | ein Objekt { ... } | ja | Speicherkosten je Zielart |
+| `memoryCosts.person` | Kommazahl | 0 bis 50 | ja | Speicherkosten für ungepanzerte Menschen |
+| `memoryCosts.armored` | Kommazahl | 0 bis 50 | ja | Speicherkosten für gepanzerte Menschen |
+| `memoryCosts.psycho` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Cyberpsychos |
+| `memoryCosts.boss` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Bosse |
+| `memoryCosts.robot` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Roboter |
+| `memoryCosts.turret` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Geschütze |
+| `memoryCosts.camera` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Kameras |
+| `memoryCosts.door` | Kommazahl | 0 bis 50 | ja | Speicherkosten für verriegelte Türen |
+| `memoryCosts.safe` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Safes |
+| `memoryCosts.terminal` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Terminals |
+| `memoryCosts.atm` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Geldautomaten |
+| `memoryCosts.vending` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Automaten |
+| `memoryCosts.generator` | Kommazahl | 0 bis 50 | ja | Speicherkosten für Generatoren |
+| `memoryCosts.mainframe` | Kommazahl | 0 bis 50 | ja | Speicherkosten für den Mainframe |
+| `memoryCosts.surcharge` | Kommazahl | 0 bis 20 | ja | Aufschlag: Übernahme und Systemreset an Figuren, Übernahme an Geschütz und Mainframe, Systemreset an Generator und Mainframe |
+| `memoryCosts.max` | Kommazahl | 1 bis 50 | ja | mehr kostet kein Hack |
+| `figures` | Objekt | ein Objekt { ... } | ja | Wirkung der vier Hacks an Figuren |
+| `figures.allySeconds` | Kommazahl | 1 bis 120 | ja | Übernahme: so lange kämpft ein Roboter für die Brüder, dann brennt er durch in Sekunden |
+| `figures.allyStunSeconds` | Kommazahl | 0 bis 5 | ja | Übernahme: so lange steht ein Roboter erst still in Sekunden |
+| `figures.jamStunSeconds` | Kommazahl | 0 bis 10 | ja | Übernahme an allen anderen: Betäubung in Sekunden |
+| `figures.jamPauseSeconds` | Kommazahl | 0 bis 30 | ja | Übernahme an allen anderen: so lange greifen sie im Kampf nicht an in Sekunden |
+| `figures.jamSearchSeconds` | Kommazahl | 0 bis 60 | ja | Übernahme an allen anderen: so lange suchen sie danach in Sekunden |
+| `figures.shortStunSeconds` | Kommazahl | 0 bis 10 | ja | Kurzschluss: Betäubung in Sekunden |
+| `figures.shortDamage` | Kommazahl | 0 bis 200 | ja | Kurzschluss: Schockschaden |
+| `figures.burnSeconds` | Kommazahl | 0 bis 20 | ja | Überhitzung: Brand in Sekunden |
+| `figures.heatDamage` | Kommazahl | 0 bis 200 | ja | Überhitzung: Feuerschaden sofort |
+| `figures.heatStunSeconds` | Kommazahl | 0 bis 10 | ja | Überhitzung: Betäubung in Sekunden |
+| `figures.resetStunSeconds` | Kommazahl | 0 bis 20 | ja | Systemreset: Betäubung in Sekunden |
+| `figures.resetSearchSeconds` | Kommazahl | 0 bis 60 | ja | Systemreset: so lange suchen sie danach in Sekunden |
+| `devices` | Objekt | ein Objekt { ... } | ja | Wirkung der vier Hacks an Türen und Geräten |
+| `devices.turretAllySeconds` | Kommazahl | 1 bis 120 | ja | Übernahme: so lange schießt ein Geschütz für die Brüder in Sekunden |
+| `devices.turretRestSeconds` | Kommazahl | 0 bis 60 | ja | so lange ist es danach aus in Sekunden |
+| `devices.shortOffSeconds` | Kommazahl | 0 bis 300 | ja | Kurzschluss: so lange sind Geschütz und Kamera aus in Sekunden |
+| `devices.resetOffSeconds` | Kommazahl | 0 bis 300 | ja | Systemreset: so lange sind Geschütz und Kamera aus in Sekunden |
+| `devices.turretHeatDamage` | Kommazahl | 0 bis 1000 | ja | Überhitzung: Schaden am Geschütz |
+| `devices.cameraHeatDamage` | Kommazahl | 0 bis 1000 | ja | Überhitzung: Schaden an der Kamera |
+| `devices.generatorOffSeconds` | Kommazahl | 0 bis 300 | ja | Übernahme: so lange ist ein Generator dunkel in Sekunden |
+| `devices.generatorCredits` | ganze Zahl | 0 bis 1000 | ja | Übernahme: Credits aus dem Generator, einmal |
+| `devices.generatorCreditsPerFloor` | ganze Zahl | 0 bis 100 | ja | dazu je Ebene |
+| `devices.generatorShortDamage` | Kommazahl | 0 bis 1000 | ja | Kurzschluss: Schaden am Generator |
+| `devices.generatorHeatDamage` | Kommazahl | 0 bis 1000 | ja | Überhitzung: Schaden am Generator |
+| `devices.generatorResetDamage` | Kommazahl | 0 bis 1000 | ja | Systemreset: Schaden am Generator |
+| `devices.terminalCreditsMin` | ganze Zahl | 0 bis 1000 | ja | wenigste Credits aus einem Terminal |
+| `devices.terminalCreditsMax` | ganze Zahl | 18 bis 1000 | ja | meiste Credits aus einem Terminal |
+| `devices.terminalRadiusPx` | Kommazahl | 0 bis 5000 | ja | so weit schaltet ein Terminal Kameras und Geschütze aus in Pixeln |
+| `devices.terminalOffSeconds` | Kommazahl | 0 bis 300 | ja | so lange bleiben sie aus in Sekunden |
+| `devices.atmCredits` | ganze Zahl | 0 bis 1000 | ja | Credits aus einem Geldautomaten |
+| `devices.atmCreditsPerFloor` | ganze Zahl | 0 bis 100 | ja | dazu je Ebene |
+| `devices.mainframeRadiusPx` | Kommazahl | 0 bis 5000 | ja | Kurzschluss und Überhitzung am Mainframe: so weit gehen Kameras und Geschütze aus in Pixeln |
+| `devices.mainframeShortSeconds` | Kommazahl | 0 bis 300 | ja | Kurzschluss: so lange bleiben sie aus in Sekunden |
+| `devices.mainframeHeatSeconds` | Kommazahl | 0 bis 300 | ja | Überhitzung: so lange bleiben sie aus in Sekunden |
+| `devices.doorNoisePx` | Kommazahl | 0 bis 2000 | ja | Überhitzung einer Tür: Hörweite in Pixeln |
+| `devices.vendingNoisePx` | Kommazahl | 0 bis 2000 | ja | Überhitzung eines Automaten: Hörweite in Pixeln |
 
 ## Fähigkeit heal_cloud
 

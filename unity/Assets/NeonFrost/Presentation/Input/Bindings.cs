@@ -22,6 +22,7 @@ namespace NeonFrost.Presentation.Input
         Sneak,
         Distract,
         Reload,
+        NextHack,
         Pause
     }
 
@@ -144,6 +145,8 @@ namespace NeonFrost.Presentation.Input
             Reset();
             bool keyboardOk = true;
             bool padOk = true;
+            bool knowsKeyboard = false;
+            bool knowsPad = false;
             foreach (KeyValuePair<string, string> pair in data)
             {
                 if (!TryParseName(pair.Key, out DeviceKind device, out GameAction action))
@@ -156,10 +159,41 @@ namespace NeonFrost.Presentation.Input
                     keyboardOk &= device != DeviceKind.KeyboardMouse;
                     padOk &= device != DeviceKind.Gamepad;
                 }
+
+                bool isNamed = action == GameAction.NextHack;
+                knowsKeyboard |= isNamed && device == DeviceKind.KeyboardMouse;
+                knowsPad |= isNamed && device == DeviceKind.Gamepad;
+            }
+
+            if (!knowsKeyboard)
+            {
+                YieldNextHack(_keyboard);
+            }
+
+            if (!knowsPad)
+            {
+                YieldNextHack(_pad);
             }
 
             ResetIfBroken(DeviceKind.KeyboardMouse, keyboardOk, problems);
             ResetIfBroken(DeviceKind.Gamepad, padOk, problems);
+        }
+
+        /// <summary>
+        /// Einstellungen von früher kennen das Hackwechseln nicht. Liegt auf seiner Vorgabe schon etwas anderes, bleibt es
+        /// unbelegt, statt die ganze Belegung der Brüder zu verwerfen.
+        /// </summary>
+        private static void YieldNextHack(InputSource[] table)
+        {
+            const int hack = (int)GameAction.NextHack;
+            for (int i = 0; i < ActionCount; i++)
+            {
+                if (i != hack && table[i] == table[hack])
+                {
+                    table[hack] = InputSource.None;
+                    return;
+                }
+            }
         }
 
         private bool TryPlace(DeviceKind device, GameAction action, string text)

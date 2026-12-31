@@ -21,7 +21,10 @@ namespace NeonFrost.Core.Api
         Distract = 1024,
 
         // Für das Nachladen von Hand; ohne Belegung bleibt es beim automatischen Nachladen.
-        Reload = 2048
+        Reload = 2048,
+
+        // Nächster Hack des Netzläufers; andere Klassen haben keinen.
+        NextHack = 4096
     }
 
     /// <summary>Trägt die Eingabe eines Bruders für genau einen Schritt.</summary>

@@ -12,7 +12,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         private const string KeyboardId = "keyboard";
         private const string PadId = "pad";
         private const string BackId = "back";
-        private const float RowHeight = 23f;
+        private const float RowHeight = 22f;
         private const float Top = 118f;
 
         private readonly MenuList _list;
