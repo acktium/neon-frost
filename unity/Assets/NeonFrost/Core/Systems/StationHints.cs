@@ -39,6 +39,23 @@ namespace NeonFrost.Core.Systems
                 || FindGangBoss(c.Floor, out Vec2 _);
         }
 
+        /// <summary>Textschlüssel, der vor dem Kauf sagt, worüber die Informantin Bescheid weiß.</summary>
+        public static string OfferKey(FloorContext c)
+        {
+            bool isSecret = SecretRoomService.CanReveal(c.Floor);
+            if (FindTarget(c.Floor, out Vec2 _))
+            {
+                return isSecret ? "stations.info_target_secret" : "stations.info_target";
+            }
+
+            if (FindKeyholder(c.Floor, out Vec2 _))
+            {
+                return isSecret ? "stations.info_keycard_secret" : "stations.info_keycard";
+            }
+
+            return "stations.info_secret";
+        }
+
         /// <summary>Erzählt einen zufälligen Hinweis dieser Art; falsch, wenn es nichts zu erzählen gibt.</summary>
         public static bool TryTell(FloorContext c, Npc speaker, HintKind kind)
         {

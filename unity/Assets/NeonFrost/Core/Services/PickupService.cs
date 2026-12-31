@@ -221,11 +221,24 @@ namespace NeonFrost.Core.Services
             return null;
         }
 
+        /// <summary>Welche Waffe der Bruder hergäbe, wenn er diese nähme; null, wenn noch Platz ist. Auch für die Anzeige.</summary>
+        public static WeaponDef ReplacedBy(Player player, WeaponDef weapon)
+        {
+            WeaponState weapons = player.Weapons;
+            if (weapon.Kind == WeaponKind.Melee)
+            {
+                return weapons.Melee.Id == NoMelee || weapons.Melee.Id == weapon.Id ? null : weapons.Melee;
+            }
+
+            return weapons.GunList.Count < WeaponState.MaxGuns || FindGun(player, weapon.Id) != null ? null : weapons.Active.Def;
+        }
+
         private static int ReceiveMelee(FloorContext c, Player player, WeaponDef weapon)
         {
-            if (player.Weapons.Melee.Id != NoMelee)
+            WeaponDef old = ReplacedBy(player, weapon);
+            if (old != null)
             {
-                LootService.Drop(c, player.Weapons.Melee.Id, player.Pos);
+                LootService.Drop(c, old.Id, player.Pos);
             }
 
             player.Weapons.Melee = weapon;
@@ -247,7 +260,7 @@ namespace NeonFrost.Core.Services
 
             var slot = new WeaponSlot(weapon) { Reserve = AmmoOf(weapon, pickup), Magazine = MagazineOf(weapon, pickup) };
             weapons.Charge = 0f;
-            if (weapons.GunList.Count < WeaponState.MaxGuns)
+            if (ReplacedBy(player, weapon) == null)
             {
                 weapons.GunList.Add(slot);
                 weapons.ActiveGun = weapons.GunList.Count - 1;

@@ -21,7 +21,7 @@ namespace NeonFrost.Core.Systems
                 StepCloak(c, player);
                 Throwing.Step(c, player);
                 c.Blocks.Ability(player.Class.Id)?.Step(c, player);
-                SelectItem(player);
+                SelectItem(c, player);
                 TryAbility(c, player);
                 TryItem(c, player);
             }
@@ -70,12 +70,16 @@ namespace NeonFrost.Core.Systems
             }
         }
 
-        private static void SelectItem(Player player)
+        private static void SelectItem(FloorContext c, Player player)
         {
             if (player.Input.ItemSteps != 0)
             {
                 Pockets.Select(player, player.Input.ItemSteps);
                 player.Input.ItemSteps = 0;
+                if (player.Inventory.Current != null)
+                {
+                    c.Emit(new SimEvent(SimEventKind.ItemSelected, player.Id, pos: player.Pos, key: player.Inventory.Current.Item));
+                }
             }
         }
 

@@ -55,7 +55,7 @@ namespace NeonFrost.Core.Tests.Run
             FloorContext c = Floor(SpawnRole.Target);
             Npc informant = c.Floor.Npcs.First(npc => npc.Origin.Role == SpawnRole.Informant);
             Assert.That(c.Floor.IsSecretKnown, Is.False);
-            Assert.That(Talk(c, informant), Is.EqualTo("stations.info"));
+            Assert.That(Talk(c, informant), Is.EqualTo("stations.info_target_secret"));
             Assert.That(c.Floor.IsSecretKnown, Is.True);
             Assert.That(Heard(c), Does.Contain("stations.secret_marked").And.Contain("stations.hint_target"));
 

@@ -31,7 +31,8 @@ namespace NeonFrost.Core.Interactions
                 }
 
                 string refusal = offer.Refusal.Length == 0 && offer.PriceCredits > c.Run.Credits ? "stations.no_credits" : offer.Refusal;
-                target = new InteractionTarget(this, prop.Id, prop.Pos, offer.Seconds, offer.PriceCredits, offer.TextKey, refusal);
+                target = new InteractionTarget(this, prop.Id, prop.Pos, offer.Seconds, offer.PriceCredits, offer.TextKey, refusal,
+                    offer.Count, offer.Reward);
                 nearest = distance;
                 isFound = true;
             }

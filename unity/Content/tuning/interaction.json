@@ -3,6 +3,7 @@
   "propRangePx": 62,
   "personRangePx": 60,
   "doorRangePx": 52,
+  "touchRangePx": 24,
   "hoboPriceCredits": 10,
   "hoboHealth": 10,
   "elevatorHintPauseSeconds": 4

@@ -17,6 +17,12 @@ namespace NeonFrost.Core.Objectives
             objective.State.Total = objective.Targets.Count > 0 ? objective.Targets.Count : 1;
         }
 
+        /// <summary>Wie viele Ziele der Auftrag hier und jetzt hätte, bevor ihn jemand annimmt; 0 heißt: keine Angabe.</summary>
+        public virtual int CountOn(FloorContext c)
+        {
+            return 0;
+        }
+
         /// <summary>In jedem Schritt, solange der Auftrag offen ist.</summary>
         public abstract void Step(FloorContext c, Objective objective);
 

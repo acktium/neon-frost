@@ -33,13 +33,14 @@ namespace NeonFrost.Core.Systems
                     offer = new ServiceOffer(seconds < def.HoldSeconds ? "stations.atm_hack" : "stations.atm_break", 0, seconds);
                     return true;
                 case PropInteractionKind.Terminal:
-                    offer = new ServiceOffer("stations.terminal", 0, seconds);
+                    offer = new ServiceOffer(seconds < def.HoldSeconds ? "stations.terminal_hack" : "stations.terminal", 0, seconds);
                     return prop.State.OffLeft <= 0f;
                 case PropInteractionKind.Mainframe:
                     offer = new ServiceOffer("stations.mainframe", 0, seconds);
                     return true;
                 case PropInteractionKind.Safe:
-                    offer = new ServiceOffer(HasKey(player) ? "stations.safe_key" : "stations.safe_crack", 0, seconds);
+                    offer = new ServiceOffer(HasKey(player) ? "stations.safe_key"
+                        : seconds < def.HoldSeconds ? "stations.safe_hack" : "stations.safe_crack", 0, seconds);
                     return true;
                 case PropInteractionKind.ChristmasTree:
                     offer = new ServiceOffer("stations.tree");

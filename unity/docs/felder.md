@@ -1769,6 +1769,8 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `noticeShortSeconds` | Kommazahl | 0,5 bis 20 | ja | Anzeigedauer unwichtiger Meldungen in Sekunden |
 | `noticeSeconds` | Kommazahl | 0,5 bis 20 | ja | Anzeigedauer normaler Meldungen in Sekunden |
 | `noticeImportantSeconds` | Kommazahl | 0,5 bis 20 | ja | Anzeigedauer wichtiger Meldungen in Sekunden |
+| `secondsPerLetter` | Kommazahl | 0 bis 0,2 | ja | Lesezeit je Buchstabe: Lange Meldungen und Zeilen stehen mindestens so lange |
+| `gainNumberMin` | Kommazahl | 1 bis 100 | ja | weniger Leben oder Schild auf einmal zeigt keine schwebende Zahl |
 | `noticeUrgentSeconds` | Kommazahl | 0,5 bis 20 | ja | Anzeigedauer dringender Meldungen, die andere verdrängen in Sekunden |
 | `kickFactor` | Kommazahl | 0 bis 5 | ja | Faktor von Stärke auf Pixel des Kamerastoßes |
 | `throwExplosiveColor` | Text | Text, nicht leer | ja | Farbe geworfener Sprengsätze als #rrggbb |
@@ -1936,6 +1938,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `propRangePx` | Kommazahl | 10 bis 200 | ja | Reichweite bis zur Kante eines Props in Pixeln |
 | `personRangePx` | Kommazahl | 10 bis 200 | ja | Reichweite zu Personen in Pixeln |
 | `doorRangePx` | Kommazahl | 10 bis 200 | ja | Reichweite zu Türen in Pixeln |
+| `touchRangePx` | Kommazahl | 0 bis 60 | ja | so nah an Gerät, Person oder Schloss gilt die Aktionstaste ihnen und nicht einer Waffe am Boden in Pixeln |
 | `hoboPriceCredits` | ganze Zahl | 0 bis 500 | ja | Spende an einen Obdachlosen |
 | `hoboHealth` | Kommazahl | 0 bis 200 | ja | Leben, das er dafür teilt |
 | `elevatorHintPauseSeconds` | Kommazahl | 0 bis 60 | ja | Pause zwischen zwei Hinweisen auf den liegenden Bruder in Sekunden |

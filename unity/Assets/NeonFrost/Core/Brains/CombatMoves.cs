@@ -36,6 +36,7 @@ namespace NeonFrost.Core.Brains
                 brain.Suspicion = 1f;
                 Barks.TrySay(c, npc);
                 c.Emit(new SimEvent(SimEventKind.Spotted, npc.Id, target.Id, npc.Pos));
+                PsychoMoves.Warn(c, npc);
             }
         }
 

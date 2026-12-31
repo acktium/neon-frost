@@ -130,6 +130,13 @@ namespace NeonFrost.Presentation.Feedback
                 case SimEventKind.Beam:
                     FeelBeam(e, floor, shake);
                     break;
+                case SimEventKind.Healed when Brother(floor, e.TargetId) is Player healed:
+                    _plan.Gains.Add(healed.Brother, GainKind.Health, e.Amount);
+                    _plan.Gains.Add(healed.Brother, GainKind.Shield, e.Amount2);
+                    break;
+                case SimEventKind.CreditsChanged when Brother(floor, e.SourceId) is Player finder:
+                    _plan.Gains.Add(finder.Brother, GainKind.Credits, e.Amount);
+                    break;
                 case SimEventKind.DoorHeld:
                     _words.DoorHeld(e.Pos);
                     break;

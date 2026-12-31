@@ -30,6 +30,8 @@
   "noticeSeconds": 2.8,
   "noticeImportantSeconds": 3.2,
   "noticeUrgentSeconds": 2.6,
+  "secondsPerLetter": 0.03,
+  "gainNumberMin": 5,
   "kickFactor": 0.38,
   "throwExplosiveColor": "#ffaa50",
   "throwElectricColor": "#78dcff",

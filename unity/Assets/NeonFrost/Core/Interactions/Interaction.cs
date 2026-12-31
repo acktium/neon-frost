@@ -26,8 +26,13 @@ namespace NeonFrost.Core.Interactions
         /// <summary>Textschlüssel des Grundes, warum es gerade nicht geht; leer, wenn es geht.</summary>
         public readonly string Refusal;
 
+        /// <summary>Zahlen für die Erklärzeile, siehe ServiceOffer.</summary>
+        public readonly int Count;
+
+        public readonly int Reward;
+
         public InteractionTarget(Interaction interaction, int id, Vec2 pos, float seconds, int priceCredits = 0, string textKey = "",
-            string refusal = "")
+            string refusal = "", int count = 0, int reward = 0)
         {
             Interaction = interaction;
             Id = id;
@@ -36,6 +41,8 @@ namespace NeonFrost.Core.Interactions
             PriceCredits = priceCredits;
             TextKey = textKey;
             Refusal = refusal;
+            Count = count;
+            Reward = reward;
         }
     }
 

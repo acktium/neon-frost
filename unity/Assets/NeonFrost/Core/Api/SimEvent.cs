@@ -234,7 +234,10 @@ namespace NeonFrost.Core.Api
         FellBack,
 
         /// <summary>Die Leine ("Nie geteilt") bremst einen Bruder; in jedem Schritt, solange er weiter will. Source.</summary>
-        HeldBack
+        HeldBack,
+
+        /// <summary>Bruder blättert durch seine Items. Source, Key = Item, das jetzt gewählt ist.</summary>
+        ItemSelected
     }
 
     /// <summary>Beschreibt einen Treffer oder Tod genauer. Dieselben Kennzeichen trägt schon die Anfrage an DamageService.</summary>

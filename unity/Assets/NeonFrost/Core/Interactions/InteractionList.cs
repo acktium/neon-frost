@@ -6,47 +6,95 @@ using NeonFrost.Core.Systems;
 namespace NeonFrost.Core.Interactions
 {
     /// <summary>
-    /// Nennt alle Handlungen der Aktionstaste in der Reihenfolge ihres Vorrangs: Aufhelfen zuerst, Türen zuletzt. Eine
-    /// Ausnahme: Steht man näher an der Tür als am Ding, gilt die Tür; sonst wäre ein Schloss neben einem Automaten nie zu öffnen.
+    /// Nennt alle Handlungen der Aktionstaste in der Reihenfolge ihres Vorrangs: Aufhelfen zuerst, dann Funde, Dinge,
+    /// Personen, Türen. Zwei Ausnahmen, bei denen die Nähe entscheidet: Steht man näher an der Tür als am Ding, gilt die Tür;
+    /// sonst wäre ein Schloss neben einem Automaten nie zu öffnen. Und eine Waffe am Boden, die man nur eintauscht, gilt
+    /// erst, wenn man nicht direkt vor etwas anderem steht und ihr am nächsten ist.
     /// </summary>
     internal static class InteractionList
     {
+        private static readonly ReviveInteraction Revive = new ReviveInteraction();
+        private static readonly PickupInteraction Pickups = new PickupInteraction();
+        private static readonly PropInteraction Things = new PropInteraction();
+        private static readonly PersonInteraction People = new PersonInteraction();
         private static readonly DoorInteraction Doors = new DoorInteraction();
 
-        private static readonly IReadOnlyList<Interaction> ByPriority = new Interaction[]
-        {
-            new ReviveInteraction(),
-            new PickupInteraction(),
-            new PropInteraction(),
-            new PersonInteraction(),
-            Doors
-        };
+        private static readonly IReadOnlyList<Interaction> AfterPickups = new Interaction[] { Things, People, Doors };
 
         public static bool TryFind(FloorContext c, Player player, out InteractionTarget target)
         {
-            for (int i = 0; i < ByPriority.Count; i++)
+            if (Revive.TryFind(c, player, out target))
             {
-                if (ByPriority[i].TryFind(c, player, out target))
-                {
-                    if (ByPriority[i] is PropInteraction && Doors.TryFind(c, player, out InteractionTarget door)
-                        && IsDoorNearer(c, player, door, target))
-                    {
-                        target = door;
-                    }
+                return true;
+            }
 
-                    return true;
+            bool isLying = Pickups.TryFind(c, player, out InteractionTarget lying);
+            if (isLying && !IsLooseWeapon(c, c.Floor.FindPickup(lying.Id)))
+            {
+                target = lying;
+                return true;
+            }
+
+            bool isOther = TryFindOther(c, player, out target);
+            if (isLying && (!isOther || IsWeaponMeant(c, player, lying, target)))
+            {
+                target = lying;
+            }
+
+            return isLying || isOther;
+        }
+
+        private static bool TryFindOther(FloorContext c, Player player, out InteractionTarget target)
+        {
+            for (int i = 0; i < AfterPickups.Count; i++)
+            {
+                if (!AfterPickups[i].TryFind(c, player, out target))
+                {
+                    continue;
                 }
+
+                if (AfterPickups[i] == Things && Doors.TryFind(c, player, out InteractionTarget door)
+                    && DistanceTo(c, player, door) < DistanceTo(c, player, target))
+                {
+                    target = door;
+                }
+
+                return true;
             }
 
             target = default;
             return false;
         }
 
-        private static bool IsDoorNearer(FloorContext c, Player player, in InteractionTarget door, in InteractionTarget thing)
+        // Ware mit Preis liegt auf ihrem Platz und wird bewusst angesteuert.
+        private static bool IsLooseWeapon(FloorContext c, Pickup pickup)
         {
-            Vec2 doorEdge = c.Map.RectOf(c.Map.ToTile(door.Pos.X), c.Map.ToTile(door.Pos.Y)).ClosestPoint(player.Pos);
-            Vec2 thingEdge = PropInteraction.EdgeOf(c.Floor.FindProp(thing.Id), player);
-            return Vec2.Distance(doorEdge, player.Pos) < Vec2.Distance(thingEdge, player.Pos);
+            return pickup.PriceCredits == 0 && c.Content.Weapons.Contains(pickup.Item);
+        }
+
+        // Wer an einem Gerät oder vor einer Person steht, meint sie, auch wenn ihm eine Waffe zu Füßen liegt. Einen Schritt
+        // weiter weg zählt nur noch, was näher ist; so bleibt jede Waffe erreichbar.
+        private static bool IsWeaponMeant(FloorContext c, Player player, in InteractionTarget weapon, in InteractionTarget other)
+        {
+            float distance = DistanceTo(c, player, other);
+            return distance > c.Tuning.Interaction.TouchRangePx && Vec2.Distance(weapon.Pos, player.Pos) <= distance;
+        }
+
+        // Bis zur Kante, nicht bis zur Mitte: Ein breites Gerät ist sonst scheinbar weit weg.
+        private static float DistanceTo(FloorContext c, Player player, in InteractionTarget target)
+        {
+            if (target.Interaction == Doors)
+            {
+                RectF tile = c.Map.RectOf(c.Map.ToTile(target.Pos.X), c.Map.ToTile(target.Pos.Y));
+                return Vec2.Distance(tile.ClosestPoint(player.Pos), player.Pos);
+            }
+
+            if (target.Interaction == Things)
+            {
+                return Vec2.Distance(PropInteraction.EdgeOf(c.Floor.FindProp(target.Id), player), player.Pos);
+            }
+
+            return Vec2.Distance(target.Pos, player.Pos) - c.Floor.FindNpc(target.Id).Radius;
         }
     }
 }

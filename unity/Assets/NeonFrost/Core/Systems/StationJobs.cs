@@ -21,7 +21,9 @@ namespace NeonFrost.Core.Systems
                 return Reject(out offer);
             }
 
-            offer = new ServiceOffer("stations.take_job");
+            ObjectiveDef job = c.Content.Objectives[Job];
+            offer = new ServiceOffer("stations.take_job", count: c.Blocks.Goal(Job).CountOn(c),
+                reward: ObjectiveSystem.RewardOf(job, c.Floor.Number));
             return true;
         }
 
@@ -68,10 +70,12 @@ namespace NeonFrost.Core.Systems
                 return true;
             }
 
-            if (npc.Faction == Faction.Corp && !npc.Brain.IsProvoked && npc.Brain.Mood != NpcMood.Combat && HasLockedDoor(c, npc.Pos))
+            if (npc.Faction == Faction.Corp && !npc.Brain.IsProvoked && npc.Brain.Mood != NpcMood.Combat
+                && CountLockedDoors(c, npc.Pos) > 0)
             {
                 offer = new ServiceOffer("stations.bribe_guard",
-                    Prices.OfService(c, economy.GuardBribePrice, economy.GuardBribePricePerFloor));
+                    Prices.OfService(c, economy.GuardBribePrice, economy.GuardBribePricePerFloor),
+                    count: CountLockedDoors(c, npc.Pos));
                 return true;
             }
 
@@ -87,6 +91,8 @@ namespace NeonFrost.Core.Systems
                 return;
             }
 
+            c.Emit(new Api.SimEvent(Api.SimEventKind.Notice, npc.Id, amount: 1f, amount2: CountLockedDoors(c, npc.Pos),
+                key: "notices.guard_bribed"));
             foreach (Door door in c.Floor.DoorList)
             {
                 if (IsLockedNear(c, door, npc.Pos))
@@ -97,17 +103,15 @@ namespace NeonFrost.Core.Systems
             }
         }
 
-        private static bool HasLockedDoor(FloorContext c, Vec2 pos)
+        private static int CountLockedDoors(FloorContext c, Vec2 pos)
         {
+            int count = 0;
             foreach (Door door in c.Floor.DoorList)
             {
-                if (IsLockedNear(c, door, pos))
-                {
-                    return true;
-                }
+                count += IsLockedNear(c, door, pos) ? 1 : 0;
             }
 
-            return false;
+            return count;
         }
 
         private static bool IsLockedNear(FloorContext c, Door door, Vec2 pos)

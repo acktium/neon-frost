@@ -67,7 +67,7 @@ namespace NeonFrost.Presentation.Hud
             }
 
             float strength = MathUtil.Clamp01(_nameLeft / FadeSeconds);
-            var plate = new RectF(area.Center.X - 60f, area.Y + 116f, 120f, 30f);
+            var plate = new RectF(area.Center.X - 60f, area.Y + 150f, 120f, 30f);
             ui.Add(UiItem.Panel(plate, HudStyle.Panel.Faded(strength)));
             ui.Add(UiItem.Text(plate, _texts.Get(HudStyle.NameKey(view.Brother)), HudStyle.BigFont,
                 HudStyle.OfBrother(view.Brother).Faded(strength), UiAlign.Center));

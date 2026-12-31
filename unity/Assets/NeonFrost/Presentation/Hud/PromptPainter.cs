@@ -9,7 +9,8 @@ namespace NeonFrost.Presentation.Hud
 {
     /// <summary>
     /// Schreibt neben das Ziel der Aktionstaste, was sie jetzt täte: Taste des Bruders, Handlung, Preis, Hinderungsgrund
-    /// und Fortschritt beim Halten. Sucht einen Platz, der keinen Bruder und kein Ziel verdeckt.
+    /// und Fortschritt beim Halten. Darunter steht klein, was es bringt (PromptDetails). Sucht einen Platz, der keinen
+    /// Bruder, kein Ziel und nicht den Hinweis des anderen verdeckt; passt die Erklärung nirgends hin, entfällt sie.
     /// </summary>
     public sealed class PromptPainter
     {
@@ -17,17 +18,33 @@ namespace NeonFrost.Presentation.Hud
         private const float Gap = 8f;
         private const string MissingCredits = "stations.no_credits";
         private const float MaxWidth = 600f;
+        private const float DetailWidth = 460f;
+        private const float DetailBottom = 6f;
 
         private readonly UiTexts _texts;
         private readonly KeyNames _keys;
         private readonly PickupNames _pickups;
+        private readonly PromptDetails _details;
         private readonly RectF[] _candidates = new RectF[6];
+        private readonly TextBlock[] _blocks = { new TextBlock(), new TextBlock() };
+
+        // Hinweis des Bruders, der in diesem Bild schon dran war; ohne Breite gibt es keinen.
+        private RectF _taken;
+        private string _takenDetail;
 
         public PromptPainter(UiTexts texts, KeyNames keys, PickupNames pickups)
         {
             _texts = texts;
             _keys = keys;
             _pickups = pickups;
+            _details = new PromptDetails(texts, pickups);
+        }
+
+        /// <summary>Vor dem ersten Bruder jedes Bildes.</summary>
+        public void Begin()
+        {
+            _taken = default;
+            _takenDetail = null;
         }
 
         public void Paint(List<UiItem> ui, Player player, in HudInput input, HudBlockers blockers)
@@ -42,12 +59,32 @@ namespace NeonFrost.Presentation.Hud
             string holdKey = !input.Session.Run.Options.TapsToInteract ? "hud.prompt_hold"
                 : player.Interaction.IsTapped ? "hud.prompt_tapped" : "hud.prompt_tap";
             string text = TextOf(preview, input.Floor, input.Session.Run.Credits, input.KindOf((int)player.Brother), holdKey);
+            int brother = (int)player.Brother;
+            ViewPlan view = input.Plan.ViewOf(brother);
             float width = System.Math.Min(MaxWidth, TextFit.Width(text, HudStyle.NormalFont) + Gap * 2f);
-            ViewPlan view = input.Plan.ViewOf((int)player.Brother);
-            RectF place = PlaceFor(view, preview.Pos, width, blockers);
+
+            // Stehen beide im selben Bild vor demselben Ding, genügt dieselbe Erklärung einmal.
+            string detail = _details.Of(input.Session, player, preview);
+            detail = input.Plan.ViewCount == 1 && detail == _takenDetail ? null : detail;
+            float detailHeight = detail == null ? 0f : _blocks[brother].Fit(detail, DetailWidth, HudStyle.SmallFont) + DetailBottom;
+            float fullWidth = detail == null ? width : System.Math.Max(width, _blocks[brother].Width + Gap * 2f);
+            if (!TryPlace(view, preview.Pos, fullWidth, Height + detailHeight, blockers, out RectF place) && detail != null)
+            {
+                detail = null;
+                TryPlace(view, preview.Pos, width, Height, blockers, out place);
+            }
+
+            _taken = place;
+            _takenDetail = detail;
             ui.Add(UiItem.Panel(place, HudStyle.Panel));
-            ui.Add(TextFit.Line(new RectF(place.X + Gap, place.Y, place.Width - Gap * 2f, place.Height), text, HudStyle.NormalFont,
+            ui.Add(TextFit.Line(new RectF(place.X + Gap, place.Y, place.Width - Gap * 2f, Height), text, HudStyle.NormalFont,
                 isBlocked ? HudStyle.Dim : HudStyle.Text, UiAlign.Center));
+            if (detail != null)
+            {
+                _blocks[brother].PaintFitted(ui, new RectF(place.X + Gap, place.Y + Height, place.Width - Gap * 2f, detailHeight),
+                    HudStyle.Dim, UiAlign.Center);
+            }
+
             float progress = player.Interaction.TargetId == preview.TargetId ? player.Interaction.Progress : 0f;
             if (progress > 0f)
             {
@@ -93,38 +130,43 @@ namespace NeonFrost.Presentation.Hud
 
         private string NameOf(FloorState floor, int id)
         {
-            for (int i = 0; i < floor.Pickups.Count; i++)
-            {
-                if (floor.Pickups[i].Id == id)
-                {
-                    return _pickups.Of(floor.Pickups[i]) ?? "";
-                }
-            }
-
-            return "";
+            Pickup pickup = floor.FindPickup(id);
+            return pickup == null ? "" : _pickups.Of(pickup) ?? "";
         }
 
-        // Über dem Ziel, darunter, daneben, und zuletzt am unteren Rand der Ansicht: der erste freie Platz gilt.
-        private RectF PlaceFor(ViewPlan view, Vec2 target, float width, HudBlockers blockers)
+        // Über dem Ziel, darunter, daneben, zuletzt weiter weg: der erste freie Platz gilt. Falsch, wenn keiner frei ist; dann
+        // nennt place den, der wenigstens den anderen Hinweis nicht verdeckt.
+        private bool TryPlace(ViewPlan view, Vec2 target, float width, float height, HudBlockers blockers, out RectF place)
         {
             RectF figure = HudLayout.FigureOf(view, target);
             float centered = figure.Center.X - width * 0.5f;
-            _candidates[0] = new RectF(centered, figure.Top - Height - Gap, width, Height);
-            _candidates[1] = new RectF(centered, figure.Bottom + Gap, width, Height);
-            _candidates[2] = new RectF(figure.Right + Gap, figure.Center.Y - Height * 0.5f, width, Height);
-            _candidates[3] = new RectF(figure.Left - Gap - width, figure.Center.Y - Height * 0.5f, width, Height);
-            _candidates[4] = new RectF(centered, figure.Top - Height * 3f - Gap, width, Height);
-            _candidates[5] = new RectF(centered, figure.Bottom + Height * 2f + Gap, width, Height);
+            _candidates[0] = new RectF(centered, figure.Top - height - Gap, width, height);
+            _candidates[1] = new RectF(centered, figure.Bottom + Gap, width, height);
+            _candidates[2] = new RectF(figure.Right + Gap, figure.Center.Y - height * 0.5f, width, height);
+            _candidates[3] = new RectF(figure.Left - Gap - width, figure.Center.Y - height * 0.5f, width, height);
+            _candidates[4] = new RectF(centered, figure.Top - height - Height * 2f - Gap, width, height);
+            _candidates[5] = new RectF(centered, figure.Bottom + Height * 2f + Gap, width, height);
+            place = KeepInside(view.LogicalRect, _candidates[4]);
+            bool isFallbackFree = !place.Overlaps(_taken);
             for (int i = 0; i < _candidates.Length; i++)
             {
-                RectF place = KeepInside(view.LogicalRect, _candidates[i]);
-                if (!blockers.IsCovered(place))
+                RectF candidate = KeepInside(view.LogicalRect, _candidates[i]);
+                if (candidate.Overlaps(_taken))
                 {
-                    return place;
+                    continue;
                 }
+
+                if (!blockers.IsCovered(candidate))
+                {
+                    place = candidate;
+                    return true;
+                }
+
+                place = isFallbackFree ? place : candidate;
+                isFallbackFree = true;
             }
 
-            return KeepInside(view.LogicalRect, _candidates[4]);
+            return false;
         }
 
         private static RectF KeepInside(RectF view, RectF rect)

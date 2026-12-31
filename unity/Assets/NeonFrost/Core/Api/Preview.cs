@@ -29,6 +29,11 @@ namespace NeonFrost.Core.Api
         /// <summary>Textschlüssel des Hinderungsgrundes; leer, wenn es geht.</summary>
         public readonly string Refusal;
 
+        /// <summary>Zahlen für die Erklärzeile, {n} und {m}; 0, wenn der Text keine braucht.</summary>
+        public readonly int Count;
+
+        public readonly int Reward;
+
         internal InteractionPreview(in InteractionTarget target)
         {
             TargetId = target.Id;
@@ -37,6 +42,8 @@ namespace NeonFrost.Core.Api
             PriceCredits = target.PriceCredits;
             TextKey = target.TextKey ?? "";
             Refusal = target.Refusal ?? "";
+            Count = target.Count;
+            Reward = target.Reward;
         }
     }
 

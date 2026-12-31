@@ -18,9 +18,28 @@ namespace NeonFrost.Core.Brains
     /// </summary>
     internal static class PsychoMoves
     {
-        /// <summary>Schreckmoment eines Cyberpsychos; kürzer als bei einer Wache, aber sichtbar.</summary>
-
         private const string BrokenNotice = "notices.psycho_broken";
+        private const string NearNotice = "notices.psycho_near";
+        private const string NearSound = "alarm";
+
+        // Pegel des Warnklangs, etwas leiser als ein echter Alarm; Technik wie bei allen Klängen aus dem Kern.
+        private const float NearLevel = 0.9f;
+
+        // Dringlichste Stufe der Meldungen: Sie verdrängt, was gerade dasteht.
+        private const int NearImportance = 3;
+
+        /// <summary>Sieht der erste Cyberpsycho der Ebene einen Bruder, warnen Klang und Meldung beide.</summary>
+        public static void Warn(FloorContext c, Npc npc)
+        {
+            if (npc.Origin.Role != SpawnRole.Psycho || npc.IsAlly || c.Floor.IsPsychoAnnounced)
+            {
+                return;
+            }
+
+            c.Floor.IsPsychoAnnounced = true;
+            c.Notice(NearNotice, importance: NearImportance);
+            c.Emit(new SimEvent(SimEventKind.Sound, npc.Id, pos: npc.Pos, amount: NearLevel, key: NearSound));
+        }
 
         /// <summary>Wahr, wenn er in diesem Schritt mit seinem Spezialangriff beschäftigt ist.</summary>
         public static bool TryAct(FloorContext c, Npc npc, Actor target)

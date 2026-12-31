@@ -30,7 +30,8 @@ namespace NeonFrost.Core.Interactions
 
                 // Ist zu wenig Geld da, steht das schon an der Beschriftung und nicht erst nach dem Druck.
                 string refusal = offer.Refusal.Length == 0 && offer.PriceCredits > c.Run.Credits ? "stations.no_credits" : offer.Refusal;
-                target = new InteractionTarget(this, npc.Id, npc.Pos, offer.Seconds, offer.PriceCredits, offer.TextKey, refusal);
+                target = new InteractionTarget(this, npc.Id, npc.Pos, offer.Seconds, offer.PriceCredits, offer.TextKey, refusal,
+                    offer.Count, offer.Reward);
                 nearest = distance;
                 isFound = true;
             }
