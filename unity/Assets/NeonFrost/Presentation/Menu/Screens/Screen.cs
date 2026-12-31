@@ -38,6 +38,9 @@ namespace NeonFrost.Presentation.Menu.Screens
 
         /// <summary>Die Fahrt im Aufzug ist zu Ende oder übersprungen; die nächste Etage beginnt.</summary>
         FinishRide,
+
+        /// <summary>Auf der Spitze ist abgestimmt; das Ende folgt.</summary>
+        EndRun,
         Quit,
 
         /// <summary>Profil über alle Läufe zeigen.</summary>

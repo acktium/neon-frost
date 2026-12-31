@@ -56,6 +56,7 @@ namespace NeonFrost.Presentation.Frame
         private readonly HeadLabels _labels;
         private readonly StreetDecor _decor;
         private readonly DanceFloorPainter _dance;
+        private readonly TowerView _towerView;
         private readonly WallSigns _signs;
         private readonly HeadBars _headBars;
         private readonly RoofStates _roofs;
@@ -86,6 +87,7 @@ namespace NeonFrost.Presentation.Frame
             _vehicles = new VehiclePainter(sprites);
             _decor = new StreetDecor(scene, sprites);
             _dance = new DanceFloorPainter(scene.Ground, sprites);
+            _towerView = new TowerView(scene.TowerView, sprites);
             _signs = new WallSigns(scene.Signs, sprites);
             _headBars = new HeadBars(sprites, art, _looks);
             _roofs = new RoofStates(scene.Roofs);
@@ -202,6 +204,7 @@ namespace NeonFrost.Presentation.Frame
         private void PaintView(ViewPlan view, bool isHalf)
         {
             _tiles.CopyTo(_scene);
+            _towerView.Paint(_scene);
             _decor.Paint(_scene);
             _dance.Paint(_scene);
             _signs.Paint(_scene);

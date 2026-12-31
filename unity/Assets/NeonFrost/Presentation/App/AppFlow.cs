@@ -83,6 +83,7 @@ namespace NeonFrost.Presentation.App
             : Session.Phase == SessionPhase.Floor ? AudioScene.Floor
             : Session.Phase == SessionPhase.Rest ? AudioScene.Campfire
             : Session.Phase == SessionPhase.Elevator ? AudioScene.Elevator
+            : Session.Phase == SessionPhase.Summit ? AudioScene.Summit
             : Session.Phase == SessionPhase.Victory ? AudioScene.Victory : AudioScene.GameOver;
 
         /// <summary>Je Bild einmal vor den Kernschritten.</summary>
@@ -117,19 +118,15 @@ namespace NeonFrost.Presentation.App
         {
             SaveRun();
             _screens.Clear();
-            if (Session.Phase == SessionPhase.Rest)
-            {
-                _screens.Add(new RestScreen(_services, Session));
-            }
-            else if (Session.Phase == SessionPhase.Elevator)
-            {
-                _screens.Add(new ElevatorScreen(_services, Session));
-            }
-            else if (Session.Phase != SessionPhase.Floor)
+            if (Session.Phase == SessionPhase.Victory || Session.Phase == SessionPhase.GameOver)
             {
                 RunRecords records = _book.End(Session, Session.Phase == SessionPhase.Victory);
                 _settings.NoteWins(_book.Profile.Wins);
                 _screens.Add(new EndScreen(_services, Session, _book.Profile, records));
+            }
+            else
+            {
+                ShowBreak();
             }
         }
 
@@ -235,6 +232,9 @@ namespace NeonFrost.Presentation.App
                     Session.Execute(step == FlowStep.FinishRest ? RunCommand.FinishRest() : RunCommand.FinishRide());
                     SaveRun();
                     BeginPlaying();
+                    break;
+                case FlowStep.EndRun:
+                    OnPhaseChanged();
                     break;
             }
         }
@@ -349,9 +349,23 @@ namespace NeonFrost.Presentation.App
 
             Session = GameSession.Resume(_content, save, _settings.ToRunOptions());
             BeginPlaying();
-            if (Session.Phase == SessionPhase.Rest)
+            ShowBreak();
+        }
+
+        // Rast, Aufzug und Spitze: Hier ruht die Ebene; läuft sie, geschieht nichts.
+        private void ShowBreak()
+        {
+            switch (Session.Phase)
             {
-                _screens.Add(new RestScreen(_services, Session));
+                case SessionPhase.Rest:
+                    _screens.Add(new RestScreen(_services, Session));
+                    break;
+                case SessionPhase.Elevator:
+                    _screens.Add(new ElevatorScreen(_services, Session));
+                    break;
+                case SessionPhase.Summit:
+                    _screens.Add(new SummitScreen(_services, Session));
+                    break;
             }
         }
 

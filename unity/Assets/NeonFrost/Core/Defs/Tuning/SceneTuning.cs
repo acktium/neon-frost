@@ -18,12 +18,14 @@ namespace NeonFrost.Core.Defs.Tuning
             Ground = new SceneGround(r.Object("ground", "Neonbahnen, Hauptweg, Türvorplätze, Tanzfläche und Spuren am Boden"));
             Lamps = new SceneLamps(r.Object("lamps", "Stärke der Lichter in der Welt"));
             Roofs = new SceneRoofs(r.Object("roofs", "geschlossene Dächer"));
+            TowerView = new SceneTowerView(r.Object("towerView", "Aussicht vom Balkon des Turms"));
             Signs = new SceneSigns(r.Object("signs", "Leuchtschilder an Hauswänden"));
         }
 
         public ScenePower Power { get; }
         public SceneFlicker Flicker { get; }
         public SceneWetFloor WetFloor { get; }
+        public SceneTowerView TowerView { get; }
         public SceneSky Sky { get; }
         public SceneWindows Windows { get; }
         public SceneDoors Doors { get; }
@@ -100,6 +102,25 @@ namespace NeonFrost.Core.Defs.Tuning
         public float FogWetness { get; }
         public float RainDarkening { get; }
         public float RainGrayness { get; }
+    }
+
+    /// <summary>Hält die Werte für die Stadt, die man vom Balkon des Turms sieht.</summary>
+    public sealed class SceneTowerView
+    {
+        internal SceneTowerView(FieldReader r)
+        {
+            Tone = r.Float("tone", 0f, 1f, "Helligkeit der Stadt; dunkler tritt sie hinter das Spielfeld zurück");
+            BackFollow = r.Float("backFollow", 0f, 1f, "so weit wandern ferne Häuser mit der Kamera, 1 heißt ganz");
+            FrontFollow = r.Float("frontFollow", 0f, 1f, "so weit wandern nahe Häuser mit der Kamera");
+            GlowPerStage = r.Float("glowPerStage", 0f, 1f, "Stärke des Feuerscheins, je Etage so viel mehr");
+            GlowSeconds = r.Float("glowSeconds", 0.5f, 60f, "so lange dauert ein Auf und Ab des Feuerscheins");
+        }
+
+        public float Tone { get; }
+        public float BackFollow { get; }
+        public float FrontFollow { get; }
+        public float GlowPerStage { get; }
+        public float GlowSeconds { get; }
     }
 
     /// <summary>Hält die Werte für Nebel, Wolkenschatten und Böen im Bild.</summary>

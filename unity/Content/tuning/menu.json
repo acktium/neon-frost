@@ -25,5 +25,7 @@
   "rideLiftStart": 230,
   "rideLiftEnd": 0,
   "rideFireStart": 0.2,
-  "rideFireEnd": 1
+  "rideFireEnd": 1,
+  "endingLights": 24,
+  "endingLightPxPerSecond": 12
 }

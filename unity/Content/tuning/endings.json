@@ -1,0 +1,61 @@
+{
+  "pathFrom": 6,
+  "summit": {
+    "id": "core",
+    "first": { "trust": 2, "festival": 2 },
+    "second": { "trust": -4, "resistance": -4, "fear": 3, "police": 4 }
+  },
+  "endings": [
+    {
+      "id": "remembered",
+      "path": "rescue",
+      "minBrotherTrust": 60,
+      "maxQuarrels": 0,
+      "minSecretRooms": 5,
+      "sunShare": 1,
+      "snowWindFactor": -0.2,
+      "lightColor": "#50f0ff",
+      "lightMotion": "swing"
+    },
+    {
+      "id": "rescued",
+      "path": "rescue",
+      "minBrotherTrust": 60,
+      "sunShare": 1,
+      "snowWindFactor": -0.2,
+      "lightColor": "#ffd682",
+      "lightMotion": "drift"
+    },
+    {
+      "id": "taken_over",
+      "path": "takeover",
+      "sunShare": 0.25,
+      "snowWindFactor": 0.35,
+      "lightColor": "#ff6a4a",
+      "lightMotion": "rise"
+    },
+    {
+      "id": "doomed",
+      "path": "doom",
+      "sunShare": 0.25,
+      "snowWindFactor": 0.35,
+      "lightColor": "#ff6a4a",
+      "lightMotion": "rise"
+    },
+    {
+      "id": "two_ways",
+      "minQuarrels": 4,
+      "sunShare": 0.25,
+      "snowWindFactor": -0.2,
+      "lightColor": "#96beeb",
+      "lightMotion": "fall"
+    },
+    {
+      "id": "spring",
+      "sunShare": 1,
+      "snowWindFactor": -0.2,
+      "lightColor": "#a0f0b4",
+      "lightMotion": "drift"
+    }
+  ]
+}

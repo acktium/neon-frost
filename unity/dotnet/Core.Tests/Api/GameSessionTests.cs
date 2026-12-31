@@ -83,12 +83,14 @@ namespace NeonFrost.Core.Tests.Api
         }
 
         [Test]
-        public void LastFloorEndsInVictory()
+        public void LastFloorEndsInVictoryAfterTheVote()
         {
             int last = TestContent.Db.Tuning.Run.FloorCount;
             GameSession session = GameSession.StartRun(TestContent.Db, new RunSetup(1, TestContent.Class, "", startFloor: last,
                 startStage: TestContent.Db.Floors.All[last - 1].LastStage));
             LeaveWith(session, FloorOutcome.Completed);
+            Assert.That(session.Phase, Is.EqualTo(SessionPhase.Summit));
+            session.Execute(RunCommand.Decide(0, 0));
             Assert.That(session.Phase, Is.EqualTo(SessionPhase.Victory));
         }
 

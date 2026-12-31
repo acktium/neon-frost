@@ -262,6 +262,11 @@ namespace NeonFrost.Presentation.Tests.Ui
             game.Session.Run.Chips = 0;
             game.Session.Floor.Outcome = isVictory ? FloorOutcome.Completed : FloorOutcome.Defeat;
             game.Wait(0.7f);
+            if (isVictory)
+            {
+                game.VoteOnTheSummit();
+            }
+
             Assert.That(game.Session.Phase, Is.EqualTo(phase));
             Assert.That(game.App.Screen, Is.InstanceOf<EndScreen>());
             Assert.That(game.Saves.TryLoad(SaveNames.Run, out _), Is.False, "ein beendeter Lauf lässt sich nicht fortsetzen");

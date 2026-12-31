@@ -35,10 +35,11 @@ namespace NeonFrost.Core.Api
     /// <summary>Sagt der Rast, welche Frage ansteht und was jede Antwort bewirkt; ändert nichts.</summary>
     public static class CampfirePreview
     {
-        /// <summary>Offene Frage dieser Rast; null, wenn es keine gibt oder sie beantwortet ist.</summary>
+        /// <summary>Offene Frage dieser Rast oder auf der Spitze; null, wenn es keine gibt oder sie beantwortet ist.</summary>
         public static CampfireQuestionDef QuestionOf(GameSession session)
         {
-            return session.Phase == SessionPhase.Rest ? CampfireService.QuestionOf(session.Content, session.Run) : null;
+            return session.Phase == SessionPhase.Rest || session.Phase == SessionPhase.Summit
+                ? CampfireService.QuestionOf(session.Content, session.Run) : null;
         }
 
         /// <summary>Folgen einer Antwort, gerechnet mit denselben Funktionen wie das Spiel.</summary>

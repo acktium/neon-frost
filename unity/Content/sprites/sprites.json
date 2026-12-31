@@ -2230,6 +2230,14 @@
     {"id": "ui/face_small_pyro", "width": 60, "height": 60, "anchorX": 0, "anchorY": 0, "glow": false},
     {"id": "ui/face_small_runner", "width": 60, "height": 60, "anchorX": 0, "anchorY": 0, "glow": false},
     {"id": "ui/face_small_santa", "width": 60, "height": 60, "anchorX": 0, "anchorY": 0, "glow": false},
-    {"id": "ui/face_small_tank", "width": 60, "height": 60, "anchorX": 0, "anchorY": 0, "glow": false}
+    {"id": "ui/face_small_tank", "width": 60, "height": 60, "anchorX": 0, "anchorY": 0, "glow": false},
+    {"id": "world/tower_view_lobby_back", "width": 1280, "height": 240, "anchorX": 0, "anchorY": 0, "glow": false},
+    {"id": "world/tower_view_lobby_front", "width": 1280, "height": 240, "anchorX": 0, "anchorY": 0, "glow": false},
+    {"id": "world/tower_view_security_back", "width": 1280, "height": 288, "anchorX": 0, "anchorY": 0, "glow": false},
+    {"id": "world/tower_view_security_front", "width": 1280, "height": 288, "anchorX": 0, "anchorY": 0, "glow": false},
+    {"id": "world/tower_view_panorama_back", "width": 1280, "height": 336, "anchorX": 0, "anchorY": 0, "glow": false},
+    {"id": "world/tower_view_panorama_front", "width": 1280, "height": 336, "anchorX": 0, "anchorY": 0, "glow": false},
+    {"id": "world/tower_view_core_back", "width": 1280, "height": 288, "anchorX": 0, "anchorY": 0, "glow": false},
+    {"id": "world/tower_view_core_front", "width": 1280, "height": 288, "anchorX": 0, "anchorY": 0, "glow": false}
   ]
 }

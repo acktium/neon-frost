@@ -14,9 +14,22 @@ namespace NeonFrost.Presentation.Menu.Screens
     {
         private const float Percent = 100f;
 
+        // Etwas schmaler als eine Karte; hier bricht der Satz auf der Spitze um.
+        private const float LineWidth = 480f;
+
         public static List<string> Of(UiTexts texts, GameSession session, CampfireQuestionDef question, int answer)
         {
             var lines = new List<string>();
+            if (session.Phase == SessionPhase.Summit)
+            {
+                // Es folgt keine Ebene mehr, auf der etwas wirken könnte; was die Wahl bedeutet, sagt ein Satz.
+                string note = texts.Get("campfire." + question.Id + (answer == 0 ? "_first_note" : "_second_note"));
+                lines.AddRange(TextFit.Wrap(note, LineWidth, HudStyle.NormalFont));
+                lines.AddRange(TextFit.Wrap(texts.Fill("campfire.traces", "text", TracesOf(texts, question.Answers[answer])), LineWidth,
+                    HudStyle.NormalFont));
+                return lines;
+            }
+
             CampfireOutlook outlook = CampfirePreview.OutlookOf(session, question, answer);
             CampfireAnswerDef def = question.Answers[answer];
             if (def.Credits != 0)

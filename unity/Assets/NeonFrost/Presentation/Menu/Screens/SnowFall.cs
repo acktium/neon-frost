@@ -18,10 +18,15 @@ namespace NeonFrost.Presentation.Menu.Screens
         private readonly Flake[] _flakes;
         private readonly float _wind;
 
-        public SnowFall(MenuTuning tuning, int count)
+        public SnowFall(MenuTuning tuning, int count) : this(tuning, count, tuning.SnowWindFactor)
+        {
+        }
+
+        /// <param name="wind">Seitliches Tempo als Anteil des Falltempos.</param>
+        public SnowFall(MenuTuning tuning, int count, float wind)
         {
             var random = new Rng(Seed);
-            _wind = tuning.SnowWindFactor;
+            _wind = wind;
             _flakes = new Flake[count];
             for (int i = 0; i < count; i++)
             {

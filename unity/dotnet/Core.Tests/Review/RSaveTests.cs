@@ -47,6 +47,13 @@ namespace NeonFrost.Core.Tests.Review
                     reloaded = Reload(reloaded);
                     unbroken.Execute(RunCommand.FinishRide());
                 }
+                else if (unbroken.Phase == SessionPhase.Summit)
+                {
+                    reloaded = Reload(reloaded);
+                    unbroken.Execute(RunCommand.Decide(1, 0));
+                    reloaded.Execute(RunCommand.Decide(1, 0));
+                    Assert.That(reloaded.Run.Ending, Is.EqualTo(unbroken.Run.Ending));
+                }
                 else if (unbroken.Phase == SessionPhase.GameOver)
                 {
                     break;

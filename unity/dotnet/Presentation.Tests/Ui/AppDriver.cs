@@ -115,6 +115,14 @@ namespace NeonFrost.Presentation.Tests.Ui
             Wait(0.5f);
         }
 
+        /// <summary>Überspringt das Gespräch auf der Spitze; beide wählen die linke Karte.</summary>
+        public void VoteOnTheSummit()
+        {
+            Tap(GameKey.Escape);
+            Wait(0.5f);
+            AgreeAtTheFire();
+        }
+
         public bool Shows(string text)
         {
             return Texts.Any(shown => shown.Contains(text));

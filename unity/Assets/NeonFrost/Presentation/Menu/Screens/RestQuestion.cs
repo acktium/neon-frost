@@ -11,7 +11,8 @@ using NeonFrost.Presentation.Input;
 namespace NeonFrost.Presentation.Menu.Screens
 {
     /// <summary>
-    /// Stellt in der Rast die eine Frage an beide Brüder. Jeder wählt an seinem Gerät zwischen zwei Karten. Sind sie sich einig,
+    /// Stellt in der Rast und auf der Spitze die eine Frage an beide Brüder. Jeder wählt an seinem Gerät zwischen zwei Karten.
+    /// Sind sie sich einig,
     /// gilt es sofort; sonst bleibt Zeit zum Umentscheiden, danach gilt die linke Karte. Fehlt ein Gerät, entscheidet der andere.
     /// </summary>
     internal sealed class RestQuestion
