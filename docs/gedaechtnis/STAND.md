@@ -1,6 +1,6 @@
 # STAND
 
-Stand: 2026-12-31, abends (Projektleitung, Runde 1 des Remake-Ausbaus). Zeigt der Ordner etwas anderes, gilt der Ordner.
+Stand: 2026-12-31, nachts (Projektleitung, Runde 2 des Remake-Ausbaus). Zeigt der Ordner etwas anderes, gilt der Ordner.
 
 ## Zwei Fassungen
 - **Python-Fassung (gespielt wird diese):** Zweig `main` = Runde 3, Tag `stabil_v4`. Start: `NEON FROST starten.bat`. Unverändert seit dem 26.12.
@@ -13,16 +13,16 @@ Stand: 2026-12-31, abends (Projektleitung, Runde 1 des Remake-Ausbaus). Zeigt de
 - Die Weiterentwicklung eines Bruders ("Polishing 15", 65.600 Zeilen) kam am 30.12. als ZIP. Sie läuft (`SIM OK`, `ALL OK`), liegt aber nicht im Repository (enthält Klarnamen). Sie ist die Vorlage des Remakes.
 
 ## Unity-Remake
-- **Runde 1 fertig (31.12. abends):** Der erste Stand sah schwächer aus als die Vorlage ("Polishing 15"), obwohl alle Tests grün waren. Nachgeholt: Stadt in Menü und Lagerfeuer, Schrift, HUD, Dächer (E-0074), Licht, Wetter, vier Hacks, Verstecke, lebende Welt, Lagerfeuerfragen (E-0075), Terminal, Hilfestufen, Grafikstufe und Bildrate (W-52). Spielen: `unity/BAUEN.bat`, dann `unity/SPIELEN.bat`.
-- **Geprüft:** 1.431 Kern- und 530 Oberflächentests, Regeln samt Klarnamen, Unity-Bau mit Selbsttest, 23 Standbilder einzeln angesehen. Ergebnis der ganzen Prüfung: `unity/STAND.md`.
+- **Runde 2 fertig (31.12. nachts), Stand 20 (W-51):** End Tower mit fünf Etagen (E-0076), Reise durchs Jahr (E-0077), sechs Ausgänge mit gemeinsamer Entscheidung (E-0078), Angriff nur mit Grund, Auftritte, Schrittklänge, höchstens sechs Kämpfende zugleich. Runde 1 davor: Aussehen und Umfang der Vorlage "Polishing 15". Spielen: `unity/SPIELEN.bat`.
+- **Geprüft:** `PRUEFEN` "ALLES GUT" (2.487 Tests), Unity-Bau mit Selbsttest, Standbilder angesehen, unabhängige Gegenprüfung behoben. Einzelheiten: `unity/STAND.md`.
 - **NICHT geprüft:** Niemand hat es gespielt, gehört oder im echten Fenster gesehen; kein Gamepad.
-- **Bildrate** auf dem Laptop rund 20 bis 29 ms ohne Fenster; Ziel 30 Bilder je Sekunde, einzelne Ausreißer, Ursache offen (`unity/docs/unity-host.md`).
+- **Bildrate** auf dem Laptop im Mittel 19 bis 25 ms ohne Fenster; Ziel 33 ms (W-52), einzelne Ausreißer, Ursache offen.
 - Was gegenüber der Vorlage fehlt: `unity/ABWEICHUNGEN.md`, "Fehlt noch". Mängel: `unity/STAND.md`.
 - Zweig `unity-remake`; Hochladen dorthin ist freigegeben, `main` bleibt die Python-Fassung.
 
 ## Nächste Schritte
 1. Die Brüder spielen den Unity-Build; danach Balance nach dem Protokoll (W-20).
-2. Runde 2 = Stand 20 (W-51): `plaene/stand-20.md`. End Tower und Karten sind in Kopien begonnen.
+2. Bewusst weggelassen aus Stand 20: geneigte Kamera (Laptop), Verhandlung mit dem Boss, neue Kartenform (erst nach einem Spielabend).
 3. Die 13 neuen Musikstücke der Python-Fassung kommen erst ins Projekt, wenn die Brüder die Rechte geklärt haben; bis dahin nicht kopieren.
 
 ## Offene Fragen an die Brüder
@@ -32,5 +32,6 @@ Stand: 2026-12-31, abends (Projektleitung, Runde 1 des Remake-Ausbaus). Zeigt de
 - Eigene Musikstücke für Weihnachtsbaum, Game Over und Lagerfeuer, oder die bisherigen behalten?
 - Schneesturm-Böe: Sicht nehmen wie in der Vorlage (W-14)? Teilung oben/unten als Option?
 - Remake: Darf ein Schuss das Nachladen abbrechen (Vorlage: nein)? Sollen Klinge und Wichtel-Bot sofort angreifen (Vorlage: ja, Remake: ruhiger)? Waffenverkauf im Laden behalten?
+- Remake, Stand 20: Passen fünf Geheimräume und kein Streit als Bedingung des geheimen Endes? Ein Rückfall im Turm nur eine Etage tiefer?
 - Unity ist zweimal installiert (unter Programme und im Hub-Ordner): Welche Installation soll bleiben?
 - Alte Fragen bleiben: von selbst lokal committen? Gilt W-25 auch auf dem zweiten Rechner?

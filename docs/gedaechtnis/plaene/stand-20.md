@@ -1,6 +1,6 @@
 # Plan: Remake fertig auf Polishing 15, danach Stand 20
 
-Stand: 2026-12-31. Von den Brüdern freigegeben; am 31.12. erweitert: alle Wünsche des Bruders aus der neuen Python-Fassung sinnvoll einbauen (W-51).
+Stand: 2026-12-31. **Beide Runden abgeschlossen**; Punkt 7 (geneigte Kamera) weggelassen, weil auf dem Laptop keine Reserve bleibt. Von den Brüdern freigegeben; am 31.12. erweitert: alle Wünsche des Bruders aus der neuen Python-Fassung sinnvoll einbauen (W-51).
 
 ## Runde 1: so schön wie Polishing 15 (zuerst abschließen)
 - Zusammengeführt: Funde der Brüder (Geschenke, Baum, Rudi, Obdachloser, Stadt im Menü, Lagerfeuer), HUD-Rückmeldungen, vier Hacks, Verstecke, Lampen, Razzia, lebende Welt, Schrift, Menüs, Vorspann.

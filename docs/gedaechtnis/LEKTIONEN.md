@@ -354,3 +354,7 @@ von draußen durch die Hauswand knacken. [2026-12-31 L]
 
 **L-204 Die Vorschau (`preview`) zeichnet mit einer breiteren Ersatzschrift.** Überlaufender Text ist dort
 kein Befund, dunkle Flächen dagegen zeigt erst der Bildtest in Unity richtig. [2026-12-31 L]
+
+**L-205 Höchstens sechs Gegner kämpfen zugleich, der Rest wartet sichtbar** (`FrontLine`, `maxFighters`);
+`AttackDirector` begrenzt nur Angriffsrechte. Beim Platztausch nie jemanden mit Angriffsrecht
+zurückschicken, sonst steigt die Kugelzahl. [2026-12-31 L]

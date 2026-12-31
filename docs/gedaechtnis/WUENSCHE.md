@@ -136,7 +136,7 @@ Chat 30.12.: Ein Bruder hat keine Programmiererfahrung und baut mit einem eigene
 ### W-50 (gilt, offen) Das Remake bietet mindestens, was die Vorlage bietet, und sieht mindestens so gut aus
 Chat 31.12.: Beim Spielen fehlten Geschenke, die Stadt im Hauptmenü und die schöne Lagerfeuerszene; so etwas soll vor der Übergabe auffallen. Folge: Bild gegen Bild mit der Vorlage vergleichen; was fehlt, steht in `unity/ABWEICHUNGEN.md`. Dächer: E-0074.
 
-### W-51 (gilt, offen) Die Wünsche des Bruders aus der neuen Python-Fassung (Polishing 16 bis 20) kommen sinnvoll ins Remake
+### W-51 (gilt, umgesetzt, ungespielt) Die Wünsche des Bruders aus der neuen Python-Fassung (Polishing 16 bis 20) kommen sinnvoll ins Remake
 Chat 31.12.: End Tower mit fünf Etagen, vier Enden, Ein-Jahr-Reise durch die Jahreszeiten, friedliche Gangs, ruhigeres Geschehen. Reihenfolge und Zuschnitt: `plaene/stand-20.md`.
 
 ### W-52 (gilt, offen) Das Remake läuft auf dem schwächeren Laptop flüssig, notfalls mit weniger Grafik
