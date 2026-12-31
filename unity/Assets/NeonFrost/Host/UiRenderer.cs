@@ -94,7 +94,7 @@ namespace NeonFrost.Host
             {
                 return a.Kind == b.Kind && a.Rect.Equals(b.Rect) && a.Color == b.Color && a.BackColor == b.BackColor
                     && a.Fill == b.Fill && a.FontSize == b.FontSize && a.Align == b.Align && a.Image.Index == b.Image.Index
-                    && a.Content == b.Content;
+                    && a.IsBold == b.IsBold && a.Content == b.Content;
             }
 
             private void ShowFill(in UiItem item)
@@ -111,6 +111,7 @@ namespace NeonFrost.Host
                 {
                     _text.text = item.Content ?? "";
                     _text.fontSize = Mathf.Max(1, Mathf.RoundToInt(item.FontSize));
+                    _text.fontStyle = item.IsBold ? FontStyle.Bold : FontStyle.Normal;
                     _text.color = WorldUnits.Tint(item.Color);
                     _text.alignment = item.Align == UiAlign.Left ? TextAnchor.MiddleLeft
                         : item.Align == UiAlign.Center ? TextAnchor.MiddleCenter : TextAnchor.MiddleRight;

@@ -48,7 +48,8 @@ namespace NeonFrost.Presentation.Menu.Screens
             _title = title;
             _text = text;
             var entries = new[] { MenuEntry.Action(NoId, no), MenuEntry.Action(YesId, yes) };
-            _list = new MenuList(entries, new RectF(_box.X + 90f, _box.Bottom - 104f, _box.Width - 180f, 90f), new MenuModelStyle(), NoId);
+            _list = new MenuList(entries, new RectF(_box.X + 90f, _box.Bottom - 104f, _box.Width - 180f, 90f), ScreenArt.Style(services),
+                NoId);
         }
 
         public DialogAnswer Update(in MenuInput input, float deltaSeconds)
@@ -72,13 +73,13 @@ namespace NeonFrost.Presentation.Menu.Screens
 
         public void Paint(List<UiItem> ui)
         {
-            ui.Add(UiItem.Panel(ScreenArt.Whole, new Rgba(0, 0, 0, 150)));
-            ui.Add(UiItem.Panel(_box, new Rgba(16, 22, 42, 250)));
-            ui.Add(UiItem.Panel(new RectF(_box.X, _box.Y, _box.Width, 4f), HudStyle.Amber));
-            ui.Add(TextFit.Line(new RectF(_box.X + 20f, _box.Y + 14f, _box.Width - 40f, 36f), _title, 24f, HudStyle.Amber, UiAlign.Center));
+            ui.Add(UiItem.Panel(ScreenArt.Whole, new Rgba(2, 3, 8, 185)));
+            NeonFrame.Box(ui, _services.Icons, _box, HudStyle.Amber);
+            ui.Add(TextFit.Line(new RectF(_box.X + 20f, _box.Y + 14f, _box.Width - 40f, 36f), _title, 26f, HudStyle.Amber, UiAlign.Center,
+                isBold: true));
             _block.Paint(ui, _text, new RectF(_box.X + 30f, _box.Y + 62f, _box.Width - 60f, 90f), HudStyle.NormalFont + 1f, HudStyle.Text,
                 UiAlign.Center);
-            _list.Paint(ui);
+            _list.Paint(ui, _services.Seconds);
         }
     }
 }

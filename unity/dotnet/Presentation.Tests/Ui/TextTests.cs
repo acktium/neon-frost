@@ -15,8 +15,8 @@ using NUnit.Framework;
 namespace NeonFrost.Presentation.Tests.Ui
 {
     /// <summary>
-    /// Prüft, dass jeder Text der Oberfläche vorhanden ist und in sein Rechteck passt. Die Breite ist geschätzt; die echte
-    /// Schrift kennt nur der Host.
+    /// Prüft, dass jeder Text der Oberfläche vorhanden ist und in sein Rechteck passt. Die Breiten stehen in FontWidths; dass
+    /// sie zur Schriftdatei passen, prüft FontTests.
     /// </summary>
     public sealed class TextTests
     {
@@ -91,6 +91,8 @@ namespace NeonFrost.Presentation.Tests.Ui
             game.Tap(PadButtons.A);
             CheckScreen(game, "beide bereit");
             game.Wait(TestContent.Real.Tuning.Menu.StartHoldSeconds + 0.2f);
+            CheckScreen(game, "Vorspann");
+            game.Tap(GameKey.Escape);
             CheckScreen(game, "Partie");
             game.Tap(GameKey.Escape);
             CheckScreen(game, "Pause");
@@ -190,7 +192,7 @@ namespace NeonFrost.Presentation.Tests.Ui
                 if (item.Kind == UiKind.Text)
                 {
                     Assert.That(IsMissing(item.Content), Is.False, where + ": " + item.Content);
-                    Assert.That(TextFit.Width(item.Content, item.FontSize), Is.LessThanOrEqualTo(item.Rect.Width + 0.5f),
+                    Assert.That(TextFit.Width(item.Content, item.FontSize, item.IsBold), Is.LessThanOrEqualTo(item.Rect.Width + 0.5f),
                         where + ": zu breit: " + item.Content);
                 }
 

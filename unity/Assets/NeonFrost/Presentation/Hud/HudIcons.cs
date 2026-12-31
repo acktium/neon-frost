@@ -11,6 +11,7 @@ namespace NeonFrost.Presentation.Hud
     {
         private readonly Dictionary<string, SpriteRef> _byItem = new Dictionary<string, SpriteRef>(StringComparer.Ordinal);
         private readonly Dictionary<string, SpriteRef> _portraits = new Dictionary<string, SpriteRef>(StringComparer.Ordinal);
+        private readonly Dictionary<string, SpriteRef> _faces = new Dictionary<string, SpriteRef>(StringComparer.Ordinal);
         private readonly SpriteRef[] _crosshairs = new SpriteRef[8];
 
         public HudIcons(ContentDb content, SpriteCatalog sprites)
@@ -34,6 +35,8 @@ namespace NeonFrost.Presentation.Hud
             {
                 _portraits["0" + playable.Id] = sprites.Find(playable.Portraits.Big);
                 _portraits["1" + playable.Id] = sprites.Find(playable.Portraits.Small);
+                _faces["0" + playable.Id] = FaceOf(sprites, playable.Portraits.Big);
+                _faces["1" + playable.Id] = FaceOf(sprites, playable.Portraits.Small);
             }
 
             for (int i = 0; i < _crosshairs.Length; i++)
@@ -51,6 +54,11 @@ namespace NeonFrost.Presentation.Hud
             StarOn = sprites.Find("icons/wanted_star_on");
             StarOff = sprites.Find("icons/wanted_star_off");
             Logo = sprites.Find("ui/logo");
+            Shine = sprites.Find("ui/shine_top");
+            Band = sprites.Find("ui/band");
+            ArrowLeft = sprites.Find("ui/arrow_left");
+            ArrowRight = sprites.Find("ui/arrow_right");
+            Lock = sprites.Find("ui/lock");
         }
 
         public SpriteRef Credits { get; }
@@ -63,6 +71,15 @@ namespace NeonFrost.Presentation.Hud
         public SpriteRef StarOff { get; }
         public SpriteRef Logo { get; }
 
+        /// <summary>Verlauf, oben hell und unten durchsichtig.</summary>
+        public SpriteRef Shine { get; }
+
+        /// <summary>Weiches waagerechtes Band hinter einer gewählten Zeile.</summary>
+        public SpriteRef Band { get; }
+        public SpriteRef ArrowLeft { get; }
+        public SpriteRef ArrowRight { get; }
+        public SpriteRef Lock { get; }
+
         /// <summary>Bild einer Waffe, eines Items oder Implantats; ohne Eintrag "kein Bild".</summary>
         public SpriteRef Of(string item)
         {
@@ -74,9 +91,20 @@ namespace NeonFrost.Presentation.Hud
             return _portraits[(brother == 0 ? "0" : "1") + playableClass];
         }
 
+        /// <summary>Dasselbe Porträt in klein, für die Kästen im Spiel: Verkleinert zeichnet der Host es unsauber.</summary>
+        public SpriteRef Face(int brother, string playableClass)
+        {
+            return _faces[(brother == 0 ? "0" : "1") + playableClass];
+        }
+
         public SpriteRef Crosshair(int brother, bool isGamepad, bool isBig)
         {
             return _crosshairs[(isGamepad ? 1 : 0) + (brother == 0 ? 0 : 2) + (isBig ? 4 : 0)];
+        }
+
+        private static SpriteRef FaceOf(SpriteCatalog sprites, string portrait)
+        {
+            return sprites.Find(portrait.Replace("portrait_", "face_"));
         }
     }
 }

@@ -39,8 +39,7 @@ namespace NeonFrost.Presentation.Menu.Screens
                 }
             }
 
-            _skipHint = services.Texts.Fill("menu.rest_skip", "key", Both(GameKey.Enter, PadButtons.A), "other",
-                Both(GameKey.Escape, PadButtons.B));
+            _skipHint = ScreenArt.SkipHint(services);
         }
 
         public override void Paint(List<UiItem> ui)
@@ -137,11 +136,6 @@ namespace NeonFrost.Presentation.Menu.Screens
             }
 
             return true;
-        }
-
-        private string Both(GameKey key, PadButtons button)
-        {
-            return Services.Keys.Of(InputSource.Of(key)) + " / " + Services.Keys.Of(InputSource.Of(button));
         }
     }
 }

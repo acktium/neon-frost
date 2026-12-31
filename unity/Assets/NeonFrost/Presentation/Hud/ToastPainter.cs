@@ -42,14 +42,14 @@ namespace NeonFrost.Presentation.Hud
             {
                 float width = Math.Min(field.Width, TextFit.Width(text, wanted) + 32f);
                 RectF area = RectF.FromCenter(field.Center, width, field.Height);
-                ui.Add(UiItem.Panel(area, HudStyle.Panel));
+                NeonFrame.Plate(ui, area, color);
                 ui.Add(TextFit.Line(new RectF(area.X + Padding, area.Y, area.Width - Padding * 2f, area.Height), text, wanted, color,
                     UiAlign.Center));
                 return area;
             }
 
             var tall = new RectF(field.X, field.Y, field.Width, _block.Fit(text, inner, SmallestLine) + 10f);
-            ui.Add(UiItem.Panel(tall, HudStyle.Panel));
+            NeonFrame.Plate(ui, tall, color);
             _block.PaintFitted(ui, new RectF(tall.X + Padding, tall.Y + 5f, inner, tall.Height), color, UiAlign.Center);
             return tall;
         }
@@ -59,10 +59,12 @@ namespace NeonFrost.Presentation.Hud
         {
             float strength = MathUtil.Clamp01(left / BannerFadeSeconds);
             RectF area = HudLayout.Banner(HasBoss(floor));
-            ui.Add(UiItem.Panel(area, HudStyle.Panel.Faded(strength)));
+            int from = ui.Count;
+            NeonFrame.Plate(ui, area, HudStyle.Cyan);
+            HudStyle.Fade(ui, from, strength);
             ui.Add(TextFit.Line(new RectF(area.X, area.Y, area.Width, 40f),
                 _texts.Fill("hud.floor_banner", "n", _texts.Number(floor.Number), "name", floor.Def.Name), 28f,
-                HudStyle.Cyan.Faded(strength), UiAlign.Center));
+                HudStyle.Cyan.Faded(strength), UiAlign.Center, isBold: true));
             ui.Add(TextFit.Line(new RectF(area.X, area.Y + 40f, area.Width, 26f), floor.Def.DistrictName, HudStyle.NormalFont,
                 HudStyle.Dim.Faded(strength), UiAlign.Center));
             return area;

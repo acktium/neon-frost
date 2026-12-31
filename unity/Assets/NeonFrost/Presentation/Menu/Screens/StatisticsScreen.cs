@@ -28,8 +28,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         public StatisticsScreen(ScreenServices services, PlayerProfile profile) : base(services)
         {
             _profile = profile;
-            _back = services.Texts.Fill("menu.profile_back", "key", services.Keys.Of(InputSource.Of(GameKey.Escape)) + " / "
-                + services.Keys.Of(InputSource.Of(PadButtons.B)));
+            _back = ScreenArt.BackHint(services);
             CollectRuns();
             CollectFight();
         }
@@ -43,9 +42,9 @@ namespace NeonFrost.Presentation.Menu.Screens
             if (_classWins != null)
             {
                 // Bis zu acht Klassen passen nicht in eine Zeile; sie stehen darunter.
-                var place = new RectF(LeftColumn, Top + 58f + _runs.Count * RowHeight, Width, 84f);
-                ui.Add(UiItem.Panel(place, HudStyle.Panel));
-                _classBlock.Paint(ui, _classWins, new RectF(place.X + 24f, place.Y, Width - 48f, place.Height), HudStyle.NormalFont,
+                var place = new RectF(LeftColumn, Top + 64f + _runs.Count * RowHeight, Width, 88f);
+                NeonFrame.Box(ui, Services.Icons, place, HudStyle.Cyan);
+                _classBlock.Paint(ui, _classWins, new RectF(place.X + 24f, place.Y + 8f, Width - 48f, place.Height), HudStyle.NormalFont,
                     HudStyle.Text);
             }
 
@@ -64,11 +63,11 @@ namespace NeonFrost.Presentation.Menu.Screens
             return FlowStep.Close;
         }
 
-        private static void PaintColumn(List<UiItem> ui, float left, string title, List<KeyValuePair<string, string>> rows, Rgba color)
+        private void PaintColumn(List<UiItem> ui, float left, string title, List<KeyValuePair<string, string>> rows, Rgba color)
         {
-            ui.Add(UiItem.Panel(new RectF(left, Top, Width, 58f + rows.Count * RowHeight), HudStyle.Panel));
-            ui.Add(UiItem.Panel(new RectF(left, Top, Width, 4f), color));
-            ui.Add(UiItem.Text(new RectF(left, Top + 10f, Width, 32f), title, HudStyle.BigFont, color, UiAlign.Center));
+            NeonFrame.Box(ui, Services.Icons, new RectF(left, Top, Width, 58f + rows.Count * RowHeight), color);
+            ui.Add(UiItem.Text(new RectF(left, Top + 10f, Width, 32f), title, HudStyle.BigFont, color, UiAlign.Center,
+                isBold: true));
             for (int i = 0; i < rows.Count; i++)
             {
                 float top = Top + 50f + i * RowHeight;

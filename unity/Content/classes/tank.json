@@ -17,7 +17,7 @@
   "abilityName": "Rammbock",
   "abilityDescription": "{ability.seconds} s geradeaus, bricht Wände, Türen und Props, {ability.damage} Wucht je Gegner, {ability.invulnerableSeconds} s unverwundbar und laut.",
   "abilityHint": "{ability.seconds} s durch Wände und Türen, {ability.damage} Wucht je Gegner.",
-  "passiveDescription": "{health} Leben, Tempo {speedPxPerSecond}. {stat_factor.factor:reduction} % weniger erlittener Schaden; alle Panzerungen zusammen höchstens {combat.maxDamageReduction:percent} %.",
+  "passiveDescription": "{health} Leben, Tempo {speedPxPerSecond:meters} m/s. {stat_factor.factor:reduction} % weniger erlittener Schaden; alle Panzerungen zusammen höchstens {combat.maxDamageReduction:percent} %.",
   "abilityCooldownSeconds": 6,
   "abilitySound": "ability_charge",
   "ability": {

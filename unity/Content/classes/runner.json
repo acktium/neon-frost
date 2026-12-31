@@ -17,7 +17,7 @@
   "abilityName": "Blitzschritt",
   "abilityDescription": "Bis {ability.distancePx:meters} m in Blickrichtung durch Gegner und Kugeln, {ability.damage} Schockschaden auf der Linie, {ability.invulnerableSeconds} s unverwundbar. Wand oder Boss stoppt ihn.",
   "abilityHint": "Bis {ability.distancePx:meters} m durch Gegner und Kugeln, {ability.damage} Schock.",
-  "passiveDescription": "Tempo {speedPxPerSecond}. Die Ausweichrolle ist {stat_factor.factor:reduction} % früher wieder bereit.",
+  "passiveDescription": "Tempo {speedPxPerSecond:meters} m/s. Die Ausweichrolle ist {stat_factor.factor:reduction} % früher wieder bereit.",
   "abilityCooldownSeconds": 3,
   "abilitySound": "ability_dash",
   "ability": {

@@ -84,7 +84,18 @@ namespace NeonFrost.Presentation.Tests.Ui
             Tap(GameKey.Enter);
         }
 
-        /// <summary>Vom Titel ohne Spielstand in die Partie: Kai an der Tastatur, Milo am Gamepad.</summary>
+        /// <summary>Überspringt den Vorspann, falls er gerade läuft; er kommt nur vor dem ersten Lauf eines Profils.</summary>
+        public void SkipIntro()
+        {
+            if (App.Screen is IntroScreen)
+            {
+                Tap(GameKey.Escape);
+            }
+        }
+
+        /// <summary>
+        /// Vom Titel ohne Spielstand in die Partie: Kai an der Tastatur, Milo am Gamepad. Vorspann übersprungen.
+        /// </summary>
         public void StartRun()
         {
             Tap(GameKey.Enter);
@@ -93,6 +104,7 @@ namespace NeonFrost.Presentation.Tests.Ui
             Tap(GameKey.Enter);
             Tap(PadButtons.A);
             Wait(TestContent.Real.Tuning.Menu.StartHoldSeconds + 0.2f);
+            SkipIntro();
         }
 
         public bool Shows(string text)

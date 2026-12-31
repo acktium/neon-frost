@@ -6,8 +6,8 @@ using NeonFrost.Presentation.Frame;
 namespace NeonFrost.Presentation.Hud
 {
     /// <summary>
-    /// Schätzt Textbreiten, bricht Absätze um und verkleinert zu lange Zeilen. Die Schätzung ist eher zu breit als zu schmal,
-    /// weil die Schrift erst im Host feststeht.
+    /// Misst Textbreiten nach der Spielschrift, bricht Absätze um und verkleinert zu lange Zeilen. Ein kleiner Zuschlag fängt
+    /// auf, dass Unity Zeichen auf ganze Pixel rundet.
     /// </summary>
     public static class TextFit
     {
@@ -15,19 +15,21 @@ namespace NeonFrost.Presentation.Hud
         public const float MinFontSize = 12f;
 
         private const float LineFactor = 1.3f;
-        private const string Narrow = "iljtfrI.,:;'!|()[] -";
-        private const string Wide = "mwMWGOQÖ%@";
+        private const float Reserve = 1.03f;
 
-        /// <summary>Geschätzte Breite in logischen Pixeln.</summary>
-        public static float Width(string text, float fontSize)
+        // Fett zieht Unity jedes Zeichen um ein Vierundzwanzigstel der Schriftgröße auseinander.
+        private const int BoldExtra = 42;
+
+        /// <summary>Breite in logischen Pixeln samt Zuschlag.</summary>
+        public static float Width(string text, float fontSize, bool isBold = false)
         {
-            float units = 0f;
+            int units = isBold ? text.Length * BoldExtra : 0;
             foreach (char c in text)
             {
-                units += Narrow.IndexOf(c) >= 0 ? 0.34f : Wide.IndexOf(c) >= 0 ? 0.9f : char.IsUpper(c) ? 0.7f : 0.57f;
+                units += FontWidths.Of(c);
             }
 
-            return units * fontSize;
+            return units * fontSize * Reserve / 1000f;
         }
 
         public static float LineHeight(float fontSize)
@@ -36,16 +38,17 @@ namespace NeonFrost.Presentation.Hud
         }
 
         /// <summary>Größte Schrift bis wanted, mit der die Zeile in diese Breite passt; nie unter MinFontSize.</summary>
-        public static float SizeFor(string text, float width, float wanted)
+        public static float SizeFor(string text, float width, float wanted, bool isBold = false)
         {
-            float needed = Width(text, wanted);
+            float needed = Width(text, wanted, isBold);
             return needed <= width ? wanted : Math.Max(MinFontSize, wanted * width / needed);
         }
 
         /// <summary>Eine Zeile, die bei Bedarf kleiner geschrieben wird.</summary>
-        public static UiItem Line(RectF rect, string text, float fontSize, Rgba color, UiAlign align = UiAlign.Left)
+        public static UiItem Line(RectF rect, string text, float fontSize, Rgba color, UiAlign align = UiAlign.Left,
+            bool isBold = false)
         {
-            return UiItem.Text(rect, text, SizeFor(text, rect.Width, fontSize), color, align);
+            return UiItem.Text(rect, text, SizeFor(text, rect.Width, fontSize, isBold), color, align, isBold);
         }
 
         /// <summary>Bricht einen Text an Leerzeichen um. Nur aufrufen, wenn sich der Text ändert, und das Ergebnis behalten.</summary>
@@ -60,8 +63,11 @@ namespace NeonFrost.Presentation.Hud
                     string longer = line.Length == 0 ? word : line + " " + word;
                     if (line.Length > 0 && Width(longer, fontSize) > width)
                     {
-                        lines.Add(line);
-                        longer = word;
+                        // "2 s" und "55 %" bleiben zusammen, sonst stünde die Einheit allein in der nächsten Zeile.
+                        int number = IsUnit(word) ? line.LastIndexOf(' ') : -1;
+                        bool takesNumber = number > 0 && char.IsDigit(line[line.Length - 1]);
+                        lines.Add(takesNumber ? line.Substring(0, number) : line);
+                        longer = takesNumber ? line.Substring(number + 1) + " " + word : word;
                     }
 
                     line = longer;
@@ -71,6 +77,11 @@ namespace NeonFrost.Presentation.Hud
             }
 
             return lines;
+        }
+
+        private static bool IsUnit(string word)
+        {
+            return word.TrimEnd('.', ',').Length <= 2;
         }
 
         /// <summary>Schreibt umgebrochene Zeilen untereinander und gibt die Unterkante zurück.</summary>

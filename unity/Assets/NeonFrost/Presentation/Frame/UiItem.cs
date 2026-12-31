@@ -40,6 +40,9 @@ namespace NeonFrost.Presentation.Frame
 
         public UiAlign Align;
 
+        /// <summary>Nur Text: fett, für Titel und Auswahl.</summary>
+        public bool IsBold;
+
         /// <summary>Nur Bild: die Bildkennung.</summary>
         public SpriteRef Image;
 
@@ -61,11 +64,12 @@ namespace NeonFrost.Presentation.Frame
             return new UiItem { Kind = UiKind.Sprite, Rect = rect, Image = image, Color = tint };
         }
 
-        public static UiItem Text(RectF rect, string content, float fontSize, Rgba color, UiAlign align = UiAlign.Left)
+        public static UiItem Text(RectF rect, string content, float fontSize, Rgba color, UiAlign align = UiAlign.Left,
+            bool isBold = false)
         {
             return new UiItem
             {
-                Kind = UiKind.Text, Rect = rect, Content = content, FontSize = fontSize, Color = color, Align = align
+                Kind = UiKind.Text, Rect = rect, Content = content, FontSize = fontSize, Color = color, Align = align, IsBold = isBold
             };
         }
     }

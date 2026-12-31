@@ -27,6 +27,7 @@ namespace NeonFrost.Presentation.Tests.Integration
             var rng = new Rng(inputSeed);
             GameKey[] keys = Enum.GetValues(typeof(GameKey)).Cast<GameKey>().ToArray();
             PadButtons[] buttons = Enum.GetValues(typeof(PadButtons)).Cast<PadButtons>().ToArray();
+            int longest = 0;
             for (int frame = 1; frame <= Frames; frame++)
             {
                 if (frame % 5 == 0)
@@ -36,9 +37,12 @@ namespace NeonFrost.Presentation.Tests.Integration
 
                 driver.Frame();
                 CheckPicture(driver, frame);
+
+                // Der Zufall darf auch ins Hauptmenü zurückgehen; dann gibt es am Ende keine Partie mehr.
+                longest = Math.Max(longest, driver.Session?.Floor.Tick ?? 0);
             }
 
-            Assert.That(driver.Session.Floor.Tick, Is.GreaterThan(Frames / 10), "Die Partie lief kaum.");
+            Assert.That(longest, Is.GreaterThan(Frames / 10), "Die Partie lief kaum.");
         }
 
         private static void Shuffle(RawInput raw, Rng rng, IReadOnlyList<GameKey> keys, IReadOnlyList<PadButtons> buttons)

@@ -9,11 +9,14 @@ using NeonFrost.Presentation.Frame;
 namespace NeonFrost.Presentation.Hud
 {
     /// <summary>
-    /// Zeichnet die Leiste des wachen Bosses: Name, Leben in Zahlen, Marken für Phasen und Helfer, darunter, was er gerade
+    /// Zeichnet die Leiste des wachen Bosses: Name, Leben in Zahlen, Phase, Marken für Phasen und Helfer, darunter, was er gerade
     /// tut und ob man ihn angreifen kann.
     /// </summary>
     public sealed class BossPanel
     {
+        private const int Ticks = 10;
+        private const float PhaseWidth = 100f;
+
         private readonly UiTexts _texts;
 
         public BossPanel(UiTexts texts)
@@ -23,15 +26,21 @@ namespace NeonFrost.Presentation.Hud
 
         public void Paint(List<UiItem> ui, RectF area, FloorState floor, Npc boss)
         {
-            ui.Add(UiItem.Panel(area, HudStyle.Panel));
+            NeonFrame.Plate(ui, area, HudStyle.Danger);
             float width = area.Width - 20f;
-            ui.Add(TextFit.Line(new RectF(area.X + 10f, area.Y + 2f, width * 0.66f, 21f), boss.Boss.Name, HudStyle.NormalFont,
-                HudStyle.Danger));
+            ui.Add(TextFit.Line(new RectF(area.X + 10f, area.Y + 2f, width * 0.66f, 21f), boss.Boss.Name, HudStyle.NormalFont + 2f,
+                HudStyle.Danger, isBold: true));
             ui.Add(TextFit.Line(new RectF(area.X + 10f + width * 0.66f, area.Y + 2f, width * 0.34f, 21f),
                 _texts.Fill("hud.boss_health", (int)MathF.Ceiling(boss.Health), (int)MathF.Ceiling(boss.MaxHealth)),
-                HudStyle.NormalFont - 1f, HudStyle.Text, UiAlign.Right));
+                HudStyle.NormalFont - 1f, HudStyle.Text, UiAlign.Right, isBold: true));
             var bar = new RectF(area.X + 10f, area.Y + 25f, width, 11f);
             ui.Add(UiItem.Bar(bar, boss.HealthFraction, HudStyle.Danger, HudStyle.BarBack));
+            ui.Add(UiItem.Panel(new RectF(bar.X, bar.Y, bar.Width * boss.HealthFraction, 3f), new Rgba(255, 170, 170, 150)));
+            for (int i = 1; i < Ticks; i++)
+            {
+                ui.Add(UiItem.Panel(new RectF(bar.X + bar.Width * i / Ticks, bar.Y, 1f, bar.Height), new Rgba(20, 8, 12, 200)));
+            }
+
             foreach (BossPhaseDef phase in boss.Boss.Phases)
             {
                 PaintMark(ui, bar, phase.FromHealthFraction, HudStyle.Text);
@@ -43,7 +52,15 @@ namespace NeonFrost.Presentation.Hud
             }
 
             string state = StateOf(floor, boss, out Rgba color);
-            ui.Add(TextFit.Line(new RectF(area.X + 10f, area.Y + 38f, width, 17f), state, HudStyle.SmallFont, color, UiAlign.Center));
+            var line = new RectF(area.X + 10f, area.Y + 38f, width, 17f);
+            if (boss.Boss.Phases.Count > 1)
+            {
+                ui.Add(TextFit.Line(new RectF(line.X, line.Y, PhaseWidth, line.Height),
+                    _texts.Fill("hud.boss_phase", boss.BossFight.Phase + 1, boss.Boss.Phases.Count), HudStyle.SmallFont, HudStyle.Dim));
+                line = new RectF(line.X + PhaseWidth, line.Y, line.Width - PhaseWidth, line.Height);
+            }
+
+            ui.Add(TextFit.Line(line, state, HudStyle.SmallFont, color, UiAlign.Right, isBold: true));
         }
 
         private static void PaintMark(List<UiItem> ui, RectF bar, float fraction, Rgba color)

@@ -8,14 +8,14 @@ using NeonFrost.Presentation.Frame;
 namespace NeonFrost.Presentation.Hud
 {
     /// <summary>
-    /// Zeichnet, was beide Brüder angeht: einen offenen Auftrag oder den Weg zum Aufzug, Credits, Klon-Chips, Fahndung,
+    /// Zeichnet, was beide Brüder angeht: offene Aufträge oder den Weg zum Aufzug, Credits, Klon-Chips, Fahndung,
     /// Alarm. Die Leiste des Bosses zeichnet BossPanel.
     /// </summary>
     public sealed class RunPanel
     {
         // Eine Kachel (48 px) gilt in allen Texten als ein Meter.
         private const float PxPerMeter = 48f;
-        private const float TitleHeight = 32f;
+        private const float TextLeft = 36f;
         private const int MaxStars = 3;
         private const float StarSize = 16f;
 
@@ -29,34 +29,71 @@ namespace NeonFrost.Presentation.Hud
         }
 
         /// <summary>
-        /// Oben links: genau ein Auftrag mit Entfernung und Lohn; ist der Aufzug offen, ersetzt ihn "Zum Aufzug!" und worauf
-        /// er noch wartet.
+        /// Oben links: alle offenen Aufträge kurz mit Entfernung und Lohn, darunter, was der Aufzug noch braucht. Ist er offen,
+        /// steht dort nur noch "Zum Aufzug!". Gibt die belegte Fläche zurück.
         /// </summary>
-        public void PaintObjective(List<UiItem> ui, RectF area, FloorState floor)
+        public RectF PaintObjectives(List<UiItem> ui, FloorState floor)
         {
-            bool isOpen = floor.Elevator.IsOpen;
-            Objective objective = isOpen ? null : FirstOpen(floor, out int _);
-            if (!isOpen && objective == null)
+            if (floor.Elevator.IsOpen)
             {
-                return;
+                return PaintWayOut(ui, floor);
             }
 
-            bool hasCount = objective != null && objective.State.Total > 1;
-            float countWidth = hasCount ? 80f : 0f;
-            ui.Add(UiItem.Panel(area, HudStyle.Panel));
-            ui.Add(UiItem.Sprite(new RectF(area.X + 6f, area.Y + 5f, 24f, 24f), isOpen ? _icons.Exit : _icons.Objective, Rgba.White));
-            ui.Add(TextFit.Line(new RectF(area.X + 38f, area.Y, area.Width - 48f, TitleHeight),
-                isOpen ? _texts.Get("hud.to_elevator") : TitleOf(floor), HudStyle.NormalFont, isOpen ? HudStyle.Good : HudStyle.Text));
-            if (hasCount)
+            int open = CountOpen(floor);
+            RectF area = HudLayout.ObjectiveOf(open);
+            if (open == 0)
             {
-                ui.Add(TextFit.Line(new RectF(area.Right - countWidth, area.Y + TitleHeight - 2f, countWidth - 10f, 20f),
+                return area;
+            }
+
+            NeonFrame.Plate(ui, area, HudStyle.Amber);
+            int row = 0;
+            foreach (Objective objective in floor.Objectives)
+            {
+                RectF place = HudLayout.ObjectiveRow(area, row);
+                if (!objective.IsResolved && place.Bottom < area.Bottom)
+                {
+                    PaintRow(ui, place, floor, objective);
+                    row++;
+                }
+            }
+
+            string sign = open == 1 ? _texts.Get("hud.elevator_closed_one") : _texts.Fill("hud.elevator_closed", open);
+            ui.Add(UiItem.Panel(new RectF(area.X + 10f, area.Bottom - 27f, area.Width - 20f, 1f), HudStyle.Dim.Faded(0.3f)));
+            ui.Add(UiItem.Sprite(new RectF(area.X + 11f, area.Bottom - 21f, 14f, 16f), _icons.Lock, HudStyle.Dim));
+            ui.Add(TextFit.Line(new RectF(area.X + TextLeft, area.Bottom - 24f, area.Width - TextLeft - 10f, 21f), sign,
+                HudStyle.SmallFont, HudStyle.Dim, isBold: true));
+            return area;
+        }
+
+        private RectF PaintWayOut(List<UiItem> ui, FloorState floor)
+        {
+            RectF full = HudLayout.ObjectiveOf(1);
+            var area = new RectF(full.X, full.Y, full.Width, 52f);
+            NeonFrame.Plate(ui, area, HudStyle.Good);
+            ui.Add(UiItem.Sprite(new RectF(area.X + 6f, area.Y + 5f, 24f, 24f), _icons.Exit, Rgba.White));
+            var line = new RectF(area.X + TextLeft, area.Y + 3f, area.Width - TextLeft - 10f, 26f);
+            ui.Add(TextFit.Line(line, _texts.Get("hud.to_elevator"), HudStyle.NormalFont + 1f, HudStyle.Good, isBold: true));
+            ui.Add(TextFit.Line(new RectF(line.X, area.Y + 27f, line.Width, 20f), ElevatorDetail(floor), HudStyle.SmallFont,
+                HudStyle.Text));
+            return area;
+        }
+
+        private void PaintRow(List<UiItem> ui, RectF row, FloorState floor, Objective objective)
+        {
+            float countWidth = objective.State.Total > 1 ? 58f : 0f;
+            string title = objective.Title.Length > 0 ? objective.Title : objective.Def.Name;
+            ui.Add(UiItem.Sprite(new RectF(row.X + 6f, row.Y + 7f, 24f, 24f), _icons.Objective, Rgba.White));
+            ui.Add(TextFit.Line(new RectF(row.X + TextLeft, row.Y + 3f, row.Width - TextLeft - 8f, 20f), title,
+                HudStyle.SmallFont + 2f, HudStyle.Text));
+            ui.Add(TextFit.Line(new RectF(row.X + TextLeft, row.Y + 21f, row.Width - TextLeft - 8f - countWidth, 17f),
+                ObjectiveDetail(floor, objective), HudStyle.SmallFont, HudStyle.Dim));
+            if (countWidth > 0f)
+            {
+                ui.Add(TextFit.Line(new RectF(row.Right - countWidth - 8f, row.Y + 21f, countWidth, 17f),
                     _texts.Fill("hud.objective_count", objective.State.Progress, objective.State.Total), HudStyle.SmallFont,
-                    HudStyle.Amber, UiAlign.Right));
+                    HudStyle.Amber, UiAlign.Right, isBold: true));
             }
-
-            string detail = isOpen ? ElevatorDetail(floor) : ObjectiveDetail(floor, objective);
-            ui.Add(TextFit.Line(new RectF(area.X + 38f, area.Y + TitleHeight - 2f, area.Width - 48f - countWidth, 20f), detail,
-                HudStyle.SmallFont, HudStyle.Dim));
         }
 
         /// <summary>
@@ -68,9 +105,11 @@ namespace NeonFrost.Presentation.Hud
             FloorState floor = session.Floor;
             RunState run = session.Run;
             bool hasSecondLine = floor.Alarm.IsActive || run.Wanted.Stars > 0;
-            ui.Add(UiItem.Panel(new RectF(area.X, area.Y, area.Width, hasSecondLine ? area.Height : 30f), HudStyle.Panel));
+            NeonFrame.Plate(ui, new RectF(area.X, area.Y, area.Width, hasSecondLine ? area.Height : 30f),
+                floor.Alarm.IsActive ? HudStyle.Danger : HudStyle.Cyan);
             ui.Add(UiItem.Sprite(new RectF(area.X + 6f, area.Y + 3f, 24f, 24f), _icons.Credits, Rgba.White));
-            ui.Add(UiItem.Text(new RectF(area.X + 34f, area.Y, 80f, 30f), _texts.Number(run.Credits), HudStyle.NormalFont, HudStyle.Amber));
+            ui.Add(UiItem.Text(new RectF(area.X + 34f, area.Y, 80f, 30f), _texts.Number(run.Credits), HudStyle.NormalFont, HudStyle.Amber,
+                isBold: true));
             ui.Add(TextFit.Line(new RectF(area.X + 110f, area.Y, area.Width - 118f, 30f), _texts.Fill("hud.chips", run.Chips),
                 HudStyle.NormalFont - 1f, run.Chips > 0 ? HudStyle.Text : HudStyle.Danger, UiAlign.Right));
             float top = area.Y + 32f;
@@ -87,7 +126,7 @@ namespace NeonFrost.Presentation.Hud
             {
                 string alarm = _texts.Fill("hud.alarm", (int)MathF.Ceiling(floor.Alarm.Left));
                 ui.Add(TextFit.Line(new RectF(area.X + 144f, top, area.Width - 152f, 22f), alarm, HudStyle.NormalFont, HudStyle.Danger,
-                    UiAlign.Right));
+                    UiAlign.Right, isBold: true));
             }
         }
 
@@ -155,27 +194,15 @@ namespace NeonFrost.Presentation.Hud
                 : _texts.Fill("hud.distance_reward", meters, reward);
         }
 
-        private static Objective FirstOpen(FloorState floor, out int open)
+        private static int CountOpen(FloorState floor)
         {
-            Objective first = null;
-            open = 0;
+            int open = 0;
             foreach (Objective objective in floor.Objectives)
             {
-                if (!objective.IsResolved)
-                {
-                    first = first ?? objective;
-                    open++;
-                }
+                open += objective.IsResolved ? 0 : 1;
             }
 
-            return first;
-        }
-
-        private string TitleOf(FloorState floor)
-        {
-            Objective first = FirstOpen(floor, out int open);
-            string title = first.Title.Length > 0 ? first.Title : first.Def.Name;
-            return open > 1 ? _texts.Fill("hud.objective_more", "text", title, "n", _texts.Number(open - 1)) : title;
+            return open;
         }
     }
 }

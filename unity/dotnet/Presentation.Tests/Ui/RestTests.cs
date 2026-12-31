@@ -15,7 +15,7 @@ namespace NeonFrost.Presentation.Tests.Ui
     /// <summary>Prüft das Lagerfeuer: jeder wählt an seinem Gerät, alles passt aufs Bild, Gewähltes ist gespeichert.</summary>
     public sealed class RestTests
     {
-        private const float RowHeight = 84f;
+        private const float CardHeight = 238f;
 
         [Test]
         public void EachBrotherChoosesHisOwnImplantOnHisOwnDevice()
@@ -23,7 +23,7 @@ namespace NeonFrost.Presentation.Tests.Ui
             AppDriver game = AtTheFire();
             RestState rest = game.Session.Run.Rest;
             string wanted = rest.OffersOf(BrotherId.Big)[1];
-            game.Tap(GameKey.Down);
+            game.Tap(GameKey.Right);
             game.Tap(GameKey.Enter);
             Assert.That(rest.ChosenOf(BrotherId.Big), Is.EqualTo(wanted));
             Assert.That(rest.ChosenOf(BrotherId.Small), Is.Empty);
@@ -71,7 +71,7 @@ namespace NeonFrost.Presentation.Tests.Ui
             Assert.That(rest.ChosenOf(BrotherId.Big), Is.EqualTo("hp"), "erst nur nicht mehr bereit");
             game.Tap(GameKey.Escape);
             Assert.That(rest.ChosenOf(BrotherId.Big), Is.Empty);
-            game.Tap(GameKey.Down);
+            game.Tap(GameKey.Right);
             game.Tap(GameKey.Enter);
             game.Tap(GameKey.Enter);
             game.Tap(PadButtons.A);
@@ -108,7 +108,7 @@ namespace NeonFrost.Presentation.Tests.Ui
         }
 
         [Test]
-        public void EveryImplantFitsItsRow()
+        public void EveryImplantFitsItsCard()
         {
             string[] mods = TestContent.Db.Mods.All.Select(mod => mod.Id).ToArray();
             for (int i = 0; i < mods.Length; i += 3)
@@ -118,15 +118,17 @@ namespace NeonFrost.Presentation.Tests.Ui
                 foreach (string id in game.Session.Run.Rest.OffersOf(BrotherId.Big))
                 {
                     ModDef mod = TestContent.Db.Mods[id];
-                    List<UiItem> ui = game.App.Frame.Ui;
-                    int name = ui.FindIndex(item => item.Kind == UiKind.Text && item.Content == mod.Name);
-                    UiItem last = ui[name];
-                    for (int line = name + 1; line < ui.Count && ui[line].Kind == UiKind.Text; line++)
+                    UiItem[] texts = game.App.Frame.Ui.Where(item => item.Kind == UiKind.Text).ToArray();
+                    UiItem name = texts.First(item => item.Content == mod.Name);
+                    UiItem[] card = texts.Where(item => item.Rect.X == name.Rect.X && item.Rect.Width == name.Rect.Width
+                        && item.Rect.Top >= name.Rect.Top && item.Rect.Top < name.Rect.Top + CardHeight).ToArray();
+                    Assert.That(card.Length, Is.GreaterThan(1), mod.Name);
+                    for (int line = 1; line < card.Length; line++)
                     {
-                        last = ui[line];
+                        Assert.That(card[line].Rect.Top, Is.GreaterThanOrEqualTo(card[line - 1].Rect.Bottom - 0.5f), mod.Name);
                     }
 
-                    Assert.That(last.Rect.Bottom - ui[name].Rect.Top, Is.LessThanOrEqualTo(RowHeight - 5f), mod.Name);
+                    Assert.That(card.Last().Rect.Bottom, Is.LessThanOrEqualTo(name.Rect.Top + CardHeight - 72f), mod.Name);
                 }
             }
         }

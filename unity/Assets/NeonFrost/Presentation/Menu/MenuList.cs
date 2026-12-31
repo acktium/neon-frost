@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NeonFrost.Core.Math;
 using NeonFrost.Presentation.Frame;
+using NeonFrost.Presentation.Hud;
 using NeonFrost.Presentation.Input;
 
 namespace NeonFrost.Presentation.Menu
@@ -12,12 +13,19 @@ namespace NeonFrost.Presentation.Menu
     /// </summary>
     public sealed class MenuList
     {
-        private const float MarkerWidth = 4f;
+        private const float MarkerWidth = 3f;
+        private const float ArrowWidth = 14f;
+        private const float ArrowHeight = 16f;
+        private const float ArrowSwing = 5f;
+        private const float ArrowPace = 3f;
 
         private readonly IReadOnlyList<MenuEntry> _entries;
         private readonly MenuModelStyle _style;
         private int _selected;
         private int _firstVisible;
+        private int _windowStart;
+        private int _windowEnd = int.MaxValue;
+        private float _seconds;
 
         /// <summary>selectedId wählt eine Zeile vor (etwa Abbrechen); ohne Angabe die erste freie.</summary>
         public MenuList(IReadOnlyList<MenuEntry> entries, RectF area, MenuModelStyle style, string selectedId = null)
@@ -41,6 +49,17 @@ namespace NeonFrost.Presentation.Menu
 
         /// <summary>Nummer der gewählten Zeile oder -1.</summary>
         public int SelectedIndex => _selected;
+
+        /// <summary>Falsch, solange die Auswahl anderswo steht (Karten über der Liste); dann ist keine Zeile hervorgehoben.</summary>
+        public bool HasFocus { get; set; } = true;
+
+        /// <summary>Zeigt nur die Zeilen von start bis vor end, etwa einen Reiter; geblättert wird trotzdem durch alle.</summary>
+        public void ShowOnly(int start, int end)
+        {
+            _windowStart = start;
+            _windowEnd = end;
+            ScrollToSelection();
+        }
 
         public void Select(string id)
         {
@@ -96,13 +115,15 @@ namespace NeonFrost.Presentation.Menu
         }
 
         /// <summary>Hängt die sichtbaren Zeilen an die Liste an.</summary>
-        public void Paint(List<UiItem> target)
+        /// <param name="seconds">Laufende Zeit für die Pfeile der Auswahl.</param>
+        public void Paint(List<UiItem> target, float seconds = 0f)
         {
+            _seconds = seconds;
             KeepSelectionValid();
-            int end = Math.Min(_entries.Count, _firstVisible + VisibleRows());
+            int end = LastVisible();
             for (int i = _firstVisible; i < end; i++)
             {
-                PaintRow(target, _entries[i], RowRect(i), i == _selected);
+                PaintRow(target, _entries[i], RowRect(i), HasFocus && i == _selected);
             }
         }
 
@@ -173,7 +194,7 @@ namespace NeonFrost.Presentation.Menu
 
         private int RowAt(Vec2 point)
         {
-            int end = Math.Min(_entries.Count, _firstVisible + VisibleRows());
+            int end = LastVisible();
             for (int i = _firstVisible; i < end; i++)
             {
                 if (RowRect(i).Contains(point))
@@ -219,6 +240,11 @@ namespace NeonFrost.Presentation.Menu
             return Math.Max(1, (int)((Area.Height + _style.RowGap) / (_style.RowHeight + _style.RowGap)));
         }
 
+        private int LastVisible()
+        {
+            return Math.Min(Math.Min(_entries.Count, _windowEnd), _firstVisible + VisibleRows());
+        }
+
         private void ScrollToSelection()
         {
             int rows = VisibleRows();
@@ -227,7 +253,7 @@ namespace NeonFrost.Presentation.Menu
                 _firstVisible = Math.Max(_selected - rows + 1, Math.Min(_firstVisible, _selected));
             }
 
-            _firstVisible = Math.Max(0, Math.Min(_firstVisible, _entries.Count - rows));
+            _firstVisible = Math.Max(_windowStart, Math.Min(_firstVisible, Math.Min(_entries.Count, _windowEnd) - rows));
         }
 
         private RectF SliderRect(RectF row)
@@ -239,35 +265,72 @@ namespace NeonFrost.Presentation.Menu
 
         private void PaintRow(List<UiItem> target, MenuEntry entry, RectF row, bool selected)
         {
-            Rgba labelColor = entry.Enabled ? _style.Label : _style.DisabledLabel;
-            Rgba valueColor = entry.Enabled ? _style.Value : _style.DisabledLabel;
+            Rgba labelColor = !entry.Enabled ? _style.DisabledLabel : selected ? _style.SelectedLabel : _style.Label;
             target.Add(UiItem.Panel(row, selected ? _style.SelectedRow : _style.Row));
             if (selected)
             {
-                target.Add(UiItem.Panel(new RectF(row.X, row.Y, MarkerWidth, row.Height), _style.Marker));
+                PaintSelection(target, row, hasArrows: !entry.HasValue && _style.IsCentered);
             }
 
             float valueSpace = entry.HasValue ? _style.ValueWidth + _style.Padding : 0f;
-            var label = new RectF(row.X + _style.Padding, row.Y, row.Width - _style.Padding * 2f - valueSpace, row.Height);
-            target.Add(UiItem.Text(label, entry.Label, _style.FontSize, labelColor));
-            if (!entry.HasValue)
+            bool isCentered = !entry.HasValue && _style.IsCentered;
+            float margin = isCentered ? _style.Padding + ArrowWidth + ArrowSwing : _style.Padding;
+            var label = new RectF(row.X + margin, row.Y, row.Width - margin * 2f - valueSpace, row.Height);
+            target.Add(TextFit.Line(label, entry.Label, _style.FontSize, labelColor, isCentered ? UiAlign.Center : UiAlign.Left, selected));
+            if (entry.HasValue)
+            {
+                PaintValue(target, entry, row, selected);
+            }
+        }
+
+        // Leisten an beiden Seiten und zwei Pfeile, die ruhig zur Zeile hin wandern.
+        private void PaintSelection(List<UiItem> target, RectF row, bool hasArrows)
+        {
+            if (_style.Icons != null)
+            {
+                target.Add(UiItem.Sprite(row, _style.Icons.Band, _style.Marker.Faded(0.22f)));
+            }
+
+            target.Add(UiItem.Panel(new RectF(row.X, row.Y, MarkerWidth, row.Height), _style.Marker));
+            target.Add(UiItem.Panel(new RectF(row.Right - MarkerWidth, row.Y, MarkerWidth, row.Height), _style.Marker));
+            if (hasArrows)
+            {
+                float swing = MathF.Round(ArrowSwing * (0.5f + 0.5f * MathF.Sin(_seconds * ArrowPace)));
+                PaintArrows(target, row.X + _style.Padding + swing, row.Right - _style.Padding - swing, row.Center.Y, pointInwards: true);
+            }
+        }
+
+        private void PaintArrows(List<UiItem> target, float left, float right, float y, bool pointInwards)
+        {
+            if (_style.Icons == null)
             {
                 return;
             }
 
+            SpriteRef first = pointInwards ? _style.Icons.ArrowRight : _style.Icons.ArrowLeft;
+            SpriteRef second = pointInwards ? _style.Icons.ArrowLeft : _style.Icons.ArrowRight;
+            target.Add(UiItem.Sprite(new RectF(left, y - ArrowHeight * 0.5f, ArrowWidth, ArrowHeight), first, _style.Marker));
+            target.Add(UiItem.Sprite(new RectF(right - ArrowWidth, y - ArrowHeight * 0.5f, ArrowWidth, ArrowHeight), second,
+                _style.Marker));
+        }
+
+        private void PaintValue(List<UiItem> target, MenuEntry entry, RectF row, bool selected)
+        {
+            Rgba color = entry.Enabled ? _style.Value : _style.DisabledLabel;
             var value = new RectF(row.Right - _style.Padding - _style.ValueWidth, row.Y, _style.ValueWidth, row.Height);
             if (entry.Kind == MenuEntryKind.Slider)
             {
-                target.Add(UiItem.Bar(SliderRect(row), entry.Fraction, valueColor, _style.SliderBack));
-                target.Add(UiItem.Text(value, entry.ValueText, _style.FontSize, valueColor, UiAlign.Right));
+                target.Add(UiItem.Bar(SliderRect(row), entry.Fraction, color, _style.SliderBack));
+                target.Add(TextFit.Line(value, entry.ValueText, _style.FontSize, color, UiAlign.Right, selected));
                 return;
             }
 
-            target.Add(UiItem.Text(value, entry.ValueText, _style.FontSize, valueColor, UiAlign.Center));
+            float inner = (ArrowWidth + 6f) * 2f;
+            var text = new RectF(value.X + inner * 0.5f, value.Y, value.Width - inner, value.Height);
+            target.Add(TextFit.Line(text, entry.ValueText, _style.FontSize, color, UiAlign.Center, selected));
             if (selected)
             {
-                target.Add(UiItem.Text(value, "<", _style.FontSize, _style.Marker, UiAlign.Left));
-                target.Add(UiItem.Text(value, ">", _style.FontSize, _style.Marker, UiAlign.Right));
+                PaintArrows(target, value.X, value.Right, value.Center.Y, pointInwards: false);
             }
         }
     }

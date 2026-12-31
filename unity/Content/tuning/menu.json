@@ -10,6 +10,7 @@
   "dawnSunSeconds": 24,
   "cityDriftSeconds": 90,
   "towerBlinkSeconds": 2.4,
+  "searchLightSeconds": 28,
   "snowFlakes": 70,
   "campSnowFlakes": 110,
   "snowMinPxPerSecond": 26,

@@ -14,10 +14,27 @@ namespace NeonFrost.Presentation.Hud
         public const float LineHeight = 20f;
 
         private const float CornerWidth = 330f;
-        private const float ObjectiveHeight = 56f;
+        private const float ObjectiveWidth = 292f;
+        private const float ObjectiveHeight = 40f;
+        private const float ObjectiveFoot = 28f;
+        private const int MaxObjectives = 4;
         private const float RunHeight = 58f;
 
-        public static RectF Objective => new RectF(HudStyle.Margin, HudStyle.Margin, CornerWidth + 60f, ObjectiveHeight);
+        /// <summary>Oben links: der Auftragskasten in voller Höhe; mit weniger offenen Aufträgen ist er niedriger.</summary>
+        public static RectF Objective => ObjectiveOf(MaxObjectives);
+
+        /// <summary>Auftragskasten für so viele offene Aufträge samt der Zeile zum Aufzug.</summary>
+        public static RectF ObjectiveOf(int open)
+        {
+            int shown = System.Math.Min(open, MaxObjectives);
+            return new RectF(HudStyle.Margin, HudStyle.Margin, ObjectiveWidth, shown * ObjectiveHeight + ObjectiveFoot);
+        }
+
+        /// <summary>Zeile eines Auftrags im Kasten.</summary>
+        public static RectF ObjectiveRow(RectF area, int row)
+        {
+            return new RectF(area.X, area.Y + row * ObjectiveHeight, area.Width, ObjectiveHeight);
+        }
 
         /// <summary>Oben rechts: Credits, Klon-Chips, Fahndung und Alarm.</summary>
         public static RectF Run => new RectF(ViewPlan.LogicalWidth - HudStyle.Margin - CornerWidth * 0.75f, HudStyle.Margin,

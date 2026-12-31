@@ -19,6 +19,9 @@ namespace NeonFrost.Presentation.Menu.Screens
 
         /// <summary>Heldenwahl fertig: Klassen stehen im SelectScreen.</summary>
         StartRun,
+
+        /// <summary>Vorspann gelesen oder übersprungen; jetzt beginnt der erste Lauf.</summary>
+        EndIntro,
         Options,
         Controls,
         BindKeyboard,
@@ -76,6 +79,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             sprites.Describe(content.Sprites);
             City = new CityBackdrop(new CityPictures(sprites), content.Tuning.Menu);
             Camp = new CampPictures(content, sprites);
+            Lights = new SearchLights(sprites, content.Tuning.Menu.SearchLightSeconds);
         }
 
         public ContentDb Content { get; }
@@ -88,6 +92,9 @@ namespace NeonFrost.Presentation.Menu.Screens
         /// <summary>Die Stadt hinter den Menüs.</summary>
         public CityBackdrop City { get; }
         public CampPictures Camp { get; }
+
+        /// <summary>Suchscheinwerfer im Titel.</summary>
+        public SearchLights Lights { get; }
 
         /// <summary>Zeit in den Menüs; sie läuft über Bildschirme hinweg, damit Stadt und Schnee beim Wechsel nicht springen.</summary>
         public float Seconds { get; set; }

@@ -173,6 +173,7 @@ namespace NeonFrost.Presentation.Tests.Ui
             later.Tap(GameKey.Enter);
             later.Tap(PadButtons.A);
             later.Wait(TestContent.Real.Tuning.Menu.StartHoldSeconds + 0.2f);
+            later.SkipIntro();
             Assert.That(later.Session.Floor.PlayerOf(BrotherId.Big).Class.Id, Is.EqualTo(hidden.Id));
         }
 

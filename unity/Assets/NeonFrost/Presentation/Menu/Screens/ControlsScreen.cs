@@ -26,7 +26,7 @@ namespace NeonFrost.Presentation.Menu.Screens
                 MenuEntry.Submenu(PadId, texts.Get("menu.bind_pad")),
                 MenuEntry.Action(BackId, texts.Get("menu.back"))
             };
-            _list = new MenuList(entries, new RectF(440f, 572f, 400f, 132f), new MenuModelStyle(), BackId);
+            _list = new MenuList(entries, new RectF(440f, 572f, 400f, 132f), ScreenArt.Style(services), BackId);
         }
 
         public override void Paint(List<UiItem> ui)
@@ -34,6 +34,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             UiTexts texts = Services.Texts;
             ScreenArt.Veil(ui);
             ScreenArt.Title(ui, texts.Get("menu.controls"));
+            NeonFrame.Box(ui, Services.Icons, new RectF(160f, 80f, 960f, 484f), HudStyle.Cyan);
             Row(ui, Top - RowHeight - 6f, texts.Get("menu.action"), texts.Get("menu.device_keyboard"), texts.Get("menu.device_pad"),
                 HudStyle.Cyan);
             float top = Top;
@@ -54,7 +55,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             Row(ui, top, texts.Get("menu.aim"), texts.Get("menu.aim_mouse"), texts.Get("menu.aim_pad"), HudStyle.Text);
             ui.Add(TextFit.Line(new RectF(190f, top + RowHeight + 6f, 900f, 24f), texts.Get("menu.zoom_help"), HudStyle.NormalFont - 1f,
                 HudStyle.Dim, UiAlign.Center));
-            _list.Paint(ui);
+            _list.Paint(ui, Services.Seconds);
         }
 
         protected override FlowStep Step(in ScreenInput input)

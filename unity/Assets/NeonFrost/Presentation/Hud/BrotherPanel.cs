@@ -16,7 +16,15 @@ namespace NeonFrost.Presentation.Hud
         private const float Padding = 10f;
         private const float StripWidth = 4f;
         private const float IconSize = 28f;
-        private const float SmallIconSize = 20f;
+        private const float SmallIconSize = 18f;
+        private const float FaceSize = 40f;
+        private const float NameWidth = 46f;
+        private const int HealthTicks = 8;
+
+        // Neben dem Waffenbild steht der Name, darunter klein die übrigen Waffen; rechts davon Magazin und Vorrat.
+        private const float TextLeft = 34f;
+        private const float GunNameWidth = 92f;
+        private const float AmmoLeft = 126f;
         private const float GoodHealth = 0.5f;
         private const float LowHealth = 0.3f;
 
@@ -42,21 +50,25 @@ namespace NeonFrost.Presentation.Hud
         {
             int brother = (int)player.Brother;
             PaintFrame(ui, area, brother);
+            ui.Add(UiItem.Sprite(new RectF(area.X + 8f, area.Y + 6f, FaceSize, FaceSize), _icons.Face(brother, player.Class.Id),
+                Rgba.White));
             float left = area.X + Padding + StripWidth;
+            float right = area.X + FaceSize + 16f;
+            float head = area.Right - Padding - right;
             float width = area.Width - Padding * 2f - StripWidth;
-            ui.Add(UiItem.Text(new RectF(left, area.Y + 5f, 60f, 18f), _texts.Get(HudStyle.NameKey(brother)), HudStyle.SmallFont + 1f,
-                HudStyle.OfBrother(brother)));
-            _status.Paint(ui, new RectF(left + 60f, area.Y + 5f, width - 60f, 18f), player);
-            PaintHealth(ui, new RectF(left, area.Y + 25f, width, 16f), player, time);
+            ui.Add(UiItem.Text(new RectF(right, area.Y + 5f, NameWidth, 18f), _texts.Get(HudStyle.NameKey(brother)),
+                HudStyle.SmallFont + 2f, HudStyle.OfBrother(brother), isBold: true));
+            _status.Paint(ui, new RectF(right + NameWidth, area.Y + 5f, head - NameWidth, 18f), player);
+            PaintHealth(ui, new RectF(right, area.Y + 25f, head, 16f), player, time);
             PaintGun(ui, left, area.Y + 52f, player, input.Session);
             PaintItem(ui, area.Right - Padding, area.Y + 52f, player);
             PaintAbility(ui, new RectF(left, area.Y + 90f, width, 16f), player, input.KindOf(brother));
         }
 
-        /// <summary>Hintergrund und Streifen in Bruderfarbe; auch der Kasten eines Liegenden hat ihn.</summary>
+        /// <summary>Hintergrund, Rahmen und Streifen in Bruderfarbe; auch der Kasten eines Liegenden hat ihn.</summary>
         internal static void PaintFrame(List<UiItem> ui, RectF area, int brother)
         {
-            ui.Add(UiItem.Panel(area, HudStyle.Panel));
+            NeonFrame.Plate(ui, area, HudStyle.OfBrother(brother));
             ui.Add(UiItem.Panel(new RectF(area.X, area.Y, StripWidth, area.Height), HudStyle.OfBrother(brother)));
         }
 
@@ -80,8 +92,15 @@ namespace NeonFrost.Presentation.Hud
         private void PaintHealth(List<UiItem> ui, RectF bar, Player player, float time)
         {
             ui.Add(UiItem.Bar(bar, player.HealthFraction, HealthColor(player.HealthFraction, time), HudStyle.BarBack));
+
+            // Feine Teilstriche: So ist ein Achtel Leben abzulesen, ohne zu rechnen.
+            for (int i = 1; i < HealthTicks; i++)
+            {
+                ui.Add(UiItem.Panel(new RectF(bar.X + bar.Width * i / HealthTicks, bar.Y, 1f, bar.Height), new Rgba(8, 12, 24, 110)));
+            }
+
             ui.Add(UiItem.Text(bar, _texts.Fill("hud.health", (int)MathF.Ceiling(player.Health), (int)MathF.Ceiling(player.MaxHealth)),
-                HudStyle.SmallFont, Rgba.White, UiAlign.Center));
+                HudStyle.SmallFont, Rgba.White, UiAlign.Center, isBold: true));
             if (player.MaxShield > 0f && player.Shield > 0f)
             {
                 ui.Add(UiItem.Text(new RectF(bar.X, bar.Y, bar.Width - 6f, bar.Height),
@@ -99,26 +118,29 @@ namespace NeonFrost.Presentation.Hud
             {
                 Rgba number = gun.Magazine > 0 ? HudStyle.Text : HudStyle.Danger;
                 ui.Add(UiItem.Sprite(new RectF(left, top, IconSize, IconSize), _icons.Of(gun.Def.Id), Rgba.White));
-                ui.Add(UiItem.Text(new RectF(left + 34f, top - 2f, 48f, 30f), _texts.Number(gun.Magazine), 25f, number, UiAlign.Right));
-                string reserve = gun.Def.HasEndlessAmmo ? "" : _texts.Number(gun.Reserve);
-                ui.Add(UiItem.Text(new RectF(left + 88f, top + 3f, 40f, 24f), reserve, HudStyle.NormalFont,
+                ui.Add(TextFit.Line(new RectF(left + TextLeft, top - 3f, GunNameWidth, 17f), gun.Def.Name, HudStyle.SmallFont,
+                    HudStyle.Text));
+                ui.Add(UiItem.Text(new RectF(left + AmmoLeft, top - 2f, 40f, 30f), _texts.Number(gun.Magazine), 24f, number,
+                    UiAlign.Right, isBold: true));
+                string reserve = gun.Def.HasEndlessAmmo ? "" : _texts.Fill("hud.reserve", gun.Reserve);
+                ui.Add(TextFit.Line(new RectF(left + AmmoLeft + 43f, top + 3f, 38f, 24f), reserve, HudStyle.SmallFont + 1f,
                     gun.HasReserve ? HudStyle.Dim : HudStyle.Danger));
-                PaintGunLine(ui, new RectF(left + 34f, top + 28f, 90f, 5f), player, gun, session);
+                PaintGunLine(ui, new RectF(left + AmmoLeft, top + 28f, 78f, 5f), player, gun, session);
             }
 
-            float x = left + 130f;
+            float x = left + TextLeft;
             for (int i = 0; i < player.Weapons.Guns.Count; i++)
             {
                 if (i != player.Weapons.ActiveGun)
                 {
-                    PaintSmallIcon(ui, x, top + 6f, player.Weapons.Guns[i].Def);
+                    PaintSmallIcon(ui, x, top + 14f, player.Weapons.Guns[i].Def);
                     x += SmallIconSize + 4f;
                 }
             }
 
             if (player.Weapons.Melee != null)
             {
-                PaintSmallIcon(ui, x, top + 6f, player.Weapons.Melee);
+                PaintSmallIcon(ui, x, top + 14f, player.Weapons.Melee);
             }
         }
 

@@ -20,6 +20,8 @@ namespace NeonFrost.Core.Defs.Tuning
                 "die Stadt hinter den Menüs wandert in dieser Zeit einmal hin und her");
             TowerBlinkSeconds = r.Float("towerBlinkSeconds", 0.5f, 30f,
                 "so lange dauert ein Blinken des roten Lichts auf dem Polaris-Turm");
+            SearchLightSeconds = r.Float("searchLightSeconds", 5f, 300f,
+                "so lange schwenkt ein Suchscheinwerfer im Titel einmal hin und her");
             SnowFlakes = r.Int("snowFlakes", 0, 300,
                 "Schneeflocken in Titel, Heldenwahl, Statistik und Siegbild");
             CampSnowFlakes = r.Int("campSnowFlakes", 0, 300,
@@ -51,6 +53,7 @@ namespace NeonFrost.Core.Defs.Tuning
         public float DawnSunSeconds { get; }
         public float CityDriftSeconds { get; }
         public float TowerBlinkSeconds { get; }
+        public float SearchLightSeconds { get; }
         public int SnowFlakes { get; }
         public int CampSnowFlakes { get; }
         public float SnowMinPxPerSecond { get; }

@@ -17,7 +17,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         private readonly List<MenuEntry> _entries = new List<MenuEntry>();
         private readonly List<GameAction> _actions = new List<GameAction>();
         private readonly MenuList _list;
-        private readonly MenuModelStyle _style = new MenuModelStyle { RowHeight = 34f, RowGap = 3f, FontSize = 18f };
+        private readonly MenuModelStyle _style = new MenuModelStyle { RowHeight = 34f, RowGap = 3f, FontSize = 18f, IsCentered = false };
         private readonly RectF _area = new RectF(290f, 96f, 700f, 560f);
         private SourceCapture _capture;
         private GameAction _wanted;
@@ -35,6 +35,7 @@ namespace NeonFrost.Presentation.Menu.Screens
 
             _entries.Add(MenuEntry.Action(ResetId, services.Texts.Get("menu.reset_keys")));
             _entries.Add(MenuEntry.Action(BackId, services.Texts.Get("menu.back")));
+            _style.Icons = services.Icons;
             _list = new MenuList(_entries, _area, _style);
             _message = services.Texts.Get("menu.bind_help");
         }
@@ -43,7 +44,8 @@ namespace NeonFrost.Presentation.Menu.Screens
         {
             ScreenArt.Veil(ui);
             ScreenArt.Title(ui, Services.Texts.Get(_device == DeviceKind.Gamepad ? "menu.bind_pad" : "menu.bind_keyboard"));
-            _list.Paint(ui);
+            NeonFrame.Box(ui, Services.Icons, _area.Inflate(14f), HudStyle.Cyan);
+            _list.Paint(ui, Services.Seconds);
             for (int i = 0; i < _actions.Count; i++)
             {
                 RectF row = _list.RowRect(i);
