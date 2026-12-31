@@ -23,6 +23,7 @@ namespace NeonFrost.Presentation.Feedback
         private const string ShakeOption = "shake";
         private const string FlashOption = "flash";
         private const string RumbleOption = "rumble";
+        private const string TrailOption = "gold_trail";
         private const float BeamStartPx = 60f;
 
         private readonly ContentDb _content;
@@ -88,6 +89,7 @@ namespace NeonFrost.Presentation.Feedback
             _settings = settings;
             _settingsVersion = settings.Version;
             _rumbleComfort = settings.Value(RumbleOption);
+            _plan.Trail.IsOn = settings.Wins > 0 && settings.Value(TrailOption) > 0f;
             shake.Comfort = settings.Value(ShakeOption);
             if (shake.Comfort <= 0f)
             {

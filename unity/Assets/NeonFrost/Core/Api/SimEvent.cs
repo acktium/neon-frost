@@ -95,8 +95,8 @@ namespace NeonFrost.Core.Api
 
         // Zustände
         /// <summary>
-        /// Zustand beginnt oder wird verlängert. Source, Target, Amount = Restsekunden, Key = Zustand in
-        /// Kleinbuchstaben.
+        /// Zustand beginnt oder wird verlängert. Source, Target, Amount = Restsekunden, Amount2 = 1, wenn er neu
+        /// ist, Key = Zustand in Kleinbuchstaben.
         /// </summary>
         StatusStarted,
 

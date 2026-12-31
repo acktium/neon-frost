@@ -99,6 +99,7 @@ namespace NeonFrost.Core.Tests.Classes
             GearWorld.OnlyItem(world.Big, "molotov");
             world.Step(80, GearWorld.UseItem(world.Big.Pos + Vec2.Right * 200f));
             Assert.That(world.CountEvents(SimEventKind.FireStarted), Is.EqualTo(1));
+            Assert.That(world.Events.Count(e => e.Kind == SimEventKind.Sound && e.Key == "glass"), Is.EqualTo(1));
             Assert.That(world.Floor.ZoneList.Count, Is.EqualTo(1));
         }
 

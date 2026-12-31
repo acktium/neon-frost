@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using NeonFrost.Core.Content;
 using NeonFrost.Core.Defs;
+using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Model;
 using NeonFrost.Presentation.Camera;
 using NeonFrost.Presentation.Input;
@@ -21,6 +22,7 @@ namespace NeonFrost.Presentation.App
         private const string SizeOption = "resolution";
         private const string DisplayOption = "display";
         private const string WindowChoice = "window";
+        private const string HolidayOption = "holiday";
         private const string FullscreenChoice = "fullscreen";
 
         private readonly ContentDb _content;
@@ -45,9 +47,20 @@ namespace NeonFrost.Presentation.App
                 : _content.Options[option].DefaultChoice;
         }
 
-        /// <summary>Falsch für Stufen, die dieser Rechner nicht kann; das Menü zeigt sie nicht.</summary>
+        /// <summary>Siege über alle Läufe; jeder schaltet eine Stufe des Heiligabend-Modus frei, der erste die Goldspur.</summary>
+        public int Wins { get; private set; }
+
+        /// <summary>Stufe des Heiligabend-Modus für den nächsten neuen Lauf.</summary>
+        public int HolidayLevel => (int)Value(HolidayOption);
+
+        /// <summary>Falsch für Stufen, die dieser Rechner nicht kann oder die noch kein Sieg freischaltet.</summary>
         public bool IsOffered(string option, string choice)
         {
+            if (option == HolidayOption)
+            {
+                return Find(_content.Options[option], choice).Value <= Wins;
+            }
+
             return option != SizeOption || !_hiddenSizes.Contains(choice);
         }
 
@@ -106,6 +119,13 @@ namespace NeonFrost.Presentation.App
             }
         }
 
+        /// <summary>AppFlow nennt die Siege aus dem Profil: beim Start und nach jedem Lauf.</summary>
+        public void NoteWins(int wins)
+        {
+            Version += wins == Wins ? 0 : 1;
+            Wins = wins;
+        }
+
         // Bindings ändert sich ohne Set; so merken es alle, die Version vergleichen (Speichern, Tastennamen).
         /// <summary>Nach jeder Änderung an Bindings aufrufen.</summary>
         public void NoteBindingsChange()
@@ -125,8 +145,11 @@ namespace NeonFrost.Presentation.App
         /// <summary>Der Teil der Optionen, der Spielregeln berührt. GameApp gibt ihn mit RunCommand.SetOptions an den Lauf.</summary>
         public RunOptions ToRunOptions()
         {
+            AssistLevelDef assist = _content.Tuning.Assist.Of(Choice("assist"));
             return new RunOptions(keepTogether: Choice("screen") == "never", aimAssistFactor: Value("aim_assist"),
-                tapsToInteract: Choice("interact_mode") == "tap", hitStopFactor: Value("hit_stop"));
+                damageTakenFactor: assist.DamageTakenFactor, tapsToInteract: Choice("interact_mode") == "tap",
+                hitStopFactor: Value("hit_stop"), reviveSecondsFactor: assist.ReviveSecondsFactor,
+                reviveHealthFactor: assist.ReviveHealthFactor);
         }
 
         /// <summary>Überträgt die Bildoptionen auf den Splitscreen.</summary>

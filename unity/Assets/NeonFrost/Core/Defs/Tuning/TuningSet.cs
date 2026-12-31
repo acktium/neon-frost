@@ -11,10 +11,12 @@ namespace NeonFrost.Core.Defs.Tuning
         internal TuningSet(Func<string, FieldReader> open)
         {
             Alarm = Read(open, "alarm", r => new AlarmTuning(r));
+            Assist = Read(open, "assist", r => new AssistTuning(r));
             Audio = Read(open, "audio", r => new AudioTuning(r));
             Behavior = Read(open, "behavior", r => new BehaviorTuning(r));
             Calm = Read(open, "calm", r => new CalmTuning(r));
             Camera = Read(open, "camera", r => new CameraTuning(r));
+            Campfire = Read(open, "campfire", r => new CampfireTuning(r));
             City = Read(open, "city", r => new CityTuning(r));
             Combat = Read(open, "combat", r => new CombatTuning(r));
             Doors = Read(open, "doors", r => new DoorTuning(r));
@@ -34,6 +36,7 @@ namespace NeonFrost.Core.Defs.Tuning
             Run = Read(open, "run", r => new RunTuning(r));
             Split = Read(open, "split", r => new SplitTuning(r));
             Stealth = Read(open, "stealth", r => new StealthTuning(r));
+            Terminal = Read(open, "terminal", r => new TerminalTuning(r));
             Tiles = Read(open, "tiles", r => new TileTuning(r));
             Wanted = Read(open, "wanted", r => new WantedTuning(r));
             Weather = Read(open, "weather", r => new WeatherTuning(r));
@@ -43,10 +46,12 @@ namespace NeonFrost.Core.Defs.Tuning
         }
 
         public AlarmTuning Alarm { get; }
+        public AssistTuning Assist { get; }
         public AudioTuning Audio { get; }
         public BehaviorTuning Behavior { get; }
         public CalmTuning Calm { get; }
         public CameraTuning Camera { get; }
+        public CampfireTuning Campfire { get; }
         public CityTuning City { get; }
         public CombatTuning Combat { get; }
         public DoorTuning Doors { get; }
@@ -66,6 +71,7 @@ namespace NeonFrost.Core.Defs.Tuning
         public RunTuning Run { get; }
         public SplitTuning Split { get; }
         public StealthTuning Stealth { get; }
+        public TerminalTuning Terminal { get; }
         public TileTuning Tiles { get; }
         public WantedTuning Wanted { get; }
         public WeatherTuning Weather { get; }
@@ -77,10 +83,12 @@ namespace NeonFrost.Core.Defs.Tuning
         internal static IReadOnlyList<string> Themes { get; } = new[]
         {
             "alarm",
+            "assist",
             "audio",
             "behavior",
             "calm",
             "camera",
+            "campfire",
             "city",
             "combat",
             "doors",
@@ -101,6 +109,7 @@ namespace NeonFrost.Core.Defs.Tuning
             "run",
             "split",
             "stealth",
+            "terminal",
             "tiles",
             "wanted",
             "weather",

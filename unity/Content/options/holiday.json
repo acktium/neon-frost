@@ -1,0 +1,15 @@
+{
+  "name": "Heiligabend-Modus",
+  "help": "Jeder Sieg schaltet eine Stufe frei. Je Stufe haben Gegner und Bosse {run.holidayHealthPerLevel:percent} % mehr Leben. Gilt ab dem nächsten neuen Spiel.",
+  "group": "comfort",
+  "order": 8,
+  "defaultChoice": "off",
+  "choices": [
+    { "id": "off", "name": "Aus", "value": 0 },
+    { "id": "one", "name": "Stufe 1", "value": 1 },
+    { "id": "two", "name": "Stufe 2", "value": 2 },
+    { "id": "three", "name": "Stufe 3", "value": 3 },
+    { "id": "four", "name": "Stufe 4", "value": 4 },
+    { "id": "five", "name": "Stufe 5", "value": 5 }
+  ]
+}

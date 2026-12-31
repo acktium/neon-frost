@@ -32,6 +32,8 @@ namespace NeonFrost.Core.Api
             Flag("chipBought", run.IsChipBought);
             Number("setbacks", run.Setbacks);
             Number("highestFloorDone", run.HighestFloorDone);
+            Number("holidayLevel", run.HolidayLevel);
+            WriteCity(run.City);
             Open("wanted", '{');
             Number("heat", run.Wanted.Heat);
             Number("stars", run.Wanted.Stars);
@@ -46,6 +48,33 @@ namespace NeonFrost.Core.Api
                 {
                     WriteLoadout(run.LoadoutOf((BrotherId)i), run.Rest);
                 }
+            }
+
+            Close(']');
+            Close('}');
+        }
+
+        private void WriteCity(CityMemory city)
+        {
+            Open("city", '{');
+            Number("trust", city.Trust);
+            Number("resistance", city.Resistance);
+            Number("festival", city.Festival);
+            Number("fear", city.Fear);
+            Number("ruin", city.Ruin);
+            Number("gang", city.Gang);
+            Number("police", city.Police);
+            Number("brotherTrust", city.BrotherTrust);
+            Number("quarrels", city.Quarrels);
+            Open("decisions", '[');
+            foreach (CityDecision decision in city.Decisions)
+            {
+                Open("", '{');
+                Text("question", decision.Question);
+                Number("answer", decision.Answer);
+                Number("floor", decision.Floor);
+                Flag("agreed", decision.IsAgreed);
+                Close('}');
             }
 
             Close(']');

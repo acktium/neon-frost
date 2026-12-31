@@ -14,6 +14,7 @@
     "gang_betrayed": ["Verräter! Die {gang} greifen an!"],
     "gang_wiped": ["Die {gang} sind zerschlagen. Ihre Kasse liegt am Feuerfass."],
     "gang_toll": ["Wegezoll bezahlt: Die {gang} lassen euch auf dieser Ebene in Ruhe."],
+    "terminal_decoy": ["Falsches Signal: Die Polizei sucht euch am anderen Ende der Karte."],
     "gang_job": ["Auftrag: Kämpft im Bandenkrieg für die {gang}. {n} Credits, wenn sie gewinnen."],
     "war": ["Bandenkrieg in der {street}, {place}: {gang} gegen {rival}!"],
     "war_won": ["Die {gang} haben gewonnen: {n} Credits für euch. Die Polizei rückt an!"],

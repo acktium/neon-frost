@@ -78,6 +78,25 @@ namespace NeonFrost.Presentation.Tests.World
             Assert.That(_stage.Builder.Effects.Particles.Count, Is.GreaterThan(0));
         }
 
+        [TestCase(0, "on", false)]
+        [TestCase(1, "on", true)]
+        [TestCase(1, "off", false)]
+        public void GoldTrailNeedsAVictoryAndTheOption(int wins, string choice, bool isExpected)
+        {
+            _stage.Settings.NoteWins(wins);
+            _stage.Settings.Set("gold_trail", choice);
+            for (int i = 0; i < 40; i++)
+            {
+                _stage.Draw();
+                _stage.Builder.Trail.Update(_world.Floor, _stage.Builder.Effects.Particles, Stage.FrameSeconds);
+            }
+
+            Assert.That(_stage.Builder.Effects.Particles.Count, Is.Zero, "Wer steht, hinterlässt nichts.");
+            _world.Step(10, Inputs.Walk(new Vec2(1f, 0f)), Inputs.Walk(new Vec2(1f, 0f)));
+            _stage.Builder.Trail.Update(_world.Floor, _stage.Builder.Effects.Particles, 1f);
+            Assert.That(_stage.Builder.Effects.Particles.Count, Is.EqualTo(isExpected ? 2 : 0));
+        }
+
         [Test]
         public void ShakeOffMeansNoMovementAtAll()
         {

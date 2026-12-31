@@ -50,7 +50,9 @@ namespace NeonFrost.Core.Api
             {
                 Floor = setup.StartFloor,
                 Level = setup.Level,
-                Credits = content.Tuning.Economy.StartCredits
+                Credits = content.Tuning.Economy.StartCredits,
+                HolidayLevel = MathUtil.Clamp(setup.HolidayLevel, 0, content.Tuning.Run.HolidayMax),
+                City = new CityMemory { BrotherTrust = content.Tuning.Campfire.BrotherTrustStart }
             };
             for (int i = 0; i < RunState.BrotherCount; i++)
             {
@@ -147,6 +149,8 @@ namespace NeonFrost.Core.Api
                     return RestService.BuyChip(content, Run);
                 case RunCommandKind.UndoMod:
                     return RestService.UndoMod(Run, command.Brother);
+                case RunCommandKind.Decide:
+                    return CampfireService.Decide(content, Run, command.Answer, command.OtherAnswer);
                 case RunCommandKind.FinishRest:
                     RestService.Finish(content, Run);
                     EnterFloor();

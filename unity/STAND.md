@@ -10,6 +10,8 @@ Stand: 2026-12-31, nach dem Aufräumen. Höchstens 60 Zeilen, wird überschriebe
 - Host für Unity samt `BAUEN.bat`, `SPIELEN.bat`, `AUSPROBIEREN.bat`.
 - Werkzeuge: `PRUEFEN.bat`, Bot, Messungen, Vorschaubilder, Vorlagen (auch Karten), 19 Rezepte.
 
+- Neu: Frage am Lagerfeuer mit Stadtgedächtnis, fünf Funktionen am Terminal, Hilfestufe, Heiligabend-Modus und Goldspur nach einem Sieg, feste Fahrzeuge. Was noch fehlt, steht vollständig in `ABWEICHUNGEN.md` unter "Fehlt noch".
+
 ## Geprüft, und wie
 - `PRUEFEN` am 31.12.2026 mit Namensliste: `ALLES GUT`. Darin 1.884 Tests des Kerns, der Presentation und der Werkzeuge, 46 Tests der Host-Klassen, 50 Karten ohne Fehler, 144 Klangdateien gemessen, letzter Unity-Bau aktuell.
 - `BAUEN.bat` mit Unity 6000.7.1f1: `BAU BESTANDEN` samt Selbsttest.

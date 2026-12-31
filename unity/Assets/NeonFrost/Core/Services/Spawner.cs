@@ -46,6 +46,7 @@ namespace NeonFrost.Core.Services
 
             StandFree(c, npc);
             npc.Faction = faction ?? npc.Faction;
+            Toughen(c, npc);
             InstallAffixes(c, npc, affixes);
             Prepare(c, npc);
             return npc;
@@ -121,6 +122,22 @@ namespace NeonFrost.Core.Services
             }
 
             HealService.Initialize(npc, health, health);
+        }
+
+        // Was der ganze Lauf ändert: Heiligabend-Modus für alle, die kämpfen, und das Stadtgedächtnis je Seite.
+        private static void Toughen(FloorContext c, Npc npc)
+        {
+            if (!npc.IsBoss && !npc.Enemy.CanBeElite)
+            {
+                return;
+            }
+
+            float factor = (1f + c.Tuning.Run.HolidayHealthPerLevel * c.Run.HolidayLevel)
+                * (npc.IsBoss ? 1f : CampfireService.HealthFactor(c, npc.Faction));
+            if (factor != 1f)
+            {
+                HealService.Initialize(npc, npc.MaxHealth * factor, npc.MaxHealth * factor);
+            }
         }
 
         private static void InstallAffixes(FloorContext c, Npc npc, IReadOnlyList<string> affixes)

@@ -1,0 +1,58 @@
+{
+  "quarrelSeconds": 6,
+  "brotherTrustStart": 50,
+  "agreeTrust": 6,
+  "quarrelTrust": 5,
+  "effects": {
+    "lowestValue": -5,
+    "highestValue": 10,
+    "dearFromFear": 5,
+    "dearFromGang": 6,
+    "dearFactor": 1.35,
+    "cheapFromTrust": 5,
+    "cheapFromFestival": 3,
+    "cheapFactor": 0.78,
+    "healFromResistance": 4,
+    "healFraction": 0.15,
+    "strongFromGang": 4,
+    "gangHealthFactor": 1.15,
+    "watchedFromPolice": 3,
+    "watchedHeatFactor": 1.25,
+    "unknownToPolice": -2,
+    "unknownHeatFactor": 0.75,
+    "newsSeconds": 4,
+    "facePx": 300
+  },
+  "questions": [
+    {
+      "id": "outpost",
+      "first": { "healthFraction": 0.3, "resistance": 2, "trust": 2 },
+      "second": { "credits": 120, "gang": 3, "fear": 2 }
+    },
+    {
+      "id": "psycho",
+      "first": { "healthFraction": 0.2, "trust": 2, "resistance": 1 },
+      "second": { "credits": 70, "police": 2, "fear": 2 }
+    },
+    {
+      "id": "power",
+      "first": { "healthFraction": 0.15, "festival": 3, "trust": 2 },
+      "second": { "credits": 80, "closesShops": true, "fear": 2 }
+    },
+    {
+      "id": "gang",
+      "first": { "credits": -60, "gangTruce": true, "gang": 2, "fear": -1 },
+      "second": { "healthFraction": 0.1, "gang": -3, "resistance": 2, "police": 1 }
+    },
+    {
+      "id": "police",
+      "first": { "trust": 2, "police": -2 },
+      "second": { "credits": 70, "police": 3 }
+    },
+    {
+      "id": "warmth",
+      "first": { "healthFraction": 0.2, "festival": 3, "trust": 3, "resistance": 2, "police": 1 },
+      "second": { "healthFraction": 0.3, "credits": 100, "fear": 3, "ruin": 1 }
+    }
+  ]
+}
