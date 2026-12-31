@@ -323,3 +323,10 @@ Schriftwechsel `FontWidths` neu erzeugen, sonst stimmen alle Textbreiten nicht. 
 **L-194 `Interaction.TargetId` ist nur während des Haltens gesetzt.** Wer wissen will, wovor ein Bruder
 steht, fragt `InteractionList.TryFind`. Sonst schaltete X am Terminal Hack und Terminal zugleich.
 [2026-12-31 L]
+
+**L-195 Bildzeiten nur im Wechsel vorher/nachher und ohne fremde Last messen.** Neben laufenden Tests
+schwankte derselbe Bau zwischen 25 und 50 ms. [2026-12-31 L]
+
+**L-196 Das Punktlicht von URP fällt schneller ab als die Lampen der Vorlage** und macht Straßen
+schwarz. Abhilfe: `Light2D` vom Typ Sprite mit eigenem Lichtbild (`LightPool`). Ob ein Ort überdacht
+ist, sagt `FloorState.IsRoofed`; `TileDef.IsOutdoor` gilt nur je Kachelart. [2026-12-31 L]

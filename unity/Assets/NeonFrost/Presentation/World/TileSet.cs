@@ -29,32 +29,40 @@ namespace NeonFrost.Presentation.World
 
         private readonly TileSpriteDef _def;
         private readonly SpriteCatalog _sprites;
-        private readonly Dictionary<string, KindArt> _kinds = new Dictionary<string, KindArt>(StringComparer.Ordinal);
+        private readonly int _forecourtDistrict;
+        private readonly Dictionary<string, DistrictArt> _districts = new Dictionary<string, DistrictArt>(StringComparer.Ordinal);
         private SpriteRef[] _outside = Array.Empty<SpriteRef>();
-        private string _district = "";
+        private LevelDef _level;
+        private DistrictArt _own;
+        private DistrictArt _forecourt;
 
-        public TileSet(TileSpriteDef def, SpriteCatalog sprites)
+        /// <param name="forecourtDistrict">Viertel des Vorplatzes, gezählt ab 1; siehe tuning/scene.json.</param>
+        public TileSet(TileSpriteDef def, SpriteCatalog sprites, int forecourtDistrict)
         {
             _def = def;
             _sprites = sprites;
+            _forecourtDistrict = forecourtDistrict;
         }
 
         /// <summary>Stellt Viertel (gezählt ab 1 wie in den Leveldateien) und Umgebung der Karte ein.</summary>
         public void Use(LevelDef level)
         {
             _outside = Row("tiles/void/" + level.Surroundings.ToString().ToLowerInvariant() + "_", "");
-            string district = _def.Districts[level.DistrictNumber - 1];
-            if (district != _district)
-            {
-                _district = district;
-                _kinds.Clear();
-            }
+            _level = level;
+            _own = ArtOf(level.DistrictNumber);
+            _forecourt = ArtOf(_forecourtDistrict);
+        }
+
+        /// <summary>Überwehte Ränder für Schnee auf dieser Kachel; null, wo er harte Kanten behält.</summary>
+        public SnowEdges SnowAt(int x, int y)
+        {
+            return DistrictAt(x, y).Snow;
         }
 
         /// <summary>Bodenbild oder die Fläche außerhalb der Gebäude.</summary>
         public SpriteRef Ground(TileDef tile, int x, int y)
         {
-            KindArt art = Of(tile);
+            KindArt art = Of(tile, x, y);
             uint mixed = Mix(x, y);
             uint every = art.IsThemed ? ThemedDetailEvery : CommonDetailEvery;
             uint count = (uint)art.Ground.Length;
@@ -73,14 +81,14 @@ namespace NeonFrost.Presentation.World
         {
             int mask = (map.At(x, y - 1).IsTall ? _def.NorthBit : 0) + (map.At(x + 1, y).IsTall ? _def.EastBit : 0)
                 + (map.At(x, y + 1).IsTall ? _def.SouthBit : 0) + (map.At(x - 1, y).IsTall ? _def.WestBit : 0);
-            KindArt art = Of(tile);
+            KindArt art = Of(tile, x, y);
             return art.Crowns[BlockColor(x, y, art.Crowns.Length)][mask];
         }
 
         /// <summary>Sichtbare Vorderseite einer Wand.</summary>
         public SpriteRef Face(TileDef tile, int x, int y)
         {
-            KindArt art = Of(tile);
+            KindArt art = Of(tile, x, y);
             SpriteRef[] row = art.Faces[BlockColor(x, y, art.Faces.Length)];
             uint mixed = Mix(x, 7919 + y);
             uint index = mixed % FaceDetailEvery == 0
@@ -107,30 +115,67 @@ namespace NeonFrost.Presentation.World
             }
         }
 
-        private KindArt Of(TileDef tile)
+        // Ist die Karte zum Teil überdacht, trägt ihr freier Teil die Kacheln der Stadt draußen und nicht die der Halle.
+        private DistrictArt DistrictAt(int x, int y)
         {
-            if (!_kinds.TryGetValue(tile.Id, out KindArt art))
+            if (!_level.IsOutdoor || _level.RoofedTiles.Count == 0)
             {
-                art = tile.IsTall ? WallArt(tile.Id) : GroundArt(tile.Id);
-                _kinds.Add(tile.Id, art);
+                return _own;
+            }
+
+            for (int i = 0; i < _level.RoofedTiles.Count; i++)
+            {
+                TileRect roof = _level.RoofedTiles[i];
+                if (x >= roof.X && y >= roof.Y && x < roof.X + roof.Width && y < roof.Y + roof.Height)
+                {
+                    return _own;
+                }
+            }
+
+            return _forecourt;
+        }
+
+        private DistrictArt ArtOf(int number)
+        {
+            string name = _def.Districts[number - 1];
+            if (!_districts.TryGetValue(name, out DistrictArt art))
+            {
+                bool hasOwnSnow = _sprites.TryFind("tiles/" + name + "/snow_0", out _);
+                art = new DistrictArt
+                {
+                    Name = name, Snow = SnowEdges.FindOrNull(_sprites, "tiles/" + (hasOwnSnow ? name : "common") + "/")
+                };
+                _districts.Add(name, art);
             }
 
             return art;
         }
 
-        private KindArt GroundArt(string kind)
+        private KindArt Of(TileDef tile, int x, int y)
         {
-            SpriteRef[] own = Row("tiles/" + _district + "/" + kind + "_", "");
+            DistrictArt district = DistrictAt(x, y);
+            if (!district.Kinds.TryGetValue(tile.Id, out KindArt art))
+            {
+                art = tile.IsTall ? WallArt(tile.Id, district.Name) : GroundArt(tile.Id, district.Name);
+                district.Kinds.Add(tile.Id, art);
+            }
+
+            return art;
+        }
+
+        private KindArt GroundArt(string kind, string district)
+        {
+            SpriteRef[] own = Row("tiles/" + district + "/" + kind + "_", "");
             return own.Length > 0
                 ? new KindArt { Ground = own, IsThemed = true }
                 : new KindArt { Ground = kind == "void" ? Array.Empty<SpriteRef>() : Row("tiles/common/" + kind + "_", "") };
         }
 
         // Nur die gewöhnliche Wand sieht in jedem Viertel anders aus und trägt Farben.
-        private KindArt WallArt(string kind)
+        private KindArt WallArt(string kind, string district)
         {
             bool isThemed = kind == "wall";
-            string start = "tiles/" + (isThemed ? _district : "common") + "/" + kind;
+            string start = "tiles/" + (isThemed ? district : "common") + "/" + kind;
             var crowns = new List<SpriteRef[]>();
             var faces = new List<SpriteRef[]>();
             for (int color = 0; color < MaxVariants; color++)
@@ -170,7 +215,15 @@ namespace NeonFrost.Presentation.World
             return found.ToArray();
         }
 
-        /// <summary>Hält die Bilder einer Kachelart im eingestellten Viertel; Wände je Farbe eine Reihe.</summary>
+        /// <summary>Hält alles, was von einem Viertel schon gesucht ist.</summary>
+        private sealed class DistrictArt
+        {
+            public readonly Dictionary<string, KindArt> Kinds = new Dictionary<string, KindArt>(StringComparer.Ordinal);
+            public string Name;
+            public SnowEdges Snow;
+        }
+
+        /// <summary>Hält die Bilder einer Kachelart in einem Viertel; Wände je Farbe eine Reihe.</summary>
         private sealed class KindArt
         {
             public SpriteRef[] Ground;

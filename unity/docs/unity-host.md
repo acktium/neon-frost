@@ -14,7 +14,7 @@ InputReader  ->  GameApp.Update  ->  FrameRenderer  ->  AudioPlayer  ->  Vibrati
 | Start, Fehler | `Boot`, `GameHost`, `HostArguments`, `ErrorScreen`, `DisplaySettings` |
 | Dateien | `ContentFolder`, `SaveFiles` |
 | Welt | `FrameRenderer`, `CameraRig`, `ScreenFrame`, `WorldUnits`, `SpriteStore`, `AtlasPacker`, `SpritePool`, `SpriteSlot`, `HostMaterials`, `Resources/NeonFrostLit.shader` (alle Bilder der Welt: beleuchtet, unbeleuchtet, Leuchten, Trefferblitz), `Resources/NeonFrostLight.hlsl` (Licht an einer Stelle, weich begrenzt) |
-| Licht, Wirkung, Wetter | `LightPool` (auch Umgebungslicht), `PostFx` (Farben aus `Presentation/Frame/PictureGrade`), `WeatherView` mit `Resources/NeonFrostWeather.shader` (Schnee, Regen, Sturmnebel), `HostTextures`. Nebel und Wolken malt der Bildplan (`SkyPainter`) |
+| Licht, Wirkung, Wetter | `LightPool` (auch Umgebungslicht), `PostFx` (Farben aus `Presentation/Frame/PictureGrade`), `WeatherView` mit `Resources/NeonFrostWeather.shader` (Schnee, Regen, Nebel, Sturm), `HostTextures`. Wolken malt der Bildplan (`SkyPainter`) |
 | Oberfläche | `UiCanvas`, `UiRenderer`, `ScreenOverlays` |
 | Bildtest | `Diagnose/`: `PictureScene` (Liste der Szenen), `PictureTest`, `PicturePilot`, `PictureStage`, `FrameMeter`. Die gestellten Inhalte macht `Presentation/Diagnose` (`StartPlaces`, `PictureEdits`) |
 | Ton | `AudioPlayer`, `MusicPlayer`, `WavFile` |
@@ -106,7 +106,6 @@ Von oben nach unten; jede Zeile setzt die vorigen voraus.
 ## Unsicher
 | Stelle | Annahme | Folge, wenn falsch |
 |---|---|---|
-| `LightPool` | Der Abfall von `Light2D` ist `1 - d`, die Vorlage rechnet `(1 - d²)²`: innen etwas dunkler, am Rand etwas heller. Am Bild fällt es nicht auf | Lichtkegel wirken anders groß |
 | Schatten | Der Bildplan nennt keine Hindernisse; Licht scheint durch Wände | fehlt bewusst, braucht eine Erweiterung von `FramePlan` |
 | Wetter in Bewegung | Schnee, Regen und Schneesturm sind nur als Standbild angesehen | flimmert, zu schnell |
 | Lautstärke | Viele Klänge zugleich werden gedämpft (`VoicePool.DampingFor`); gerechnet, nicht gehört | zu leise oder verzerrt |

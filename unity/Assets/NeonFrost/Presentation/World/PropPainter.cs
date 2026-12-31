@@ -59,7 +59,7 @@ namespace NeonFrost.Presentation.World
             for (int i = 0; i < floor.Props.Count; i++)
             {
                 Prop prop = floor.Props[i];
-                if (scene.Reach.Contains(prop.Pos))
+                if (scene.Reach.Contains(prop.Pos) && !scene.Roofs.Hides(prop.Pos))
                 {
                     PaintProp(scene, prop, _art.Of(i));
                 }

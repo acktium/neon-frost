@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NeonFrost.Core.Api;
 using NeonFrost.Core.Content;
 using NeonFrost.Core.Defs;
+using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
 using NeonFrost.Presentation.Frame;
@@ -15,7 +16,8 @@ namespace NeonFrost.Presentation.World
     /// </summary>
     internal sealed class EffectSpawner
     {
-        private const float FootprintSeconds = 9f;
+        // Zwei Füße: Abstand zur Mitte der Spur.
+        private const float FootSidePx = 5f;
 
         private static readonly Rgba ExplosionLight = new Rgba(255, 190, 100);
         private static readonly Rgba ExplosionRing = new Rgba(255, 200, 120);
@@ -98,18 +100,18 @@ namespace NeonFrost.Presentation.World
                     BreakTile(e);
                     break;
                 default:
-                    SpawnQuiet(e);
+                    SpawnQuiet(e, floor);
                     break;
             }
         }
 
         // Ereignisse, die nicht zum Kampf gehören.
-        private void SpawnQuiet(in SimEvent e)
+        private void SpawnQuiet(in SimEvent e, FloorState floor)
         {
             switch (e.Kind)
             {
                 case SimEventKind.Footstep:
-                    Footprint(e);
+                    Footprints(e, floor);
                     break;
                 case SimEventKind.Healed:
                     _effects.Particles.Spray(e.Pos - new Vec2(0f, 20f), -MathUtil.Pi / 2f, 0.9f, 5, 70f, 0.7f, 3f, Healing);
@@ -205,15 +207,41 @@ namespace NeonFrost.Presentation.World
             }
         }
 
-        private void Footprint(in SimEvent e)
+        // Das Ereignis kommt je Doppelschritt: ein Fuß hier, der andere einen halben Doppelschritt dahinter.
+        private void Footprints(in SimEvent e, FloorState floor)
         {
-            ActorLook look = _looks.Find(e.SourceId);
-            if (e.Key == "snow" && look != null)
+            SceneGround tuning = _content.Tuning.Scene.Ground;
+            float alpha = e.Key == "snow" ? tuning.TrackAlpha : tuning.TrackAlphaStreet;
+            Player player = PlayerOf(floor, e.SourceId);
+            if (player == null || player.Velocity.LengthSquared <= 0f || floor.IsInside(e.Pos))
             {
-                float angle = look.Pos == e.Pos ? 0f : (e.Pos - look.Pos).Angle;
-                _effects.Litter.Add(_footprint, e.Pos, e.Pos, _sprites.SizeOf(_footprint) * 0.8f, angle + MathUtil.Pi / 2f,
-                    Rgba.White.Faded(0.6f), FootprintSeconds);
+                return;
             }
+
+            float angle = player.Velocity.Angle;
+            Vec2 ahead = Vec2.FromAngle(angle);
+            Vec2 side = new Vec2(-ahead.Y, ahead.X) * FootSidePx;
+            Footprint(e.Pos + side, angle, alpha);
+            Footprint(e.Pos - side - ahead * (_content.Tuning.Player.StepDistancePx * 0.5f), angle, alpha);
+        }
+
+        private void Footprint(Vec2 at, float angle, float alpha)
+        {
+            _effects.Tracks.Add(_footprint, at, at, _sprites.SizeOf(_footprint) * 0.8f, angle + MathUtil.Pi / 2f,
+                Rgba.White.Faded(alpha), _content.Tuning.Scene.Ground.TrackSeconds);
+        }
+
+        private static Player PlayerOf(FloorState floor, int id)
+        {
+            for (int i = 0; i < floor.Players.Count; i++)
+            {
+                if (floor.Players[i].Id == id)
+                {
+                    return floor.Players[i];
+                }
+            }
+
+            return null;
         }
 
         private void Strike(in SimEvent e)

@@ -7,8 +7,8 @@ using NeonFrost.Presentation.Frame;
 namespace NeonFrost.Presentation.World
 {
     /// <summary>
-    /// Malt Nebelschwaden und Wolkenschatten. Beide hängen an der Welt und ziehen mit dem Wind; ein fester Wurf je Rasterfeld
-    /// gibt jeder Schwade ihren Ort und ihre Dichte. Nebel leuchtet im Umgebungslicht, Wolken verdunkeln.
+    /// Malt Wolkenschatten. Sie hängen an der Welt und ziehen mit dem Wind; ein fester Wurf je Rasterfeld gibt jedem seinen
+    /// Ort und seine Tiefe. Nebel rechnet der Wettershader aus, weil er die Welt verdeckt statt sie aufzuhellen.
     /// </summary>
     internal sealed class SkyPainter
     {
@@ -16,14 +16,12 @@ namespace NeonFrost.Presentation.World
         private const float ShadowPeak = 0.5f;
 
         private readonly SceneSky _tuning;
-        private readonly SpriteRef _glow;
         private readonly SpriteRef _shadow;
         private float _drift;
 
         public SkyPainter(SceneSky tuning, SpriteCatalog sprites)
         {
             _tuning = tuning;
-            _glow = sprites.Find("fx/light_radial");
             _shadow = sprites.Find("fx/shadow");
         }
 
@@ -34,12 +32,7 @@ namespace NeonFrost.Presentation.World
 
         public void Paint(PaintScene scene, ViewPlan view)
         {
-            PaintClouds(scene, view.Weather.Clouds);
-            PaintFog(scene, view.Weather.Fog, view.Ambient);
-        }
-
-        private void PaintClouds(PaintScene scene, float clouds)
-        {
+            float clouds = view.Weather.Clouds;
             if (clouds <= 0.01f)
             {
                 return;
@@ -50,23 +43,6 @@ namespace NeonFrost.Presentation.World
             {
                 float strength = clouds * _tuning.CloudDarkness / ShadowPeak * cell.Roll;
                 scene.Canvas.Add(new SpriteDraw(_shadow, cell.Center, size, SpriteLayer.Weather) { Color = Rgba.White.Faded(strength) });
-            }
-        }
-
-        private void PaintFog(PaintScene scene, float fog, Rgba ambient)
-        {
-            if (fog <= 0.01f)
-            {
-                return;
-            }
-
-            ColorRgb accent = scene.Floor.Def.AccentColor;
-            Rgba color = Rgba.Lerp(ambient, new Rgba(accent.R, accent.G, accent.B), 0.15f);
-            var size = new Vec2(_tuning.FogCellPx * _tuning.FogWidthPerCell, _tuning.FogCellPx * _tuning.FogHeightPerCell);
-            for (Cell cell = Start(scene, _tuning.FogCellPx, size); cell.IsInside; cell.Next())
-            {
-                float strength = MathF.Min(_tuning.FogMax, fog * (_tuning.FogMin + _tuning.FogSpread * cell.Roll)) * _tuning.FogGlow;
-                scene.Canvas.Add(new SpriteDraw(_glow, cell.Center, size, SpriteLayer.Weather) { Color = color.Faded(strength) });
             }
         }
 

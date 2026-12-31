@@ -133,6 +133,13 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | N.I.K.O.L.A.U.S., Spirale und Ringe der letzten Phase | 15 Kugeln je Arm alle 0,16 s, Ringe alle 0,75 s | Phase eins 11 alle 0,22 s, letzte Phase 10 alle 0,28 s, Ringe alle 1,3 s | gemessene Spitze sank von 34 auf 23 Kugeln (W-10); Schaden je Kugel unverändert |
 | Ebene 5, Karte `e05_v04` | acht Leute an einer Gang-Ecke | fünf an der Ecke, drei als eigener Posten im Süden | höchstens sechs statt neun zugleich im Kampf (W-10) |
 
+## Dächer
+| Was | Vorlage | Remake | Grund |
+|---|---|---|---|
+| Dach, wenn drinnen gekämpft wird | bleibt zu | 30 % durchscheinend | man sieht, woher geschossen wird (W-09) |
+| Dach an der Tür | öffnet erst im Raum | öffnet schon in der Tür | ein Bruder ist nie verdeckt |
+| Dachschnee in der Turmhalle | ja | nein | die Halle ist überdacht |
+
 ## Fehlt noch
 Was es in der Vorlage gibt und hier noch nicht. Diese Liste ist die einzige Stelle dafür: Wer etwas davon baut, streicht die Zeile; wer
 etwas weglässt, trägt es ein. Quelle: Abschnitte SPAETER in `docs/vorlage/`. Was oben mit "fehlt" steht, gehört dazu.
@@ -140,7 +147,7 @@ etwas weglässt, trägt es ein. Quelle: Abschnitte SPAETER in `docs/vorlage/`. W
 **Vier Enden (Stadt retten, verdammen, übernehmen, dazu die Brüder):** Die Werte liegen in `Core/Api/CityFate.cs`, die Enden selbst fehlen.
 
 **Welt und Haus**
-- Geschlossene Dächer: von den Brüdern am 31.12. gewünscht (E-0074), hier noch nicht gebaut. Offene Frage: Machen Gegner, die man erst im Haus sieht, Spaß?
+- Fliegende Drohnen, schwebende Schilder und Leuchtkanten an Dächern; die Minikarte zeigt Innenräume statt geschlossener Häuser.
 - Fenster öffnen und durchsteigen.
 - Feste Orte je Viertel (Markt, Klinik, Bahnhof, Festung, Schiefer Baum) mit einer Wirkung; Ruheort und Entdeckungsort stehen in den Karten, tun aber nichts.
 - Markttreiben, Plakate, Nachrichtentafeln.

@@ -70,7 +70,7 @@ namespace NeonFrost.Presentation.World
             {
                 Npc npc = floor.Npcs[i];
                 ActorLook look = _looks.Find(npc.Id);
-                if (look != null && scene.Reach.Contains(look.Pos))
+                if (look != null && scene.Reach.Contains(look.Pos) && !scene.Roofs.Hides(look.Pos))
                 {
                     PaintNpc(scene, npc, look);
                 }

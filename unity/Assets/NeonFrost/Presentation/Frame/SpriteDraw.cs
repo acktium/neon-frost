@@ -69,7 +69,7 @@ namespace NeonFrost.Presentation.Frame
         }
     }
 
-    /// <summary>Beschreibt ein Licht der Welt für genau ein Bild: rundum oder als Kegel.</summary>
+    /// <summary>Beschreibt ein Licht der Welt für genau ein Bild; es leuchtet rundum.</summary>
     public struct LightDraw
     {
         public Vec2 Position;
@@ -80,25 +80,12 @@ namespace NeonFrost.Presentation.Frame
         public Rgba Color;
         public float Intensity;
 
-        /// <summary>Ganzer Öffnungswinkel in Bogenmaß; 0 heißt: leuchtet rundum.</summary>
-        public float ConeAngle;
-
-        /// <summary>Blickrichtung des Kegels in Bogenmaß; ohne Kegel ohne Bedeutung.</summary>
-        public float Direction;
-
-        public bool CastsShadows;
-
-        public LightDraw(Vec2 position, float radius, Rgba color, float intensity, bool castsShadows = false)
+        public LightDraw(Vec2 position, float radius, Rgba color, float intensity)
         {
             Position = position;
             Radius = radius;
             Color = color;
             Intensity = intensity;
-            ConeAngle = 0f;
-            Direction = 0f;
-            CastsShadows = castsShadows;
         }
-
-        public bool IsCone => ConeAngle > 0f;
     }
 }

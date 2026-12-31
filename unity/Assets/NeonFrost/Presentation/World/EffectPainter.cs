@@ -33,6 +33,7 @@ namespace NeonFrost.Presentation.World
         public void Paint(PaintScene scene)
         {
             _effects.Marks.Paint(scene);
+            _effects.Tracks.Paint(scene);
             _effects.Litter.Paint(scene);
             _effects.Corpses.Paint(scene);
             PaintFires(scene);

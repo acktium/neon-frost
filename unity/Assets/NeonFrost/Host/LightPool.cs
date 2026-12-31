@@ -6,20 +6,16 @@ using UnityEngine.Rendering.Universal;
 
 namespace NeonFrost.Host
 {
-    /// <summary>Zeigt die Lichter einer Ansicht als Light2D-Punktlichter; Kegel sind dasselbe Licht mit Öffnungswinkel.</summary>
+    /// <summary>
+    /// Zeigt die Lichter einer Ansicht als Light2D mit eigenem Lichtbild; der Verlauf ist genau der der Vorlage, (1 - d²)².
+    /// Das Punktlicht von URP fällt schneller ab und ließ zwischen den Lampen schwarze Straßen.
+    /// </summary>
     internal sealed class LightPool
     {
-        private const float FullCircle = 360f;
-
-        // Weicher Kegelrand: innerhalb dieses Anteils ist der Kegel voll hell.
-        private const float InnerConeShare = 0.6f;
-
-        // Die Vorlage rechnet (1 - d²)²; diese Kurve von URP ist nur ähnlich und am Bild abzugleichen.
-        private const float Falloff = 0.5f;
-
         private readonly List<Light2D> _lights = new List<Light2D>();
         private readonly Transform _parent;
         private readonly int _view;
+        private readonly Sprite _shape = HostTextures.Light();
 
         public LightPool(Transform parent, int view)
         {
@@ -50,9 +46,8 @@ namespace NeonFrost.Host
             var holder = new GameObject("Licht");
             holder.transform.SetParent(_parent, false);
             Light2D light = holder.AddComponent<Light2D>();
-            light.lightType = Light2D.LightType.Point;
-            light.falloffIntensity = Falloff;
-            light.pointLightInnerRadius = 0f;
+            light.lightType = Light2D.LightType.Sprite;
+            light.lightCookieSprite = _shape;
             return light;
         }
 
@@ -60,16 +55,9 @@ namespace NeonFrost.Host
         {
             light.enabled = draw.Intensity > 0f && draw.Radius > 0f;
             light.transform.localPosition = WorldUnits.Point(draw.Position, _view);
-            light.pointLightOuterRadius = WorldUnits.Length(draw.Radius);
+            light.transform.localScale = Vector3.one * WorldUnits.Length(draw.Radius * 2f);
             light.color = WorldUnits.Tint(draw.Color);
             light.intensity = draw.Intensity;
-            light.shadowsEnabled = draw.CastsShadows;
-            float outer = draw.IsCone ? Mathf.Min(FullCircle, draw.ConeAngle * Mathf.Rad2Deg) : FullCircle;
-            light.pointLightOuterAngle = outer;
-            light.pointLightInnerAngle = draw.IsCone ? outer * InnerConeShare : FullCircle;
-
-            // Ein Light2D leuchtet nach oben, der Winkel 0 des Kerns zeigt nach rechts.
-            light.transform.localRotation = WorldUnits.Rotation(draw.IsCone ? draw.Direction + Mathf.PI * 0.5f : 0f);
         }
     }
 

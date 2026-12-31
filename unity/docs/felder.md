@@ -881,6 +881,8 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `accentColor` | Text | Text, nicht leer | ja | Leitfarbe des Viertels als #rrggbb |
 | `bulbColors` | Text-Liste | 1 bis 10 Texte | ja | Farben der Lichterketten als #rrggbb |
 | `windowColor` | Text | Text, nicht leer | ja | Farbe erleuchteter Fenster als #rrggbb |
+| `laneColors` | Text-Liste | 2 Texte | ja | Farben der Neonbahnen um die Häuser, abwechselnd; die zweite trägt auch der Hauptweg als #rrggbb |
+| `landmarkColor` | Text | Text, nicht leer | ja | Farbe des Bodenbilds am Wahrzeichen als #rrggbb |
 
 ## items
 
@@ -2434,16 +2436,19 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `sky.gustDarkening` | Kommazahl | 0 bis 1 | ja | so viel dunkler macht eine Böe |
 | `sky.gustFog` | Kommazahl | 0 bis 1 | ja | so dicht wird der Nebel in einer vollen Böe |
 | `sky.blizzardFromStorm` | Kommazahl | 0 bis 1 | ja | ab dieser Sturmstärke wird Schneefall als Schneesturm gezeichnet |
-| `sky.fogCellPx` | Kommazahl | 50 bis 2000 | ja | Abstand der Nebelschwaden in Pixeln |
 | `sky.fogMin` | Kommazahl | 0 bis 1 | ja | Dichte der dünnsten Schwade |
 | `sky.fogSpread` | Kommazahl | 0 bis 1 | ja | so viel dichter ist die dichteste |
 | `sky.fogMax` | Kommazahl | 0 bis 1 | ja | dichter wird keine Schwade |
-| `sky.fogGlow` | Kommazahl | 0 bis 2 | ja | Helligkeit des Nebels im Umgebungslicht |
+| `sky.fogNearShare` | Kommazahl | 0 bis 1 | ja | so viel vom Nebel bleibt direkt an den Brüdern |
+| `sky.fogClearPx` | Kommazahl | 0 bis 2000 | ja | ab diesem Abstand zu den Brüdern ist der Nebel ganz dicht in Pixeln |
+| `sky.stormVeil` | Kommazahl | 0 bis 1 | ja | so viel Sicht nehmen die Schleier eines vollen Sturms |
+| `sky.stormDrift` | Kommazahl | 0 bis 1 | ja | Stärke der Schneeverwehungen, die über den Boden jagen |
+| `sky.rainVeil` | Kommazahl | 0 bis 1 | ja | so viel Dunst legt starker Regen über alles |
+| `sky.rainSplash` | Kommazahl | 0 bis 2 | ja | Helligkeit der Ringe, wo Tropfen aufschlagen |
+| `sky.wetShine` | Kommazahl | 0 bis 1 | ja | so stark spiegelt nasser Boden das Licht der Lampen |
 | `sky.cloudCellPx` | Kommazahl | 50 bis 2000 | ja | Abstand der Wolkenschatten in Pixeln |
 | `sky.cloudDarkness` | Kommazahl | 0 bis 1 | ja | so dunkel ist der tiefste Wolkenschatten |
-| `sky.driftPxPerSecond` | Kommazahl | 0 bis 500 | ja | so schnell ziehen beide bei vollem Wind in Pixeln je Sekunde |
-| `sky.fogWidthPerCell` | Kommazahl | 0,1 bis 5 | ja | Breite einer Schwade je Abstand; über 1 fließen sie ineinander |
-| `sky.fogHeightPerCell` | Kommazahl | 0,1 bis 5 | ja | Höhe einer Schwade je Abstand |
+| `sky.driftPxPerSecond` | Kommazahl | 0 bis 500 | ja | so schnell ziehen sie bei vollem Wind in Pixeln je Sekunde |
 | `sky.cloudWidthPerCell` | Kommazahl | 0,1 bis 5 | ja | Breite eines Wolkenschattens je Abstand |
 | `sky.cloudHeightPerCell` | Kommazahl | 0,1 bis 5 | ja | Höhe eines Wolkenschattens je Abstand |
 | `sky.jitterShare` | Kommazahl | 0 bis 0,5 | ja | so weit rückt jeder Fleck höchstens aus seinem Raster, als Anteil des Abstands |
@@ -2476,6 +2481,50 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `smoke.steamProps.frost_harbor` | Verweis-Liste | 0 bis 20 Kennungen aus props | ja | Dinge mit Dampf in diesem Viertel |
 | `smoke.steamProps.corporate` | Verweis-Liste | 0 bis 20 Kennungen aus props | ja | Dinge mit Dampf in diesem Viertel |
 | `smoke.steamProps.north_tower` | Verweis-Liste | 0 bis 20 Kennungen aus props | ja | Dinge mit Dampf in diesem Viertel |
+| `ground` | Objekt | ein Objekt { ... } | ja | Neonbahnen, Hauptweg, Türvorplätze, Tanzfläche und Spuren am Boden |
+| `ground.snowTone` | Kommazahl | 0,2 bis 1 | ja | Helligkeit liegender Schneefelder; 1 blendet unter Laternen |
+| `ground.laneAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft der Neonbahnen um die Häuser |
+| `ground.laneGlow` | Kommazahl | 0 bis 1 | ja | so stark leuchten sie auch im Dunkeln |
+| `ground.wayAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft des Hauptwegs vom Start über das Wahrzeichen zum Aufzug |
+| `ground.wayDashAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft der hellen Striche auf dem Hauptweg |
+| `ground.porchAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft der Vorplätze vor Außentüren |
+| `ground.porchGlow` | Kommazahl | 0 bis 1 | ja | so stark leuchten sie auch im Dunkeln |
+| `ground.landmarkPx` | Kommazahl | 0 bis 1000 | ja | Durchmesser des Bodenbilds am Wahrzeichen in Pixeln |
+| `ground.landmarkAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft dieses Bodenbilds |
+| `ground.islandCellPx` | Kommazahl | 200 bis 4000 | ja | Abstand der großen Lichtinseln auf den Straßen in Pixeln |
+| `ground.islandStrength` | Kommazahl | 0 bis 1 | ja | Helligkeit einer Lichtinsel auf trockenem Boden |
+| `ground.islandWetGain` | Kommazahl | 0 bis 1 | ja | Zuschlag auf nassem Boden |
+| `ground.danceStrength` | Kommazahl | 0 bis 1 | ja | Helligkeit der Felder einer Tanzfläche |
+| `ground.danceBeatsPerSecond` | Kommazahl | 0 bis 5 | ja | so oft wechseln die Felder ihre Farbe |
+| `ground.danceRingStrength` | Kommazahl | 0 bis 1 | ja | Helligkeit der Lichtringe darauf |
+| `ground.trackSeconds` | Kommazahl | 1 bis 300 | ja | so lange bleiben Fußspuren im Schnee zu sehen in Sekunden |
+| `ground.trackAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft einer Spur in tiefem Schnee |
+| `ground.trackAlphaStreet` | Kommazahl | 0 bis 1 | ja | Deckkraft auf Straße und Gehweg im Freien |
+| `ground.forecourtDistrict` | ganze Zahl | 1 bis 5 | ja | Viertel, dessen Kacheln unter freiem Himmel liegen, wenn eine Karte sonst überdacht ist; gezählt ab 1 |
+| `lamps` | Objekt | ein Objekt { ... } | ja | Stärke der Lichter in der Welt |
+| `lamps.ambientFactor` | Kommazahl | 0 bis 3 | ja | Faktor auf das Umgebungslicht aller Ebenen |
+| `lamps.lampFactor` | Kommazahl | 0 bis 5 | ja | Faktor auf die Helligkeit fester Lampen |
+| `lamps.reachFactor` | Kommazahl | 0,1 bis 3 | ja | Faktor auf ihre Reichweite |
+| `lamps.brotherLightPx` | Kommazahl | 0 bis 1000 | ja | Reichweite des Lichts um jeden Bruder in Pixeln |
+| `lamps.brotherLight` | Kommazahl | 0 bis 5 | ja | seine Helligkeit |
+| `roofs` | Objekt | ein Objekt { ... } | ja | geschlossene Dächer |
+| `roofs.fadeSeconds` | Kommazahl | 0,01 bis 5 | ja | so lange blendet ein Dach aus oder ein in Sekunden |
+| `roofs.alarmAlpha` | Kommazahl | 0 bis 1 | ja | Deckkraft, solange darunter ein Gegner kämpft; so sieht man, woher er schießt |
+| `roofs.alarmHoldSeconds` | Kommazahl | 0 bis 20 | ja | so lange bleibt es nach dem Kampf noch durchscheinend in Sekunden |
+| `roofs.colors` | Objekt | ein Objekt { ... } | ja | Farben je Hausart: Deckung und Vordach |
+| `roofs.colors.home` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.bar` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.shop` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.office` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.factory` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.hideout` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.police` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `roofs.colors.bank` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `signs` | Objekt | ein Objekt { ... } | ja | Leuchtschilder an Hauswänden |
+| `signs.maxCount` | ganze Zahl | 0 bis 50 | ja | höchstens so viele Schilder je Ebene |
+| `signs.minWallTiles` | ganze Zahl | 1 bis 50 | ja | so viele Kacheln glatte Wand nebeneinander braucht ein Schild |
+| `signs.glow` | Kommazahl | 0 bis 1 | ja | Leuchtkraft der Schrift |
+| `signs.poolStrength` | Kommazahl | 0 bis 1 | ja | Helligkeit des Lichtflecks vor dem Schild |
 
 ## tuning/split
 
