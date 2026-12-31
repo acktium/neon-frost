@@ -1118,6 +1118,8 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `side` | Ja/Nein | true oder false | nein, sonst false | Nebenauftrag: der Aufzug wartet nicht auf ihn |
 | `goal` | Objekt | ein Objekt { ... } | ja | wann der Auftrag erledigt ist |
 | `goal.type` | Text | Text, nicht leer | ja | Art des Bausteins (Auftragsart) |
+| `titlesMild` | Text-Liste | 3 Texte | ja | Titel außerhalb des Winters, gleich viele wie titles; fehlt: dieselben |
+| `descriptionsMild` | Text-Liste | 3 Texte | ja | Beschreibungen außerhalb des Winters, gleich viele wie descriptions; fehlt: dieselben |
 
 ## options
 
@@ -1497,6 +1499,9 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `flankUntilReachFactor` | Kommazahl | 1 bis 10 | ja | ein Flankierer kommt von der Seite, bis er auf dieses Vielfache seiner Reichweite heran ist |
 | `strikeCircleSpeedFactor` | Kommazahl | 0 bis 2 | ja | Tempo beim Kreisen auf dem Wartering |
 | `strikeApproachSpeedFactor` | Kommazahl | 0 bis 2 | ja | Tempo hinter einem Kameraden, der gerade ausholt |
+| `holdBackNearPx` | Kommazahl | 0 bis 2000 | ja | wer auf einen Platz im Kampf wartet, weicht bis auf diesen Abstand zurück in Pixeln |
+| `holdBackFarPx` | Kommazahl | 0 bis 2000 | ja | wer wartet und weiter weg ist, schließt auf in Pixeln |
+| `stepForwardPx` | Kommazahl | 0 bis 2000 | ja | so nah vor einem Wartenden darf kein Bruder stehen, ohne dass er kämpft in Pixeln |
 | `strikeQueueSeconds` | Kommazahl | 0 bis 5 | ja | holt schon ein anderer aus, fragt er danach wieder in Sekunden |
 | `barkSeconds` | Kommazahl | 0,5 bis 20 | ja | so lange steht ein Zuruf über dem Kopf in Sekunden |
 | `speechSeconds` | Kommazahl | 0,5 bis 20 | ja | so lange steht eine Zeile im Gespräch in Sekunden |
@@ -1521,6 +1526,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `shootersPerBrotherByFloor` | Zahlen-Liste | 1 bis 99 Zahlen, je 1 bis 6 | ja | so viele Schützen dürfen einen Bruder zugleich angreifen, je Ebene |
 | `shootersTotalByFloor` | Zahlen-Liste | 1 bis 99 Zahlen, je 1 bis 8 | ja | so viele Schützen dürfen insgesamt zugleich angreifen, je Ebene |
 | `brawlersPerBrotherByFloor` | Zahlen-Liste | 1 bis 99 Zahlen, je 1 bis 6 | ja | so viele Nahkämpfer dürfen einen Bruder zugleich bedrängen, je Ebene |
+| `maxFighters` | ganze Zahl | 1 bis 40 | ja | so viele Gegner kämpfen zugleich gegen die Brüder; die übrigen halten Abstand und rücken nach |
 | `rightPauseSeconds` | Kommazahl | 0 bis 10 | ja | Atempause, bevor ein frei gewordenes Angriffsrecht wieder vergeben wird in Sekunden |
 | `brawlerTimeoutSeconds` | Kommazahl | 0,5 bis 20 | ja | ein Nahkämpfer ohne Nähe verliert sein Recht nach dieser Zeit in Sekunden |
 | `maxBossHelpers` | ganze Zahl | 1 bis 10 | ja | höchstens so viele lebende Helfer eines Bosses |

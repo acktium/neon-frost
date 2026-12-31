@@ -18,6 +18,20 @@ namespace NeonFrost.Core.World
         /// <param name="ignoresProps">Nur Wände und Türen zählen, für Explosionen: Ein Regal hält keine Druckwelle auf.</param>
         public static bool IsClear(FloorState floor, Vec2 a, Vec2 b, bool ignoresProps = false)
         {
+            return IsClear(floor, a, b, ignoresProps, isGlassSolid: false);
+        }
+
+        /// <summary>
+        /// Kommt eine Hand von a nach b? Wände, Fenster und geschlossene Türen halten sie auf, Möbel nicht: Über sie greift man
+        /// hinweg.
+        /// </summary>
+        public static bool IsInArmsReach(FloorState floor, Vec2 a, Vec2 b)
+        {
+            return IsClear(floor, a, b, ignoresProps: true, isGlassSolid: true);
+        }
+
+        private static bool IsClear(FloorState floor, Vec2 a, Vec2 b, bool ignoresProps, bool isGlassSolid)
+        {
             TileMap map = floor.Map;
             Vec2 way = b - a;
             int x = map.ToTile(a.X);
@@ -35,7 +49,8 @@ namespace NeonFrost.Core.World
             int count = System.Math.Abs(endX - x) + System.Math.Abs(endY - y);
             for (int i = 0; i <= count; i++)
             {
-                if (floor.Map.At(x, y).BlocksSight || !ignoresProps && IsPropInTheWay(floor, x, y, a, b))
+                if (floor.Map.At(x, y).BlocksSight || isGlassSolid && floor.Map.IsSolid(x, y)
+                    || !ignoresProps && IsPropInTheWay(floor, x, y, a, b))
                 {
                     return false;
                 }

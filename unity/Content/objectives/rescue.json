@@ -1,6 +1,7 @@
 {
   "name": "Geisel",
   "titles": ["Niemand bleibt Heiligabend allein", "Geisel im Geschenkpapier", "Heimkehr zum Fest"],
+  "titlesMild": ["Niemand bleibt allein zurück", "Geisel hinter Schloss und Riegel", "Heimkehr ins Viertel"],
   "descriptions": [
     "Befreit die Geisel aus der Zelle. Tür: verriegelt. Wände: verhandelbar.",
     "Jemand sitzt hier unfreiwillig fest. Holt die Geisel raus - Schlüsselkarte, Hack oder Rammbock.",

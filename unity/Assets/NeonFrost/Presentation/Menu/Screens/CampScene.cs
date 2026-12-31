@@ -80,6 +80,9 @@ namespace NeonFrost.Presentation.Menu.Screens
             return brother == 0 ? 540f : 742f;
         }
 
+        /// <summary>Jahreszeit der eben geschafften Ebene.</summary>
+        public Season Season => _season;
+
         /// <summary>Falsch, wenn dieser Bruder in diesem Lauf nicht mitspielt.</summary>
         public bool IsHere(int brother)
         {

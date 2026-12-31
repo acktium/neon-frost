@@ -34,6 +34,8 @@ namespace NeonFrost.Core.Defs.Tuning
                 "so viele Schützen dürfen insgesamt zugleich angreifen, je Ebene");
             BrawlersPerBrotherByFloor = r.IntList("brawlersPerBrotherByFloor", 1, 6, 1, 99,
                 "so viele Nahkämpfer dürfen einen Bruder zugleich bedrängen, je Ebene");
+            MaxFighters = r.Int("maxFighters", 1, 40,
+                "so viele Gegner kämpfen zugleich gegen die Brüder; die übrigen halten Abstand und rücken nach");
             RightPauseSeconds = r.Float("rightPauseSeconds", 0f, 10f,
                 "Atempause, bevor ein frei gewordenes Angriffsrecht wieder vergeben wird");
             BrawlerTimeoutSeconds = r.Float("brawlerTimeoutSeconds", 0.5f, 20f,
@@ -58,6 +60,7 @@ namespace NeonFrost.Core.Defs.Tuning
         public IReadOnlyList<int> ShootersPerBrotherByFloor { get; }
         public IReadOnlyList<int> ShootersTotalByFloor { get; }
         public IReadOnlyList<int> BrawlersPerBrotherByFloor { get; }
+        public int MaxFighters { get; }
         public float RightPauseSeconds { get; }
         public float BrawlerTimeoutSeconds { get; }
         public int MaxBossHelpers { get; }

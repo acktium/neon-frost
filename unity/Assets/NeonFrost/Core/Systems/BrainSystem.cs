@@ -15,6 +15,7 @@ namespace NeonFrost.Core.Systems
         internal static void Step(FloorContext c)
         {
             AttackDirector.Step(c);
+            FrontLine.Step(c);
             foreach (Npc npc in c.Floor.NpcList)
             {
                 npc.Brain.WantedVelocity = Vec2.Zero;

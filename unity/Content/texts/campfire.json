@@ -54,6 +54,7 @@
     "power_second": ["Eure Ausrüstung, der Rest wird verkauft"],
     "power_first_news": ["Strom für Klinik und Markt: Fenster hell, der Markt feiert bis Mitternacht."],
     "power_second_news": ["Strom verkauft: Läden dunkel, das Viertel friert."],
+    "power_second_news_mild": ["Strom verkauft: Läden dunkel, das Viertel tappt im Finstern."],
     "power_first_face": ["Licht! Ihr habt uns nicht im Dunkeln sitzen lassen."],
     "power_second_face": ["Eure Ausrüstung leuchtet. Unsere Fenster nicht."],
     "power_first_price": ["Festpreise, Händler und Dienste {n} % billiger: Strom für Klinik und Markt."],
@@ -74,14 +75,17 @@
     "police_first_face": ["Durch unsere Höfe kommt ihr immer. Die Polizei nicht."],
     "police_second_face": ["Alle haben euch gesehen. Auch die, die euch jagen."],
     "police_first_price": ["Freundschaftspreise, Händler und Dienste {n} % billiger: Die Hinterhöfe schützen euch."],
-    "warmth": ["Der Tower hortet Wärme. Wer friert diese Nacht?"],
+    "warmth": ["Der Tower hortet Wärme. Wer bekommt sie diese Nacht?"],
     "warmth_first": ["Wärme für alle Viertel"],
     "warmth_second": ["Wärme nur für euch"],
     "warmth_first_news": ["Wärme für alle Viertel: Fenster leuchten, der Tower tobt hinter Glas."],
     "warmth_second_news": ["Wärme nur für die Brüder: Draußen wird es kälter und leiser."],
+    "warmth_second_news_mild": ["Wärme nur für die Brüder: In den Häusern bleibt das Wasser kalt."],
     "warmth_first_face": ["Warm. Endlich warm. Das vergessen wir euch nicht."],
     "warmth_second_face": ["Ihr seid warm. Wir frieren. Merkt euch unsere Gesichter."],
+    "warmth_second_face_mild": ["Ihr habt warmes Wasser. Wir nicht. Merkt euch unsere Gesichter."],
     "warmth_first_price": ["Festpreise, Händler und Dienste {n} % billiger: Wärme für alle Viertel."],
+    "warmth_second_price_mild": ["Angstpreise, Händler und Dienste {n} % teurer: Wärme gehortet, das Viertel geht leer aus."],
     "warmth_second_price": ["Angstpreise, Händler und Dienste {n} % teurer: Wärme gehortet, das Viertel friert."]
   }
 }

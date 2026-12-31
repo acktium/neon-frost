@@ -16,13 +16,17 @@ namespace NeonFrost.Tools.Measure
         private int steps;
         private float bulletSum;
         private int mostFighting;
+        private int mostWaiting;
         private int hurts;
 
         /// <summary>Gegnerkugeln in der Luft, Mittel der Sekunde.</summary>
         public Series Bullets { get; } = new Series();
 
-        /// <summary>Gegner, die gerade gegen einen Bruder kämpfen, Höchstwert der Sekunde.</summary>
+        /// <summary>Gegner, die gerade gegen einen Bruder kämpfen, Höchstwert der Sekunde. Wartende zählt Waiting.</summary>
         public Series Fighting { get; } = new Series();
+
+        /// <summary>Gegner, die mit Abstand auf einen Platz im Kampf warten, Höchstwert der Sekunde.</summary>
+        public Series Waiting { get; } = new Series();
 
         /// <summary>Verschiedene Gegner, die in dieser Sekunde eine Ansage begannen, schossen oder schlugen.</summary>
         public Series Attackers { get; } = new Series();
@@ -49,7 +53,8 @@ namespace NeonFrost.Tools.Measure
 
             steps++;
             bulletSum += CountBullets(floor);
-            mostFighting = System.Math.Max(mostFighting, CountFighting(floor));
+            mostFighting = System.Math.Max(mostFighting, CountFighting(floor, isWaiting: false));
+            mostWaiting = System.Math.Max(mostWaiting, CountFighting(floor, isWaiting: true));
             foreach (SimEvent happened in events)
             {
                 NoteEvent(floor, happened);
@@ -87,12 +92,12 @@ namespace NeonFrost.Tools.Measure
             return count;
         }
 
-        private static int CountFighting(FloorState floor)
+        private static int CountFighting(FloorState floor, bool isWaiting)
         {
             int count = 0;
             foreach (Npc npc in floor.Npcs)
             {
-                count += npc.IsStanding && TargetsBrother(floor, npc) ? 1 : 0;
+                count += npc.IsStanding && npc.Brain.IsHoldingBack == isWaiting && TargetsBrother(floor, npc) ? 1 : 0;
             }
 
             return count;
@@ -111,6 +116,7 @@ namespace NeonFrost.Tools.Measure
             {
                 Bullets.Add(bulletSum / steps);
                 Fighting.Add(mostFighting);
+                Waiting.Add(mostWaiting);
                 Attackers.Add(attackers.Count);
                 Hurts.Add(hurts);
             }
@@ -118,6 +124,7 @@ namespace NeonFrost.Tools.Measure
             steps = 0;
             bulletSum = 0f;
             mostFighting = 0;
+            mostWaiting = 0;
             hurts = 0;
             attackers.Clear();
         }

@@ -125,7 +125,8 @@ namespace NeonFrost.Core.Systems
 
         private static void Say(FloorContext c, CityRooms tuning, Player speaker, string key, int variant)
         {
-            c.Emit(new SimEvent(SimEventKind.Bark, speaker.Id, pos: speaker.Pos, amount: variant, amount2: tuning.LineSeconds, key: key));
+            c.Emit(new SimEvent(SimEventKind.Bark, speaker.Id, pos: speaker.Pos, amount: variant, amount2: tuning.LineSeconds,
+                key: c.TextOfSeason(key)));
         }
     }
 }

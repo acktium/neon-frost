@@ -31,7 +31,8 @@ namespace NeonFrost.Tools.Commands
                 context.Out.WriteLine(BotPlay.Describe(floor.Result));
                 context.Out.WriteLine("   Kampfsekunden " + meter.Bullets.Count + "   Gegnerkugeln " + meter.Bullets.Describe()
                     + "   Gegner im Kampf " + meter.Fighting.Describe());
-                context.Out.WriteLine("   Angreifer " + meter.Attackers.Describe() + "   Treffer an den Brüdern " + meter.Hurts.Describe());
+                context.Out.WriteLine("   Angreifer " + meter.Attackers.Describe() + "   Treffer an den Brüdern " + meter.Hurts.Describe()
+                    + "   wartend " + meter.Waiting.Describe());
                 string warning = Warning(setup.Budgets, floor.Result.Floor, meter.Bullets, meter.Fighting);
                 if (warning.Length > 0)
                 {

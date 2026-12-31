@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
-using NeonFrost.Core.Objectives;
 using NeonFrost.Core.Systems;
 
 namespace NeonFrost.Core.Interactions
@@ -67,7 +66,7 @@ namespace NeonFrost.Core.Interactions
         private static bool TryFindObjective(FloorContext c, Player player, out InteractionTarget target)
         {
             bool isFound = Things.TryFindObjective(c, player, out target)
-                || People.TryFind(c, player, out target) && ObjectiveTargets.IsOpen(c.Floor, target.Id);
+                || People.TryFindObjective(c, player, out target);
             if (isFound && Doors.TryFind(c, player, out InteractionTarget door)
                 && DistanceTo(c, player, door) < DistanceTo(c, player, target))
             {

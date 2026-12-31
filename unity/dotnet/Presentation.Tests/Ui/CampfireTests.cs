@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NeonFrost.Core.Math;
+using NeonFrost.Core.Defs;
 using NeonFrost.Core.Model;
 using NeonFrost.Core.Tests.Support;
 using NeonFrost.Presentation.App;
@@ -72,11 +73,14 @@ namespace NeonFrost.Presentation.Tests.Ui
             string[] names = { TestContent.Db.Texts.All(HudStyle.NameKey(0))[0], TestContent.Db.Texts.All(HudStyle.NameKey(1))[0] };
             for (int floor = 1; floor <= 9; floor++)
             {
-                IReadOnlyList<string> lines = TestContent.Db.Texts.All("dialogs.campfire_" + floor);
+                AppDriver game = AtTheFire(floor, "runner", "runner");
+                string mild = "dialogs.campfire_" + floor + "_mild";
+                bool isMild = game.Session.Run.SeasonOf(TestContent.Db.Floors.All[floor - 1]) != Season.Winter
+                    && TestContent.Db.Texts.Contains(mild);
+                IReadOnlyList<string> lines = TestContent.Db.Texts.All(isMild ? mild : "dialogs.campfire_" + floor);
                 Assert.That(lines, Is.Not.Empty);
                 Assert.That(lines.All(line => names.Any(name => line.StartsWith(name + ": ", StringComparison.Ordinal))), Is.True,
                     "Ebene " + floor);
-                AppDriver game = AtTheFire(floor, "runner", "runner");
                 foreach (string line in lines)
                 {
                     game.Tap(GameKey.Enter);

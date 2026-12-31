@@ -37,6 +37,15 @@ namespace NeonFrost.Core.Tests.Run
         private static CityTuning Tuning => TestContent.Db.Tuning.City;
 
         [Test]
+        public void NoSantaOutsideWinter()
+        {
+            var world = new TestWorld(new TestMap(Street) { IsOutdoor = true }, floor: 3);
+            Assert.That(world.Floor.Season, Is.EqualTo(Season.Summer));
+            Assert.That(Start(world, IncidentKind.Santa), Is.False);
+            Assert.That(world.Floor.NewNpcs, Is.Empty);
+        }
+
+        [Test]
         public void ASantaTurnsUpUnseenAndOnlyOnce()
         {
             TestWorld world = Outdoor();

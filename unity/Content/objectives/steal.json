@@ -1,9 +1,15 @@
 {
   "name": "Safe",
   "titles": ["Bescherung vorverlegt", "Tresor-Wichteln", "Stille Nacht, leerer Safe"],
+  "titlesMild": ["Auszahlung vorverlegt", "Tresor-Lotterie", "Stille Straße, leerer Safe"],
   "descriptions": [
     "Knackt den Safe und schnappt euch den Inhalt. Der Manager trägt die Schlüsselkarte - Sprengstoff geht aber auch.",
     "Im Tresor liegt mehr als Lebkuchen. Schlüsselkarte klauen, hacken oder einfach die Tür wegsprengen.",
+    "Der Safe gehört dem Konzern. Noch. Leise mit Schlüsselkarte oder laut mit Knall - eure Wahl."
+  ],
+  "descriptionsMild": [
+    "Knackt den Safe und schnappt euch den Inhalt. Der Manager trägt die Schlüsselkarte - Sprengstoff geht aber auch.",
+    "Im Tresor liegt mehr als Kleingeld. Schlüsselkarte klauen, hacken oder einfach die Tür wegsprengen.",
     "Der Safe gehört dem Konzern. Noch. Leise mit Schlüsselkarte oder laut mit Knall - eure Wahl."
   ],
   "ways": ["Schlüsselkarte vom Manager", "Als Netzläufer den Safe hacken", "Safe mit einer Sprengung öffnen"],

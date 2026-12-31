@@ -21,7 +21,7 @@ namespace NeonFrost.Core.Systems
 
             EconomyTuning economy = c.Tuning.Economy;
             bool isSated = player.Inventory.WineLeft > 0f && player.Health >= player.MaxHealth;
-            offer = new ServiceOffer("stations.wine", Prices.OfService(c, economy.WinePrice, economy.WinePricePerFloor),
+            offer = new ServiceOffer(c.TextOfSeason("stations.wine"), Prices.OfService(c, economy.WinePrice, economy.WinePricePerFloor),
                 refusal: isSated ? "stations.wine_enough" : "");
             return true;
         }

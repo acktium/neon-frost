@@ -24,6 +24,7 @@ namespace NeonFrost.Core.Brains
             NpcBrainState brain = npc.Brain;
             brain.Mood = NpcMood.Combat;
             brain.TargetId = target.Id;
+            FrontLine.Enter(npc, target);
             brain.LastKnownPos = target.Pos;
             brain.SecondsSinceSeen = 0f;
             brain.ThinkLeft = 0f;
@@ -65,6 +66,12 @@ namespace NeonFrost.Core.Brains
             brain.AttackPauseLeft = MathF.Max(0f, brain.AttackPauseLeft - c.Dt);
             brain.ReactionLeft = MathF.Max(0f, brain.ReactionLeft - c.Dt);
             brain.ThinkLeft -= c.Dt;
+            if (brain.IsHoldingBack)
+            {
+                FrontLine.Wait(c, npc, target);
+                return false;
+            }
+
             return true;
         }
 

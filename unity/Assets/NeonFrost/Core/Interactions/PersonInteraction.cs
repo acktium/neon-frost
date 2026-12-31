@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NeonFrost.Core.Api;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
+using NeonFrost.Core.Objectives;
 using NeonFrost.Core.Services;
 using NeonFrost.Core.Systems;
 
@@ -15,6 +16,17 @@ namespace NeonFrost.Core.Interactions
     {
         public override bool TryFind(FloorContext c, Player player, out InteractionTarget target)
         {
+            return TryFind(c, player, isObjective: false, out target);
+        }
+
+        /// <summary>Die nächste Figur, die ein offener Auftrag meint, auch wenn jemand anderes näher steht.</summary>
+        public bool TryFindObjective(FloorContext c, Player player, out InteractionTarget target)
+        {
+            return TryFind(c, player, isObjective: true, out target);
+        }
+
+        private bool TryFind(FloorContext c, Player player, bool isObjective, out InteractionTarget target)
+        {
             float nearest = c.Tuning.Interaction.PersonRangePx;
             target = default;
             bool isFound = false;
@@ -22,6 +34,7 @@ namespace NeonFrost.Core.Interactions
             {
                 float distance = Vec2.Distance(npc.Pos, player.Pos);
                 if (distance > nearest || !npc.IsStanding || npc.Status.IsDisabled || npc.IsBoss
+                    || isObjective && !ObjectiveTargets.IsOpen(c.Floor, npc.Id)
                     || FactionRules.IsHostileToBrothers(c, npc) && c.Run.Wanted.Stars == 0
                     || !TryOffer(c, player, npc, out StationService _, out ServiceOffer offer))
                 {

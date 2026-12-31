@@ -66,6 +66,19 @@ namespace NeonFrost.Presentation.Tests.Ui
             Assert.That(GameSession.Resume(TestContent.Real, save).Phase, Is.EqualTo(SessionPhase.Summit));
         }
 
+        [TestCase(1, false)]
+        [TestCase(3, true)]
+        public void GameOverSpeaksOfTheSeason(int floor, bool isMild)
+        {
+            var game = new AppDriver(start: new StartOptions { Seed = 5, StartFloor = floor }, content: TestContent.Real);
+            game.StartRun();
+            game.Session.Floor.Outcome = FloorOutcome.Defeat;
+            game.Wait(3f);
+            Assert.That(game.App.Screen, Is.InstanceOf<EndScreen>());
+            Assert.That(game.Shows(TestContent.Real.Texts.All("menu.over_title" + (isMild ? "_mild" : ""))[0]), Is.True);
+            TextTests.Check(game.App.Frame.Ui, "Endbild");
+        }
+
         private static AppDriver AtSummit()
         {
             int last = TestContent.Real.Tuning.Run.FloorCount;

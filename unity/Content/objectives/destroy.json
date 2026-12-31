@@ -1,6 +1,7 @@
 {
   "name": "Generatoren",
   "titles": ["Lichterkette aus", "Stromausfall zum Fest", "Kurzschluss unterm Baum"],
+  "titlesMild": ["Licht aus", "Stromausfall nach Plan", "Kurzschluss im Werk"],
   "descriptions": [
     "Zerstört die Generatoren. Laut, leise oder mit der Wand voran - Hauptsache dunkel.",
     "Die Generatoren halten den Laden am Laufen. Ändert das. Explosive Fässer helfen gern.",

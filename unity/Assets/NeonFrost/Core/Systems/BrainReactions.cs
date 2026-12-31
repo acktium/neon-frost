@@ -87,10 +87,12 @@ namespace NeonFrost.Core.Systems
             ProvokeWithGang(c, victim);
             if (victim.Brain.Mood == NpcMood.Combat)
             {
+                FrontLine.StepForward(c, victim);
                 return;
             }
 
             CombatMoves.EnterCombat(c, victim, player);
+            FrontLine.StepForward(c, victim);
             victim.Brain.ReactionLeft = MathF.Max(victim.Brain.ReactionLeft, c.Tuning.Behavior.SurpriseReactionSeconds);
             victim.Brain.AttackPauseLeft = MathF.Max(victim.Brain.AttackPauseLeft, c.Tuning.Behavior.SurprisePauseSeconds);
             AlarmCalls.Begin(c, victim, player.Pos);

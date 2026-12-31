@@ -21,8 +21,8 @@ namespace NeonFrost.Core.Objectives
         public static void Fill(FloorContext c, Objective objective)
         {
             Rng rng = c.Outfit.Fork(TextStream + (ulong)objective.Id);
-            string title = rng.Pick(objective.Def.Titles);
-            string description = rng.Pick(objective.Def.Descriptions);
+            string title = rng.Pick(objective.Def.TitlesOf(c.Floor.Season));
+            string description = rng.Pick(objective.Def.DescriptionsOf(c.Floor.Season));
             if (title.Contains(TargetPlaceholder) || description.Contains(TargetPlaceholder))
             {
                 string name = NameTarget(c, objective, rng);

@@ -35,6 +35,7 @@ namespace NeonFrost.Core.Api
             Number("highestFloorDone", run.HighestFloorDone);
             Number("holidayLevel", run.HolidayLevel);
             Flag("alwaysWinter", run.IsAlwaysWinter);
+            WriteSecrets(run.SecretPlaces);
             WriteCity(run.City);
             Open("wanted", '{');
             Number("heat", run.Wanted.Heat);
@@ -54,6 +55,20 @@ namespace NeonFrost.Core.Api
 
             Close(']');
             Close('}');
+        }
+
+        private void WriteSecrets(IReadOnlyList<SecretPlace> places)
+        {
+            Open("secretPlaces", '[');
+            foreach (SecretPlace place in places)
+            {
+                Open("", '{');
+                Number("floor", place.Floor);
+                Number("stage", place.Stage);
+                Close('}');
+            }
+
+            Close(']');
         }
 
         private void WriteCity(CityMemory city)

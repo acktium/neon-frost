@@ -31,7 +31,8 @@ namespace NeonFrost.Presentation.Menu.Screens
             _session = session;
             int floorDone = session.Run.Floor - 1;
             _scene = new CampScene(services, session.Run, floorDone);
-            _talk = new CampTalk(services, _scene, services.Texts.All("dialogs.campfire_" + services.Texts.Number(floorDone)),
+            _talk = new CampTalk(services, _scene, services.Texts.All(
+                services.Texts.KeyOf("dialogs.campfire_" + services.Texts.Number(floorDone), _scene.Season)),
                 services.Content.Tuning.Menu);
             for (int i = 0; i < _columns.Length; i++)
             {
