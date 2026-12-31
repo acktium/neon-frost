@@ -21,7 +21,19 @@ namespace NeonFrost.Core.Model
         GangWar,
 
         /// <summary>Ein Streifenwagen fährt durch das Viertel.</summary>
-        Patrol
+        Patrol,
+
+        /// <summary>Ein betrunkener Weihnachtsmann braucht Hilfe.</summary>
+        Santa,
+
+        /// <summary>Sternsinger am Weihnachtsbaum.</summary>
+        Carol,
+
+        /// <summary>Etwas brennt, die Feuerwehr löscht.</summary>
+        Fire,
+
+        /// <summary>Sanitäter kümmern sich um einen Gefallenen.</summary>
+        Medics
     }
 
     /// <summary>

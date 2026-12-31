@@ -1,0 +1,89 @@
+{
+  "mercenaryHealthPerFloor": 20,
+  "santa": {
+    "kind": "drunk_santa",
+    "items": ["gluehwein", "cookie", "medkit", "shield", "stim"],
+    "credits": 20,
+    "creditsPerFloor": 6,
+    "distanceMinPx": 260,
+    "distanceMaxPx": 800
+  },
+  "carol": {
+    "singer": "civilian",
+    "singers": 3,
+    "seconds": 50,
+    "songSeconds": 3.5,
+    "health": 12,
+    "priceCredits": 10,
+    "distanceMinPx": 560,
+    "distanceMaxPx": 2600,
+    "hearRangePx": 420
+  },
+  "fire": {
+    "props": ["dumpster", "car", "crate"],
+    "distanceMinPx": 340,
+    "distanceMaxPx": 800,
+    "radiusPx": 78,
+    "smallestRadiusPx": 20,
+    "clearancePx": 60,
+    "seconds": 70,
+    "lonelySeconds": 25,
+    "fireman": "fireman",
+    "crew": 2,
+    "alarmSeconds": 7,
+    "retrySeconds": 2,
+    "standPx": 125,
+    "sprayRangePx": 220,
+    "spraySeconds": 4,
+    "shrinkPxPerSecond": 14
+  },
+  "medics": {
+    "medic": "sani",
+    "crew": 2,
+    "distanceMaxPx": 800,
+    "standPx": 44,
+    "seconds": 60,
+    "treatSeconds": 2.6,
+    "reviveRangePx": 110,
+    "reviveHealthFraction": 0.4,
+    "reviveInvulnerableSeconds": 2,
+    "healRangePx": 130
+  },
+  "crew": {
+    "entryMinPx": 260,
+    "entryMaxPx": 700,
+    "brotherMinPx": 240,
+    "arrivedPx": 40
+  },
+  "blessing": {
+    "priceCredits": 100,
+    "pricePerFloor": 20,
+    "healthFraction": 0.5,
+    "invulnerableSeconds": 2.5
+  },
+  "slot": {
+    "prop": "slot",
+    "priceCredits": 25,
+    "plays": 8,
+    "backChance": 0.27,
+    "doubleChance": 0.18,
+    "quadChance": 0.06,
+    "jackpotChance": 0.01,
+    "doubleFactor": 2,
+    "quadFactor": 4,
+    "jackpotFactor": 10
+  },
+  "rooms": {
+    "firstSeconds": 9,
+    "quietSeconds": 6,
+    "answerSeconds": 3.9,
+    "lineSeconds": 3.6,
+    "pauseSeconds": 42
+  },
+  "quiet": {
+    "prop": "fire_barrel",
+    "rangePx": 170,
+    "seconds": 3,
+    "healthFraction": 0.12
+  }
+}

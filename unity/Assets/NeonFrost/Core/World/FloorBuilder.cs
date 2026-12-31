@@ -46,6 +46,7 @@ namespace NeonFrost.Core.World
             StationWares.StockUp(c);
             StreetLanes.Find(floor);
             GangCorners.Prepare(c);
+            SlotSpot.Place(c);
             return c;
         }
 

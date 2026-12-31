@@ -949,7 +949,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `spawns[].room` | ganze Zahl | 0 bis 400 | nein, sonst -1 | Nummer des Raums; fehlt im Freien |
 | `spawns[].group` | Text | Text, nicht leer | nein, sonst leer | Gang-Gruppe |
 | `spawns[].facingDeg` | Kommazahl | 0 bis 360 | nein, sonst 90 | Anfangsblick in Grad; 90 ist unten |
-| `spawns[].role` | Auswahl | none, target, boss, hostage, keyholder, psycho, gangLeader, guest, informant | nein, sonst none | besondere Aufgabe |
+| `spawns[].role` | Auswahl | none, target, boss, hostage, keyholder, psycho, gangLeader, guest, informant, singer | nein, sonst none | besondere Aufgabe |
 | `spawns[].tag` | Text | Text, nicht leer | nein, sonst leer | Marke des Auftrags |
 | `spawns[].patrolPx` | Zahlen-Zeilen | 0 bis 400 Zeilen aus je 2 Zahlen, je 0 bis 20000 | nein, sonst leer | Wachroute als Punkte [x, y] |
 | `spawns[].drops` | Verweis | Kennung aus pickups | nein, sonst leer | fällt beim Tod sicher |
@@ -1110,7 +1110,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `light.openIntensity` | Kommazahl | 0 bis 3 | nein, sonst 0 | Stärke, sobald der Aufzug offen ist |
 | `light.colors` | Text-Liste | 1 bis 12 Texte | ja | Farbe je Variante; eine Farbe gilt für alle als #rrggbb |
 | `interaction` | Objekt | ein Objekt { ... } | nein, sonst nicht vorhanden | was Interagieren bewirkt |
-| `interaction.kind` | Auswahl | lightSwitch, vending, atm, terminal, mainframe, safe, hideout, christmasTree, elevator, cellBarrier, shopDisplay, gift | ja | Art der Interaktion |
+| `interaction.kind` | Auswahl | lightSwitch, vending, atm, terminal, mainframe, safe, hideout, christmasTree, elevator, cellBarrier, shopDisplay, gift, slot | ja | Art der Interaktion |
 | `interaction.holdSeconds` | Kommazahl | 0 bis 20 | nein, sonst 0 | so lange muss Interagieren gehalten werden in Sekunden |
 | `interaction.credits` | ganze Zahl | 0 bis 1000 | ja | Beute beim Aufbrechen |
 | `interaction.hackerCredits` | ganze Zahl | 0 bis 1000 | ja | Beute beim Hacken |
@@ -1473,6 +1473,89 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `marginTopPx` | Kommazahl | 0 bis 300 | ja | Rand über der Karte in Pixeln |
 | `marginBottomPx` | Kommazahl | 0 bis 300 | ja | Rand unter der Karte in Pixeln |
 | `maxFrameSeconds` | Kommazahl | 0,02 bis 1 | ja | längere Bilder rechnet die Kamera nur mit dieser Dauer in Sekunden |
+
+## tuning/city
+
+| Feld | Art | Erlaubt | Pflicht | Bedeutung |
+|---|---|---|---|---|
+| `mercenaryHealthPerFloor` | Kommazahl | 0 bis 500 | ja | Leben, das die Söldnerin beim Anheuern je Ebene dazubekommt |
+| `santa` | Objekt | ein Objekt { ... } | ja | betrunkener Weihnachtsmann |
+| `santa.kind` | Verweis | Kennung aus enemies | ja | Figur |
+| `santa.items` | Verweis-Liste | 1 bis 20 Kennungen aus items | ja | eines davon gibt er sicher |
+| `santa.credits` | ganze Zahl | 0 bis 1000 | ja | Credits dazu |
+| `santa.creditsPerFloor` | ganze Zahl | 0 bis 200 | ja | weitere Credits je Ebene |
+| `santa.distanceMinPx` | Kommazahl | 0 bis 3000 | ja | mindestens so weit weg von jedem Bruder in Pixeln |
+| `santa.distanceMaxPx` | Kommazahl | 100 bis 4000 | ja | höchstens so weit weg von einem Bruder in Pixeln |
+| `carol` | Objekt | ein Objekt { ... } | ja | Sternsinger am Weihnachtsbaum |
+| `carol.singer` | Verweis | Kennung aus enemies | ja | Figur |
+| `carol.singers` | ganze Zahl | 1 bis 6 | ja | so viele singen |
+| `carol.seconds` | Kommazahl | 5 bis 300 | ja | so lange singen sie, wenn ein Bruder in der Nähe ist |
+| `carol.songSeconds` | Kommazahl | 1 bis 60 | ja | Abstand zwischen zwei Liedzeilen in Sekunden |
+| `carol.health` | Kommazahl | 1 bis 500 | ja | Leben je Spende für jeden, der steht |
+| `carol.priceCredits` | ganze Zahl | 1 bis 500 | ja | Spende in Credits |
+| `carol.distanceMinPx` | Kommazahl | 0 bis 3000 | ja | so weit weg vom Baum müssen beide Brüder sein, wenn sie auftauchen in Pixeln |
+| `carol.distanceMaxPx` | Kommazahl | 100 bis 6000 | ja | weiter weg vom Baum lohnt es nicht in Pixeln |
+| `carol.hearRangePx` | Kommazahl | 50 bis 3000 | ja | so nah läuft ihre Zeit, und so nah singen sie in Pixeln |
+| `fire` | Objekt | ein Objekt { ... } | ja | Brand auf der Straße samt Feuerwehr zu Fuß |
+| `fire.props` | Verweis-Liste | 1 bis 20 Kennungen aus props | ja | was im Freien brennen kann |
+| `fire.distanceMinPx` | Kommazahl | 0 bis 3000 | ja | mindestens so weit weg von jedem Bruder in Pixeln |
+| `fire.distanceMaxPx` | Kommazahl | 100 bis 4000 | ja | höchstens so weit weg vom nächsten Bruder in Pixeln |
+| `fire.radiusPx` | Kommazahl | 20 bis 400 | ja | Radius zu Beginn in Pixeln |
+| `fire.smallestRadiusPx` | Kommazahl | 5 bis 200 | ja | kleiner wird es erst, wenn es aus ist in Pixeln |
+| `fire.clearancePx` | Kommazahl | 0 bis 500 | ja | so weit um das Feuer darf niemand stehen, wenn es ausbricht in Pixeln |
+| `fire.seconds` | Kommazahl | 5 bis 300 | ja | längste Dauer |
+| `fire.lonelySeconds` | Kommazahl | 5 bis 300 | ja | längste Dauer, wenn keine Feuerwehr durchkommt in Sekunden |
+| `fire.fireman` | Verweis | Kennung aus enemies | ja | Figur |
+| `fire.crew` | ganze Zahl | 1 bis 6 | ja | so viele kommen |
+| `fire.alarmSeconds` | Kommazahl | 0 bis 100 | ja | so lange nach dem Ausbruch kommen sie in Sekunden |
+| `fire.retrySeconds` | Kommazahl | 0,5 bis 60 | ja | neuer Versuch, wenn sie gerade nicht durchkommen in Sekunden |
+| `fire.standPx` | Kommazahl | 30 bis 500 | ja | so weit vom Feuer stellen sie sich auf in Pixeln |
+| `fire.sprayRangePx` | Kommazahl | 50 bis 600 | ja | so weit reicht ihr Strahl in Pixeln |
+| `fire.spraySeconds` | Kommazahl | 0,5 bis 60 | ja | so lange löschen alle zusammen, bis es aus ist in Sekunden |
+| `fire.shrinkPxPerSecond` | Kommazahl | 0 bis 200 | ja | so viel Radius nimmt es beim Löschen ab in Pixeln je Sekunde |
+| `medics` | Objekt | ein Objekt { ... } | ja | Sanitäter zu Fuß |
+| `medics.medic` | Verweis | Kennung aus enemies | ja | Figur |
+| `medics.crew` | ganze Zahl | 1 bis 6 | ja | so viele kommen |
+| `medics.distanceMaxPx` | Kommazahl | 100 bis 6000 | ja | so weit weg darf der Gefallene von den Brüdern liegen in Pixeln |
+| `medics.standPx` | Kommazahl | 10 bis 300 | ja | so nah stellen sie sich zu ihm in Pixeln |
+| `medics.seconds` | Kommazahl | 5 bis 300 | ja | längste Dauer des Einsatzes |
+| `medics.treatSeconds` | Kommazahl | 0,1 bis 60 | ja | so lange arbeiten sie dort in Sekunden |
+| `medics.reviveRangePx` | Kommazahl | 10 bis 1000 | ja | so nah muss ein liegender Bruder sein, damit sie ihm aufhelfen in Pixeln |
+| `medics.reviveHealthFraction` | Kommazahl | 0,01 bis 1 | ja | Anteil seines Lebens danach |
+| `medics.reviveInvulnerableSeconds` | Kommazahl | 0 bis 10 | ja | Schutzzeit danach in Sekunden |
+| `medics.healRangePx` | Kommazahl | 10 bis 1000 | ja | so weit um sich heilen sie Passanten in Pixeln |
+| `crew` | Objekt | ein Objekt { ... } | ja | Anmarsch von Feuerwehr und Sanitätern |
+| `crew.entryMinPx` | Kommazahl | 0 bis 3000 | ja | mindestens so weit vom Ziel tauchen sie auf in Pixeln |
+| `crew.entryMaxPx` | Kommazahl | 100 bis 4000 | ja | höchstens so weit vom Ziel tauchen sie auf in Pixeln |
+| `crew.brotherMinPx` | Kommazahl | 0 bis 3000 | ja | mindestens so weit von jedem Bruder tauchen sie auf in Pixeln |
+| `crew.arrivedPx` | Kommazahl | 30 bis 200 | ja | so nah an seinem Platz gilt ein Helfer als angekommen in Pixeln |
+| `blessing` | Objekt | ein Objekt { ... } | ja | Weihnachtssegen an der Spendenbox |
+| `blessing.priceCredits` | ganze Zahl | 1 bis 2000 | ja | Spende in Credits |
+| `blessing.pricePerFloor` | ganze Zahl | 0 bis 500 | ja | weitere Credits je Ebene |
+| `blessing.healthFraction` | Kommazahl | 0,01 bis 1 | ja | Anteil des Lebens, mit dem der Gefallene aufsteht |
+| `blessing.invulnerableSeconds` | Kommazahl | 0 bis 10 | ja | Schutzzeit danach in Sekunden |
+| `slot` | Objekt | ein Objekt { ... } | ja | Glücksautomat |
+| `slot.prop` | Verweis | Kennung aus props | ja | Ding, das in Clubs und Bars dazukommt |
+| `slot.priceCredits` | ganze Zahl | 1 bis 500 | ja | Einsatz in Credits |
+| `slot.plays` | ganze Zahl | 1 bis 100 | ja | so viele Spiele je Ebene |
+| `slot.backChance` | Kommazahl | 0 bis 1 | ja | Anteil der Spiele mit dem Einsatz zurück |
+| `slot.doubleChance` | Kommazahl | 0 bis 1 | ja | Anteil der Spiele mit dem kleinen Gewinn |
+| `slot.quadChance` | Kommazahl | 0 bis 1 | ja | Anteil der Spiele mit dem großen Gewinn |
+| `slot.jackpotChance` | Kommazahl | 0 bis 1 | ja | Anteil der Spiele mit dem Jackpot |
+| `slot.doubleFactor` | ganze Zahl | 1 bis 100 | ja | kleiner Gewinn als Vielfaches des Einsatzes |
+| `slot.quadFactor` | ganze Zahl | 1 bis 100 | ja | großer Gewinn als Vielfaches des Einsatzes |
+| `slot.jackpotFactor` | ganze Zahl | 1 bis 1000 | ja | Jackpot als Vielfaches des Einsatzes |
+| `rooms` | Objekt | ein Objekt { ... } | ja | Kommentare der Brüder zu Räumen |
+| `rooms.firstSeconds` | Kommazahl | 0 bis 300 | ja | früher sagt auf einer Ebene keiner etwas in Sekunden |
+| `rooms.quietSeconds` | Kommazahl | 0 bis 300 | ja | so lange muss es vorher ruhig gewesen sein in Sekunden |
+| `rooms.answerSeconds` | Kommazahl | 0,5 bis 30 | ja | so lange nach der ersten Zeile kommt die Antwort in Sekunden |
+| `rooms.lineSeconds` | Kommazahl | 0,5 bis 30 | ja | so lange steht eine Zeile in Sekunden |
+| `rooms.pauseSeconds` | Kommazahl | 0 bis 600 | ja | Pause bis zum nächsten Kommentar in Sekunden |
+| `quiet` | Objekt | ein Objekt { ... } | ja | stiller Moment an einem warmen Ort |
+| `quiet.prop` | Verweis | Kennung aus props | ja | Ding, an dem man sich wärmt |
+| `quiet.rangePx` | Kommazahl | 20 bis 1000 | ja | so nah müssen alle Brüder daran stehen in Pixeln |
+| `quiet.seconds` | Kommazahl | 0,5 bis 60 | ja | so lange müssen sie dort bleiben |
+| `quiet.healthFraction` | Kommazahl | 0,01 bis 1 | ja | Anteil des höchsten Lebens, den jeder zurückbekommt |
 
 ## tuning/combat
 

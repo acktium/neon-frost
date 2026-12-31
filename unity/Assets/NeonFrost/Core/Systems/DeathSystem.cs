@@ -49,6 +49,7 @@ namespace NeonFrost.Core.Systems
 
                 // Ob es ein Verbrechen war, hat BrainReactions schon beurteilt.
                 RunCounters.AfterDeath(c, npc);
+                StreetMedics.Remember(c, npc);
                 npc.Removed = true;
                 ReportEndOfGuard(c, npc, boss);
             }

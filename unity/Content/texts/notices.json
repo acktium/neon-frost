@@ -35,6 +35,9 @@
     "objective_silent": ["Lautlos erledigt: {text} (+{n} Credits Bonus)"],
     "ability_hint": ["{name}: {text}"],
     "weather": ["Wetter: {name}"],
-    "weather_hint": ["Wetter: {name} - {text}"]
+    "weather_hint": ["Wetter: {name} - {text}"],
+    "mercenary_joined": ["Die Söldnerin kämpft auf dieser Ebene für euch."],
+    "blessed": ["Weihnachtssegen: Der erste Gefallene steht einmal mit {city.blessing.healthFraction:percent} % Leben wieder auf, nur auf dieser Ebene."],
+    "blessing_used": ["Ein Weihnachtswunder! Der Segen hilft dem Gefallenen wieder auf."]
   }
 }

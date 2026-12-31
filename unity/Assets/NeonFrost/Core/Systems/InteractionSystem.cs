@@ -18,6 +18,8 @@ namespace NeonFrost.Core.Systems
             StationWares.Step(c);
             SecretRoomService.Step(c);
             StationGifts.Step(c);
+            RoomTalk.Step(c);
+            QuietMoment.Step(c);
             foreach (Player player in c.Floor.PlayerList)
             {
                 if (!PlayerRules.Can(player, PlayerAction.Interact) || !InteractionList.TryFind(c, player, out InteractionTarget target))

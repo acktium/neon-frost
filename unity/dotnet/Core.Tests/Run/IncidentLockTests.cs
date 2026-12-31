@@ -117,10 +117,11 @@ namespace NeonFrost.Core.Tests.Run
             FloorContext c = session.Context;
             IncidentTuning tuning = c.Tuning.Economy.Incidents;
 
-            // Lange nicht her sind alle drei Arten: Dann bleibt keine zur Wahl.
+            // Nicht lange her sind alle Arten: Dann bleibt keine zur Wahl.
             session.Floor.Stations.Incident.RecentList.AddRange(new[]
             {
-                IncidentKind.Shakedown, IncidentKind.Delivery, IncidentKind.Quarrel
+                IncidentKind.Shakedown, IncidentKind.Delivery, IncidentKind.Quarrel, IncidentKind.Patrol, IncidentKind.Santa,
+                IncidentKind.Carol, IncidentKind.Fire, IncidentKind.Medics
             });
             WorldEventSystem.Step(c);
             Assert.That(session.Floor.Stations.Incident.NextLeft, Is.EqualTo(tuning.NoPlaceSeconds));

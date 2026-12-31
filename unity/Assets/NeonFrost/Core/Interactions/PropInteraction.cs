@@ -19,7 +19,8 @@ namespace NeonFrost.Core.Interactions
             bool isFound = false;
             foreach (Prop prop in c.Floor.PropList)
             {
-                if (prop.Def.Interaction == null || prop.IsDestroyed || prop.State.IsUsed)
+                if (prop.Def.Interaction == null || prop.IsDestroyed
+                    || prop.State.IsUsed && !StationBlessing.IsOffered(c, prop))
                 {
                     continue;
                 }

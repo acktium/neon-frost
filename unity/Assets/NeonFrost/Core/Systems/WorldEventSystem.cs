@@ -15,7 +15,8 @@ namespace NeonFrost.Core.Systems
     {
         private static readonly IReadOnlyList<IncidentKind> Kinds = new[]
         {
-            IncidentKind.Shakedown, IncidentKind.Delivery, IncidentKind.Quarrel, IncidentKind.Patrol
+            IncidentKind.Shakedown, IncidentKind.Delivery, IncidentKind.Quarrel, IncidentKind.Patrol,
+            IncidentKind.Santa, IncidentKind.Carol, IncidentKind.Fire, IncidentKind.Medics
         };
 
         internal static void Step(FloorContext c)
@@ -36,6 +37,12 @@ namespace NeonFrost.Core.Systems
             if (incident.Kind == IncidentKind.GangWar)
             {
                 GangWar.Step(c, incident);
+                return;
+            }
+
+            if (StreetLife.Owns(incident.Kind))
+            {
+                StreetLife.Step(c, incident);
                 return;
             }
 
@@ -135,6 +142,7 @@ namespace NeonFrost.Core.Systems
             for (int i = 0; i < choice.Count; i++)
             {
                 if (choice[i] == IncidentKind.Patrol ? Traffic.TryStartPatrol(c, incident)
+                    : StreetLife.Owns(choice[i]) ? StreetLife.TryStart(c, incident, choice[i])
                     : WorldIncidents.TryStart(c, incident, choice[i]))
                 {
                     return true;

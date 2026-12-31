@@ -15,6 +15,7 @@ namespace NeonFrost.Core.Defs.Tuning
             Behavior = Read(open, "behavior", r => new BehaviorTuning(r));
             Calm = Read(open, "calm", r => new CalmTuning(r));
             Camera = Read(open, "camera", r => new CameraTuning(r));
+            City = Read(open, "city", r => new CityTuning(r));
             Combat = Read(open, "combat", r => new CombatTuning(r));
             Doors = Read(open, "doors", r => new DoorTuning(r));
             Economy = Read(open, "economy", r => new EconomyTuning(r));
@@ -44,6 +45,7 @@ namespace NeonFrost.Core.Defs.Tuning
         public BehaviorTuning Behavior { get; }
         public CalmTuning Calm { get; }
         public CameraTuning Camera { get; }
+        public CityTuning City { get; }
         public CombatTuning Combat { get; }
         public DoorTuning Doors { get; }
         public EconomyTuning Economy { get; }
@@ -75,6 +77,7 @@ namespace NeonFrost.Core.Defs.Tuning
             "behavior",
             "calm",
             "camera",
+            "city",
             "combat",
             "doors",
             "economy",

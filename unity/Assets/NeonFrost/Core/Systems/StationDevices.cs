@@ -11,8 +11,8 @@ using NeonFrost.Core.World;
 namespace NeonFrost.Core.Systems
 {
     /// <summary>
-    /// Regeln der Geräte: Automat, Geldautomat, Terminal, Mainframe, Tresor und Weihnachtsbaum. Verstecke und Lichtschalter sind
-    /// Daten ohne Wirkung; sie finden darum nie ein Ziel.
+    /// Regeln der Geräte: Automat, Geldautomat, Terminal, Mainframe, Tresor, Glücksautomat und Weihnachtsbaum.
+    /// Verstecke und Lichtschalter sind Daten ohne Wirkung; sie finden darum nie ein Ziel.
     /// </summary>
     internal static class StationDevices
     {
@@ -42,8 +42,11 @@ namespace NeonFrost.Core.Systems
                     offer = new ServiceOffer(HasKey(player) ? "stations.safe_key" : "stations.safe_crack", 0, seconds);
                     return true;
                 case PropInteractionKind.ChristmasTree:
-                    offer = new ServiceOffer("stations.tree");
+                    offer = prop.State.IsUsed ? StationBlessing.Offer(c) : new ServiceOffer("stations.tree");
                     return true;
+                case PropInteractionKind.Slot:
+                    offer = StationSlot.Offer(c);
+                    return prop.State.OffLeft <= 0f;
                 default:
                     offer = default;
                     return false;
@@ -112,6 +115,12 @@ namespace NeonFrost.Core.Systems
                         AlarmService.Raise(c, prop.Pos, player.Id);
                     }
 
+                    break;
+                case PropInteractionKind.Slot:
+                    StationSlot.Play(c, player, prop);
+                    break;
+                case PropInteractionKind.ChristmasTree when prop.State.IsUsed:
+                    StationBlessing.Bless(c);
                     break;
                 case PropInteractionKind.ChristmasTree:
                     prop.State.IsUsed = true;

@@ -267,7 +267,7 @@ namespace NeonFrost.Core.Systems
             return true;
         }
 
-        private static int CountStanding(FloorContext c, IncidentState incident)
+        internal static int CountStanding(FloorContext c, IncidentState incident)
         {
             int standing = 0;
             foreach (int id in incident.MemberList)
@@ -294,7 +294,7 @@ namespace NeonFrost.Core.Systems
             return 0;
         }
 
-        private static Vec2 RandomOffset(FloorContext c, float min, float max)
+        internal static Vec2 RandomOffset(FloorContext c, float min, float max)
         {
             return Vec2.FromAngle(c.World.Range(0f, MathUtil.TwoPi)) * c.World.Range(min, max);
         }

@@ -16,7 +16,10 @@ namespace NeonFrost.Core.Defs
         Elevator,
         CellBarrier,
         ShopDisplay,
-        Gift
+        Gift,
+
+        /// <summary>Glücksautomat; Einsatz und Quoten stehen in tuning/city.</summary>
+        Slot
     }
 
     /// <summary>Hält die Werte einer Interaktion; welche Felder gelten, hängt von der Art ab.</summary>

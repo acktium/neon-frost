@@ -18,6 +18,20 @@
     "war": ["Bandenkrieg in der {street}, {place}: {gang} gegen {rival}!"],
     "war_won": ["Die {gang} haben gewonnen: {n} Credits für euch. Die Polizei rückt an!"],
     "war_lost": ["Die {gang} haben verloren, also kein Lohn. Die Polizei rückt an!"],
-    "war_over": ["Der Bandenkrieg ist vorbei, die Polizei rückt an. Die Kriegskasse liegt noch da."]
+    "war_over": ["Der Bandenkrieg ist vorbei, die Polizei rückt an. Die Kriegskasse liegt noch da."],
+    "santa": ["In der Nähe lallt jemand Weihnachtslieder. Da braucht einer Hilfe beim Aufstehen."],
+    "carol": ["Sternsinger am Weihnachtsbaum! Eine Spende heilt alle, die stehen."],
+    "fire": ["Es brennt in der Nähe! Haltet Abstand."],
+    "fire_crew": ["Die Feuerwehr ist unterwegs zum Brand."],
+    "fire_out": ["Das Feuer ist gelöscht."],
+    "medics": ["Sanitäter sind auf dem Weg zu einem Verletzten."],
+    "medics_revived": ["Die Sanitäter haben deinen Bruder wieder aufgepäppelt."],
+    "slot_nothing": ["Niete. Der Einsatz ist weg."],
+    "slot_back": ["Einsatz zurück."],
+    "slot_double": ["Gewonnen: das {city.slot.doubleFactor}-Fache des Einsatzes!"],
+    "slot_quad": ["Stark gewonnen: das {city.slot.quadFactor}-Fache des Einsatzes!"],
+    "slot_jackpot": ["JACKPOT! Das {city.slot.jackpotFactor}-Fache des Einsatzes!"],
+    "slot_empty": ["Der Glücksautomat ist für diese Ebene leer."],
+    "quiet_moment": ["Lagerfeuer-Geruch, ferne Musik, kurz Frieden: +{city.quiet.healthFraction:percent} % Leben für jeden."]
   }
 }
