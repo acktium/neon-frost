@@ -43,7 +43,7 @@ namespace NeonFrost.Core.Systems
 
             if (wanted.ChaseLeft <= 0f)
             {
-                LoseStar(c, wanted, tuning);
+                LoseStar(c);
             }
         }
 
@@ -55,8 +55,16 @@ namespace NeonFrost.Core.Systems
             wanted.KnownLeft = 0f;
         }
 
-        private static void LoseStar(FloorContext c, WantedState wanted, WantedTuning tuning)
+        /// <summary>Nimmt genau einen Stern, ob die Uhr abläuft oder ein Terminal die Akte löscht; ohne Sterne geschieht nichts.</summary>
+        public static void LoseStar(FloorContext c)
         {
+            WantedState wanted = c.Run.Wanted;
+            WantedTuning tuning = c.Tuning.Wanted;
+            if (wanted.Stars == 0)
+            {
+                return;
+            }
+
             if (wanted.Stars == 1)
             {
                 EndHunt(c);

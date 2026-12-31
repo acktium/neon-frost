@@ -95,6 +95,14 @@ namespace NeonFrost.Presentation.Tests.Ui
             Wait(TestContent.Real.Tuning.Menu.StartHoldSeconds + 0.2f);
         }
 
+        /// <summary>Beide einigen sich am Feuer auf die erste Antwort; danach sind die Implantate an der Reihe.</summary>
+        public void AgreeAtTheFire()
+        {
+            Tap(GameKey.Enter);
+            Tap(PadButtons.A);
+            Wait(0.5f);
+        }
+
         public bool Shows(string text)
         {
             return Texts.Any(shown => shown.Contains(text));

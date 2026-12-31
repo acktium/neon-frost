@@ -1,0 +1,5 @@
+{
+  "normal": { "damageTakenFactor": 1, "reviveSecondsFactor": 1, "reviveHealthFactor": 1 },
+  "gentle": { "damageTakenFactor": 0.8, "reviveSecondsFactor": 0.75, "reviveHealthFactor": 1.25 },
+  "strong": { "damageTakenFactor": 0.65, "reviveSecondsFactor": 0.55, "reviveHealthFactor": 1.5 }
+}

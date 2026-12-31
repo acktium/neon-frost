@@ -4,6 +4,7 @@ using NeonFrost.Core.Api;
 using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
+using NeonFrost.Core.Services;
 using NeonFrost.Core.World;
 
 namespace NeonFrost.Core.Systems
@@ -38,6 +39,10 @@ namespace NeonFrost.Core.Systems
         // Bremsraum neben dem Wagen; hinten zählt nur seine eigene Länge.
         private const float BrakeBehindPx = -64f;
         private const float BrakeSidePx = 46f;
+
+        // Ausweichen vor dem Wagen: ab wann, und wie schnell im Verhältnis zu seinem Tempo.
+        private const float SideStepAheadPx = 36f;
+        private const float SideStepShare = 1.4f;
 
         // Abstand in der Kolonne: beim Aufstellen, ab wann er zählt, wo der Hintere steht und wie weich er bremst.
         private const float ColumnGapPx = 132f;
@@ -220,6 +225,22 @@ namespace NeonFrost.Core.Systems
                 tuning.VehicleAccelerationPxPerSecond * c.Dt);
             vehicle.SpeedPxPerSecond += change;
             vehicle.Along += vehicle.Direction * vehicle.SpeedPxPerSecond * c.Dt;
+            ClearTheWay(c, vehicle);
+        }
+
+        // Wer im Weg steht, springt zur Seite: Kein Auto überfährt jemanden, und keines bleibt an einem Passanten hängen.
+        private static void ClearTheWay(FloorContext c, Vehicle vehicle)
+        {
+            float stepPx = vehicle.SpeedPxPerSecond * SideStepShare * c.Dt;
+            foreach (Npc npc in c.Floor.NpcList)
+            {
+                Vec2 way = npc.IsStanding && !npc.IsFlying
+                    ? VehicleBody.SideStep(vehicle, npc.Pos, npc.Radius, SideStepAheadPx) : Vec2.Zero;
+                if (stepPx > 0f && way != Vec2.Zero)
+                {
+                    MotionService.Move(c, npc, way * stepPx);
+                }
+            }
         }
 
         private static bool IsBrotherInTheWay(FloorContext c, Vehicle vehicle)

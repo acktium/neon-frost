@@ -235,7 +235,8 @@ namespace NeonFrost.Presentation.Tests.Ui
             game.Tap(GameKey.Escape);
             game.Wait(0.5f);
 
-            // Erst ein Implantat wählen, dann bereit melden.
+            // Erst die gemeinsame Frage, dann ein Implantat wählen, dann bereit melden.
+            game.AgreeAtTheFire();
             game.Tap(GameKey.Enter);
             game.Tap(GameKey.Enter);
             game.Wait(1f);

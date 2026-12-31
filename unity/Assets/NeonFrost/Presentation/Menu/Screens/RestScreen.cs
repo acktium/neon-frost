@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NeonFrost.Core.Api;
+using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
 using NeonFrost.Presentation.Frame;
@@ -9,8 +10,8 @@ using NeonFrost.Presentation.Input;
 namespace NeonFrost.Presentation.Menu.Screens
 {
     /// <summary>
-    /// Führt das Lagerfeuer zwischen zwei Ebenen (W-37): erst reden die Brüder, dann wählt jeder an seinem Gerät. Sind beide
-    /// bereit, geht es weiter.
+    /// Führt das Lagerfeuer zwischen zwei Ebenen (W-37): erst reden die Brüder, dann beantworten sie gemeinsam eine Frage
+    /// (RestQuestion), dann wählt jeder an seinem Gerät. Sind beide bereit, geht es weiter.
     /// </summary>
     public sealed class RestScreen : Screen
     {
@@ -23,6 +24,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         private readonly string _skipHint;
         private float _chooseAge;
         private float _readySeconds;
+        private RestQuestion _question;
 
         public RestScreen(ScreenServices services, GameSession session) : base(services)
         {
@@ -60,11 +62,12 @@ namespace NeonFrost.Presentation.Menu.Screens
                 return;
             }
 
-            for (int i = 0; i < _columns.Length; i++)
+            for (int i = 0; _question == null && i < _columns.Length; i++)
             {
                 _columns[i]?.Paint(ui, texts.Get(HudStyle.NameKey(1 - i)));
             }
 
+            _question?.Paint(ui);
             ScreenArt.Footer(ui, texts.Fill("menu.rest_purse", _session.Run.Credits, _session.Run.Chips), HudStyle.Amber);
         }
 
@@ -82,6 +85,11 @@ namespace NeonFrost.Presentation.Menu.Screens
                 return FlowStep.None;
             }
 
+            if (IsAsking())
+            {
+                return AskBoth(input);
+            }
+
             bool hasDecided = false;
             for (int i = 0; i < _columns.Length; i++)
             {
@@ -96,6 +104,28 @@ namespace NeonFrost.Presentation.Menu.Screens
 
             _readySeconds = AreAllReady() ? _readySeconds + input.DeltaSeconds : 0f;
             return _readySeconds >= Services.Content.Tuning.Menu.RestLeaveSeconds ? FlowStep.FinishRest : FlowStep.None;
+        }
+
+        // Erst die gemeinsame Frage, dann wählt jeder für sich.
+        private bool IsAsking()
+        {
+            CampfireQuestionDef question = _question == null ? CampfirePreview.QuestionOf(_session) : null;
+            _question = question == null ? _question : new RestQuestion(Services, _session, question);
+            return _question != null;
+        }
+
+        private FlowStep AskBoth(in ScreenInput input)
+        {
+            if (!_question.Update(input.Mapper, input.DeltaSeconds))
+            {
+                return FlowStep.None;
+            }
+
+            // Die Kasse hat sich geändert, und derselbe Druck soll nicht gleich ein Implantat wählen.
+            _question = null;
+            _chooseAge = 0f;
+            Rebuild();
+            return FlowStep.SaveRun;
         }
 
         private void PaintTalk(List<UiItem> ui)

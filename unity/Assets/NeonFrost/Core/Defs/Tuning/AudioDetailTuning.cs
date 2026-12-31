@@ -9,6 +9,7 @@ namespace NeonFrost.Core.Defs.Tuning
         internal AudioEventTuning(FieldReader r)
         {
             RollFactor = r.Float("rollFactor", 0f, 2f, "Faktor auf ability_dash bei jeder Rolle");
+            ChillFactor = r.Float("chillFactor", 0f, 2f, "Faktor auf freeze, wenn Eis jemanden neu verlangsamt");
             TakedownFactor = r.Float("takedownFactor", 0f, 2f, "Faktor auf melee_hit beim stillen Niederschlag");
             SecretRoomFactor = r.Float("secretRoomFactor", 0f, 2f, "Faktor auf jingle beim Fund des Geheimraums");
             WantedSirenFactor = r.Float("wantedSirenFactor", 0f, 2f, "Faktor auf siren_far bei einem neuen Fahndungsstern");
@@ -25,6 +26,7 @@ namespace NeonFrost.Core.Defs.Tuning
         }
 
         public float RollFactor { get; }
+        public float ChillFactor { get; }
         public float TakedownFactor { get; }
         public float SecretRoomFactor { get; }
         public float WantedSirenFactor { get; }

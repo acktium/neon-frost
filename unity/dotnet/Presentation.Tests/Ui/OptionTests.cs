@@ -1,5 +1,6 @@
 using System.Linq;
 using NeonFrost.Core.Defs;
+using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Tests.Support;
 using NeonFrost.Presentation.App;
 using NeonFrost.Presentation.Camera;
@@ -34,6 +35,46 @@ namespace NeonFrost.Presentation.Tests.Ui
                 Assert.That(read.App.Settings.Choice(option.Id),
                     isAtStart ? Is.EqualTo(option.DefaultChoice) : Is.Not.EqualTo(option.DefaultChoice), option.Id);
             }
+        }
+
+        [TestCase("normal")]
+        [TestCase("gentle")]
+        [TestCase("strong")]
+        public void HelpReachesTheRunningGame(string choice)
+        {
+            var game = new AppDriver();
+            game.StartRun();
+            game.App.Settings.Set("assist", choice);
+            game.Wait(0.1f);
+            AssistLevelDef expected = TestContent.Db.Tuning.Assist.Of(choice);
+            Assert.That(game.Session.Run.Options.DamageTakenFactor, Is.EqualTo(expected.DamageTakenFactor));
+            Assert.That(game.Session.Run.Options.ReviveSecondsFactor, Is.EqualTo(expected.ReviveSecondsFactor));
+            Assert.That(game.Session.Run.Options.ReviveHealthFactor, Is.EqualTo(expected.ReviveHealthFactor));
+            Assert.That(expected.DamageTakenFactor == 1f, Is.EqualTo(choice == "normal"));
+        }
+
+        [TestCase(0, 0)]
+        [TestCase(2, 2)]
+        [TestCase(9, 5)]
+        public void WinsUnlockHolidayLevels(int wins, int highest)
+        {
+            var settings = new AppSettings(TestContent.Real);
+            settings.NoteWins(wins);
+            int offered = TestContent.Real.Options["holiday"].Choices.Count(choice => settings.IsOffered("holiday", choice.Id));
+            Assert.That(offered, Is.EqualTo(highest + 1));
+            settings.Set("holiday", "five");
+            Assert.That(settings.HolidayLevel, Is.EqualTo(wins >= 5 ? 5 : 0), "Ohne die Siege zählt die Wahl nicht.");
+        }
+
+        [Test]
+        public void HolidayLevelCountsFromTheNextNewRunOn()
+        {
+            var game = new AppDriver();
+            game.StartRun();
+            game.App.Settings.NoteWins(1);
+            game.App.Settings.Set("holiday", "one");
+            game.Wait(0.2f);
+            Assert.That(game.Session.Run.HolidayLevel, Is.Zero);
         }
 
         [TestCase(GameKey.F11, GameKey.None)]

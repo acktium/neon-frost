@@ -39,6 +39,7 @@
     "prompt_tapped": ["[{key}] bricht ab: {text}"],
     "prompt_price": ["{text} ({n} Credits)"],
     "prompt_gain": ["{text} (+{n} Credits)"],
+    "prompt_switch": ["{text}   [{key}] andere Funktion"],
     "prompt_blocked": ["{name}: {text}"],
     "floor_banner": ["Ebene {n}: {name}"],
     "zoom": ["Zoom {n} %"],

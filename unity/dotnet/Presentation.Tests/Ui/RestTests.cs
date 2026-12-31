@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using NeonFrost.Core.Api;
 using NeonFrost.Core.Defs;
+using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Model;
 using NeonFrost.Core.Tests.Support;
 using NeonFrost.Presentation.App;
 using NeonFrost.Presentation.Frame;
+using NeonFrost.Presentation.Hud;
 using NeonFrost.Presentation.Input;
 using NeonFrost.Presentation.Menu.Screens;
 using NUnit.Framework;
@@ -131,8 +133,104 @@ namespace NeonFrost.Presentation.Tests.Ui
             }
         }
 
+        [Test]
+        public void BrothersMayChangeTheirVoteUntilTheyAgree()
+        {
+            AppDriver game = AtTheQuestion();
+            Assert.That(game.Shows("Eine Entscheidung"), Is.True);
+            TextTests.Check(game.App.Frame.Ui, "Frage");
+            game.Tap(GameKey.Enter);
+            game.Tap(PadButtons.DpadRight);
+            game.Tap(PadButtons.A);
+            Assert.That(game.Shows("Uneinig"), Is.True);
+            TextTests.Check(game.App.Frame.Ui, "Streit");
+            Assert.That(game.Session.Run.City.Decisions, Is.Empty, "Noch ist Zeit.");
+            game.Tap(GameKey.Right);
+            game.Tap(GameKey.Enter);
+            Assert.That(game.Session.Run.City.Decisions.Single().Answer, Is.EqualTo(1));
+            Assert.That(game.Session.Run.City.Quarrels, Is.Zero);
+            Assert.That(game.Session.Run.Rest.ChosenOf(BrotherId.Big), Is.Empty, "Derselbe Druck wählt kein Implantat.");
+            Assert.That(game.App.Screen, Is.InstanceOf<RestScreen>());
+        }
+
+        [Test]
+        public void AQuarrelEndsWithTheLeftCard()
+        {
+            AppDriver game = AtTheQuestion();
+            game.Tap(GameKey.Right);
+            game.Tap(GameKey.Enter);
+            game.Tap(PadButtons.A);
+            game.Wait(TestContent.Db.Tuning.Campfire.QuarrelSeconds + 0.2f);
+            CityDecision decision = game.Session.Run.City.Decisions.Single();
+            Assert.That(decision.Answer, Is.Zero);
+            Assert.That(decision.IsAgreed, Is.False);
+        }
+
+        [Test]
+        public void AVoteCanBeTakenBackAndOneAloneDecidesNothing()
+        {
+            AppDriver game = AtTheQuestion();
+            game.Tap(PadButtons.A);
+            game.Tap(PadButtons.B);
+            game.Tap(GameKey.Enter);
+            game.Wait(10f);
+            Assert.That(game.Session.Run.City.Decisions, Is.Empty);
+            game.Tap(PadButtons.A);
+            Assert.That(game.Session.Run.City.Decisions.Single().IsAgreed, Is.True);
+        }
+
+        [Test]
+        public void WithoutAGamepadTheOtherDecides()
+        {
+            AppDriver game = AtTheQuestion();
+            game.SetPad(false);
+            game.Tap(GameKey.Right);
+            game.Tap(GameKey.Enter);
+            Assert.That(game.Session.Run.City.Decisions.Single().Answer, Is.EqualTo(1));
+            Assert.That(game.Session.Run.City.Decisions.Single().IsAgreed, Is.True);
+        }
+
+        [Test]
+        public void TheAnswerIsSavedAtOnceAndAnOpenQuestionComesBack()
+        {
+            AppDriver game = AtTheQuestion();
+            game.Tap(GameKey.Enter);
+            Assert.That(Continue(game.Saves).Session.Run.City.Decisions, Is.Empty);
+            game.Tap(PadButtons.A);
+            Assert.That(Continue(game.Saves).Session.Run.City.Decisions, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void EveryAnswerNamesItsConsequencesAndFitsItsCard()
+        {
+            const float CardTextWidth = 520f;
+            for (int floorDone = 1; floorDone <= TestContent.Real.Tuning.Campfire.Questions.Count; floorDone++)
+            {
+                GameSession session = GameSession.StartRun(TestContent.Real, new RunSetup(5, "tank", "runner", startFloor: floorDone));
+                session.Floor.Outcome = FloorOutcome.Completed;
+                session.Step(default);
+                var texts = new UiTexts(TestContent.Real);
+                CampfireQuestionDef question = CampfirePreview.QuestionOf(session);
+                for (int i = 0; i < 2; i++)
+                {
+                    List<string> lines = CampfireEffectText.Of(texts, session, question, i);
+                    Assert.That(lines.Count, Is.InRange(2, 6), question.Id);
+                    foreach (string line in lines)
+                    {
+                        Assert.That(line, Does.Not.Contain("{").And.Not.Contain("["));
+                        Assert.That(TextFit.Width(line, HudStyle.SmallFont), Is.LessThan(CardTextWidth), line);
+                    }
+                }
+            }
+        }
+
+        private static AppDriver AtTheQuestion()
+        {
+            return AtTheFire(isAsking: true);
+        }
+
         // Bis zum Feuer, mit festen Angeboten; der Weg über den Spielstand lässt RestScreen sie lesen.
-        private static AppDriver AtTheFire(string[] offers = null)
+        private static AppDriver AtTheFire(string[] offers = null, bool isAsking = false)
         {
             var saves = new MemorySaveStore();
             var game = new AppDriver(saves);
@@ -149,6 +247,11 @@ namespace NeonFrost.Presentation.Tests.Ui
             saves.TrySave(SaveNames.Run, game.Session.CreateSave().Text);
             AppDriver again = Continue(saves);
             Assert.That(again.App.Screen, Is.InstanceOf<RestScreen>());
+            if (!isAsking)
+            {
+                again.AgreeAtTheFire();
+            }
+
             return again;
         }
 

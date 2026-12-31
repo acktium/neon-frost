@@ -48,6 +48,7 @@ namespace NeonFrost.Core.World
             GangCorners.Prepare(c);
             SlotSpot.Place(c);
             LampService.FindOwners(floor);
+            CampfireService.EnterFloor(c);
             return c;
         }
 

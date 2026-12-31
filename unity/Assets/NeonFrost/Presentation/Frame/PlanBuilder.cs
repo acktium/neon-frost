@@ -96,6 +96,9 @@ namespace NeonFrost.Presentation.Frame
         /// <summary>Kurzlebiges der Welt; der FeedbackDirector füttert es mit Ereignissen.</summary>
         internal WorldEffects Effects { get; }
 
+        /// <summary>Goldene Funken hinter den Brüdern; der FeedbackDirector schaltet sie nach den Einstellungen.</summary>
+        internal GoldTrail Trail { get; } = new GoldTrail();
+
         internal ScreenMood Mood { get; }
         internal DamageNumbers Numbers { get; }
         internal GainNumbers Gains { get; }
@@ -135,6 +138,7 @@ namespace NeonFrost.Presentation.Frame
             _looks.Update(floor, alpha, delta);
             _weather.Update(floor, delta);
             Effects.Update(delta);
+            Trail.Update(floor, Effects.Particles, delta);
             _outbreak.Update(floor, delta);
             _city.Update(floor, delta);
             Numbers.Update(delta);

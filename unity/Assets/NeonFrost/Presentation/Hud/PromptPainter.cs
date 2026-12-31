@@ -60,6 +60,11 @@ namespace NeonFrost.Presentation.Hud
                 : player.Interaction.IsTapped ? "hud.prompt_tapped" : "hud.prompt_tap";
             string text = TextOf(preview, input.Floor, input.Session.Run.Credits, input.KindOf((int)player.Brother), holdKey);
             int brother = (int)player.Brother;
+            if (!isBlocked && TerminalPreview.HasChoice(input.Session, player))
+            {
+                text = _texts.Fill("hud.prompt_switch", "text", text, "key", _keys.Of(input.KindOf(brother), GameAction.NextHack));
+            }
+
             ViewPlan view = input.Plan.ViewOf(brother);
             float width = System.Math.Min(MaxWidth, TextFit.Width(text, HudStyle.NormalFont) + Gap * 2f);
 

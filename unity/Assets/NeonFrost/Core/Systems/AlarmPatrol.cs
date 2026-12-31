@@ -118,6 +118,18 @@ namespace NeonFrost.Core.Systems
             }
         }
 
+        /// <summary>Schickt alle Streifen, die niemanden vor sich haben, zum neuen Ort der Suche.</summary>
+        public static void Redirect(FloorContext c)
+        {
+            foreach (Npc npc in c.Floor.NpcList)
+            {
+                if (IsPatrol(npc) && npc.Brain.Mood != NpcMood.Combat && !npc.Status.IsDisabled)
+                {
+                    SearchMoves.Begin(c, npc, PickGoal(c), c.Tuning.Wanted.PatrolSearchSeconds);
+                }
+            }
+        }
+
         private static bool IsPatrol(Npc npc)
         {
             return npc.Faction == Faction.Law && npc.Origin.Key.Length == 0 && npc.IsStanding && !npc.IsAlly;

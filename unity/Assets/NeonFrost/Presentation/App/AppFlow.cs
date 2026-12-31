@@ -43,6 +43,7 @@ namespace NeonFrost.Presentation.App
             _start = start;
             _saves = new AppFlowSaves(content, saves);
             _book = new ProfileBook(saves, start.CountsInProfile && !start.SkipsMenus && string.IsNullOrEmpty(start.Level));
+            settings.NoteWins(_book.Profile.Wins);
             _savedSettings = settings.Version;
             _bigClass = start.BigClass;
             _smallClass = start.SmallClass;
@@ -121,6 +122,7 @@ namespace NeonFrost.Presentation.App
             else if (Session.Phase != SessionPhase.Floor)
             {
                 RunRecords records = _book.End(Session, Session.Phase == SessionPhase.Victory);
+                _settings.NoteWins(_book.Profile.Wins);
                 _screens.Add(new EndScreen(_services, Session, _book.Profile, records));
             }
         }
@@ -306,7 +308,8 @@ namespace NeonFrost.Presentation.App
             // Jeder weitere Lauf bekommt eine andere, aber vorhersagbare Startzahl.
             ulong seed = _start.Seed + _runCount;
             _runCount++;
-            Session = GameSession.StartRun(_content, new RunSetup(seed, _bigClass, _smallClass, _settings.ToRunOptions(), floor, level));
+            Session = GameSession.StartRun(_content, new RunSetup(seed, _bigClass, _smallClass, _settings.ToRunOptions(), floor, level,
+                _settings.HolidayLevel));
             Warn(_saves.Write(Session));
             Warn(_book.Begin(Session));
             BeginPlaying();

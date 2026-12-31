@@ -3,5 +3,7 @@
   "chipsCoop": 2,
   "chipsSolo": 3,
   "maxSetbacks": 2,
-  "storyYear": 2099
+  "storyYear": 2099,
+  "holidayMax": 5,
+  "holidayHealthPerLevel": 0.15
 }

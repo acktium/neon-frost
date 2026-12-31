@@ -77,6 +77,22 @@ namespace NeonFrost.Core.Tests.Run
         }
 
         [Test]
+        public void HelpMakesRevivingFasterAndGivesMoreHealth()
+        {
+            foreach (BrotherId helper in new[] { BrotherId.Big, BrotherId.Small })
+            {
+                TestWorld world = DownedBeside(new RunOptions(reviveSecondsFactor: 0.5f, reviveHealthFactor: 1.5f), helper);
+                Player down = helper == BrotherId.Big ? world.Small : world.Big;
+                var tuning = world.Context.Tuning.Revive;
+                PlayerCommand big = helper == BrotherId.Big ? RunWorlds.HoldUse : default;
+                PlayerCommand small = helper == BrotherId.Small ? RunWorlds.HoldUse : default;
+                Assert.That(world.StepUntil(() => !down.IsDowned, tuning.ReviveSeconds * 0.5f + 0.1f, big, small),
+                    Is.True, helper.ToString());
+                Assert.That(down.HealthFraction, Is.EqualTo(tuning.ReviveHealthFraction * 1.5f).Within(0.01f));
+            }
+        }
+
+        [Test]
         public void HoldStaysTheDefault()
         {
             TestWorld world = DownedBeside(new RunOptions());
@@ -156,12 +172,12 @@ namespace NeonFrost.Core.Tests.Run
             }
         }
 
-        private static TestWorld DownedBeside(RunOptions options)
+        private static TestWorld DownedBeside(RunOptions options, BrotherId helper = BrotherId.Big)
         {
             TestWorld world = RunWorlds.Room();
             world.Context.Run.Options = options;
             MotionService.Teleport(world.Small, world.Spot('1'));
-            world.Hit(world.Small, 100000f);
+            world.Hit(helper == BrotherId.Big ? world.Small : world.Big, 100000f);
             return world;
         }
 

@@ -10,7 +10,7 @@ namespace NeonFrost.Core.Abilities
     /// <summary>
     /// Fernhack mit vier Programmen: wirkt das gewählte auf genau das eine markierte Ziel in Blickrichtung, bezahlt mit
     /// Speicher. Ohne Ziel oder ohne genug Speicher geschieht nichts und es läuft keine Abklingzeit. Buttons.NextHack schaltet
-    /// weiter, auch während die Fähigkeit lädt.
+    /// weiter, außer vor einem Terminal (dort wählt die Taste dessen Funktion), auch während die Fähigkeit lädt.
     /// </summary>
     internal sealed class Hack : Ability
     {
@@ -90,7 +90,7 @@ namespace NeonFrost.Core.Abilities
             }
 
             state.Memory = MathF.Min(memoryMax, state.Memory + memoryPerSecond * c.Dt);
-            if (player.IsStanding && player.Input.IsPressed(Buttons.NextHack))
+            if (player.IsStanding && player.Input.IsPressed(Buttons.NextHack) && TerminalService.TerminalOf(c, player) == null)
             {
                 state.HackProgram = (HackProgram)(((int)state.HackProgram + 1) % ProgramCount);
                 c.Emit(new SimEvent(SimEventKind.HackChanged, player.Id, pos: player.Pos, amount: (int)state.HackProgram));

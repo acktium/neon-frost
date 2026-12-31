@@ -31,7 +31,10 @@ namespace NeonFrost.Core.Api
         SetOptions,
 
         /// <summary>Am Lagerfeuer: Brother nimmt seine Wahl zurück und darf neu wählen.</summary>
-        UndoMod
+        UndoMod,
+
+        /// <summary>Am Lagerfeuer: beide haben abgestimmt, Kai für Answer, Milo für OtherAnswer.</summary>
+        Decide
     }
 
     /// <summary>Trägt eine seltene Entscheidung, die nicht in den Eingabestrom gehört.</summary>
@@ -42,8 +45,16 @@ namespace NeonFrost.Core.Api
         public readonly string Key;
         public readonly RunOptions Options;
 
-        private RunCommand(RunCommandKind kind, BrotherId brother = BrotherId.Big, string key = "", RunOptions options = null)
+        /// <summary>Stimme zur Frage am Lagerfeuer: 0 oder 1.</summary>
+        public readonly int Answer;
+
+        public readonly int OtherAnswer;
+
+        private RunCommand(RunCommandKind kind, BrotherId brother = BrotherId.Big, string key = "", RunOptions options = null,
+            int answer = 0, int otherAnswer = 0)
         {
+            Answer = answer;
+            OtherAnswer = otherAnswer;
             Kind = kind;
             Brother = brother;
             Key = key;
@@ -68,6 +79,12 @@ namespace NeonFrost.Core.Api
         public static RunCommand SetOptions(RunOptions options)
         {
             return new RunCommand(RunCommandKind.SetOptions, options: options);
+        }
+
+        /// <summary>Wer allein entscheidet, gibt seine Stimme zweimal ab.</summary>
+        public static RunCommand Decide(int bigVote, int smallVote)
+        {
+            return new RunCommand(RunCommandKind.Decide, answer: bigVote, otherAnswer: smallVote);
         }
 
         public static RunCommand UndoMod(BrotherId brother)

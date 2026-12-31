@@ -21,6 +21,7 @@ namespace NeonFrost.Core.Systems
             HideoutService.Step(c);
             LampService.Step(c);
             RoomTalk.Step(c);
+            CityEcho.Step(c);
             QuietMoment.Step(c);
             foreach (Player player in c.Floor.PlayerList)
             {
@@ -38,6 +39,7 @@ namespace NeonFrost.Core.Systems
                 }
 
                 player.Interaction.NeededSeconds = target.Seconds;
+                TerminalService.Step(c, player);
                 Use(c, player, target);
             }
         }
