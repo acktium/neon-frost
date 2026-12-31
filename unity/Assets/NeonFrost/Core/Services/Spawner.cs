@@ -127,7 +127,7 @@ namespace NeonFrost.Core.Services
         // Was der ganze Lauf ändert: Heiligabend-Modus für alle, die kämpfen, und das Stadtgedächtnis je Seite.
         private static void Toughen(FloorContext c, Npc npc)
         {
-            if (!npc.IsBoss && !npc.Enemy.CanBeElite)
+            if (!npc.IsBoss && !npc.Enemy.CanBeElite && npc.Faction != Faction.Psycho)
             {
                 return;
             }

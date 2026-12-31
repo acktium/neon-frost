@@ -5,6 +5,7 @@ using NeonFrost.Core.Defs;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
 using NeonFrost.Core.Services;
+using NeonFrost.Core.Systems;
 using NeonFrost.Core.Tests.Support;
 using NUnit.Framework;
 
@@ -45,6 +46,31 @@ namespace NeonFrost.Core.Tests.Classes
             world.Step();
             world.Step(1, Next(world));
             Assert.That(world.Big.Ability.HackProgram, Is.EqualTo(HackProgram.Short));
+        }
+
+        [Test]
+        public void KeyStillSwitchesTheHackAtATerminalWithoutChoice()
+        {
+            TestWorld world = GearWorld.Of(Hacker, Hall);
+            Prop terminal = GearWorld.AddProp(world, "terminal", world.Big.Pos + Vec2.Right * 40f);
+            world.Step(2);
+            Assert.That(TerminalService.TerminalOf(world.Context, world.Big), Is.SameAs(terminal));
+            Assert.That(TerminalService.HasChoice(world.Context, terminal), Is.False);
+            world.Step(1, Next(world));
+            Assert.That(world.Big.Ability.HackProgram, Is.EqualTo(HackProgram.Short));
+        }
+
+        [Test]
+        public void AtATerminalWithAChoiceTheKeyOnlySwitchesTheTerminal()
+        {
+            TestWorld world = GearWorld.Of(Hacker, Hall);
+            Prop terminal = GearWorld.AddProp(world, "terminal", world.Big.Pos + Vec2.Right * 40f);
+            GearWorld.AddProp(world, "turret", world.Big.Pos + Vec2.Right * 250f).State.OffLeft = 100f;
+            world.Step(2);
+            Assert.That(TerminalService.HasChoice(world.Context, terminal), Is.True);
+            world.Step(1, Next(world));
+            Assert.That(world.Big.Interaction.Program, Is.EqualTo(TerminalProgram.Turrets));
+            Assert.That(world.Big.Ability.HackProgram, Is.EqualTo(HackProgram.Takeover), "Eine Taste, eine Wirkung.");
         }
 
         [Test]

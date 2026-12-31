@@ -58,6 +58,7 @@
   "blessing": {
     "priceCredits": 100,
     "pricePerFloor": 20,
+    "holdSeconds": 0.8,
     "healthFraction": 0.5,
     "invulnerableSeconds": 2.5
   },

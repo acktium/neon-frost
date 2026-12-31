@@ -47,15 +47,22 @@ namespace NeonFrost.Presentation.Menu.Screens
         }
 
         /// <summary>Wahr in dem Bild, in dem die Antwort feststeht; sie ist dann verbucht.</summary>
-        public bool Update(InputMapper mapper, float deltaSeconds)
+        public bool Update(in ScreenInput input)
         {
             int before = _votes[0] * 10 + _votes[1];
             for (int i = 0; i < _votes.Length; i++)
             {
                 if (HasVoice(i))
                 {
-                    Vote(i, mapper.MenuOf(i));
+                    Vote(i, input.Mapper.MenuOf(i));
                 }
+            }
+
+            // Hat niemand sein Gerät, entscheidet, was gerade da ist; sonst bliebe die Frage stehen.
+            if (!HasVoice(0) && !HasVoice(1))
+            {
+                Vote(0, input.Shared);
+                _votes[1] = _votes[0];
             }
 
             // Fehlt ein Gerät, zählt die Stimme des anderen für beide.
@@ -67,7 +74,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             }
 
             bool hasChanged = before != _votes[0] * 10 + _votes[1];
-            _quarrelLeft = hasChanged ? _services.Content.Tuning.Campfire.QuarrelSeconds : _quarrelLeft - deltaSeconds;
+            _quarrelLeft = hasChanged ? _services.Content.Tuning.Campfire.QuarrelSeconds : _quarrelLeft - input.DeltaSeconds;
             if (big != small && _quarrelLeft > 0f || !_session.Execute(RunCommand.Decide(big, small)).IsDone)
             {
                 return false;

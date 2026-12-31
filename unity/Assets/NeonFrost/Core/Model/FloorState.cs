@@ -199,8 +199,9 @@ namespace NeonFrost.Core.Model
         {
             int x = Map.ToTile(pos.X);
             int y = Map.ToTile(pos.Y);
-            foreach (LevelRoom room in Level.Rooms)
+            for (int i = 0; i < Level.Rooms.Count; i++)
             {
+                LevelRoom room = Level.Rooms[i];
                 TileRect tiles = room.Tiles;
                 if (x >= tiles.X && y >= tiles.Y && x < tiles.X + tiles.Width && y < tiles.Y + tiles.Height)
                 {

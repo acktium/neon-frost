@@ -115,7 +115,7 @@ namespace NeonFrost.Presentation.Menu.Screens
 
         private FlowStep AskBoth(in ScreenInput input)
         {
-            if (!_question.Update(input.Mapper, input.DeltaSeconds))
+            if (!_question.Update(input))
             {
                 return FlowStep.None;
             }

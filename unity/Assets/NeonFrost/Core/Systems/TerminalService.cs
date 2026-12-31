@@ -3,6 +3,7 @@ using NeonFrost.Core.Api;
 using NeonFrost.Core.Defs;
 using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
+using NeonFrost.Core.Interactions;
 using NeonFrost.Core.Model;
 using NeonFrost.Core.World;
 
@@ -52,10 +53,13 @@ namespace NeonFrost.Core.Systems
             return Next(c, prop, TerminalProgram.Sensors) != TerminalProgram.Sensors;
         }
 
-        /// <summary>Terminal, vor dem dieser Bruder steht; null ohne.</summary>
+        /// <summary>
+        /// Terminal, das die Aktionstaste dieses Bruders gerade meint; null ohne. Gilt auch, bevor er sie drückt:
+        /// Interaction.TargetId ist nur während des Haltens gesetzt.
+        /// </summary>
         public static Prop TerminalOf(FloorContext c, Player player)
         {
-            Prop prop = player.Interaction.TargetId == 0 ? null : c.Floor.FindProp(player.Interaction.TargetId);
+            Prop prop = InteractionList.TryFind(c, player, out InteractionTarget target) ? c.Floor.FindProp(target.Id) : null;
             return prop?.Def.Interaction != null && prop.Def.Interaction.Kind == PropInteractionKind.Terminal ? prop : null;
         }
 

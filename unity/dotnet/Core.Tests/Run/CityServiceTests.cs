@@ -29,6 +29,8 @@ namespace NeonFrost.Core.Tests.Run
             Assert.That(offer.PriceCredits, Is.EqualTo(Tuning.Blessing.PriceCredits + 3 * Tuning.Blessing.PricePerFloor));
             int before = world.Context.Run.Credits;
             RunWorlds.Use(world);
+            Assert.That(world.Context.Run.Credits, Is.EqualTo(before), "Ein kurzer Druck, noch vom Beschenken, kauft nichts.");
+            Assert.That(world.StepUntil(() => world.Floor.City.IsBlessingBought, 3f, RunWorlds.HoldUse), Is.True);
             Assert.That(before - world.Context.Run.Credits, Is.EqualTo(offer.PriceCredits));
             Assert.That(world.Floor.City.IsBlessingBought, Is.True);
             Assert.That(world.CountEvents(SimEventKind.LootDropped), Is.EqualTo(gifts), "Geschenke gibt es nur einmal.");

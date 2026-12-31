@@ -22,6 +22,9 @@ namespace NeonFrost.Presentation.Frame
     /// <summary>Beschreibt ein Oberflächen-Element in logischen 1280 x 720; Reihenfolge der Liste ist Zeichenreihenfolge.</summary>
     public struct UiItem
     {
+        // Unity erzeugt Fett künstlich; darunter verschmelzen Buchstaben und Umlautpunkte.
+        private const float SmallestBold = 21f;
+
         public UiKind Kind;
         public RectF Rect;
         public Rgba Color;
@@ -69,7 +72,8 @@ namespace NeonFrost.Presentation.Frame
         {
             return new UiItem
             {
-                Kind = UiKind.Text, Rect = rect, Content = content, FontSize = fontSize, Color = color, Align = align, IsBold = isBold
+                Kind = UiKind.Text, Rect = rect, Content = content, FontSize = fontSize, Color = color, Align = align,
+                IsBold = isBold && fontSize >= SmallestBold
             };
         }
     }

@@ -90,7 +90,7 @@ namespace NeonFrost.Core.Abilities
             }
 
             state.Memory = MathF.Min(memoryMax, state.Memory + memoryPerSecond * c.Dt);
-            if (player.IsStanding && player.Input.IsPressed(Buttons.NextHack) && TerminalService.TerminalOf(c, player) == null)
+            if (player.IsStanding && player.Input.IsPressed(Buttons.NextHack) && !IsAtTerminalWithChoice(c, player))
             {
                 state.HackProgram = (HackProgram)(((int)state.HackProgram + 1) % ProgramCount);
                 c.Emit(new SimEvent(SimEventKind.HackChanged, player.Id, pos: player.Pos, amount: (int)state.HackProgram));
@@ -102,6 +102,13 @@ namespace NeonFrost.Core.Abilities
             state.HackPos = target.Pos;
             state.HackCost = isFound ? costs.Of(target.Kind, state.HackProgram) : 0f;
             state.IsHackRisky = isFound && HackKinds.IsRisky(target.Kind, state.HackProgram);
+        }
+
+        // Dort wechselt dieselbe Taste die Funktion des Terminals.
+        private static bool IsAtTerminalWithChoice(FloorContext c, Player player)
+        {
+            Prop terminal = TerminalService.TerminalOf(c, player);
+            return terminal != null && TerminalService.HasChoice(c, terminal);
         }
 
         private static Door FindDoor(FloorState floor, int id)

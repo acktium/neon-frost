@@ -1647,6 +1647,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `blessing` | Objekt | ein Objekt { ... } | ja | Weihnachtssegen an der Spendenbox |
 | `blessing.priceCredits` | ganze Zahl | 1 bis 2000 | ja | Spende in Credits |
 | `blessing.pricePerFloor` | ganze Zahl | 0 bis 500 | ja | weitere Credits je Ebene |
+| `blessing.holdSeconds` | Kommazahl | 0,2 bis 5 | ja | Haltezeit, damit ihn niemand beim Beschenken aus Versehen kauft in Sekunden |
 | `blessing.healthFraction` | Kommazahl | 0,01 bis 1 | ja | Anteil des Lebens, mit dem der Gefallene aufsteht |
 | `blessing.invulnerableSeconds` | Kommazahl | 0 bis 10 | ja | Schutzzeit danach in Sekunden |
 | `slot` | Objekt | ein Objekt { ... } | ja | Glücksautomat |

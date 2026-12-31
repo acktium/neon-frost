@@ -83,7 +83,7 @@ namespace NeonFrost.Core.Systems
         {
             foreach (Npc npc in c.Floor.NpcList)
             {
-                if (npc.Faction != Faction.Civil || !npc.IsStanding || npc.Status.IsDisabled || npc.Brain.Mood != NpcMood.Calm)
+                if (!Chatter.IsResident(npc) || !npc.IsStanding || npc.Status.IsDisabled || npc.Brain.Mood != NpcMood.Calm)
                 {
                     continue;
                 }
