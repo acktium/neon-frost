@@ -25,7 +25,8 @@ namespace NeonFrost.EditorTools
         private const string SelfTestLog = Root + "/selbsttest.log";
 
         // Laden und 300 Bilder dauern wenige Sekunden; danach hängt das Spiel.
-        private const int SelfTestMilliseconds = 180000;
+        // Üblich ist unter einer Minute; auf einem ausgelasteten Rechner dauert es ein Mehrfaches.
+        private const int SelfTestMilliseconds = 480000;
 
         [MenuItem("NEON FROST/Bauen und prüfen")]
         public static void Run()

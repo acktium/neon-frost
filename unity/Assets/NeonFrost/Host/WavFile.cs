@@ -38,11 +38,9 @@ namespace NeonFrost.Host
                 }
                 else if (Tag(data, at) == "data" && wav.Channels > 0)
                 {
-                    wav.Samples = new float[length / 2 / wav.Channels * wav.Channels];
-                    for (int i = 0; i < wav.Samples.Length; i++)
-                    {
-                        wav.Samples[i] = BitConverter.ToInt16(data, body + i * 2) / 32768f;
-                    }
+                    var raw = new short[length / 2 / wav.Channels * wav.Channels];
+                    Buffer.BlockCopy(data, body, raw, 0, raw.Length * 2);
+                    wav.Samples = Array.ConvertAll(raw, value => value / 32768f);
 
                     return wav;
                 }
