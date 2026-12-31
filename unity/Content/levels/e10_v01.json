@@ -6,7 +6,7 @@
   "theme": "north_tower",
   "seed": 1,
   "checked": true,
-  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 3, "stations": 9, "rooms": 12, "pickups": 10, "spawns": 28, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
+  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 1, "stations": 9, "rooms": 12, "pickups": 10, "spawns": 27, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
   "repairs": [
     {"removed": "plant", "tileX": 47, "tileY": 48, "blocked": "Station terminal"},
     {"removed": "desk", "tileX": 52, "tileY": 47, "blocked": "Station terminal"}
@@ -82,7 +82,6 @@
     "___________________________________________________________________________________"
   ],
   "objectives": [
-    {"type": "destroy", "tag": "m0", "room": 0, "props": ["p127", "p137"], "spawns": []},
     {"type": "boss", "tag": "m1", "room": 12, "props": [], "spawns": ["n2"]}
   ],
   "rooms": [
@@ -202,7 +201,6 @@
     {"id": "n22", "kind": "scientist", "xPx": 1656, "yPx": 2184, "faction": "corp", "behavior": "wander", "room": 8},
     {"id": "n23", "kind": "heavy", "xPx": 2472, "yPx": 2216, "faction": "corp", "behavior": "guard", "room": 7},
     {"id": "n24", "kind": "civilian", "xPx": 1128, "yPx": 2232, "faction": "civil", "behavior": "wander"},
-    {"id": "n25", "kind": "guard", "xPx": 1560, "yPx": 2232, "faction": "corp", "behavior": "guard", "room": 8},
     {"id": "n26", "kind": "scientist", "xPx": 2376, "yPx": 2280, "faction": "corp", "behavior": "wander", "room": 6},
     {"id": "n27", "kind": "scientist", "xPx": 2376, "yPx": 2328, "faction": "corp", "behavior": "wander", "room": 6},
     {"id": "n28", "kind": "civilian", "xPx": 216, "yPx": 2472, "faction": "civil", "behavior": "wander"}
@@ -348,7 +346,7 @@
     {"id": "p124", "kind": "fire_barrel", "xPx": 2712, "yPx": 1512, "rotationDeg": 0, "variant": 0},
     {"id": "p125", "kind": "gift", "xPx": 3240, "yPx": 1512, "rotationDeg": 0, "variant": 0, "room": 0},
     {"id": "p126", "kind": "crate", "xPx": 3288, "yPx": 1512, "rotationDeg": 0, "variant": 2, "room": 0},
-    {"id": "p127", "kind": "generator", "xPx": 3432, "yPx": 1512, "rotationDeg": 0, "variant": 0, "room": 0, "tag": "m0"},
+    {"id": "p127", "kind": "generator", "xPx": 3432, "yPx": 1512, "rotationDeg": 0, "variant": 0, "room": 0},
     {"id": "p128", "kind": "bench", "xPx": 648, "yPx": 1560, "rotationDeg": 0, "variant": 0},
     {"id": "p129", "kind": "plant", "xPx": 1464, "yPx": 1560, "rotationDeg": 0, "variant": 1, "room": 4},
     {"id": "p130", "kind": "table", "xPx": 1512, "yPx": 1560, "rotationDeg": 0, "variant": 1, "room": 4},
@@ -358,7 +356,7 @@
     {"id": "p134", "kind": "bench", "xPx": 2328, "yPx": 1560, "rotationDeg": 0, "variant": 0},
     {"id": "p135", "kind": "crate", "xPx": 3240, "yPx": 1560, "rotationDeg": 0, "variant": 0, "room": 0},
     {"id": "p136", "kind": "gift", "xPx": 3528, "yPx": 1560, "rotationDeg": 0, "variant": 0, "room": 1},
-    {"id": "p137", "kind": "generator", "xPx": 3576, "yPx": 1560, "rotationDeg": 0, "variant": 0, "room": 1, "tag": "m0"},
+    {"id": "p137", "kind": "generator", "xPx": 3576, "yPx": 1560, "rotationDeg": 0, "variant": 0, "room": 1},
     {"id": "p138", "kind": "crate", "xPx": 3624, "yPx": 1560, "rotationDeg": 0, "variant": 0, "room": 1},
     {"id": "p139", "kind": "crate", "xPx": 3672, "yPx": 1560, "rotationDeg": 0, "variant": 1, "room": 1},
     {"id": "p140", "kind": "crate", "xPx": 3720, "yPx": 1560, "rotationDeg": 0, "variant": 1, "room": 1},

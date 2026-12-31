@@ -67,7 +67,7 @@ namespace NeonFrost.Presentation.Hud
                 case DefeatOutcome.Chip:
                     return _texts.Fill("hud.down_chip", seconds, next.ChipsAfter);
                 case DefeatOutcome.Setback:
-                    return _texts.Fill("hud.down_setback", seconds, next.CreditsLost);
+                    return _texts.Fill(StageLabel.SetbackKeyFor(input.Floor, "hud.down_setback"), seconds, next.CreditsLost);
                 default:
                     return _texts.Fill("hud.down_end", seconds);
             }

@@ -84,7 +84,7 @@ Gebaut mit Unity 6000.7.1f1; Selbsttest und Bildtest bestehen. `PRUEFEN.bat` üb
 | Befehl | Zweck |
 |---|---|
 | `check`, `rules` | alles prüfen (bequemer: `PRUEFEN.bat`); nur die Regeln |
-| `levels [karte]`, `bot [--ebene n] [--karte e07_v02] [--seed 1,2]`, `campaign` | Karte messen und prüfen; Ebenen oder ganze Läufe spielen lassen |
+| `levels [karte]`, `bot [--ebene n] [--etage n] [--karte e07_v02] [--seed 1,2]`, `campaign` | Karte messen und prüfen; Ebenen oder ganze Läufe spielen lassen |
 | `calm`, `speed`, `ttk` | Ruhe im Kampf, Rechenzeit je Schritt, Zeit bis zum Sieg |
 | `sounds`, `music` | Klänge und Musik gegen ihre Einträge messen |
 | `new`, `explain`, `fields` | aus Vorlage anlegen; Felder, Folgen, Kaufweg und Fundstellen; `docs/felder.md` schreiben |

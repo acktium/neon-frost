@@ -98,6 +98,7 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Regen, sternklare Nacht | Sichtwerte draußen und drinnen | wirken nur im Freien auf die Sicht der Gegner; Lärm dämpft der Regen überall | drinnen gibt es kein Wetter |
 | Rolle beim Halten der Aktionstaste | der Fortschritt bleibt stehen | er beginnt von vorn | die Rolle ist ein klarer Abbruch |
 | Hinweis der Informantin ohne gesuchte Person | nur der Geheimraum | nennt den Träger einer Schlüsselkarte | sie verkauft nie eine leere Auskunft |
+| Grundrisse im Turm (Ebene 10, Etagen 1 bis 4) | fünfmal derselbe Grundriss, 28 Figuren je Etage | vier eigene, kleinere Karten mit 6, 8, 9 und 10 Gegnern; niemand kämpft auf den Balkonen | jede Etage soll anders aussehen (W-38) und der Aufstieg ruhig bleiben (W-10) |
 | Dach über Lobby und Turm | fragt für das ganze Bild, ob alle drinnen sind | gilt je Figur; sind alle drinnen, klingt das Wetter ganz aus | wer auf dem Vorplatz steht, hat weiter Wetter, sein Bruder in der Lobby nicht |
 | Ansteckung durch einen Klon | schwebender Schriftzug | Sprechblase am Aufgestandenen | es gibt hier keine schwebenden Schriftzüge für Zustände |
 | Verlassen und Fortsetzen | gab verbrauchte Klon-Chips zurück | verbraucht bleibt verbraucht | der freie Ausweg war eine bekannte Schwäche |

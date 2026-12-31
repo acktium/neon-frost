@@ -19,7 +19,11 @@ namespace NeonFrost.Core.Tests.Run
         /// <param name="gun">Zusätzliche Waffe für Kai; leer ohne.</param>
         public static FloorContext Of(LevelDef level, ulong seed = 1, string gun = "")
         {
-            var run = new RunState(seed, new RunOptions()) { Floor = level.Floor, Level = level.Id, Chips = 2, MaxChips = 2 };
+            var run = new RunState(seed, new RunOptions())
+            {
+                Floor = level.Floor, Stage = TestContent.Real.Floors.All[level.Floor - 1].StageOf(level.Id), Level = level.Id, Chips = 2,
+                MaxChips = 2
+            };
             run.SetLoadout(LoadoutService.CreateStart(TestContent.Real, BrotherId.Big, "runner"));
             run.SetLoadout(LoadoutService.CreateStart(TestContent.Real, BrotherId.Small, "ghost"));
             if (gun.Length > 0)

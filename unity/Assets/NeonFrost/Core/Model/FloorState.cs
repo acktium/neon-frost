@@ -63,9 +63,10 @@ namespace NeonFrost.Core.Model
 
         private int lastId;
 
-        internal FloorState(FloorDef def, LevelDef level, TileMap map)
+        internal FloorState(FloorDef def, LevelDef level, TileMap map, int stage = 1)
         {
             Def = def;
+            Stage = stage;
             Level = level;
             Map = map;
         }
@@ -77,6 +78,12 @@ namespace NeonFrost.Core.Model
 
         /// <summary>Nummer der Ebene ab 1.</summary>
         public int Number => Def.Number;
+
+        /// <summary>Etage ab 1; 1 auf Ebenen ohne Etagen.</summary>
+        public int Stage { get; }
+
+        /// <summary>Boss, der hier wartet; leer auf Ebenen ohne Boss und auf den unteren Etagen.</summary>
+        public string Boss => Def.BossOn(Stage);
 
         public TileMap Map { get; }
 

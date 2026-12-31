@@ -7,16 +7,14 @@ using NeonFrost.Presentation.App;
 namespace NeonFrost.Host
 {
     /// <summary>
-    /// Liest die Startparameter: -ebene n, -raum karte, -seed s, -content ordner, -fenster, -vsync, -selbsttest,
+    /// Liest die Startparameter: -ebene n, -etage n, -raum karte, -seed s, -content ordner, -fenster, -vsync, -selbsttest,
     /// -bildtest ordner, -szene name.
     /// Was Unity selbst versteht (-batchmode ...), wird übergangen; ein falscher Wert ist ein Fehler und wird nie still ersetzt.
     /// </summary>
     internal sealed class HostArguments
     {
-        private static readonly IReadOnlyList<string> WithValue = new[]
-        {
-            "-ebene", "-raum", "-seed", "-content", "-bildtest", "-szene"
-        };
+        private static readonly IReadOnlyList<string> WithValue =
+            new[] { "-ebene", "-etage", "-raum", "-seed", "-content", "-bildtest", "-szene" };
 
         private readonly Dictionary<string, string> _values = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly List<string> _problems = new List<string>();
@@ -57,7 +55,7 @@ namespace NeonFrost.Host
         public bool IsUnattended => IsSelfTest || PictureFolder != null;
 
         /// <summary>Wahr: gezielter Start zum Ausprobieren; er darf den gespeicherten Lauf der Brüder nicht überschreiben.</summary>
-        public bool IsTrial => IsSelfTest || Value("-ebene") != null || Value("-raum") != null;
+        public bool IsTrial => IsSelfTest || Value("-ebene") != null || Value("-etage") != null || Value("-raum") != null;
 
         /// <summary>Überträgt die Werte. Die Liste ist leer, wenn alles stimmt.</summary>
         public IReadOnlyList<string> Apply(StartOptions start, ContentDb content)
@@ -65,6 +63,8 @@ namespace NeonFrost.Host
             start.SkipsMenus |= IsTrial;
             int floors = content.Floors.Count;
             start.StartFloor = (int)Number("-ebene", 1, (ulong)floors, "eine Zahl von 1 bis " + floors, (ulong)start.StartFloor);
+            int stages = content.Floors.All[start.StartFloor - 1].LastStage;
+            start.StartStage = (int)Number("-etage", 1, (ulong)stages, "eine Etage dieser Ebene, 1 bis " + stages, (ulong)start.StartStage);
             start.Seed = Number("-seed", 0, ulong.MaxValue, "eine ganze Zahl ab 0", start.Seed);
             string room = Value("-raum");
             if (room != null && !content.Levels.Contains(room))

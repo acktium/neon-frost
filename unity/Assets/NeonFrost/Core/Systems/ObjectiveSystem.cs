@@ -81,7 +81,7 @@ namespace NeonFrost.Core.Systems
         {
             LootTuning loot = c.Tuning.Loot;
             int reward = RewardOf(objective.Def, c.Floor.Number);
-            objective.State.WasSilent = c.Floor.Alarm.Count == 0 && !c.Floor.Police.WasWanted && string.IsNullOrEmpty(c.Floor.Def.Boss);
+            objective.State.WasSilent = c.Floor.Alarm.Count == 0 && !c.Floor.Police.WasWanted && c.Floor.Boss.Length == 0;
             if (objective.State.WasSilent)
             {
                 reward += loot.SilentBonusCredits + loot.SilentBonusCreditsPerFloor * c.Floor.Number;

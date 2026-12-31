@@ -14,7 +14,8 @@ namespace NeonFrost.Tools.Commands
     /// <summary>
     /// Spielt ein Stück der Partie ohne Fenster und legt das letzte Bild als PNG ab. Mit --kampf läuft Kai zum nächsten
     /// Gegner und schießt, mit --ansage endet es bei der ersten sichtbaren Ansage. Aufruf:
-    /// preview --ebene 3 --schritte 300 --split --out bild.png [--karte e03_v02] [--klassen tank,pyro] [--kampf] [--ansage] [--zoom x120]
+    /// preview --ebene 3 [--etage 2] --schritte 300 --split --out bild.png [--karte e03_v02] [--klassen tank,pyro] [--kampf] [--ansage]
+    /// [--zoom x120]
     /// </summary>
     internal sealed class PreviewCommand : ICommand
     {
@@ -51,7 +52,7 @@ namespace NeonFrost.Tools.Commands
 
             var start = new StartOptions
             {
-                StartFloor = Number(options, "ebene", 1), Level = Get(options, "karte", ""),
+                StartFloor = Number(options, "ebene", 1), StartStage = Number(options, "etage", 0), Level = Get(options, "karte", ""),
                 Seed = (ulong)Number(options, "start", 1), BigClass = classes[0],
                 SmallClass = classes.Length > 1 ? classes[1] : "", SkipsMenus = true
             };
@@ -121,7 +122,7 @@ namespace NeonFrost.Tools.Commands
         {
             options = new Dictionary<string, string>(StringComparer.Ordinal);
             problem = "";
-            const string Known = " ebene schritte split out karte klassen kampf ansage zoom start ";
+            const string Known = " ebene etage schritte split out karte klassen kampf ansage zoom start ";
             for (int i = 0; i < args.Length; i++)
             {
                 string name = args[i].StartsWith("--", StringComparison.Ordinal) ? args[i].Substring(2) : "";

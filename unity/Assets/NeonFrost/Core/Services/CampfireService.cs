@@ -97,13 +97,14 @@ namespace NeonFrost.Core.Services
             return null;
         }
 
-        /// <summary>Beim Bau der Ebene: Leben für die Brüder und freies Geleit in den Revieren.</summary>
+        /// <summary>Beim Bau der Ebene: Leben für die Brüder, im Turm nur unten, und freies Geleit in den Revieren.</summary>
         public static void EnterFloor(FloorContext c)
         {
             CityEffects effects = EffectsOf(c);
+            float gift = c.Floor.Stage == 1 ? effects.StartHealthFraction : 0f;
             foreach (Player player in c.Floor.PlayerList)
             {
-                HealService.Initialize(player, player.Health + player.MaxHealth * effects.StartHealthFraction, player.MaxHealth,
+                HealService.Initialize(player, player.Health + player.MaxHealth * gift, player.MaxHealth,
                     player.Shield, player.MaxShield);
             }
 

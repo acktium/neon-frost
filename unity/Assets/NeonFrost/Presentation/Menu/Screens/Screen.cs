@@ -35,6 +35,9 @@ namespace NeonFrost.Presentation.Menu.Screens
         /// <summary>In der Rast wurde etwas entschieden; jetzt speichern.</summary>
         SaveRun,
         FinishRest,
+
+        /// <summary>Die Fahrt im Aufzug ist zu Ende oder übersprungen; die nächste Etage beginnt.</summary>
+        FinishRide,
         Quit,
 
         /// <summary>Profil über alle Läufe zeigen.</summary>

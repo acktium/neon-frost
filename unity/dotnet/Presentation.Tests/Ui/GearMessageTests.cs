@@ -108,8 +108,8 @@ namespace NeonFrost.Presentation.Tests.Ui
             {
                 Start("tank", "hacker", floor);
                 Paint(Nothing, 0.01f);
-                UiItem name = _plan.Ui.First(item => item.Kind == UiKind.Text && item.Content.Contains(Floor.Def.Name));
-                Assert.That(sign.Contains(name.Rect.Center), Is.True);
+                Assert.That(_plan.Ui.Any(item => item.Kind == UiKind.Text && item.Content.Contains(Floor.Def.Name)
+                    && sign.Contains(item.Rect.Center)), Is.True);
                 TextTests.Check(_plan.Ui, "Schild " + floor);
             }
         }

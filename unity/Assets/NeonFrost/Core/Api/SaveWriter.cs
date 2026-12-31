@@ -25,6 +25,7 @@ namespace NeonFrost.Core.Api
             Text("seed", run.Seed.ToString(CultureInfo.InvariantCulture));
             Flag("resting", isResting);
             Number("floor", run.Floor);
+            Number("stage", run.Stage);
             Text("level", run.Level);
             Number("credits", run.Credits);
             Number("chips", run.Chips);

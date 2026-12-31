@@ -68,6 +68,10 @@ namespace NeonFrost.Tools.Tests
             Assert.AreEqual(0, LevelCreator.Run("e02_v02", "", context), context.Out.ToString());
             Assert.AreEqual("{ \"levels\": [\"e02_v01\", \"e02_v02\"] }", File.ReadAllText(floor));
             Assert.AreEqual("{ \"floor\": 2, \"theme\": \"harbor\" }", File.ReadAllText(Path.Combine(levels, "e02_v02.json")));
+            File.WriteAllText(floor, "{ \"stages\": [{ \"levels\": [\"e02_core_v01\"] }, { \"levels\": [\"e02_v01\"] }] }");
+            Assert.AreEqual(0, LevelCreator.Run("e02_core_v02", "", context), context.Out.ToString());
+            Assert.That(File.ReadAllText(floor), Does.Contain("[\"e02_core_v01\", \"e02_core_v02\"] }, { \"levels\": [\"e02_v01\"]"));
+            Assert.AreEqual(2, LevelCreator.Run("e02_keller_v01", "", context), "keine solche Etage");
             Assert.AreEqual(2, LevelCreator.Run("e02_v02", "", context), "jetzt vergeben");
             Assert.AreEqual(2, LevelCreator.Run("neue_karte", "", context));
             Assert.AreEqual(2, LevelCreator.Run("e09_v01", "", context), "Ebene fehlt");

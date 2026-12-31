@@ -874,7 +874,8 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `district` | Text | Text, nicht leer | ja | Viertel: undercity, neon_bazaar, frost_harbor, corporate, north_tower |
 | `boss` | Verweis | Kennung aus bosses | nein, sonst leer | Boss dieser Ebene |
 | `track` | Verweis | Kennung aus music | ja | Musikstück |
-| `levels` | Verweis-Liste | 1 bis 20 Kennungen aus levels | ja | Level-Varianten; je Lauf wird eine gewählt |
+| `stages` | Objekt-Liste | 0 bis 9 Objekte | nein, sonst leer | Etagen von unten nach oben, statt levels; der Boss wartet nur auf der letzten |
+| `levels` | Verweis-Liste | 1 bis 20 Kennungen aus levels | ja | Level-Varianten; je Lauf wird eine gewählt. Entfällt mit stages |
 | `objectives` | Verweis-Liste | 1 bis 10 Kennungen aus objectives | ja | Auftragsarten, die hier vorkommen |
 | `enemyMix` | Zahlen-Tabelle | ein Objekt mit einem Eintrag je Kennung | ja | Bewohner und Gegner mit ihrer Häufigkeit über alle Varianten |
 | `ambientLight` | Zahlen-Liste | 3 Zahlen, je 0 bis 2 | ja | Umgebungslicht als Anteil Rot, Grün, Blau |
@@ -883,6 +884,9 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `windowColor` | Text | Text, nicht leer | ja | Farbe erleuchteter Fenster als #rrggbb |
 | `laneColors` | Text-Liste | 2 Texte | ja | Farben der Neonbahnen um die Häuser, abwechselnd; die zweite trägt auch der Hauptweg als #rrggbb |
 | `landmarkColor` | Text | Text, nicht leer | ja | Farbe des Bodenbilds am Wahrzeichen als #rrggbb |
+| `stages[].id` | Text | Text, nicht leer | ja | Kennung der Etage, zum Beispiel lobby |
+| `stages[].name` | Text | Text, nicht leer | ja | Name der Etage im Spiel |
+| `stages[].levels` | Verweis-Liste | 1 bis 20 Kennungen aus levels | ja | Karten dieser Etage; je Lauf wird eine gewählt |
 
 ## items
 
@@ -904,6 +908,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 |---|---|---|---|---|
 | `formatVersion` | ganze Zahl | 1 bis 1 | ja | Fassung des Levelformats |
 | `floor` | ganze Zahl | 1 bis 99 | ja | Ebene |
+| `stage` | Text | Text, nicht leer | nein, sonst leer | Kennung der Turm-Etage; fehlt bei einer ganzen Ebene und an der Spitze des Turms |
 | `name` | Text | Text, nicht leer | ja | Anzeigename |
 | `district` | ganze Zahl | 1 bis 5 | ja | Viertel, gezählt ab 1 |
 | `theme` | Text | Text, nicht leer | ja | Kennung des Viertels: undercity, neon_bazaar, frost_harbor, corporate oder north_tower |
@@ -954,7 +959,7 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `cutCorners[].tileY` | ganze Zahl | 0 bis 400 | ja | Kachel von oben |
 | `cutCorners[].towards` | Zahlen-Liste | 2 Zahlen, je -1 bis 1 | ja | Richtung ins Haus [dx, dy] |
 | `zones` | Objekt-Liste | 0 bis 5000 Objekte | ja | Gebiete |
-| `zones[].kind` | Auswahl | start, safe, gangTerritory, danceFloor, arena, secret, lobby | ja | Art des Gebiets |
+| `zones[].kind` | Auswahl | start, safe, gangTerritory, danceFloor, arena, secret, lobby, balcony | ja | Art des Gebiets |
 | `zones[].xPx` | Kommazahl | 0 bis 20000 | ja | Ort von links in Pixeln |
 | `zones[].yPx` | Kommazahl | 0 bis 20000 | ja | Ort von oben in Pixeln |
 | `zones[].radiusPx` | Kommazahl | 1 bis 20000 | nein, sonst 0 | Radius eines Kreises in Pixeln |
@@ -2257,6 +2262,12 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `campLitPerFloor` | Kommazahl | 0 bis 1 | ja | Lagerfeuer: so viel heller wird die Stadt mit jeder geschafften Ebene |
 | `treeBlinkSeconds` | Kommazahl | 0,5 bis 30 | ja | so lange dauert ein Blinken des langsamsten Lichts am Weihnachtsbaum in Sekunden |
 | `sparkRiseSeconds` | Kommazahl | 0,2 bis 30 | ja | so lange steigt ein Funke aus der Feuertonne in Sekunden |
+| `rideSeconds` | Kommazahl | 1 bis 60 | ja | so lange fährt der Aufzug im End Tower von einer Etage zur nächsten in Sekunden |
+| `rideLockSeconds` | Kommazahl | 0 bis 10 | ja | Aufzug: so lange nach der Abfahrt gilt noch kein Überspringen in Sekunden |
+| `rideLiftStart` | Kommazahl | 0 bis 260 | ja | Aufzug: so viele Pixel liegt die Stadt in der untersten Etage höher als im Titel |
+| `rideLiftEnd` | Kommazahl | 0 bis 260 | ja | Aufzug: dasselbe in der obersten Etage; weniger heißt, die Stadt sinkt |
+| `rideFireStart` | Kommazahl | 0 bis 1 | ja | Aufzug: wie stark die Stadt unten brennt, 0 bis 1 |
+| `rideFireEnd` | Kommazahl | 0 bis 1 | ja | Aufzug: wie stark die Stadt oben brennt, 0 bis 1 |
 
 ## tuning/outbreak
 

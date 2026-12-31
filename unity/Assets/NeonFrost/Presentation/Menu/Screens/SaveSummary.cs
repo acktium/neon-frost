@@ -23,9 +23,8 @@ namespace NeonFrost.Presentation.Menu.Screens
             _save = save;
         }
 
-        /// <summary>"Ebene 3: Neonmarkt".</summary>
-        public string Place => _texts.Fill("menu.continue_info", "n", _texts.Number(_save.Floor), "name",
-            _content.Floors.All[_save.Floor - 1].Name);
+        /// <summary>"Ebene 3: Neonmarkt" oder "End Tower, Etage 2 von 5".</summary>
+        public string Place => StageLabel.Of(_texts, _content.Floors.All[_save.Floor - 1], _save.Stage);
 
         /// <summary>"Kai (Brecher), Milo (Kurier)".</summary>
         public string Names

@@ -6,7 +6,7 @@
   "theme": "north_tower",
   "seed": 4,
   "checked": true,
-  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 2, "stations": 15, "rooms": 12, "pickups": 11, "spawns": 31, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
+  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 1, "stations": 15, "rooms": 12, "pickups": 11, "spawns": 31, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
   "repairs": [
     {"removed": "desk", "tileX": 48, "tileY": 47, "blocked": "Auftragsziel mainframe"},
     {"removed": "plant", "tileX": 73, "tileY": 29, "blocked": "Station terminal"},
@@ -83,7 +83,6 @@
     "___________________________________________________________________________________"
   ],
   "objectives": [
-    {"type": "hack", "tag": "m0", "room": 1, "props": ["p230"], "spawns": []},
     {"type": "boss", "tag": "m1", "room": 12, "props": [], "spawns": ["n1"]}
   ],
   "rooms": [
@@ -462,7 +461,7 @@
     {"id": "p227", "kind": "chair", "xPx": 1656, "yPx": 2328, "rotationDeg": 0, "variant": 1, "room": 6},
     {"id": "p228", "kind": "plant", "xPx": 1704, "yPx": 2328, "rotationDeg": 0, "variant": 0, "room": 6},
     {"id": "p229", "kind": "locker", "xPx": 2280, "yPx": 2328, "rotationDeg": 0, "variant": 0, "room": 1},
-    {"id": "p230", "kind": "mainframe", "xPx": 2352, "yPx": 2328, "rotationDeg": 0, "variant": 0, "room": 1, "tag": "m0"},
+    {"id": "p230", "kind": "mainframe", "xPx": 2352, "yPx": 2328, "rotationDeg": 0, "variant": 0, "room": 1},
     {"id": "p231", "kind": "server", "xPx": 2472, "yPx": 2328, "rotationDeg": 0, "variant": 0, "room": 0},
     {"id": "p232", "kind": "desk", "xPx": 2520, "yPx": 2328, "rotationDeg": 0, "variant": 1, "room": 0},
     {"id": "p233", "kind": "lab_tank", "xPx": 2664, "yPx": 2328, "rotationDeg": 0, "variant": 0, "room": 0},

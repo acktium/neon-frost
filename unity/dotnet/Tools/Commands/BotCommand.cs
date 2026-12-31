@@ -12,11 +12,12 @@ namespace NeonFrost.Tools.Commands
         /// <summary>Exit-Code, wenn der Bot irgendwo nicht weiterkam; ein Absturz endet mit 1.</summary>
         public const int StuckExitCode = 3;
 
-        private const string Usage = "Aufruf: bot [--ebene n] [--karte e07_v02] [--seed s oder s1,s2] [--schritte k] [--klassen big,small]";
+        private const string Usage = "Aufruf: bot [--ebene n] [--etage n] "
+            + "[--karte e07_v02] [--seed s oder s1,s2] [--schritte k] [--klassen big,small]";
 
         public string Name => "bot";
         public string Summary => "spielt Ebenen einzeln und ohne Bild "
-            + "(Zusatz: --ebene n --karte e07_v02 --seed 1,2 --schritte k --klassen big,small)";
+            + "(Zusatz: --ebene n --etage n --karte e07_v02 --seed 1,2 --schritte k --klassen big,small)";
 
         public int Run(string[] args, ToolContext context)
         {
@@ -57,6 +58,9 @@ namespace NeonFrost.Tools.Commands
         /// <summary>0 heißt: alle Ebenen, jede für sich.</summary>
         public int Floor { get; set; }
 
+        /// <summary>0 heißt: alle Etagen der Ebene, jede für sich.</summary>
+        public int Stage { get; set; }
+
         /// <summary>Feste Karte statt einer ausgelosten; leer heißt auslosen. Sie legt auch die Ebene fest.</summary>
         public string Level { get; set; } = "";
 
@@ -93,6 +97,9 @@ namespace NeonFrost.Tools.Commands
                 case "--ebene":
                     Floor = isNumber ? (int)Math.Min(number, int.MaxValue) : 0;
                     return Floor > 0;
+                case "--etage":
+                    Stage = isNumber ? (int)Math.Min(number, int.MaxValue) : 0;
+                    return Stage > 0;
                 case "--karte":
                     Level = value;
                     return value.Length > 0;

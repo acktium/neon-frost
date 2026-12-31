@@ -27,7 +27,11 @@ namespace NeonFrost.Core.Tests.Support
         {
             this.map = map;
             content = content ?? TestContent.Db;
-            var run = new RunState(seed, options ?? new RunOptions()) { Floor = floor, Level = "test", Chips = 2, MaxChips = 2 };
+            // Auf einer Ebene mit Etagen die oberste: dort, wo der Boss wartet.
+            var run = new RunState(seed, options ?? new RunOptions())
+            {
+                Floor = floor, Stage = TestContent.Db.Floors.All[floor - 1].LastStage, Level = "test", Chips = 2, MaxChips = 2
+            };
             foreach (BrotherId brother in new[] { BrotherId.Big, BrotherId.Small })
             {
                 if (map.Has(brother == BrotherId.Big ? 'A' : 'B'))

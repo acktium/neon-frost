@@ -6,7 +6,7 @@
   "theme": "north_tower",
   "seed": 5,
   "checked": true,
-  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 2, "stations": 12, "rooms": 12, "pickups": 11, "spawns": 31, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
+  "check": {"startPoints": 2, "elevator": true, "objectiveTargets": 1, "stations": 12, "rooms": 12, "pickups": 11, "spawns": 28, "keycardWithoutLockedDoor": true, "roomShareReachable": 0.7, "checkRadiusPx": 12.0, "gridPx": 4, "reachPx": 40.0},
   "repairs": [
     {"removed": "chair", "tileX": 30, "tileY": 30, "blocked": "Station vending"},
     {"removed": "chair", "tileX": 67, "tileY": 33, "blocked": "Station vending"},
@@ -83,7 +83,6 @@
     "___________________________________________________________________________________"
   ],
   "objectives": [
-    {"type": "kill", "tag": "m0", "room": 1, "target": "'Lametta' Kowalski", "props": [], "spawns": ["n28"]},
     {"type": "boss", "tag": "m1", "room": 12, "props": [], "spawns": ["n4"]}
   ],
   "rooms": [
@@ -206,10 +205,7 @@
     {"id": "n23", "kind": "elfbot", "xPx": 1320, "yPx": 2136, "faction": "corp", "behavior": "guard", "room": 6},
     {"id": "n24", "kind": "civilian", "xPx": 72, "yPx": 2184, "faction": "civil", "behavior": "wander"},
     {"id": "n25", "kind": "elfbot", "xPx": 1464, "yPx": 2184, "faction": "corp", "behavior": "patrol", "room": 6, "patrolPx": [[1464, 2184], [1416, 2184], [1512, 2088], [1272, 2088]]},
-    {"id": "n26", "kind": "guard", "xPx": 2568, "yPx": 2184, "faction": "corp", "behavior": "guard", "room": 0},
-    {"id": "n27", "kind": "ninja", "xPx": 2616, "yPx": 2184, "faction": "corp", "behavior": "patrol", "room": 0, "patrolPx": [[2616, 2184], [2616, 2232], [2616, 2136], [2664, 2232]]},
-    {"id": "n28", "kind": "heavy", "xPx": 2328, "yPx": 2232, "faction": "corp", "behavior": "guard", "room": 1, "role": "target", "tag": "m0", "affixes": ["schild"], "drops": "keycard"},
-    {"id": "n29", "kind": "guard", "xPx": 2328, "yPx": 2280, "faction": "corp", "behavior": "guard", "room": 1},
+    {"id": "n28", "kind": "heavy", "xPx": 2328, "yPx": 2232, "faction": "corp", "behavior": "guard", "room": 1, "role": "keyholder", "affixes": ["schild"], "drops": "keycard"},
     {"id": "n30", "kind": "scientist", "xPx": 2280, "yPx": 2328, "faction": "corp", "behavior": "wander", "room": 1},
     {"id": "n31", "kind": "civilian", "xPx": 1128, "yPx": 2472, "faction": "civil", "behavior": "wander"}
   ],

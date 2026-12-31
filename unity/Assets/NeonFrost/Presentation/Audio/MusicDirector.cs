@@ -76,6 +76,7 @@ namespace NeonFrost.Presentation.Audio
             switch (scene)
             {
                 case AudioScene.Campfire: return "campfire";
+                case AudioScene.Elevator: return "explore";
                 case AudioScene.GameOver: return "gameover";
                 case AudioScene.Victory: return "xmas";
                 default: return "menu";

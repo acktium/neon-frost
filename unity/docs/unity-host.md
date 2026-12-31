@@ -36,6 +36,7 @@ Die beiden letzten reichen Startparameter durch:
 | Parameter | Wirkung |
 |---|---|
 | `-ebene 3` | beginnt auf dieser Ebene, ohne Menüs |
+| `-ebene 10 -etage 2` | beginnt auf dieser Etage des End Towers |
 | `-raum e03_v02` | beginnt auf dieser Karte (Dateiname in `Content/levels`) |
 | `-seed 42` | fester Zufall |
 | `-content ordner` | anderer Inhaltsordner |

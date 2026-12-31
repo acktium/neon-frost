@@ -53,7 +53,7 @@ namespace NeonFrost.Presentation.App
             _hud = new HudPainter(content, _services.Icons, _services.Texts, _services.Keys, settings);
             if (start.SkipsMenus)
             {
-                StartRun(start.StartFloor, start.Level);
+                StartRun(start.StartFloor, start.Level, start.StartStage);
             }
             else
             {
@@ -82,6 +82,7 @@ namespace NeonFrost.Presentation.App
         public AudioScene Scene => Session == null ? AudioScene.Menu
             : Session.Phase == SessionPhase.Floor ? AudioScene.Floor
             : Session.Phase == SessionPhase.Rest ? AudioScene.Campfire
+            : Session.Phase == SessionPhase.Elevator ? AudioScene.Elevator
             : Session.Phase == SessionPhase.Victory ? AudioScene.Victory : AudioScene.GameOver;
 
         /// <summary>Je Bild einmal vor den Kernschritten.</summary>
@@ -119,6 +120,10 @@ namespace NeonFrost.Presentation.App
             if (Session.Phase == SessionPhase.Rest)
             {
                 _screens.Add(new RestScreen(_services, Session));
+            }
+            else if (Session.Phase == SessionPhase.Elevator)
+            {
+                _screens.Add(new ElevatorScreen(_services, Session));
             }
             else if (Session.Phase != SessionPhase.Floor)
             {
@@ -210,10 +215,10 @@ namespace NeonFrost.Presentation.App
                     LeaveSelect((SelectScreen)Top);
                     break;
                 case FlowStep.EndIntro:
-                    StartRun(_start.StartFloor, _start.Level);
+                    StartRun(_start.StartFloor, _start.Level, _start.StartStage);
                     break;
                 case FlowStep.PlayAgain:
-                    StartRun(1, "");
+                    StartRun(1, "", 0);
                     break;
                 case FlowStep.RestartFloor:
                     SaveRun();
@@ -226,7 +231,8 @@ namespace NeonFrost.Presentation.App
                     SaveRun();
                     break;
                 case FlowStep.FinishRest:
-                    Session.Execute(RunCommand.FinishRest());
+                case FlowStep.FinishRide:
+                    Session.Execute(step == FlowStep.FinishRest ? RunCommand.FinishRest() : RunCommand.FinishRide());
                     SaveRun();
                     BeginPlaying();
                     break;
@@ -317,16 +323,16 @@ namespace NeonFrost.Presentation.App
                 return;
             }
 
-            StartRun(_start.StartFloor, _start.Level);
+            StartRun(_start.StartFloor, _start.Level, _start.StartStage);
         }
 
-        private void StartRun(int floor, string level)
+        private void StartRun(int floor, string level, int stage)
         {
             // Jeder weitere Lauf bekommt eine andere, aber vorhersagbare Startzahl.
             ulong seed = _start.Seed + _runCount;
             _runCount++;
             Session = GameSession.StartRun(_content, new RunSetup(seed, _bigClass, _smallClass, _settings.ToRunOptions(), floor, level,
-                _settings.HolidayLevel));
+                _settings.HolidayLevel, stage));
             Warn(_saves.Write(Session));
             Warn(_book.Begin(Session));
             BeginPlaying();

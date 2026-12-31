@@ -149,7 +149,8 @@ namespace NeonFrost.Presentation.Log
                 missions.Add(objective.Def.Id);
             }
 
-            Add(LogPlayers.Players(Open("floor").Text("karte", _run.Level).Text("viertel", floor.Def.DistrictName)
+            Add(LogPlayers.Players(Open("floor").Number("etage", floor.Stage).Text("karte", _run.Level)
+                .Text("viertel", floor.Def.DistrictName)
                 .Texts("auftraege", missions).Text("wetter", floor.Weather.Current)
                 .Number("figuren", floor.Npcs.Count).Number("chips", _run.Chips)
                 .Number("geld", _run.Credits), floor));
