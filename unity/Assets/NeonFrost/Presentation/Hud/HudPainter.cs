@@ -15,9 +15,6 @@ namespace NeonFrost.Presentation.Hud
     /// </summary>
     public sealed class HudPainter
     {
-        private const float BannerFadeSeconds = 0.5f;
-
-        private readonly UiTexts _texts;
         private readonly HudBlockers _blockers = new HudBlockers();
         private readonly HudMessages _messages;
         private readonly BrotherPanel _brotherPanel;
@@ -31,6 +28,8 @@ namespace NeonFrost.Presentation.Hud
         private readonly BarkPainter _barks;
         private readonly WorldOverlay _overlay;
         private readonly BossPanel _bossPanel;
+        private readonly ToastPainter _toastPainter;
+        private readonly TextBlock[] _lineBlocks = { new TextBlock(), new TextBlock() };
         private readonly HudFader[] _panelFaders = { new HudFader(), new HudFader() };
         private readonly HudFader[] _topFaders = { new HudFader(), new HudFader(), new HudFader(), new HudFader(), new HudFader() };
         private readonly HudTuning _tuning;
@@ -40,7 +39,6 @@ namespace NeonFrost.Presentation.Hud
 
         public HudPainter(ContentDb content, HudIcons icons, UiTexts texts, KeyNames keys, AppSettings settings)
         {
-            _texts = texts;
             _tuning = content.Tuning.Hud;
             _messages = new HudMessages(content, texts, keys);
             _brotherPanel = new BrotherPanel(content, texts, keys, icons);
@@ -53,10 +51,14 @@ namespace NeonFrost.Presentation.Hud
             _barks = new BarkPainter(texts, content.Tuning.Behavior.BarkSeconds, _tuning.WitnessSeconds);
             _overlay = new WorldOverlay(content, texts);
             _bossPanel = new BossPanel(texts);
+            _toastPainter = new ToastPainter(texts);
         }
 
         /// <summary>Meldungen in der Mitte; andere Teile (Speichern fehlgeschlagen) dürfen hier etwas anstellen.</summary>
         public ToastQueue Toasts => _messages.Toasts;
+
+        /// <summary>Kurze Zeilen über den Kästen der Brüder.</summary>
+        public BrotherLines Lines => _messages.Lines;
 
         /// <summary>Rechnet die Zeit weiter und hängt das HUD an input.Plan.Ui an. Die Ansichten müssen schon feststehen.</summary>
         public void Paint(in HudInput input)
@@ -84,6 +86,7 @@ namespace NeonFrost.Presentation.Hud
             _barks.Paint(ui, input);
             _labels.Paint(ui, input);
             _markers.Paint(ui, input.Plan, floor, _minimap.AreaOf(floor));
+            _prompts.Begin();
             foreach (Player player in floor.Players)
             {
                 _prompts.Paint(ui, player, input, _blockers);
@@ -120,18 +123,37 @@ namespace NeonFrost.Presentation.Hud
                 _brotherPanel.Paint(ui, area, player, input, _time);
             }
 
-            string line = _messages.LineOf(brother);
-            RectF whole = area;
-            if (line != null)
+            float lineHeight = PaintLine(ui, area, brother);
+            var whole = new RectF(area.X, area.Y - lineHeight, area.Width, area.Height + lineHeight);
+            FadeFrom(ui, from, _panelFaders[brother], whole, input.DeltaSeconds, isNew);
+        }
+
+        // Kurzes steht in einer Zeile, eine Beschreibung bricht um und wächst nach oben. Ergebnis: Höhe samt Abstand.
+        private float PaintLine(List<UiItem> ui, RectF panel, int brother)
+        {
+            string line = _messages.Lines.TextOf(brother);
+            if (line == null)
             {
-                whole = new RectF(area.X, area.Y - HudLayout.LineHeight - 2f, area.Width, area.Height + HudLayout.LineHeight + 2f);
-                var place = new RectF(area.X, area.Y - HudLayout.LineHeight - 2f, area.Width, HudLayout.LineHeight);
-                ui.Add(UiItem.Panel(place, HudStyle.Panel));
-                ui.Add(TextFit.Line(new RectF(place.X + 8f, place.Y, place.Width - 16f, place.Height), line, HudStyle.NormalFont - 1f,
-                    _messages.IsRefusal(brother) ? HudStyle.Amber : HudStyle.Good));
+                return 0f;
             }
 
-            FadeFrom(ui, from, _panelFaders[brother], whole, input.DeltaSeconds, isNew);
+            Rgba color = _messages.Lines.IsRefusal(brother) ? HudStyle.Amber : HudStyle.Good;
+            float width = panel.Width - 16f;
+            bool isShort = TextFit.Width(line, TextFit.MinFontSize) <= width;
+            float height = isShort ? HudLayout.LineHeight : _lineBlocks[brother].Fit(line, width, HudStyle.SmallFont) + 6f;
+            var place = new RectF(panel.X, panel.Y - height - 2f, panel.Width, height);
+            ui.Add(UiItem.Panel(place, HudStyle.Panel));
+            var inner = new RectF(place.X + 8f, place.Y, width, height);
+            if (isShort)
+            {
+                ui.Add(TextFit.Line(inner, line, HudStyle.NormalFont - 1f, color));
+            }
+            else
+            {
+                _lineBlocks[brother].PaintFitted(ui, new RectF(inner.X, inner.Y + 3f, width, height), color, UiAlign.Left);
+            }
+
+            return height + 2f;
         }
 
         private void PaintTop(List<UiItem> ui, in HudInput input, bool isNew)
@@ -155,44 +177,8 @@ namespace NeonFrost.Presentation.Hud
             }
 
             from = ui.Count;
-            if (_bannerLeft > 0f)
-            {
-                PaintBanner(ui, floor);
-            }
-            else
-            {
-                PaintToast(ui);
-            }
-
-            FadeFrom(ui, from, _topFaders[4], HudLayout.Toast, input.DeltaSeconds, isNew);
-        }
-
-        private void PaintToast(List<UiItem> ui)
-        {
-            string text = _messages.Toasts.Current;
-            if (text == null)
-            {
-                return;
-            }
-
-            int importance = _messages.Toasts.CurrentImportance;
-            float width = System.Math.Min(HudLayout.Toast.Width, TextFit.Width(text, HudStyle.NormalFont + 2f) + 32f);
-            RectF area = RectF.FromCenter(HudLayout.Toast.Center, width, HudLayout.Toast.Height);
-            ui.Add(UiItem.Panel(area, HudStyle.Panel));
-            ui.Add(TextFit.Line(new RectF(area.X + 12f, area.Y, area.Width - 24f, area.Height), text, HudStyle.NormalFont + 2f,
-                importance >= 2 ? HudStyle.Amber : HudStyle.Text, UiAlign.Center));
-        }
-
-        private void PaintBanner(List<UiItem> ui, FloorState floor)
-        {
-            float strength = MathUtil.Clamp01(_bannerLeft / BannerFadeSeconds);
-            RectF area = HudLayout.Toast;
-            var title = new RectF(area.X, area.Y, area.Width, 40f);
-            ui.Add(UiItem.Panel(new RectF(area.X, area.Y, area.Width, 72f), HudStyle.Panel.Faded(strength)));
-            ui.Add(TextFit.Line(title, _texts.Fill("hud.floor_banner", "n", _texts.Number(floor.Number), "name", floor.Def.Name), 28f,
-                HudStyle.Cyan.Faded(strength), UiAlign.Center));
-            ui.Add(TextFit.Line(new RectF(area.X, area.Y + 40f, area.Width, 26f), floor.Def.DistrictName, HudStyle.NormalFont,
-                HudStyle.Dim.Faded(strength), UiAlign.Center));
+            RectF middle = _bannerLeft > 0f ? _toastPainter.PaintBanner(ui, floor, _bannerLeft) : _toastPainter.Paint(ui, _messages.Toasts);
+            FadeFrom(ui, from, _topFaders[4], middle, input.DeltaSeconds, isNew);
         }
 
         private void FadeFrom(List<UiItem> ui, int from, HudFader fader, RectF area, float deltaSeconds, bool isNew)

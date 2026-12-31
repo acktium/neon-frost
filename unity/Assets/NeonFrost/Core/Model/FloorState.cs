@@ -118,6 +118,9 @@ namespace NeonFrost.Core.Model
         /// <summary>Ein Bruder war schon im Geheimraum.</summary>
         public bool IsSecretFound { get; internal set; }
 
+        /// <summary>Vor dem ersten Cyberpsycho, der die Brüder sieht, wird einmal je Ebene gewarnt.</summary>
+        public bool IsPsychoAnnounced { get; internal set; }
+
         public GangState Gangs { get; } = new GangState();
         public TrafficState Traffic { get; } = new TrafficState();
 

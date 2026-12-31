@@ -42,7 +42,7 @@ namespace NeonFrost.Presentation.Hud
             }
 
             int level = Math.Max(0, Math.Min(MaxImportance, importance));
-            var toast = new Toast { Text = text, Importance = level, SecondsLeft = SecondsOf(level) };
+            var toast = new Toast { Text = text, Importance = level, SecondsLeft = ReadingSeconds(text, level) };
             if (level == MaxImportance && _shown.Text != null && _shown.Importance < level)
             {
                 _waiting.Insert(0, _shown);
@@ -98,6 +98,12 @@ namespace NeonFrost.Presentation.Hud
             }
 
             return isKnown;
+        }
+
+        // Eine kurze Meldung steht so lange, wie sie wichtig ist, eine lange, bis man sie gelesen hat.
+        private float ReadingSeconds(string text, int level)
+        {
+            return Math.Max(SecondsOf(level), text.Length * _tuning.SecondsPerLetter);
         }
 
         private float SecondsOf(int importance)

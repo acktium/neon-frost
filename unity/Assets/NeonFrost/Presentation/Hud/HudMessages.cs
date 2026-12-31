@@ -15,49 +15,38 @@ namespace NeonFrost.Presentation.Hud
     /// </summary>
     public sealed class HudMessages
     {
+        private const string NumberMark = "{n}";
 
         private readonly ContentDb _content;
         private readonly UiTexts _texts;
         private readonly KeyNames _keys;
-        private readonly PickupNames _names;
-        private readonly string[] _lines = new string[DeviceSeats.BrotherCount];
-        private readonly bool[] _isRefusal = new bool[DeviceSeats.BrotherCount];
-        private readonly float[] _lineLeft = new float[DeviceSeats.BrotherCount];
         private readonly bool[] _isPadLost = new bool[DeviceSeats.BrotherCount];
         private readonly AlarmMessages _alarm;
         private readonly FirstHints _hints;
+        private readonly GearMessages _gear;
 
         public HudMessages(ContentDb content, UiTexts texts, KeyNames keys)
         {
             _content = content;
             _texts = texts;
             _keys = keys;
-            _names = new PickupNames(content, texts);
             Toasts = new ToastQueue(content.Tuning.Feedback);
             _alarm = new AlarmMessages(content.Tuning.Hud, texts, Toasts);
             _hints = new FirstHints(content, texts, Toasts);
+            Lines = new BrotherLines(content.Tuning);
+            _gear = new GearMessages(content, texts, Toasts, Lines, _hints);
         }
 
         public ToastQueue Toasts { get; }
 
-        /// <summary>Kurze Zeile eines Bruders; null, wenn gerade keine zu sehen ist.</summary>
-        public string LineOf(int brother)
-        {
-            return _lineLeft[brother] > 0f ? _lines[brother] : null;
-        }
-
-        /// <summary>Wahr, wenn die Zeile sagt, warum etwas nicht ging.</summary>
-        public bool IsRefusal(int brother)
-        {
-            return _isRefusal[brother];
-        }
+        /// <summary>Kurze Zeilen über den Kästen der Brüder.</summary>
+        public BrotherLines Lines { get; }
 
         /// <summary>Neue Ebene: Altes weg; auf der ersten höchstens drei Hinweise zum Einstieg.</summary>
         public void StartFloor(FloorState floor)
         {
             Toasts.Clear();
-            _lineLeft[0] = 0f;
-            _lineLeft[1] = 0f;
+            Lines.Clear();
             _alarm.StartFloor();
             if (floor.Number != 1)
             {
@@ -73,8 +62,7 @@ namespace NeonFrost.Presentation.Hud
 
         public void Update(float deltaSeconds)
         {
-            _lineLeft[0] -= deltaSeconds;
-            _lineLeft[1] -= deltaSeconds;
+            Lines.Update(deltaSeconds);
             _alarm.Update(deltaSeconds);
         }
 
@@ -86,6 +74,7 @@ namespace NeonFrost.Presentation.Hud
             {
                 SimEvent simEvent = input.Events[i];
                 Read(simEvent, input);
+                _gear.Read(simEvent, input.Floor);
                 _alarm.Read(simEvent, input);
                 _hints.Read(simEvent, input.Floor);
             }
@@ -102,9 +91,6 @@ namespace NeonFrost.Presentation.Hud
                 case SimEventKind.Refused:
                     ShowRefusal(simEvent, input);
                     break;
-                case SimEventKind.PickedUp:
-                    ShowPickup(simEvent, input);
-                    break;
                 case SimEventKind.ObjectiveChanged:
                     ShowObjective(simEvent, input.Floor);
                     break;
@@ -120,13 +106,16 @@ namespace NeonFrost.Presentation.Hud
                 case SimEventKind.WeatherChanged when _content.Tuning.Weather.States.Contains(simEvent.Key):
                     ShowWeather(_content.Tuning.Weather.States[simEvent.Key]);
                     break;
-                case SimEventKind.ModInstalled when _content.Mods.Contains(simEvent.Key):
-                    ShowMod(simEvent, input.Floor);
+                case SimEventKind.BossAwake when input.Floor.FindActor(simEvent.SourceId) is Npc boss && boss.IsBoss:
+                    Toasts.Show(_texts.Fill("notices.boss_awake", "name", boss.Boss.Name), ToastQueue.MaxImportance);
+                    break;
+                case SimEventKind.Revived:
+                    ShowRevived(simEvent, input.Floor);
                     break;
             }
         }
 
-        private static int BrotherOf(FloorState floor, int id)
+        internal static int BrotherOf(FloorState floor, int id)
         {
             return id != 0 && floor.FindActor(id) is Player player ? (int)player.Brother : -1;
         }
@@ -140,6 +129,8 @@ namespace NeonFrost.Presentation.Hud
 
             int brother = BrotherOf(input.Floor, simEvent.SourceId);
             string text = GangTexts.Fill(_texts.Get(simEvent.Key), simEvent, input.Floor, _texts);
+            text = text.IndexOf(NumberMark, StringComparison.Ordinal) < 0 ? text
+                : text.Replace(NumberMark, _texts.Number((int)MathF.Round(simEvent.Amount2)));
             text = brother < 0 ? _keys.FillShared(text) : _keys.Fill(text, input.KindOf(brother));
             Toasts.Show(text, simEvent.Kind == SimEventKind.BossPhase ? ToastQueue.MaxImportance : (int)simEvent.Amount);
         }
@@ -149,24 +140,20 @@ namespace NeonFrost.Presentation.Hud
             int brother = BrotherOf(input.Floor, simEvent.SourceId);
             if (brother >= 0 && simEvent.Key.Length > 0)
             {
-                SetLine(brother, _keys.Fill(_texts.Get(simEvent.Key), input.KindOf(brother)), isRefusal: true);
+                Lines.Set(brother, _keys.Fill(_texts.Get(simEvent.Key), input.KindOf(brother)), isRefusal: true);
             }
         }
 
-        private void ShowPickup(in SimEvent simEvent, in HudInput input)
+        // Weckt ein Klon-Chip beide, sagt das schon seine eigene Meldung.
+        private void ShowRevived(in SimEvent simEvent, FloorState floor)
         {
-            int brother = BrotherOf(input.Floor, simEvent.SourceId);
-            string name = _names.Of(simEvent.Key);
-            if (brother < 0 || name == null)
+            int brother = BrotherOf(floor, simEvent.TargetId);
+            if (brother >= 0 && simEvent.Key != "chip")
             {
-                return;
+                bool isHeart = simEvent.Key == "second";
+                Toasts.Show(_texts.Fill(isHeart ? "notices.second_heart" : "notices.revived", "name",
+                    _texts.Get(HudStyle.NameKey(brother))), isHeart ? 2 : 1);
             }
-
-            int amount = (int)MathF.Round(simEvent.Amount);
-            bool isMany = amount > 1 && !_content.Weapons.Contains(simEvent.Key);
-            SetLine(brother, isMany
-                ? _texts.Fill("hud.picked_many", "n", _texts.Number(amount), "name", name)
-                : _texts.Fill("hud.picked", "name", name), isRefusal: false);
         }
 
         private void ShowObjective(in SimEvent simEvent, FloorState floor)
@@ -218,23 +205,6 @@ namespace NeonFrost.Presentation.Hud
 
                 _isPadLost[i] = isLost;
             }
-        }
-
-        private void ShowMod(in SimEvent simEvent, FloorState floor)
-        {
-            int brother = BrotherOf(floor, simEvent.SourceId);
-            if (brother >= 0)
-            {
-                Toasts.Show(_texts.Fill("notices.mod_installed", "name", _texts.Get(HudStyle.NameKey(brother)), "text",
-                    _content.Mods[simEvent.Key].Name), 2);
-            }
-        }
-
-        private void SetLine(int brother, string text, bool isRefusal)
-        {
-            _lines[brother] = text;
-            _isRefusal[brother] = isRefusal;
-            _lineLeft[brother] = _content.Tuning.Hud.LineSeconds;
         }
     }
 }

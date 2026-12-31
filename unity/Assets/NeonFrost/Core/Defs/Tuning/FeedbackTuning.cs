@@ -40,6 +40,9 @@ namespace NeonFrost.Core.Defs.Tuning
             NoticeShortSeconds = r.Float("noticeShortSeconds", 0.5f, 20f, "Anzeigedauer unwichtiger Meldungen");
             NoticeSeconds = r.Float("noticeSeconds", 0.5f, 20f, "Anzeigedauer normaler Meldungen");
             NoticeImportantSeconds = r.Float("noticeImportantSeconds", 0.5f, 20f, "Anzeigedauer wichtiger Meldungen");
+            SecondsPerLetter = r.Float("secondsPerLetter", 0f, 0.2f,
+                "Lesezeit je Buchstabe: Lange Meldungen und Zeilen stehen mindestens so lange");
+            GainNumberMin = r.Float("gainNumberMin", 1f, 100f, "weniger Leben oder Schild auf einmal zeigt keine schwebende Zahl");
             NoticeUrgentSeconds = r.Float("noticeUrgentSeconds", 0.5f, 20f, "Anzeigedauer dringender Meldungen, die andere verdrängen");
             KickFactor = r.Float("kickFactor", 0f, 5f, "Faktor von Stärke auf Pixel des Kamerastoßes");
             ThrowExplosiveColor = r.Color("throwExplosiveColor", "Farbe geworfener Sprengsätze");
@@ -137,6 +140,8 @@ namespace NeonFrost.Core.Defs.Tuning
         public float NoticeShortSeconds { get; }
         public float NoticeSeconds { get; }
         public float NoticeImportantSeconds { get; }
+        public float SecondsPerLetter { get; }
+        public float GainNumberMin { get; }
         public float NoticeUrgentSeconds { get; }
         public float KickFactor { get; }
         public ColorRgb ThrowExplosiveColor { get; }

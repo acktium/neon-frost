@@ -27,6 +27,15 @@ namespace NeonFrost.Presentation.Hud
 
         public static RectF Toast => new RectF(ViewPlan.LogicalWidth * 0.5f - 330f, 72f, 660f, 36f);
 
+        /// <summary>Schild mit dem Namen der Ebene. Auf einer Bossebene steht es unten: Oben wartet der Boss.</summary>
+        public static RectF Banner(bool hasBoss)
+        {
+            const float height = 72f;
+            float width = Toast.Width - 20f;
+            return new RectF((ViewPlan.LogicalWidth - width) * 0.5f,
+                hasBoss ? ViewPlan.LogicalHeight - HudStyle.Margin - height : Toast.Y, width, height);
+        }
+
         /// <summary>Ansicht, in der dieser Bruder zu sehen ist: seine Hälfte oder das gemeinsame Bild.</summary>
         public static ViewPlan ViewOf(FramePlan plan, int brother)
         {

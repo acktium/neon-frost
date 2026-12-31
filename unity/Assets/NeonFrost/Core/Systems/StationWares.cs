@@ -147,16 +147,22 @@ namespace NeonFrost.Core.Systems
                     continue;
                 }
 
+                bool isAnyLeft = false;
                 for (int i = 0; i < station.OfferList.Count; i++)
                 {
                     Pickup left = Find(c.Floor, station.OfferList[i]);
                     if (left != null)
                     {
                         left.Removed = true;
+                        isAnyLeft = true;
                     }
                 }
 
                 station.OfferList.Clear();
+                if (isAnyLeft)
+                {
+                    c.Notice("notices.doc_closed");
+                }
             }
         }
 

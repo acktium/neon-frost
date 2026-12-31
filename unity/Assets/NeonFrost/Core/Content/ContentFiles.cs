@@ -43,12 +43,12 @@ namespace NeonFrost.Core.Content
             ReadAssets();
             content.Weapons = ReadFolder(ContentKinds.Weapons, r => new WeaponDef(r));
             content.Enemies = ReadFolder(ContentKinds.Enemies, r => new EnemyDef(r));
+            content.Props = ReadFolder(ContentKinds.Props, r => new PropDef(r));
             ReadTexts();
             content.Bosses = ReadFolder(ContentKinds.Bosses, r => new BossDef(r));
             content.Classes = ReadFolder(ContentKinds.Classes, r => new ClassDef(r));
             content.Mods = ReadFolder(ContentKinds.Mods, r => new ModDef(r));
             content.Items = ReadFolder(ContentKinds.Items, r => new ItemDef(r));
-            content.Props = ReadFolder(ContentKinds.Props, r => new PropDef(r));
             content.Affixes = ReadFolder(ContentKinds.Affixes, r => new AffixDef(r));
             content.Objectives = ReadFolder(ContentKinds.Objectives, r => new ObjectiveDef(r));
             content.Options = ReadFolder(ContentKinds.Options, r => new OptionDef(r));
@@ -154,7 +154,7 @@ namespace NeonFrost.Core.Content
                     defs.Add(create(new DefReader(reader, id, blocks, tuningNumbers)));
                     reader.Finish();
                     content.AddFile(kind, id, reader);
-                    if (kind == ContentKinds.Enemies)
+                    if (kind == ContentKinds.Enemies || kind == ContentKinds.Props)
                     {
                         Placeholders.Collect(reader.Source, kind + "." + id + ".", tuningNumbers);
                     }

@@ -47,7 +47,7 @@ namespace NeonFrost.Core.Systems
 
             EconomyTuning economy = c.Tuning.Economy;
             offer = HasNews(c, npc)
-                ? new ServiceOffer("stations.info", Prices.OfService(c, economy.InfoPrice, economy.InfoPricePerFloor))
+                ? new ServiceOffer(StationHints.OfferKey(c), Prices.OfService(c, economy.InfoPrice, economy.InfoPricePerFloor))
                 : new ServiceOffer("stations.buy_keycard", Prices.OfService(c, economy.KeycardPrice, economy.KeycardPricePerFloor));
             return true;
         }
@@ -56,7 +56,10 @@ namespace NeonFrost.Core.Systems
         {
             if (!HasNews(c, npc))
             {
+                EconomyTuning economy = c.Tuning.Economy;
                 LoadoutService.AddItem(player.Inventory.ItemList, PickupKeys.Keycard, 1);
+                c.Emit(new SimEvent(SimEventKind.PickedUp, player.Id, pos: player.Pos, amount: 1f,
+                    amount2: Prices.OfService(c, economy.KeycardPrice, economy.KeycardPricePerFloor), key: PickupKeys.Keycard));
                 Say(c, npc, Sayings);
                 return;
             }

@@ -21,6 +21,7 @@ namespace NeonFrost.Presentation.Hud
         private readonly ToastQueue _toasts;
         private readonly bool[] _hasUsedAbility = new bool[DeviceSeats.BrotherCount];
         private readonly HashSet<StationKind> _seenStations = new HashSet<StationKind>();
+        private readonly HashSet<string> _metThings = new HashSet<string>(StringComparer.Ordinal);
         private ulong _seed;
         private bool _hasRun;
 
@@ -39,6 +40,7 @@ namespace NeonFrost.Presentation.Hud
                 _hasRun = true;
                 _seed = input.Session.Run.Seed;
                 _seenStations.Clear();
+                _metThings.Clear();
                 Array.Clear(_hasUsedAbility, 0, _hasUsedAbility.Length);
             }
 
@@ -52,6 +54,12 @@ namespace NeonFrost.Presentation.Hud
                     _toasts.Show(_texts.Get(key), 1);
                 }
             }
+        }
+
+        /// <summary>Wahr beim ersten Mal je Lauf: Dann verdient eine Waffe oder ein Item seine Erklärung.</summary>
+        public bool MeetsFirstTime(string thing)
+        {
+            return _metThings.Add(thing);
         }
 
         public void Read(in SimEvent simEvent, FloorState floor)

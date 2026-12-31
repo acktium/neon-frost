@@ -21,6 +21,22 @@ namespace NeonFrost.Presentation.Hud
             return pickup.Item == PickupKeys.Mod && _content.Mods.Contains(pickup.Mod) ? _content.Mods[pickup.Mod].Name : Of(pickup.Item);
         }
 
+        /// <summary>Was der Fund tut, aus seiner Datei; null bei Munition, Credits und Datenchips.</summary>
+        public string DescriptionOf(Pickup pickup)
+        {
+            return pickup.Item == PickupKeys.Mod
+                ? _content.Mods.Contains(pickup.Mod) ? _content.Mods[pickup.Mod].Description : null
+                : DescriptionOf(pickup.Item);
+        }
+
+        /// <summary>Beschreibung einer Waffe oder eines Items; null bei allem anderen.</summary>
+        public string DescriptionOf(string item)
+        {
+            return _content.Weapons.Contains(item) ? _content.Weapons[item].Description
+                : _content.Items.Contains(item) ? _content.Items[item].Description
+                : null;
+        }
+
         /// <summary>Name zu einer Kennung; null bei Implantaten (sie melden sich selbst) und bei Unbekanntem.</summary>
         public string Of(string item)
         {

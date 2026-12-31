@@ -27,9 +27,14 @@ namespace NeonFrost.Core.Objectives
         {
             base.Prepare(c, objective);
 
-            // Nie mehr verlangen, als es auf der Ebene gibt: Sonst wäre der Auftrag ein leeres Versprechen.
+            objective.State.Total = CountOn(c);
+        }
+
+        // Nie mehr verlangen, als es auf der Ebene gibt: Sonst wäre der Auftrag ein leeres Versprechen.
+        public override int CountOn(FloorContext c)
+        {
             int wanted = count + c.Floor.Number / floorsPerExtra;
-            objective.State.Total = System.Math.Max(1, System.Math.Min(wanted, CountStanding(c.Floor)));
+            return System.Math.Max(1, System.Math.Min(wanted, CountStanding(c.Floor)));
         }
 
         public override void Step(FloorContext c, Objective objective)

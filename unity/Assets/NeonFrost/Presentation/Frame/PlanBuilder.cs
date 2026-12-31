@@ -85,6 +85,7 @@ namespace NeonFrost.Presentation.Frame
             _labels = new HeadLabels(content);
             Mood = new ScreenMood(content.Tuning.Feedback);
             Numbers = new DamageNumbers(content.Tuning.Feedback, new UiTexts(content));
+            Gains = new GainNumbers(content.Tuning.Feedback, new UiTexts(content));
             Words = new FloatingWords(content.Tuning.Feedback);
             HurtDirections = new HurtDirections(content.Tuning.Feedback, sprites);
         }
@@ -94,6 +95,7 @@ namespace NeonFrost.Presentation.Frame
 
         internal ScreenMood Mood { get; }
         internal DamageNumbers Numbers { get; }
+        internal GainNumbers Gains { get; }
         internal FloatingWords Words { get; }
         internal HurtDirections HurtDirections { get; }
 
@@ -132,6 +134,7 @@ namespace NeonFrost.Presentation.Frame
             Effects.Update(delta);
             _outbreak.Update(floor, delta);
             Numbers.Update(delta);
+            Gains.Update(delta);
             Words.Update(delta);
             HurtDirections.Update(floor, delta);
             for (int i = 0; i < plan.ViewCount; i++)
@@ -145,6 +148,7 @@ namespace NeonFrost.Presentation.Frame
             Mood.Paint(plan, floor);
             _labels.Paint(plan, floor, alpha);
             Numbers.Paint(plan);
+            Gains.Paint(plan, floor);
             Words.Paint(plan);
             NameMissing(plan);
         }
@@ -163,6 +167,7 @@ namespace NeonFrost.Presentation.Frame
             _weather.Clear();
             Effects.Clear();
             Numbers.Clear();
+            Gains.Clear();
             Words.Clear();
             HurtDirections.Clear();
             _power.Clear();

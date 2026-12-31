@@ -18,6 +18,10 @@ namespace NeonFrost.Core.Services
         // Abstand mehrerer Funde voneinander, damit man jeden einzeln sieht.
         private const float SpreadPx = 14f;
 
+        // Klang und Pegel, wenn ein Cyberpsycho fällt.
+        private const string PsychoDownSound = "mission_done";
+        private const float PsychoDownLevel = 0.7f;
+
         /// <summary>Legt einen Fund hin; null, wenn sein Baustein noch nicht programmiert ist.</summary>
         /// <param name="item">Kennung aus items oder weapons oder ein Wert aus PickupKeys.</param>
         /// <param name="mod">Nur bei PickupKeys.Mod: welches Implantat.</param>
@@ -123,12 +127,14 @@ namespace NeonFrost.Core.Services
         private static void DropFromPsycho(FloorContext c, Vec2 pos)
         {
             LootTuning tuning = c.Tuning.Loot;
+            c.Emit(new SimEvent(SimEventKind.Sound, pos: pos, amount: PsychoDownLevel, key: PsychoDownSound));
             if (c.Loot.Chance(tuning.PsychoModChance))
             {
-                LootRolls.DropMod(c, pos);
+                c.Notice(LootRolls.DropMod(c, pos) ? "notices.psycho_mod" : "notices.psycho_credits", importance: 2);
                 return;
             }
 
+            c.Notice("notices.psycho_burnt", importance: 2);
             Drop(c, PickupKeys.Credits, pos, tuning.PsychoCredits + tuning.PsychoCreditsPerFloor * c.Floor.Number);
             LootRolls.DropWeapon(c, pos + Vec2.Right * SpreadPx, tuning.PsychoWeaponBonus);
         }

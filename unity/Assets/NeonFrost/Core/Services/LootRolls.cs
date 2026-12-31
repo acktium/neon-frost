@@ -124,17 +124,18 @@ namespace NeonFrost.Core.Services
         }
 
         /// <summary>Legt ein Implantat hin, das nicht schon beide haben; gibt es keines mehr, dafür Credits.</summary>
-        public static void DropMod(FloorContext c, Vec2 pos)
+        /// <returns>Falsch, wenn kein Implantat liegt, sondern nur Credits.</returns>
+        public static bool DropMod(FloorContext c, Vec2 pos)
         {
             ModDef mod = PickMod(c, c.Loot);
             if (mod != null)
             {
-                LootService.Drop(c, PickupKeys.Mod, pos, mod: mod.Id);
-                return;
+                return LootService.Drop(c, PickupKeys.Mod, pos, mod: mod.Id) != null;
             }
 
             LootTuning tuning = c.Tuning.Loot;
             LootService.Drop(c, PickupKeys.Credits, pos, tuning.ModFallbackCredits + tuning.ModFallbackCreditsPerFloor * c.Floor.Number);
+            return false;
         }
 
         /// <summary>Zufälliges Implantat, das mindestens einem Bruder noch fehlt und nirgends liegt; null, wenn es keines gibt.</summary>

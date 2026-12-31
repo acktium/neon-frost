@@ -19,12 +19,19 @@ namespace NeonFrost.Core.Systems
         /// <summary>Textschlüssel des Grundes, warum es gerade nicht geht; leer, wenn es geht.</summary>
         public readonly string Refusal;
 
-        public ServiceOffer(string textKey, int priceCredits = 0, float seconds = 0f, string refusal = "")
+        /// <summary>Zahlen für die Erklärzeile, {n} und {m}: zum Beispiel wie viele Türen aufgehen, oder Ziele und Lohn.</summary>
+        public readonly int Count;
+
+        public readonly int Reward;
+
+        public ServiceOffer(string textKey, int priceCredits = 0, float seconds = 0f, string refusal = "", int count = 0, int reward = 0)
         {
             TextKey = textKey;
             PriceCredits = priceCredits;
             Seconds = seconds;
             Refusal = refusal;
+            Count = count;
+            Reward = reward;
         }
     }
 

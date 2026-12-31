@@ -38,7 +38,7 @@ namespace NeonFrost.Presentation.Tests.Ui
                 Put(item, mod, 0);
                 string line = Paint();
                 Assert.That(line, Does.Contain(name));
-                Assert.That(line, Does.Not.Contain("Credits"));
+                Assert.That(line.Split('\n')[0], Does.Not.Contain("Credits"));
             }
         }
 
@@ -87,7 +87,7 @@ namespace NeonFrost.Presentation.Tests.Ui
             new PromptPainter(texts, keys, new PickupNames(Content, texts))
                 .Paint(plan.Ui, _session.Floor.Players[0], input, new HudBlockers());
             TextTests.Check(plan.Ui, _pickup.Item + " " + _pickup.Mod);
-            return plan.Ui.Single(item => item.Kind == UiKind.Text).Content;
+            return string.Join("\n", plan.Ui.Where(item => item.Kind == UiKind.Text).Select(item => item.Content));
         }
     }
 }
