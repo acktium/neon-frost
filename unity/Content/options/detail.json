@@ -1,0 +1,24 @@
+{
+  "name": "Grafik",
+  "help": "Wie fein die Welt gezeichnet wird. Niedriger entlastet die Grafikkarte; Schrift und Anzeigen bleiben scharf.",
+  "group": "picture",
+  "order": 1,
+  "defaultChoice": "high",
+  "choices": [
+    {
+      "id": "high",
+      "name": "Hoch",
+      "value": 1
+    },
+    {
+      "id": "medium",
+      "name": "Mittel",
+      "value": 0.8
+    },
+    {
+      "id": "low",
+      "name": "Niedrig",
+      "value": 0.6
+    }
+  ]
+}

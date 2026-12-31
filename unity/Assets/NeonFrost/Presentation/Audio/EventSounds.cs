@@ -138,6 +138,9 @@ namespace NeonFrost.Presentation.Audio
                 case SimEventKind.StatusStarted when simEvent.Key == "frozen":
                     AtTarget("freeze", simEvent);
                     return true;
+                case SimEventKind.StatusStarted when simEvent.Key == "chilled" && simEvent.Amount2 > 0f:
+                    AtTarget("freeze", simEvent, _tuning.Events.ChillFactor);
+                    return true;
                 case SimEventKind.Spotted:
                     Placed("alert", simEvent.Pos);
                     return true;
@@ -263,10 +266,10 @@ namespace NeonFrost.Presentation.Audio
             Placed(sound, source != null ? source.Pos : simEvent.Pos);
         }
 
-        private void AtTarget(string sound, in SimEvent simEvent)
+        private void AtTarget(string sound, in SimEvent simEvent, float factor = 1f)
         {
             Actor target = _floor.FindActor(simEvent.TargetId);
-            Placed(sound, target != null ? target.Pos : simEvent.Pos);
+            Placed(sound, target != null ? target.Pos : simEvent.Pos, factor);
         }
 
         private void Placed(string sound, Vec2 pos, float factor = 1f)

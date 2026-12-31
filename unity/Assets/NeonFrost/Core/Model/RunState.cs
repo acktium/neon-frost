@@ -6,8 +6,10 @@ namespace NeonFrost.Core.Model
     public sealed class RunOptions
     {
         public RunOptions(bool keepTogether = false, float aimAssistFactor = 1f, float damageTakenFactor = 1f,
-            bool tapsToInteract = false, float hitStopFactor = 1f)
+            bool tapsToInteract = false, float hitStopFactor = 1f, float reviveSecondsFactor = 1f, float reviveHealthFactor = 1f)
         {
+            ReviveSecondsFactor = reviveSecondsFactor;
+            ReviveHealthFactor = reviveHealthFactor;
             TapsToInteract = tapsToInteract;
             HitStopFactor = hitStopFactor;
             KeepTogether = keepTogether;
@@ -23,6 +25,12 @@ namespace NeonFrost.Core.Model
 
         /// <summary>Unterstützungsstufe: Faktor auf Schaden von Gegnern und Umwelt an den Brüdern; 1 ist normal.</summary>
         public float DamageTakenFactor { get; }
+
+        /// <summary>Hilfestufe: Faktor auf die Dauer des Aufhelfens; 1 ist normal.</summary>
+        public float ReviveSecondsFactor { get; }
+
+        /// <summary>Hilfestufe: Faktor auf das Leben nach dem Aufhelfen; 1 ist normal.</summary>
+        public float ReviveHealthFactor { get; }
 
         /// <summary>Antippen statt Halten: Ein Druck beginnt eine lange Handlung, der zweite bricht sie ab.</summary>
         public bool TapsToInteract { get; }
@@ -178,6 +186,12 @@ namespace NeonFrost.Core.Model
 
         /// <summary>Höchste geschaffte Ebene; eine wiederholte Ebene gibt kein zweites Implantat-Angebot.</summary>
         public int HighestFloorDone { get; internal set; }
+
+        /// <summary>Stufe des Heiligabend-Modus, 0 bis run.holidayMax; steht für den ganzen Lauf fest.</summary>
+        public int HolidayLevel { get; internal set; }
+
+        /// <summary>Was sich die Stadt in diesem Lauf merkt.</summary>
+        public CityMemory City { get; internal set; } = new CityMemory();
 
         /// <summary>Wahr, sobald der Hinweis zu verriegelten Türen in diesem Lauf schon kam; wird nicht gespeichert.</summary>
         internal bool KnowsLockedDoors { get; set; }

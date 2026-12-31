@@ -41,7 +41,7 @@ namespace NeonFrost.Presentation.World
             {
                 Pickup pickup = scene.Floor.Pickups[i];
                 Vec2 pos = scene.Between(pickup.PrevPos, pickup.Pos);
-                if (pickup.Removed || !scene.Reach.Contains(pos))
+                if (pickup.Removed || !scene.Reach.Contains(pos) || scene.Roofs.Hides(pos))
                 {
                     continue;
                 }

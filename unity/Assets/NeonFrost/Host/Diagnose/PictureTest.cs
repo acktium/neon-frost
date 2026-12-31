@@ -106,6 +106,7 @@ namespace NeonFrost.Host.Diagnose
 
             _app = new GameApp(content, saves, null, start);
             _app.Settings.Set("screen", scene.ScreenMode);
+            DisplaySettings.ShowDetail(_app.Settings);
             _stage.Begin(scene.IsMeasured ? MeasuredHeight : Height);
         }
 

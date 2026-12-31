@@ -1,4 +1,5 @@
 using NeonFrost.Core.Abilities;
+using NeonFrost.Core.Api;
 using NeonFrost.Core.Content;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
@@ -10,6 +11,8 @@ namespace NeonFrost.Core.Items
     /// <summary>Molotow: zerplatzt am Ende des Flugs zu einem Feuerteppich.</summary>
     internal sealed class ThrowFire : ItemUse, IThrownEffect
     {
+        private const string BottleSound = "glass";
+
         private readonly float radiusPx;
         private readonly float seconds;
         private readonly float throwSpeedPxPerSecond;
@@ -37,6 +40,8 @@ namespace NeonFrost.Core.Items
 
         public void Land(FloorContext c, Player thrower, Vec2 pos)
         {
+            // Erst zerspringt die Flasche, dann brennt es.
+            c.Emit(new SimEvent(SimEventKind.Sound, thrower.Id, pos: pos, amount: 1f, key: BottleSound));
             ZoneService.StartFire(c, pos, radiusPx, seconds, thrower.Id, SourceSide.Brother);
         }
     }

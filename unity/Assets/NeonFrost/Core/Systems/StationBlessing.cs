@@ -22,7 +22,7 @@ namespace NeonFrost.Core.Systems
         public static ServiceOffer Offer(FloorContext c)
         {
             CityBlessing tuning = c.Tuning.City.Blessing;
-            return new ServiceOffer("stations.bless", Prices.OfService(c, tuning.PriceCredits, tuning.PricePerFloor));
+            return new ServiceOffer("stations.bless", Prices.OfService(c, tuning.PriceCredits, tuning.PricePerFloor), tuning.HoldSeconds);
         }
 
         /// <summary>Bezahlt ist schon.</summary>

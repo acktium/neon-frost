@@ -30,10 +30,9 @@ namespace NeonFrost.Presentation.World
         private const float SunRed = 0.12f;
         private const float SunGreen = 0.08f;
 
-        private const float BrotherLightPx = 210f;
-        private const float BrotherIntensity = 0.62f;
-        private const float DownedIntensity = 0.3f;
-        private const float HiddenIntensity = 0.2f;
+        // Anteil am Licht eines stehenden Bruders.
+        private const float DownedShare = 0.48f;
+        private const float HiddenShare = 0.32f;
         private const float ChestPx = 16f;
         private const float FireExtraPx = 150f;
         private const float ProjectileLightPx = 80f;
@@ -74,7 +73,8 @@ namespace NeonFrost.Presentation.World
             IReadOnlyList<float> light = floor.Def.AmbientLight;
             WeatherState weather = floor.Weather;
             float rain = weather.Rain * openShare;
-            float factor = weather.LightFactor * powerFactor * (1f - tuning.Sky.GustDarkening * weather.Gust)
+            float factor = weather.LightFactor * powerFactor * tuning.Lamps.AmbientFactor
+                * (1f - tuning.Sky.GustDarkening * weather.Gust)
                 * (1f - tuning.WetFloor.RainDarkening * rain);
             float red = light[0] * factor * WinterRed + weather.Sun * SunRed;
             float green = light[1] * factor * WinterGreen + weather.Sun * SunGreen;
@@ -179,11 +179,13 @@ namespace NeonFrost.Presentation.World
                         : intensity * Flicker(owner, light.Position, scene.Time);
                 }
 
-                if (intensity > 0.01f && Touches(scene.Seen, light.Position, light.RadiusPx))
+                intensity *= _tuning.Lamps.LampFactor * (1f - scene.Roofs.CoverAt(light.Position));
+                float radius = light.RadiusPx * _tuning.Lamps.ReachFactor;
+                if (intensity > 0.01f && Touches(scene.Seen, light.Position, radius))
                 {
                     Consider(new Lamp
                     {
-                        Position = light.Position, Radius = light.RadiusPx,
+                        Position = light.Position, Radius = radius,
                         Color = new Rgba(light.Color.R, light.Color.G, light.Color.B),
                         Kind = owner?.Def.Id ?? "", Intensity = intensity,
                         Distance = Vec2.DistanceSquared(light.Position, view.Center)
@@ -228,8 +230,8 @@ namespace NeonFrost.Presentation.World
             {
                 Player player = scene.Floor.Players[i];
                 Vec2 pos = scene.Between(player.PrevPos, player.Pos) - new Vec2(0f, ChestPx);
-                Add(scene, view, pos, BrotherLightPx, BrotherLight,
-                    player.IsDowned ? DownedIntensity : player.IsHidden ? HiddenIntensity : BrotherIntensity);
+                Add(scene, view, pos, _tuning.Lamps.BrotherLightPx, BrotherLight,
+                    _tuning.Lamps.BrotherLight * (player.IsDowned ? DownedShare : player.IsHidden ? HiddenShare : 1f));
             }
         }
 

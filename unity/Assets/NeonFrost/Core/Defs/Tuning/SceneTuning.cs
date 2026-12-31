@@ -15,6 +15,10 @@ namespace NeonFrost.Core.Defs.Tuning
             Doors = new SceneDoors(r.Object("doors", "Türlichter"));
             Strings = new SceneStrings(r.Object("strings", "Lichterketten"));
             Smoke = new SceneSmoke(r.Object("smoke", "Glut und Dampf"));
+            Ground = new SceneGround(r.Object("ground", "Neonbahnen, Hauptweg, Türvorplätze, Tanzfläche und Spuren am Boden"));
+            Lamps = new SceneLamps(r.Object("lamps", "Stärke der Lichter in der Welt"));
+            Roofs = new SceneRoofs(r.Object("roofs", "geschlossene Dächer"));
+            Signs = new SceneSigns(r.Object("signs", "Leuchtschilder an Hauswänden"));
         }
 
         public ScenePower Power { get; }
@@ -25,6 +29,10 @@ namespace NeonFrost.Core.Defs.Tuning
         public SceneDoors Doors { get; }
         public SceneStrings Strings { get; }
         public SceneSmoke Smoke { get; }
+        public SceneGround Ground { get; }
+        public SceneLamps Lamps { get; }
+        public SceneRoofs Roofs { get; }
+        public SceneSigns Signs { get; }
     }
 
     /// <summary>Hält die Werte für Licht vor und nach der Rückkehr des Stroms.</summary>
@@ -102,16 +110,19 @@ namespace NeonFrost.Core.Defs.Tuning
             GustDarkening = r.Float("gustDarkening", 0f, 1f, "so viel dunkler macht eine Böe");
             GustFog = r.Float("gustFog", 0f, 1f, "so dicht wird der Nebel in einer vollen Böe");
             BlizzardFromStorm = r.Float("blizzardFromStorm", 0f, 1f, "ab dieser Sturmstärke wird Schneefall als Schneesturm gezeichnet");
-            FogCellPx = r.Float("fogCellPx", 50f, 2000f, "Abstand der Nebelschwaden");
             FogMin = r.Float("fogMin", 0f, 1f, "Dichte der dünnsten Schwade");
             FogSpread = r.Float("fogSpread", 0f, 1f, "so viel dichter ist die dichteste");
             FogMax = r.Float("fogMax", 0f, 1f, "dichter wird keine Schwade");
-            FogGlow = r.Float("fogGlow", 0f, 2f, "Helligkeit des Nebels im Umgebungslicht");
+            FogNearShare = r.Float("fogNearShare", 0f, 1f, "so viel vom Nebel bleibt direkt an den Brüdern");
+            FogClearPx = r.Float("fogClearPx", 0f, 2000f, "ab diesem Abstand zu den Brüdern ist der Nebel ganz dicht");
+            StormVeil = r.Float("stormVeil", 0f, 1f, "so viel Sicht nehmen die Schleier eines vollen Sturms");
+            StormDrift = r.Float("stormDrift", 0f, 1f, "Stärke der Schneeverwehungen, die über den Boden jagen");
+            RainVeil = r.Float("rainVeil", 0f, 1f, "so viel Dunst legt starker Regen über alles");
+            RainSplash = r.Float("rainSplash", 0f, 2f, "Helligkeit der Ringe, wo Tropfen aufschlagen");
+            WetShine = r.Float("wetShine", 0f, 1f, "so stark spiegelt nasser Boden das Licht der Lampen");
             CloudCellPx = r.Float("cloudCellPx", 50f, 2000f, "Abstand der Wolkenschatten");
             CloudDarkness = r.Float("cloudDarkness", 0f, 1f, "so dunkel ist der tiefste Wolkenschatten");
-            DriftPxPerSecond = r.Float("driftPxPerSecond", 0f, 500f, "so schnell ziehen beide bei vollem Wind");
-            FogWidthPerCell = r.Float("fogWidthPerCell", 0.1f, 5f, "Breite einer Schwade je Abstand; über 1 fließen sie ineinander");
-            FogHeightPerCell = r.Float("fogHeightPerCell", 0.1f, 5f, "Höhe einer Schwade je Abstand");
+            DriftPxPerSecond = r.Float("driftPxPerSecond", 0f, 500f, "so schnell ziehen sie bei vollem Wind");
             CloudWidthPerCell = r.Float("cloudWidthPerCell", 0.1f, 5f, "Breite eines Wolkenschattens je Abstand");
             CloudHeightPerCell = r.Float("cloudHeightPerCell", 0.1f, 5f, "Höhe eines Wolkenschattens je Abstand");
             JitterShare = r.Float("jitterShare", 0f, 0.5f,
@@ -121,16 +132,19 @@ namespace NeonFrost.Core.Defs.Tuning
         public float GustDarkening { get; }
         public float GustFog { get; }
         public float BlizzardFromStorm { get; }
-        public float FogCellPx { get; }
         public float FogMin { get; }
         public float FogSpread { get; }
         public float FogMax { get; }
-        public float FogGlow { get; }
+        public float FogNearShare { get; }
+        public float FogClearPx { get; }
+        public float StormVeil { get; }
+        public float StormDrift { get; }
+        public float RainVeil { get; }
+        public float RainSplash { get; }
+        public float WetShine { get; }
         public float CloudCellPx { get; }
         public float CloudDarkness { get; }
         public float DriftPxPerSecond { get; }
-        public float FogWidthPerCell { get; }
-        public float FogHeightPerCell { get; }
         public float CloudWidthPerCell { get; }
         public float CloudHeightPerCell { get; }
         public float JitterShare { get; }

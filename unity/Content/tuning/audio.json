@@ -272,6 +272,7 @@
   ],
   "events": {
     "rollFactor": 0.7,
+    "chillFactor": 0.45,
     "takedownFactor": 0.75,
     "secretRoomFactor": 0.89,
     "wantedSirenFactor": 0.59,

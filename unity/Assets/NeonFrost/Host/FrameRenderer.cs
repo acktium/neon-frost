@@ -1,4 +1,5 @@
 using System;
+using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Presentation.Frame;
 using UnityEngine;
 
@@ -14,14 +15,14 @@ namespace NeonFrost.Host
         private readonly ScreenOverlays _overlays;
         private readonly UiRenderer _ui;
 
-        public FrameRenderer(Transform parent, SpriteStore store, HostMaterials materials)
+        public FrameRenderer(Transform parent, SpriteStore store, HostMaterials materials, SceneSky sky)
         {
             _cameras = new CameraRig(parent);
             _ambient = new AmbientLight(parent, _cameras.Cameras);
             _post = new PostFx(parent);
             for (int i = 0; i < _stages.Length; i++)
             {
-                _stages[i] = new ViewStage(parent, i, store, materials);
+                _stages[i] = new ViewStage(parent, i, store, materials, sky);
             }
 
             _overlays = new ScreenOverlays(parent);
@@ -64,7 +65,7 @@ namespace NeonFrost.Host
             private readonly LightPool _lights;
             private readonly WeatherView _weather;
 
-            public ViewStage(Transform parent, int view, SpriteStore store, HostMaterials materials)
+            public ViewStage(Transform parent, int view, SpriteStore store, HostMaterials materials, SceneSky sky)
             {
                 Root = new GameObject("Ansicht " + (view + 1));
                 Root.transform.SetParent(parent, false);
@@ -73,7 +74,7 @@ namespace NeonFrost.Host
                 _floor = new SpritePool(view, true, create);
                 _sprites = new SpritePool(view, false, create);
                 _lights = new LightPool(place, view);
-                _weather = new WeatherView(place, view);
+                _weather = new WeatherView(place, view, sky);
             }
 
             public void Show(ViewPlan plan)

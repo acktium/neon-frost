@@ -38,7 +38,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             _isVictory = session.Phase == SessionPhase.Victory;
             UiTexts texts = services.Texts;
             _outro = _isVictory ? new Dialogue(texts.All("dialogs.outro"), services.Content.Tuning.Menu) : null;
-            _line = _isVictory ? "" : texts.Get("menu.over_text", session.Run.Floor);
+            _line = _isVictory ? UnlockLine(profile) : texts.Get("menu.over_text", session.Run.Floor);
             var entries = new[]
             {
                 MenuEntry.Action(AgainId, texts.Get("menu.again")), MenuEntry.Action(HeroesId, texts.Get("menu.new_heroes")),
@@ -131,6 +131,13 @@ namespace NeonFrost.Presentation.Menu.Screens
             return result.Kind != MenuEventKind.Activated ? FlowStep.None
                 : result.Entry.Id == AgainId ? FlowStep.PlayAgain
                 : result.Entry.Id == HeroesId ? FlowStep.NewRun : FlowStep.ToMenu;
+        }
+
+        // Nennt, was dieser Sieg freischaltet; danach steht es in den Einstellungen.
+        private string UnlockLine(PlayerProfile profile)
+        {
+            return profile.Wins < 1 || profile.Wins > Services.Content.Tuning.Run.HolidayMax ? ""
+                : Services.Texts.Fill(profile.Wins == 1 ? "menu.unlock_first" : "menu.unlock_next", profile.Wins);
         }
 
         private static string LineOf(UiTexts texts, PlayerProfile profile)

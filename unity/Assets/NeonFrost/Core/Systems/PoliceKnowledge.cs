@@ -36,6 +36,13 @@ namespace NeonFrost.Core.Systems
             c.Run.Wanted.KnownLeft = MathF.Max(c.Run.Wanted.KnownLeft, seconds);
         }
 
+        /// <summary>Falsches Signal: Die Polizei vergisst, was sie weiß, und sucht so lange an diesem Ort.</summary>
+        public static void Mislead(FloorContext c, Vec2 pos, float seconds)
+        {
+            Forget(c);
+            Remember(c, pos, seconds);
+        }
+
         public static void Forget(FloorContext c)
         {
             c.Floor.Police.HasSearchPos = false;

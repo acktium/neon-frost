@@ -33,7 +33,7 @@ namespace NeonFrost.Core.Systems
                     offer = new ServiceOffer(seconds < def.HoldSeconds ? "stations.atm_hack" : "stations.atm_break", 0, seconds);
                     return true;
                 case PropInteractionKind.Terminal:
-                    offer = new ServiceOffer(seconds < def.HoldSeconds ? "stations.terminal_hack" : "stations.terminal", 0, seconds);
+                    offer = TerminalService.Offer(c, player, prop, seconds);
                     return prop.State.OffLeft <= 0f;
                 case PropInteractionKind.Mainframe:
                     offer = new ServiceOffer("stations.mainframe", 0, seconds);
@@ -174,23 +174,10 @@ namespace NeonFrost.Core.Systems
         private static void UseTerminal(FloorContext c, Player player, Prop prop, bool isHacked)
         {
             PropInteractionDef def = prop.Def.Interaction;
-            EconomyTuning economy = c.Tuning.Economy;
             prop.State.IsUsed = true;
             SecretRoomService.TryReveal(c);
             CreditService.Earn(c, c.Loot.RangeInt(def.CreditsMin, def.CreditsMax + 1), player);
-            foreach (Prop device in c.Floor.PropList)
-            {
-                bool isDevice = device.Def.Camera != null || device.Def.Turret != null;
-                if (!isDevice || device.IsDestroyed || !isHacked && Vec2.Distance(device.Pos, prop.Pos) > economy.TerminalRadiusPx)
-                {
-                    continue;
-                }
-
-                device.State.OffLeft = MathF.Max(device.State.OffLeft, economy.TerminalOffSeconds);
-                AttackDirector.CancelAll(c, device.Id);
-                device.State.Plan = null;
-                c.Emit(new SimEvent(SimEventKind.DeviceChanged, player.Id, device.Id, device.Pos, amount: economy.TerminalOffSeconds));
-            }
+            TerminalService.Run(c, player, prop, isHacked);
         }
 
         private static void HealAll(FloorContext c, Prop prop)

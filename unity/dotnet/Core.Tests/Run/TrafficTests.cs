@@ -2,7 +2,9 @@ using System.Linq;
 using NeonFrost.Core.Api;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
+using NeonFrost.Core.Services;
 using NeonFrost.Core.Systems;
+using NeonFrost.Core.World;
 using NUnit.Framework;
 
 namespace NeonFrost.Core.Tests.Run
@@ -47,6 +49,88 @@ namespace NeonFrost.Core.Tests.Run
             StreetWorlds.MoveBrothers(session, c.Floor.Level.BigStart);
             StreetWorlds.Run(session, 60f);
             Assert.That(c.Floor.Traffic.Vehicles, Is.Empty);
+        }
+
+        [Test]
+        public void NoBrotherWalksOrRollsThroughACar([Values(BrotherId.Big, BrotherId.Small)] BrotherId id)
+        {
+            FloorContext c = WithStoppedCar(out Vehicle car);
+            Player player = c.Floor.PlayerOf(id);
+            Vec2 across = car.Heading.Perpendicular;
+            MotionService.Teleport(player, car.Position - across * 60f);
+            for (int i = 0; i < 60; i++)
+            {
+                MotionService.Move(c, player, across * 6f);
+            }
+
+            Assert.That(Vec2.Dot(player.Pos - car.Position, across), Is.LessThan(-20f), "Er bleibt vor dem Blech stehen.");
+        }
+
+        [Test]
+        public void OthersWalkAroundAStoppedCar()
+        {
+            FloorContext c = WithStoppedCar(out Vehicle car);
+            Npc npc = c.Floor.NpcList.First(one => one.IsStanding && !one.IsFlying && !one.IsBoss);
+            Vec2 across = car.Heading.Perpendicular;
+            MotionService.Teleport(npc, car.Position - across * 50f);
+            Vec2 goal = car.Position + across * 50f;
+            for (int i = 0; i < 300 && Vec2.Distance(npc.Pos, goal) > 5f; i++)
+            {
+                MotionService.Move(c, npc, (goal - npc.Pos).ClampLength(2f));
+                Assert.That(VehicleBody.Depth(c.Floor, npc.Pos, MotionService.CollisionRadius(c.Tuning, npc), out _), Is.LessThan(0.1f));
+            }
+
+            Assert.That(Vec2.Distance(npc.Pos, goal), Is.LessThan(6f));
+        }
+
+        [Test]
+        public void ADrivingCarSendsPassersByAside()
+        {
+            GameSession session = StreetWorlds.Start(3);
+            FloorContext c = session.Context;
+            Traffic.TryStartPatrol(c, c.Floor.Stations.Incident);
+            Vehicle car = c.Floor.Traffic.Vehicles[0];
+            Npc npc = c.Floor.NpcList.First(one => one.IsStanding && !one.IsFlying && !one.IsBoss);
+            float middle = (car.Lane.Start + car.Lane.End) / 2f;
+            car.Along = middle - car.Direction * 200f;
+            MotionService.Teleport(npc, car.Lane.At(middle, car.Side));
+            float deepest = 0f;
+            for (int i = 0; i < 300; i++)
+            {
+                Traffic.Step(c);
+                deepest = System.Math.Max(deepest, VehicleBody.Depth(c.Floor, npc.Pos, 1f, out _));
+            }
+
+            Assert.That((car.Along - middle) * car.Direction, Is.GreaterThan(100f), "Der Wagen kommt durch.");
+            Assert.That(deepest, Is.LessThan(1.1f), "Er fährt über niemanden hinweg.");
+        }
+
+        private static FloorContext WithStoppedCar(out Vehicle car)
+        {
+            FloorContext c = StreetWorlds.Start(3).Context;
+            Traffic.TryStartPatrol(c, c.Floor.Stations.Incident);
+            car = c.Floor.Traffic.Vehicles[0];
+            StreetLane lane = car.Lane;
+            for (float along = lane.Start + 100f; along < lane.End - 100f; along += 24f)
+            {
+                car.Along = along;
+                Vec2 across = car.Heading.Perpendicular;
+                bool hasRoom = true;
+                for (int i = -80; i <= 80; i += 20)
+                {
+                    hasRoom &= Collision.IsFree(c.Floor, car.Position + across * i, 14f)
+                        && Collision.IsFree(c.Floor, car.Position + across * i + car.Heading * 70f, 14f)
+                        && Collision.IsFree(c.Floor, car.Position + across * i - car.Heading * 70f, 14f);
+                }
+
+                if (hasRoom)
+                {
+                    return c;
+                }
+            }
+
+            Assert.Inconclusive("Kein freier Platz auf der Straße.");
+            return c;
         }
 
         [Test]

@@ -68,6 +68,7 @@ namespace NeonFrost.Core.Services
                 }
             }
 
+            WalkAroundVehicle(c, actor, distance, radius);
             return actor.Pos - start;
         }
 
@@ -149,8 +150,8 @@ namespace NeonFrost.Core.Services
 
             // Wer frei steht, bleibt frei; wer schon steckt, darf nur nicht tiefer. Ein fester Aufschlag käme mit jedem Schritt
             // dazu und ließe Figuren langsam in Wände kriechen.
-            float allowed = MathF.Max(Collision.TolerancePx, Collision.Depth(floor, actor.Pos, radius, actor.IsFlying) + StuckTolerance);
-            float depth = Collision.Depth(floor, actor.Pos + step, radius, actor.IsFlying, out Vec2 push);
+            float allowed = MathF.Max(Collision.TolerancePx, DepthAt(floor, actor.Pos, radius, actor.IsFlying) + StuckTolerance);
+            float depth = DepthAt(floor, actor.Pos + step, radius, actor.IsFlying, out Vec2 push);
             if (depth <= allowed)
             {
                 actor.Pos += step;
@@ -169,7 +170,7 @@ namespace NeonFrost.Core.Services
             for (int i = 0; i < FlushHalvings; i++)
             {
                 float middle = (free + blocked) * 0.5f;
-                if (Collision.Depth(floor, actor.Pos + step * middle, radius, actor.IsFlying) <= allowed)
+                if (DepthAt(floor, actor.Pos + step * middle, radius, actor.IsFlying) <= allowed)
                 {
                     free = middle;
                 }
@@ -196,13 +197,43 @@ namespace NeonFrost.Core.Services
             }
 
             Vec2 next = actor.Pos + aside.ClampLength(step.Length);
-            if (!Collision.IsFree(floor, next, radius, actor.IsFlying))
+            if (DepthAt(floor, next, radius, actor.IsFlying) > Collision.TolerancePx)
             {
                 return false;
             }
 
             actor.Pos = next;
             return true;
+        }
+
+        // Wände und Dinge kennt Collision, fahrende Autos VehicleBody; Fliegende stört beides nicht.
+        private static float DepthAt(FloorState floor, Vec2 center, float radius, bool isFlying)
+        {
+            return DepthAt(floor, center, radius, isFlying, out _);
+        }
+
+        private static float DepthAt(FloorState floor, Vec2 center, float radius, bool isFlying, out Vec2 push)
+        {
+            float depth = Collision.Depth(floor, center, radius, isFlying, out push);
+            Vec2 way = Vec2.Zero;
+            float byVehicle = isFlying ? 0f : VehicleBody.Depth(floor, center, radius, out way);
+            push = byVehicle > depth ? way : push;
+            return MathF.Max(depth, byVehicle);
+        }
+
+        /// <summary>
+        /// Das Wegenetz kennt keine Autos. Läuft eine Figur des Spiels gegen eines, geht sie darum am Blech entlang zum näheren
+        /// Ende. Brüder steuern selbst.
+        /// </summary>
+        private static void WalkAroundVehicle(FloorContext c, Actor actor, Vec2 distance, float radius)
+        {
+            if (!(actor is Npc) || actor.IsFlying || c.Floor.Traffic.VehicleList.Count == 0)
+            {
+                return;
+            }
+
+            Vec2 way = VehicleBody.WayAround(c.Floor, actor.Pos + distance.Normalized, radius);
+            TryStep(c.Floor, actor, way * MathF.Min(distance.Length, SubstepMaxPx), radius, mayRoundCorner: false);
         }
 
         private static float PushFactor(CombatTuning combat, Actor actor)

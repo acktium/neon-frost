@@ -1,0 +1,11 @@
+{
+  "name": "Goldspur",
+  "help": "Ab dem ersten Sieg: Goldene Funken folgen den Brüdern beim Laufen. Nur ein Schmuck, kein Vorteil.",
+  "group": "picture",
+  "order": 8,
+  "defaultChoice": "on",
+  "choices": [
+    { "id": "off", "name": "Aus", "value": 0 },
+    { "id": "on", "name": "An", "value": 1 }
+  ]
+}

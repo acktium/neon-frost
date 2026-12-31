@@ -1,0 +1,12 @@
+{
+  "name": "Hilfe",
+  "help": "Gegner und Umwelt schaden euch weniger: Sanft {assist.gentle.damageTakenFactor:reduction} %, Stark {assist.strong.damageTakenFactor:reduction} %. Dazu geht Aufhelfen schneller und gibt mehr Leben. Gilt sofort.",
+  "group": "comfort",
+  "order": 7,
+  "defaultChoice": "normal",
+  "choices": [
+    { "id": "normal", "name": "Normal" },
+    { "id": "gentle", "name": "Sanft" },
+    { "id": "strong", "name": "Stark" }
+  ]
+}

@@ -9,7 +9,8 @@ namespace NeonFrost.Core.Run
 {
     /// <summary>
     /// Rechnet jeden Preis des Spiels. Ware: Grundpreis × Viertel × Ereignis × Wetter; Dienst: Grundpreis der Ebene × Ereignis ×
-    /// Wetter. Mehr Quellen gibt es nicht, und jede steht mit Namen im Rechenweg (StatSheet.Explain).
+    /// Wetter. Als Ereignis zählt auch das Stadtgedächtnis.
+    /// Mehr Quellen gibt es nicht, und jede steht mit Namen im Rechenweg (StatSheet.Explain).
     /// </summary>
     internal static class Prices
     {
@@ -54,13 +55,14 @@ namespace NeonFrost.Core.Run
         /// <summary>Gemeinsamer Faktor aus Ereignis und Wetter; ändert er sich, werden die Preisschilder neu geschrieben.</summary>
         public static float EventFactor(FloorContext c)
         {
-            return c.Floor.Stations.PriceFactor * SunFactor(c);
+            return c.Floor.Stations.PriceFactor * SunFactor(c) * CampfireService.PriceFactor(c);
         }
 
         private static StatSheet WithEvents(StatSheet sheet, FloorContext c)
         {
             float rescued = c.Floor.Stations.PriceFactor;
             sheet.Multiply(StatSourceKind.Temporary, rescued < 1f ? "Händler gerettet" : "Schutzgeld", rescued);
+            sheet.Multiply(StatSourceKind.Temporary, "Stadtgedächtnis", CampfireService.PriceFactor(c));
             sheet.Multiply(StatSourceKind.Surroundings, "Sonne", SunFactor(c));
             return sheet;
         }

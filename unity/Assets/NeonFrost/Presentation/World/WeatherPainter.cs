@@ -72,6 +72,8 @@ namespace NeonFrost.Presentation.World
             look.Storm *= open;
             look.FallPhase = _fall;
             look.DriftPhase = _drift;
+            look.FirstBrother = floor.Players.Count > 0 ? floor.Players[0].Pos : view.Center;
+            look.SecondBrother = floor.Players.Count > 1 ? floor.Players[1].Pos : look.FirstBrother;
             view.Weather = look;
         }
 

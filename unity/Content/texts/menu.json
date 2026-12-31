@@ -105,6 +105,8 @@
       "N.I.K.O.L.A.U.S. notiert: unartig. Zeigt es ihm."
     ],
     "victory_title": ["Die Lichter sind wieder an"],
+    "unlock_first": ["Neu in den Einstellungen: Goldspur und Heiligabend-Modus, Stufe {n}"],
+    "unlock_next": ["Neu in den Einstellungen: Heiligabend-Modus, Stufe {n}"],
     "again": ["Noch ein Lauf, gleiche Helden"],
     "new_heroes": ["Andere Helden wählen"],
     "stat_floor": ["Ebene"],
