@@ -133,6 +133,9 @@ Chat 30.12.: Ein Unity-Port ist gewünscht; software-technisch ein Remake mit Pl
 ### W-49 (gilt) Der Code des Remakes hat hohe Qualität und lässt sich von schwächeren Agenten weiterbauen
 Chat 30.12.: Ein Bruder hat keine Programmiererfahrung und baut mit einem eigenen KI-Agenten; das System muss ihn dabei führen und aufgeräumt bleiben. Folge: strenge, automatisch geprüfte Regeln, Inhalte als Daten, Rezepte, deutsche Fehlermeldungen mit Lösungsweg (E-0072).
 
+### W-50 (gilt, offen) Das Remake bietet mindestens, was die Vorlage bietet, und sieht mindestens so gut aus
+Chat 31.12.: Beim Spielen fehlten Geschenke, die Stadt im Hauptmenü und die schöne Lagerfeuerszene; so etwas soll vor der Übergabe auffallen. Folge: Bild gegen Bild mit der Vorlage vergleichen; was fehlt, steht in `unity/ABWEICHUNGEN.md`. Dächer: E-0074.
+
 ## 7 Dauerhafter Geschmack aus den Spielabenden (alles Feedback, keine Zitate)
 
 ### W-36 (gilt) Was den Brüdern gefallen hat, darf bei Umbauten nicht schlechter werden
