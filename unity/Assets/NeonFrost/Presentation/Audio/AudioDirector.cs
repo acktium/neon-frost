@@ -85,7 +85,7 @@ namespace NeonFrost.Presentation.Audio
                 Play(plan, floor, request, effects);
             }
 
-            plan.Music = _music.Choose(input.Scene, floor, mood, master * settings.Value("volume_music"), input.DeltaSeconds);
+            plan.Music = _music.Choose(input.Scene, input.Ending, floor, mood, master * settings.Value("volume_music"), input.DeltaSeconds);
         }
 
         private void CollectFloor(in AudioInput input, FloorState floor, in CombatMood mood)

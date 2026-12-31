@@ -54,7 +54,7 @@ namespace NeonFrost.Core.Tests.Run
         }
 
         [Test]
-        public void ElevatorLeadsFromStageToStageAndVictoryComesAfterTheTop()
+        public void ElevatorLeadsFromStageToStageAndTheSummitComesAfterTheTop()
         {
             GameSession session = At(1);
             int done = session.Run.Statistics.FloorsDone;
@@ -76,7 +76,7 @@ namespace NeonFrost.Core.Tests.Run
             Assert.That(session.Run.Statistics.FloorsDone, Is.EqualTo(done), "Eine Etage ist keine Ebene.");
             Assert.That(session.Floor.Boss, Is.EqualTo(Tower.Boss));
             Leave(session, FloorOutcome.Completed);
-            Assert.That(session.Phase, Is.EqualTo(SessionPhase.Victory));
+            Assert.That(session.Phase, Is.EqualTo(SessionPhase.Summit));
             Assert.That(session.Run.Statistics.FloorsDone, Is.EqualTo(done + 1));
         }
 

@@ -15,6 +15,7 @@ namespace NeonFrost.Presentation.App
         private const string TotalPrefix = "summe.";
         private const string ClassPrefix = "sieg_klasse.";
         private const string PairPrefix = "sieg_duo.";
+        private const string EndingPrefix = "ende.";
         private const string BossPrefix = "boss.";
         private const string WeaponPrefix = "waffe.";
 
@@ -37,6 +38,7 @@ namespace NeonFrost.Presentation.App
 
             Lines(text, ClassPrefix, profile.WinsByClass);
             Lines(text, PairPrefix, profile.WinsByPair);
+            Lines(text, EndingPrefix, profile.Endings);
             Lines(text, BossPrefix, profile.BossKills);
             Lines(text, WeaponPrefix, profile.WeaponKills);
             return text.ToString();
@@ -111,6 +113,7 @@ namespace NeonFrost.Presentation.App
 
             Count(profile.WinsByClass, ClassPrefix, name, count);
             Count(profile.WinsByPair, PairPrefix, name, count);
+            Count(profile.Endings, EndingPrefix, name, count);
             Count(profile.BossKills, BossPrefix, name, count);
             Count(profile.WeaponKills, WeaponPrefix, name, count);
         }

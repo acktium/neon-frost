@@ -96,7 +96,7 @@ namespace NeonFrost.Presentation.App
                 records |= RunRecords.Credits;
             }
 
-            Profile.DeepestFloor = Math.Max(Profile.DeepestFloor, ReachedBy(run));
+            Profile.DeepestFloor = Math.Max(Profile.DeepestFloor, isWon ? run.Floor : ReachedBy(run));
             Book(session);
             return isFirst ? RunRecords.None : records;
         }
@@ -137,6 +137,7 @@ namespace NeonFrost.Presentation.App
             }
 
             Profile.Wins++;
+            PlayerProfile.Add(Profile.Endings, run.Ending, 1);
             string big = run.LoadoutOf(BrotherId.Big)?.Class;
             string small = run.LoadoutOf(BrotherId.Small)?.Class;
             CountWin(big);

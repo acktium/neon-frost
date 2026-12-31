@@ -1,0 +1,32 @@
+{
+  "runtimePlaceholders": ["n", "m"],
+  "entries": {
+    "title": ["Enden"],
+    "seen": ["{n} von {m} gesehen"],
+    "new": ["Neues Ende"],
+    "remembered_name": ["Geheimes Ende"],
+    "remembered_title": ["Die Stadt erinnert sich"],
+    "remembered_line": ["Die ganze Geschichte: Ihr habt sie gefunden."],
+    "remembered": ["N.I.K.O.L.A.U.S. ist verstummt.", "In den geheimen Räumen lag, was der Tower vergessen lassen wollte: Namen, Briefe, Fotos.", "Kai und Milo tragen alles zurück in die Viertel, Tür für Tür.", "An einem alten Foto bleiben sie stehen. Ein schiefer Baum, davor zwei Kinder.", "Die Stadt erinnert sich wieder. An alle. Auch an die beiden.", "Frohe Weihnachten."],
+    "rescued_name": ["Gerettet"],
+    "rescued_title": ["Die Stadt atmet wieder"],
+    "rescued_line": ["Stadt gerettet: Licht für alle"],
+    "rescued": ["N.I.K.O.L.A.U.S. ist verstummt. Ebene für Ebene springt das Netz wieder an.", "In der Unterstadt gehen die Lichter an, erst eines, dann tausende.", "Ein Jahr später: Kai und Milo sind geblieben.", "Aus Wachposten wurden Kliniken, und auf den Märkten ist es warm.", "Die Stadt kennt ihre Namen und lächelt.", "Frohe Weihnachten."],
+    "taken_over_name": ["Übernommen"],
+    "taken_over_title": ["Die Stadt gehört euch"],
+    "taken_over_line": ["Stadt übernommen: Die neuen Könige"],
+    "taken_over": ["N.I.K.O.L.A.U.S. ist verstummt. Jetzt hören alle auf euch.", "Ein Jahr später gehört die Stadt den Brüdern.", "Sicher, reich, gefürchtet.", "Ob das Rettung war, fragt nur noch der Schnee."],
+    "doomed_name": ["Verdammt"],
+    "doomed_title": ["Die Stadt gehört euch"],
+    "doomed_line": ["Stadt verdammt: Kalte Stadt"],
+    "doomed": ["N.I.K.O.L.A.U.S. ist verstummt. Niemand jubelt.", "Ein Jahr später ist das Licht zurück.", "Aber Türen schließen sich, wenn die Brüder kommen.", "Wärme gibt es nur noch gegen Angst."],
+    "two_ways_name": ["Zwei Wege"],
+    "two_ways_title": ["Ein Licht bleibt an"],
+    "two_ways_line": ["Zwei Wege: Der Tower ist gefallen, der Streit ist geblieben."],
+    "two_ways": ["N.I.K.O.L.A.U.S. ist verstummt.", "Oben auf dem Tower sagt lange keiner etwas.", "Kai geht nach links, Milo nach rechts.", "Sie haben zusammen gewonnen und müssen erst wieder Brüder werden.", "In einem Fenster der Unterstadt bleibt ein Licht an. Für beide."],
+    "spring_name": ["Neon-Frühling"],
+    "spring_title": ["Neon-Frühling"],
+    "spring_line": ["Nicht perfekt. Aber warm genug, um weiterzumachen."],
+    "spring": ["N.I.K.O.L.A.U.S. ist verstummt. Die Lichter gehen wieder an.", "Die Stadt weiß noch nicht, was sie von den Brüdern halten soll.", "Aber auf den Dächern taut der Schnee, und irgendwo spielt jemand Musik.", "Nicht perfekt. Aber warm genug, um weiterzumachen.", "Kai und Milo gehen nach Hause. Zusammen.", "Frohe Weihnachten."]
+  }
+}

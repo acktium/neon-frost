@@ -151,7 +151,9 @@ namespace NeonFrost.Presentation.Tests.Ui
 
         private bool ShowsFloor()
         {
-            return Texts().Any(text => text.Contains(Floor.Def.Name));
+            // Unter der Karte darf die Etage weiter stehen; gemeint ist das große Schild.
+            return _plan.Ui.Any(item => item.Kind == UiKind.Text && item.Content.Contains(Floor.Def.Name)
+                && HudLayout.Banner(true).Contains(item.Rect.Center));
         }
 
         private static string Text(string key)

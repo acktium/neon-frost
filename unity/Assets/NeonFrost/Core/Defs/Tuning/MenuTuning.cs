@@ -40,6 +40,8 @@ namespace NeonFrost.Core.Defs.Tuning
                 "so lange dauert ein Blinken des langsamsten Lichts am Weihnachtsbaum");
             SparkRiseSeconds = r.Float("sparkRiseSeconds", 0.2f, 30f,
                 "so lange steigt ein Funke aus der Feuertonne");
+            EndingLights = r.Int("endingLights", 0, 100, "Lichtpunkte im Bild eines Endes");
+            EndingLightPxPerSecond = r.Float("endingLightPxPerSecond", 0f, 200f, "mittleres Tempo der Lichtpunkte im Bild eines Endes");
             RideSeconds = r.Float("rideSeconds", 1f, 60f, "so lange fährt der Aufzug im End Tower von einer Etage zur nächsten");
             RideLockSeconds = r.Float("rideLockSeconds", 0f, 10f, "Aufzug: so lange nach der Abfahrt gilt noch kein Überspringen");
             RideLiftStart = r.Float("rideLiftStart", 0f, 260f,
@@ -70,6 +72,8 @@ namespace NeonFrost.Core.Defs.Tuning
         public float CampLitPerFloor { get; }
         public float TreeBlinkSeconds { get; }
         public float SparkRiseSeconds { get; }
+        public int EndingLights { get; }
+        public float EndingLightPxPerSecond { get; }
         public float RideSeconds { get; }
         public float RideLockSeconds { get; }
         public float RideLiftStart { get; }

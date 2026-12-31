@@ -342,3 +342,6 @@ nächste Lauf des Skripts überschreibt Handarbeit. [2026-12-31 L]
 
 **L-200 Verschneite Bilder brauchen eine Fassung unter `sprites/season/mild/`,** sonst liegt im Sommer
 Schnee. Der Test findet nur Bilder, die schon eine haben. Texte: Endung `_mild`. [2026-12-31 L]
+
+**L-201 Ein Eintrag in `tracks` (`music.json`) ohne Datei bricht den Unity-Bau ab.** Gewünschte, noch
+fehlende Stücke gehören in `moments`; dort spielt so lange das Ersatzstück. [2026-12-31 L]

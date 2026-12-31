@@ -108,6 +108,18 @@ namespace NeonFrost.Core.Defs.Assets
                 states.Add(new MusicStateDef(entry.Key, entry.Value));
             }
 
+            var moments = new Dictionary<string, string>(System.StringComparer.Ordinal);
+            foreach (KeyValuePair<string, FieldReader> entry in r.ObjectMap("moments", 0, 50,
+                "besondere Augenblicke; steht unter demselben Namen ein Stück in tracks, spielt es, sonst die Musik von state"))
+            {
+                moments[entry.Key] = entry.Value.Text("state", "Zustand aus states: seine Blenden und, ohne eigenes Stück, seine Musik");
+                if (!states.Exists(state => state.Id == moments[entry.Key]))
+                {
+                    entry.Value.ReportRule("state", "Der Zustand fehlt", moments[entry.Key], "ein Name aus states",
+                        "Der Augenblick hätte keine Musik.", "Nimm zum Beispiel explore.");
+                }
+            }
+
             var byFloor = new Dictionary<int, string>();
             foreach (FieldReader entry in r.ObjectList("districts", 1, 50, "Musik je Viertel"))
             {
@@ -120,6 +132,7 @@ namespace NeonFrost.Core.Defs.Assets
 
             Tracks = new DefTable<MusicTrackDef>(ContentKinds.Music, tracks);
             States = new DefTable<MusicStateDef>("music.states", states);
+            StateByMoment = moments;
             TrackByFloor = byFloor;
         }
 
@@ -132,6 +145,9 @@ namespace NeonFrost.Core.Defs.Assets
         public MusicDuckDef Duck { get; }
         public DefTable<MusicTrackDef> Tracks { get; }
         public DefTable<MusicStateDef> States { get; }
+
+        /// <summary>Zustand je besonderem Augenblick, zum Beispiel ending_rescued; Stücke dafür dürfen noch fehlen.</summary>
+        public IReadOnlyDictionary<string, string> StateByMoment { get; }
         public IReadOnlyDictionary<int, string> TrackByFloor { get; }
     }
 }

@@ -15,6 +15,9 @@ namespace NeonFrost.Presentation.Audio
 
         public AudioScene Scene;
 
+        /// <summary>Kennung des Endes; leer oder null, solange der Lauf nicht gewonnen ist.</summary>
+        public string Ending;
+
         /// <summary>Klänge der Menüs, Kennungen aus sounds.json.</summary>
         public IReadOnlyList<string> UiSounds;
 
