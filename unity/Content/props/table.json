@@ -1,0 +1,18 @@
+{
+  "name": "Tisch",
+  "sprites": ["props/table_0", "props/table_1"],
+  "blocksMovement": true,
+  "blocksBullets": false,
+  "blocksSight": false,
+  "cover": "low",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 40,
+  "body": {
+    "xPx": -24,
+    "yPx": -13,
+    "widthPx": 48,
+    "heightPx": 30
+  }
+}

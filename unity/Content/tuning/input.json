@@ -1,0 +1,10 @@
+{
+  "outerMargin": 0.05,
+  "aimExtra": 0.13,
+  "triggerThreshold": 0.35,
+  "menuStick": 0.6,
+  "sneakBelow": 0.62,
+  "sneakUntil": 0.72,
+  "repeatDelaySeconds": 0.35,
+  "repeatIntervalSeconds": 0.13
+}

@@ -1,0 +1,33 @@
+{
+  "name": "Terminator-Polizei",
+  "characters": ["terminator"],
+  "health": 340,
+  "speedPxPerSecond": 118,
+  "radiusPx": 19,
+  "body": "robot",
+  "faction": "law",
+  "sightPx": 470,
+  "creditsMin": 40,
+  "creditsMax": 70,
+  "canBeElite": true,
+  "deathSound": "robot_death",
+  "barks": "barks.terminator",
+  "brain": {
+    "type": "shooter",
+    "stance": "anchor",
+    "shotsPerAttack": 1
+  },
+  "attack": {
+    "weapon": "shotgun",
+    "damageFactor": 0.85,
+    "windupSeconds": 0.72,
+    "pauseMinSeconds": 2.6325,
+    "pauseMaxSeconds": 3.915,
+    "shot": {
+      "projectileSpeedPxPerSecond": 285,
+      "projectileRangePx": 430,
+      "projectilesPerShot": 4,
+      "spreadDegrees": 14.25
+    }
+  }
+}

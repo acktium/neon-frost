@@ -1,0 +1,18 @@
+{
+  "name": "Sanitäterin",
+  "characters": ["sani"],
+  "health": 60,
+  "speedPxPerSecond": 150,
+  "radiusPx": 14,
+  "body": "flesh",
+  "faction": "civil",
+  "sightPx": 380,
+  "creditsMin": 0,
+  "creditsMax": 6,
+  "deathSound": "npc_death",
+  "barks": "barks.sani",
+  "brain": {
+    "type": "civilian",
+    "reportsCrimes": true
+  }
+}

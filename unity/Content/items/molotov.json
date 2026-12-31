@@ -1,0 +1,17 @@
+{
+  "name": "Molotow",
+  "description": "Feuerteppich für {use.seconds} s.",
+  "icon": "icons/molotov",
+  "shopPriceCredits": 25,
+  "lootWeight": 1,
+  "vendingWeight": 1,
+  "sound": "ability_grenade",
+  "use": {
+    "type": "throw_fire",
+    "radiusPx": 85,
+    "seconds": 6,
+    "throwSpeedPxPerSecond": 470,
+    "flightSeconds": 0.8,
+    "bounces": 3
+  }
+}

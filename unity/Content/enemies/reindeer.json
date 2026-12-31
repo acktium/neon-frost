@@ -1,0 +1,27 @@
+{
+  "name": "Rudi",
+  "characters": ["reindeer"],
+  "health": 220,
+  "speedPxPerSecond": 230,
+  "radiusPx": 16,
+  "body": "robot",
+  "faction": "civil",
+  "sightPx": 380,
+  "creditsMin": 0,
+  "creditsMax": 6,
+  "deathSound": "robot_death",
+  "barks": "barks.rudi",
+  "brain": {
+    "type": "pet",
+    "fightSeconds": 30,
+    "restSeconds": 40,
+    "leashPx": 340
+  },
+  "attack": {
+    "weapon": "bat",
+    "damageFactor": 0.6,
+    "windupSeconds": 0.58,
+    "pauseMinSeconds": 1.05,
+    "pauseMaxSeconds": 1.05
+  }
+}

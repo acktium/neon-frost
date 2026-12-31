@@ -1,0 +1,31 @@
+{
+  "name": "Söldnerin",
+  "characters": ["merc"],
+  "health": 150,
+  "speedPxPerSecond": 165,
+  "radiusPx": 14,
+  "body": "armor",
+  "faction": "civil",
+  "sightPx": 460,
+  "creditsMin": 0,
+  "creditsMax": 0,
+  "deathSound": "npc_death",
+  "barks": "barks.merc",
+  "brain": {
+    "type": "mercenary",
+    "leashPx": 340
+  },
+  "attack": {
+    "weapon": "rifle",
+    "damageFactor": 0.7,
+    "windupSeconds": 0.72,
+    "pauseMinSeconds": 1.95,
+    "pauseMaxSeconds": 2.9,
+    "shot": {
+      "projectileSpeedPxPerSecond": 285,
+      "projectileRangePx": 430,
+      "projectilesPerShot": 1,
+      "spreadDegrees": 4
+    }
+  }
+}

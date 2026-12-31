@@ -1,0 +1,26 @@
+{
+  "name": "Neuer Nahkämpfer",
+  "characters": ["thug"],
+  "health": 42,
+  "speedPxPerSecond": 165,
+  "radiusPx": 14,
+  "body": "flesh",
+  "faction": "gang",
+  "sightPx": 330,
+  "creditsMin": 3,
+  "creditsMax": 10,
+  "canBeElite": true,
+  "deathSound": "npc_death",
+  "barks": "barks.gang",
+  "brain": {
+    "type": "brawler",
+    "stance": "hunter"
+  },
+  "attack": {
+    "weapon": "bat",
+    "damageFactor": 0.6,
+    "windupSeconds": 0.58,
+    "pauseMinSeconds": 1.05,
+    "pauseMaxSeconds": 1.05
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Mag-Schmied",
+  "description": "{stat_factor.factor:bonus} % mehr Munition aus Funden und Läden. {free_shot.chance:percent} % der Schüsse kosten nichts.",
+  "color": "#f0c878",
+  "icon": "icons/mod_ammo",
+  "passives": [
+    {
+      "type": "stat_factor",
+      "stat": "ammoGain",
+      "factor": 1.5
+    },
+    {
+      "type": "free_shot",
+      "chance": 0.2
+    }
+  ]
+}

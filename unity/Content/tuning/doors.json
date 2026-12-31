@@ -1,0 +1,19 @@
+{
+  "autoOpenDistancePx": 43.2,
+  "keepOpenDistancePx": 45.6,
+  "openSeconds": 5,
+  "npcOpenSeconds": 1.6,
+  "minOpenSeconds": 1.2,
+  "sneakOpenSeconds": 0.6,
+  "sneakCloseSeconds": 0.5,
+  "openNoiseRadiusPx": 170,
+  "sneakNoiseRadiusPx": 60,
+  "slamNoiseRadiusPx": 280,
+  "closeNoiseRadiusPx": 130,
+  "lockpickSeconds": 6,
+  "lockpickNoiseRadiusPx": 90,
+  "lockpickClickSeconds": 1.5,
+  "lockedMinHitDamage": 55,
+  "unlockedForFactions": ["corp", "law"],
+  "heldGapSeconds": 1.1
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Begleitdrohne \"Wichtel\"",
+  "description": "Drohne schießt alle {companion_drone.intervalSeconds} s auf feindliche Gegner in Sicht, {companion_drone.damage} Schaden, bis {companion_drone.rangePx:meters} m.",
+  "color": "#96ffff",
+  "icon": "icons/mod_drone",
+  "passives": [
+    {
+      "type": "companion_drone",
+      "damage": 7,
+      "intervalSeconds": 0.55,
+      "retrySeconds": 0.25,
+      "rangePx": 330,
+      "speedPxPerSecond": 900
+    }
+  ]
+}

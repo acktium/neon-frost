@@ -1,0 +1,143 @@
+{
+  "_kopf": {
+    "tabelle": "auftraege",
+    "herkunft": "levelgen.MTEXT/MISSION_WAYS/TARGETS/STREETS, game.MISSION_BASE_REWARD, game.EXIT_*, game.ALARM_*",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "{n} = Name des Ziels. Lohn = grundlohn, dazu Lautlos-Bonus (konstanten_aus_code beute.lautlosBonus). Boss-Wege Handel und Vertreiben sind weggelassen.",
+    "anzahl": 7
+  },
+  "daten": {
+    "texte": {
+      "steal": {
+        "titel": [
+          "Bescherung vorverlegt",
+          "Tresor-Wichteln",
+          "Stille Nacht, leerer Safe"
+        ],
+        "beschreibung": [
+          "Knackt den Safe und schnappt euch den Inhalt. Der Manager trägt die Keycard - Sprengstoff geht aber auch.",
+          "Im Tresor liegt mehr als Lebkuchen. Keycard klauen, hacken oder einfach die Wand wegsprengen.",
+          "Der Safe gehört dem Konzern. Noch. Leise mit Keycard oder laut mit Knall - eure Wahl."
+        ]
+      },
+      "kill": {
+        "titel": [
+          "Kein Fest für {n}",
+          "Letzte Runde für {n}",
+          "Rute statt Geschenke"
+        ],
+        "beschreibung": [
+          "Schaltet {n} aus. Die Leibwächter verstehen keinen Spaß - und keinen Weihnachtsfrieden.",
+          "{n} steht auf der unartigen Liste. Ganz oben. Vordertür, Hintertür oder frisches Loch in der Wand.",
+          "{n} feiert schwer bewacht. Crasht die Party."
+        ]
+      },
+      "destroy": {
+        "titel": [
+          "Lichterkette aus",
+          "Stromausfall zum Fest",
+          "Kurzschluss unterm Baum"
+        ],
+        "beschreibung": [
+          "Zerstört die Generatoren. Laut, leise oder mit der Wand voran - Hauptsache dunkel.",
+          "Die Generatoren halten den Laden am Laufen. Ändert das. Explosive Fässer helfen gern.",
+          "Zieht dem Werk den Stecker: alle Generatoren müssen weg."
+        ]
+      },
+      "rescue": {
+        "titel": [
+          "Niemand bleibt Heiligabend allein",
+          "Geisel im Geschenkpapier",
+          "Heimkehr zum Fest"
+        ],
+        "beschreibung": [
+          "Befreit die Geisel aus der Zelle. Tür: verriegelt. Wände: verhandelbar.",
+          "Jemand sitzt hier unfreiwillig fest. Holt die Geisel raus - Keycard, Hack oder Rammbock.",
+          "Die Geisel wartet hinter einer verriegelten Tür. Die Wachen warten auch."
+        ]
+      },
+      "hack": {
+        "titel": [
+          "Wunschzettel umschreiben",
+          "Frohes Hacken",
+          "Datenpunsch"
+        ],
+        "beschreibung": [
+          "Hackt den Mainframe und zieht die Daten ab. Tipp: Kameras mögen keine EMPs.",
+          "Der Mainframe weiß, wer brav war. Löscht die Liste - oder kopiert sie.",
+          "Rein, einstöpseln, raus. Der Mainframe steht tief im Gebäude."
+        ]
+      }
+    },
+    "wege": {
+      "steal": [
+        "Schlüsselkarte vom Manager",
+        "Netzläufer-Scan auf den Safe",
+        "Tresorraum stürmen (Alarm)"
+      ],
+      "kill": [
+        "Nahkampf-Combo leise (Rechtsklick)",
+        "Quickhack Systemreset + Frostbund",
+        "Offener Kampf mit Deckung"
+      ],
+      "destroy": [
+        "Generatoren beschießen",
+        "EMP-Granate: 65 Schaden + 20 s aus",
+        "Quickhack-Überhitzung oder explosive Fässer"
+      ],
+      "rescue": [
+        "Zellentür mit Keycard",
+        "Terminal-Hack: Schlösser leise öffnen",
+        "Wachen ablenken, dann rein"
+      ],
+      "hack": [
+        "Mainframe direkt hacken",
+        "Netzläufer-Scan: Kameras zuerst blenden",
+        "Hacking-Vorbereitung nutzen"
+      ],
+      "boss": [
+        "Deckung und Telegraphen lesen"
+      ]
+    },
+    "zielnamen": [
+      "'Lametta' Kowalski",
+      "Dr. Frost",
+      "Eiszapfen-Ede",
+      "Madame Neon",
+      "Der Nussknacker",
+      "Rotnase Rolf",
+      "Zimt-Zora",
+      "Direktor Tannenbaum"
+    ],
+    "strassen": [
+      "Glühweingasse",
+      "Lamettaallee",
+      "Zimtsternweg",
+      "Krampusgraben",
+      "Neonmarkt",
+      "Frostkai",
+      "Lebkuchenhof",
+      "Platinenplatz",
+      "Rauhnachtgasse",
+      "Eiszapfenring",
+      "Wichtelwerk",
+      "Kabelsalat-Passage",
+      "Rentierrampe",
+      "Punschufer",
+      "Sternsingersteg",
+      "Christstollen",
+      "Schneekanonenweg",
+      "Bescherungsbrücke"
+    ],
+    "grundlohn": 25,
+    "ausgang": {
+      "EXIT_RADIUS": 62,
+      "EXIT_HOLD_SECONDS": 1.2
+    },
+    "alarm": {
+      "ALARM_SECONDS": 14,
+      "ALARM_ALERT_RADIUS": 700,
+      "SAFE_CRACK_NOISE_RADIUS": 330
+    }
+  }
+}

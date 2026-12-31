@@ -1,0 +1,30 @@
+{
+  "name": "Blitze",
+  "help": "Aus entfernt Vollbild-Blitze; Warnungen bleiben schwach sichtbar.",
+  "group": "comfort",
+  "order": 9,
+  "defaultChoice": "normal",
+  "choices": [
+    {
+      "id": "off",
+      "name": "Aus",
+      "value": 0,
+      "lightFactor": 0.15,
+      "hurtFactor": 0.25
+    },
+    {
+      "id": "soft",
+      "name": "Sanft",
+      "value": 0.3,
+      "lightFactor": 0.5,
+      "hurtFactor": 0.6
+    },
+    {
+      "id": "normal",
+      "name": "Normal",
+      "value": 1,
+      "lightFactor": 1,
+      "hurtFactor": 1
+    }
+  ]
+}

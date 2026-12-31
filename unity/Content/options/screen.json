@@ -1,0 +1,21 @@
+{
+  "name": "Geteiltes Bild",
+  "help": "Dynamisch teilt das Bild nur bei Abstand, sonst bleibt eine gemeinsame Kamera.",
+  "group": "picture",
+  "order": 3,
+  "defaultChoice": "dyn",
+  "choices": [
+    {
+      "id": "dyn",
+      "name": "Dynamisch"
+    },
+    {
+      "id": "split",
+      "name": "Immer geteilt"
+    },
+    {
+      "id": "never",
+      "name": "Nie geteilt"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Testet die Host-Klassen, die ohne Unity auskommen. Braucht eine von ihnen eines Tages UnityEngine, bricht dieser Bau. -->
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+    <AssemblyName>NeonFrost.Host.Tests</AssemblyName>
+    <RootNamespace>NeonFrost.Host.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/NeonFrost/Host/ScreenFrame.cs" LinkBase="Quellen" />
+    <Compile Include="../../../Assets/NeonFrost/Host/AtlasPacker.cs" LinkBase="Quellen" />
+    <Compile Include="../../../Assets/NeonFrost/Host/WavFile.cs" LinkBase="Quellen" />
+    <Compile Include="../../../Assets/NeonFrost/Host/HostArguments.cs" LinkBase="Quellen" />
+    <Compile Include="../../../Assets/NeonFrost/Host/ContentFolder.cs" LinkBase="Quellen" />
+    <Compile Include="../../../Assets/NeonFrost/Host/SaveFiles.cs" LinkBase="Quellen" />
+    <ProjectReference Include="../../Core/Core.csproj" />
+    <ProjectReference Include="../../Presentation/Presentation.csproj" />
+  </ItemGroup>
+</Project>

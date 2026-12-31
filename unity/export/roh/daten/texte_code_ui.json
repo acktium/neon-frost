@@ -1,0 +1,1999 @@
+{
+  "_kopf": {
+    "tabelle": "texte_code_ui",
+    "herkunft": "Zeichenketten in ui.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "%s/%d = eingesetzter Wert, {...} = Ausdruck der Vorlage. farbe RGB, wenn fest angegeben. pruefen: nennt wohl eine spätere oder weggelassene Mechanik. Bruchstücke möglich.",
+    "anzahl": 276
+  },
+  "daten": [
+    {
+      "text": "NEON",
+      "art": "Text",
+      "quellen": [
+        "ui:_fb_logo"
+      ]
+    },
+    {
+      "text": "FROST",
+      "art": "Text",
+      "quellen": [
+        "ui:_fb_logo"
+      ]
+    },
+    {
+      "text": "POLARIS",
+      "art": "Text",
+      "quellen": [
+        "ui:Skyline._build_tower"
+      ]
+    },
+    {
+      "text": "Tastatur + Maus",
+      "art": "Text",
+      "quellen": [
+        "ui:_draw_controls",
+        "ui:ContinueScreen._label"
+      ]
+    },
+    {
+      "text": "Controller",
+      "art": "Text",
+      "quellen": [
+        "ui:_draw_controls"
+      ]
+    },
+    {
+      "text": "Tastatur 2",
+      "art": "Text",
+      "quellen": [
+        "ui:_draw_controls"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Esc / B: Zurück",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:_draw_controls",
+        "ui:_draw_profile"
+      ],
+      "farbe": [200, 208, 230]
+    },
+    {
+      "text": "STATISTIK",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:_draw_profile"
+      ]
+    },
+    {
+      "text": "Neuer Rekord!",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:_draw_summary"
+      ]
+    },
+    {
+      "text": "WEITER GEHT'S",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ]
+    },
+    {
+      "text": "Ebene %s   ·   Spielzeit %s",
+      "art": "Text",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ]
+    },
+    {
+      "text": "LP %d / %d%s",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ],
+      "farbe": [255, 150, 150]
+    },
+    {
+      "text": "  →  Start %d",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ],
+      "farbe": [255, 150, 150]
+    },
+    {
+      "text": "Implantat",
+      "art": "Text",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ]
+    },
+    {
+      "text": "Implantate",
+      "art": "Text",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ]
+    },
+    {
+      "text": "Item",
+      "art": "Text",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ]
+    },
+    {
+      "text": "Items",
+      "art": "Text",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ]
+    },
+    {
+      "text": " · Schild %d/%d",
+      "art": "Text",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ]
+    },
+    {
+      "text": "Enter / A drücken: %s übernehmen",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ]
+    },
+    {
+      "text": "Tastatur + Maus oder Controller",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:ContinueScreen.draw",
+        "ui:SelectScreen._card"
+      ]
+    },
+    {
+      "text": "Links / Rechts: Bruder tauschen    Esc / B: Abgeben",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ]
+    },
+    {
+      "text": "Es geht weiter ...",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ]
+    },
+    {
+      "text": "Jeder nimmt sich einen Bruder - die Geräte dürfen andere sein als beim letzten Mal.",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:ContinueScreen.draw"
+      ],
+      "farbe": [190, 200, 225]
+    },
+    {
+      "text": "Esc / B: Zurück zum Hauptmenü",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:ContinueScreen.draw",
+        "ui:SelectScreen.draw"
+      ],
+      "farbe": [190, 200, 225]
+    },
+    {
+      "text": "Controller %d",
+      "art": "Text",
+      "quellen": [
+        "ui:ContinueScreen._label"
+      ]
+    },
+    {
+      "text": "Version %s · %s",
+      "art": "Text",
+      "quellen": [
+        "ui:version_label"
+      ]
+    },
+    {
+      "text": "Fortsetzen (%s)",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.__init__"
+      ]
+    },
+    {
+      "text": "Neues Spiel",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.__init__"
+      ]
+    },
+    {
+      "text": "Spielen",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.__init__"
+      ]
+    },
+    {
+      "text": "Einstellungen",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.__init__"
+      ]
+    },
+    {
+      "text": "Statistik",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.__init__"
+      ]
+    },
+    {
+      "text": "Steuerung",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.__init__",
+        "ui:PauseMenu.__init__"
+      ]
+    },
+    {
+      "text": "Beenden",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.__init__"
+      ]
+    },
+    {
+      "text": "Nein, zurück",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.__init__"
+      ]
+    },
+    {
+      "text": "Ja, löschen und neu beginnen",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.__init__"
+      ]
+    },
+    {
+      "text": "STEUERUNG",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:TitleScreen.draw",
+        "ui:PauseMenu.draw"
+      ]
+    },
+    {
+      "text": "Er wird beim Start des neuen Spiels gelöscht.",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.draw"
+      ]
+    },
+    {
+      "text": "Laufenden Spielstand überschreiben?",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:TitleScreen.draw"
+      ]
+    },
+    {
+      "text": "Singleplayer oder Koop - eine Stadt, mehrere Jahre",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:TitleScreen.draw"
+      ],
+      "farbe": [205, 220, 245]
+    },
+    {
+      "text": "Frohe Weihnachten!",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:TitleScreen.draw",
+        "ui:VictoryScreen.draw"
+      ],
+      "farbe": [255, 214, 130]
+    },
+    {
+      "text": "Kai + Milo: %d× geschafft",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.draw"
+      ]
+    },
+    {
+      "text": "Geheimklasse freigeschaltet: Der Alte in Rot",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.draw"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Geheimklasse aktiv: Der Alte in Rot",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:TitleScreen.draw"
+      ],
+      "pruefen": true,
+      "farbe": [255, 150, 150]
+    },
+    {
+      "text": "Tipp: ",
+      "art": "Text",
+      "quellen": [
+        "ui:TitleScreen.draw"
+      ]
+    },
+    {
+      "text": "Enter / A: Auswählen",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:TitleScreen.draw"
+      ]
+    },
+    {
+      "text": "Enter / A: Weiter     Esc / B: Überspringen",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:IntroScreen.draw",
+        "ui:RestScreen.draw"
+      ]
+    },
+    {
+      "text": "zerlegt Türen",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "schläfert Menschen ein",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "Granaten prallen %s× ab",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "betäubt %s s",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "reißt Wände/Türen ein",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "wehrt Kugeln ab",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "durchschlägt Gegner",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "Strahl durch Wände, max. %s Ziele",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "Rakete sprengt Wände",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "Anlauf %s s",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "3 Treffer frieren ein",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "friert sofort ein",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "setzt in Brand",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "Blitz bis %s Ziele, je -20%%",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "Sägeblätter prallen %s× ab",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "explodiert, %s%% Beute",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "sägt, überhitzt",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "Kills heilen %s LP",
+      "art": "Text",
+      "quellen": [
+        "ui:_weapon_special"
+      ]
+    },
+    {
+      "text": "Laut %s m",
+      "art": "Text",
+      "quellen": [
+        "ui:weapon_truth"
+      ]
+    },
+    {
+      "text": "%s Schaden",
+      "art": "Text",
+      "quellen": [
+        "ui:weapon_truth"
+      ]
+    },
+    {
+      "text": "Reichweite %s m",
+      "art": "Text",
+      "quellen": [
+        "ui:weapon_truth"
+      ]
+    },
+    {
+      "text": "Bogen %s°",
+      "art": "Text",
+      "quellen": [
+        "ui:weapon_truth"
+      ]
+    },
+    {
+      "text": "%s×%d Schaden · max. %s",
+      "art": "Text",
+      "quellen": [
+        "ui:weapon_truth"
+      ]
+    },
+    {
+      "text": "Munition ∞",
+      "art": "Text",
+      "quellen": [
+        "ui:weapon_truth"
+      ]
+    },
+    {
+      "text": "Munition %s gesamt",
+      "art": "Text",
+      "quellen": [
+        "ui:weapon_truth"
+      ]
+    },
+    {
+      "text": "Magazin %s",
+      "art": "Text",
+      "quellen": [
+        "ui:weapon_truth"
+      ]
+    },
+    {
+      "text": "Nachladen %s s",
+      "art": "Text",
+      "quellen": [
+        "ui:weapon_truth"
+      ]
+    },
+    {
+      "text": "Nicht gespeichert – Jahreszeit bleibt wie vorher.",
+      "art": "Text",
+      "quellen": [
+        "ui:SelectScreen.update"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "SPIELER %d",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ],
+      "farbe": [90, 100, 130]
+    },
+    {
+      "text": "Enter / A drücken zum Beitreten",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ]
+    },
+    {
+      "text": "Singleplayer: allein bereit drücken - kein zweiter Spieler nötig.",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ],
+      "farbe": [110, 120, 150]
+    },
+    {
+      "text": "Bruder tauschen",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ]
+    },
+    {
+      "text": "%s LP",
+      "art": "Text",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ]
+    },
+    {
+      "text": "Tempo",
+      "art": "Text",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ]
+    },
+    {
+      "text": "STARTAUSRÜSTUNG",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ]
+    },
+    {
+      "text": "Keine Items",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ],
+      "farbe": [100, 108, 135]
+    },
+    {
+      "text": "FÄHIGKEIT",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ]
+    },
+    {
+      "text": "Basis-Abklingzeit %s s",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ]
+    },
+    {
+      "text": "PASSIV",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ]
+    },
+    {
+      "text": "BEREIT",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ]
+    },
+    {
+      "text": "Links / Rechts: Klasse    Enter / A: Bereit    Esc / B: Verlassen",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen._card"
+      ]
+    },
+    {
+      "text": "SINGLEPLAYER ODER KOOP?",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen.draw"
+      ]
+    },
+    {
+      "text": "Es geht los ...",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen.draw"
+      ],
+      "farbe": [24, 16, 4]
+    },
+    {
+      "text": "Alle bereit? Dann geht es los.",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen.draw"
+      ],
+      "farbe": [190, 200, 225]
+    },
+    {
+      "text": "Jahreszeit: %s  ·  X / Steuerkreuz ↑↓ wechseln",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen.draw"
+      ],
+      "pruefen": true,
+      "farbe": [190, 230, 255]
+    },
+    {
+      "text": "Q / Y:  Heiligabend-Modus %s",
+      "art": "Text",
+      "quellen": [
+        "ui:SelectScreen.draw"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "+%d  (Gegner +%d %% Leben)",
+      "art": "Text",
+      "quellen": [
+        "ui:SelectScreen.draw"
+      ]
+    },
+    {
+      "text": "M / Back:  Goldspur %s",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:SelectScreen.draw"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Jetzt %d/%d → %d/%d Leben",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Sofort +%d Schild (auf %d) · nach %d s Ruhe +%s/s",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Schild %d bleibt · laedt bis %d nach (+%s/s)",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "1× je Ebene: statt Boden %d Leben + %s s unverwundbar",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Erlittener Schaden ×0,80 · zusammen höchstens -%d%%",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Erlittener Schaden ×0,80",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Fähigkeit %s s → %s s Wartezeit",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Rolle %s s → %s s · wehrt Kugeln ab",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "+40% Schaden · +30% Reichweite",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "20% Schüsse gratis · Munition +50%",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "20%% ×2 Schaden · Gesamtbonus höchstens ×%s",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "%d LP je Nahkampf-Kill, höchstens alle %d s",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Nach %d s ohne Treffer: +%s LP/s bis %d%%",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Radius +35%% · Kill: 20%% Explosion (%d Schaden)",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Direkte Treffer: %s s auf %d%% Tempo · 10%% Einfrieren %d s",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Credits aus %d statt %d px · +25%%, Rest-Cent bleibt",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Bruder unter %d px: +20%% Schaden, -15%% Schaden",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "%d Schaden alle %s s · Ziel bis %d px, Sichtlinie",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Nahkampf-Angreifer bekommt %d Schock",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Normale/Schlaf-/Frostkugeln: 1 Abpraller",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Aktiv unter %d Leben: +50%% Schaden, +20%% Tempo",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Tempo %d → %d",
+      "art": "Text",
+      "quellen": [
+        "ui:mod_truth"
+      ]
+    },
+    {
+      "text": "Upgrade gewählt",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:RestScreen._cards"
+      ]
+    },
+    {
+      "text": "wähle ein Cyber-Upgrade",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:RestScreen._cards"
+      ]
+    },
+    {
+      "text": "GEWÄHLT",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:RestScreen._cards"
+      ]
+    },
+    {
+      "text": "Kein Upgrade verfügbar",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:RestScreen._cards"
+      ]
+    },
+    {
+      "text": "Ebene %d geschafft",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:RestScreen.draw"
+      ]
+    },
+    {
+      "text": "Ein Moment am Feuer.",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:RestScreen.draw"
+      ],
+      "farbe": [200, 190, 170]
+    },
+    {
+      "text": "Entscheidung der Brüder",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:RestScreen.draw"
+      ]
+    },
+    {
+      "text": "gewählt",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:RestScreen.draw"
+      ]
+    },
+    {
+      "text": "Links/Rechts + Enter/A",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:RestScreen.draw"
+      ]
+    },
+    {
+      "text": "Zurück / B: Stimme ändern",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:RestScreen.draw"
+      ]
+    },
+    {
+      "text": "Links / Rechts: Auswahl     Enter / A: Nehmen",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:RestScreen.draw"
+      ]
+    },
+    {
+      "text": "Weiter in die Nacht ...",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:RestScreen.draw"
+      ]
+    },
+    {
+      "text": "Weiter",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.__init__"
+      ]
+    },
+    {
+      "text": "Optionen",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.__init__"
+      ]
+    },
+    {
+      "text": "Ebene neu starten",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.__init__"
+      ]
+    },
+    {
+      "text": "Zum Hauptmenü",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.__init__"
+      ]
+    },
+    {
+      "text": "Ebene wirklich neu starten",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.__init__"
+      ]
+    },
+    {
+      "text": "Abbrechen",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.__init__"
+      ]
+    },
+    {
+      "text": "Zum Hauptmenü verlassen",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.__init__",
+        "ui:PauseMenu.open_leave"
+      ]
+    },
+    {
+      "text": "Alle Tasten zurücksetzen",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.__init__"
+      ]
+    },
+    {
+      "text": "Preset übernehmen",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.__init__"
+      ]
+    },
+    {
+      "text": "Zurück",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.__init__"
+      ]
+    },
+    {
+      "text": "Spiel beenden",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.open_leave"
+      ]
+    },
+    {
+      "text": "Zoom:  %.2f×",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Bildschirm:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Sitzplatz:  %s links · %s rechts",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Übergang:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Zoom im Split:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Fadenkreuz:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Grafik-Preset:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Licht",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Schatten",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Sichtdistanz (nur Bild)",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Nachbearbeitung",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Atmosphäre",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Render-Skalierung:  %d%%",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Jahreszeit (ab nächster Ebene):  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "2.5D-Tiefe:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Pre-baked Licht:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Bildschirmwackeln:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Blitze:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Gesamtlautstärke:  %d%%",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Musik:  %d%%",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Effekte:  %d%%",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Zielhilfe (Pad/Tastatur 2):  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Stick-Deadzone:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Bildrate:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Taste drücken … (Esc bricht ab)",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Tastenbelegung:  Zurücksetzen · %d eigene",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Tastenbelegung:  Standard",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Geräusch-Hinweise:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Vibration:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Unterstützung:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Feindzeichen:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Textgröße:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Interaktion:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "HUD-Deckkraft:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Kamera-Neigung:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Auflösung:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Anzeige:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Kamera-Umsehen:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "UI-Größe:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "FPS-Anzeige:  %s",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Zoom",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Bildschirm",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Sitzplatz",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Übergang",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Zoom im Split",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Fadenkreuz",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Partikel",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Neon",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Jahreszeit",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Vorberechnetes Licht",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Bildschirmwackeln",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Blitze",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Gesamtlautstärke",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Musik",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Effekte",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Zielhilfe",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Bildrate",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Tastenbelegung zurücksetzen",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Geräusch-Hinweise",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Vibration",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Unterstützung",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Feindzeichen",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Textgröße",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Interaktion",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Auflösung",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Anzeige",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "UI-Größe",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_labels"
+      ]
+    },
+    {
+      "text": "Unbekanntes Preset, nichts geändert.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_change"
+      ]
+    },
+    {
+      "text": "Bereits %s, nichts geändert.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_change"
+      ]
+    },
+    {
+      "text": "Bereits Standard, nichts geändert.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_change",
+        "ui:PauseMenu.update"
+      ]
+    },
+    {
+      "text": "Nicht gespeichert – Einstellung bleibt wie vorher.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_change"
+      ]
+    },
+    {
+      "text": "Bereits am Anschlag, nichts geändert.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._opt_change"
+      ]
+    },
+    {
+      "text": "Abgebrochen, Belegung bleibt.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._update_options",
+        "ui:PauseMenu.update"
+      ]
+    },
+    {
+      "text": "%d Tasten zurückgesetzt.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.update"
+      ]
+    },
+    {
+      "text": "Nicht gespeichert, Belegung bleibt.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.update"
+      ]
+    },
+    {
+      "text": "Abgebrochen, Grafik bleibt.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.update"
+      ]
+    },
+    {
+      "text": "Preset %s übernommen: %d Werte geändert.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.update"
+      ]
+    },
+    {
+      "text": "Nicht gespeichert, Grafik bleibt.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.update"
+      ]
+    },
+    {
+      "text": "OPTIONEN",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:PauseMenu._draw_options"
+      ]
+    },
+    {
+      "text": "Steuerung: Zielhilfe, Deadzone, Vibration, Interaktion und die ersten Tasten. ← → Kategorie, ↓ Einstellungen.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._draw_options"
+      ]
+    },
+    {
+      "text": "Tasten: übrige Tastenbelegung und Zurücksetzen auf den Standard. ← → Kategorie, ↓ Einstellungen.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._draw_options"
+      ]
+    },
+    {
+      "text": "Kategorie wählen: ← → wechseln, ↓ zu den Einstellungen.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._draw_options"
+      ]
+    },
+    {
+      "text": "Zurück zur Pause beziehungsweise zum Titel.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._draw_options"
+      ]
+    },
+    {
+      "text": "Jetzt die neue Taste drücken. Esc bricht ab, ohne etwas zu ändern.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._draw_options"
+      ]
+    },
+    {
+      "text": "↑ Kategorie · ↑↓ Auswahl · ←→ ändern · Enter/A/Klick: weiter · Esc/B: zurück",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu._draw_options"
+      ]
+    },
+    {
+      "text": "GRAFIK-PRESET ÜBERNEHMEN?",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.draw"
+      ]
+    },
+    {
+      "text": "Das Preset ersetzt eigene Grafikwerte.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.draw"
+      ]
+    },
+    {
+      "text": "TASTEN ZURÜCKSETZEN?",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.draw"
+      ]
+    },
+    {
+      "text": "Eigene Tasten gehen auf den Standard zurück.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.draw"
+      ]
+    },
+    {
+      "text": "EBENE NEU STARTEN?",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.draw"
+      ]
+    },
+    {
+      "text": "Zurück an den Anfang dieser Ebene.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.draw"
+      ]
+    },
+    {
+      "text": "SPIEL BEENDEN?",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.draw"
+      ]
+    },
+    {
+      "text": "ZUM HAUPTMENÜ?",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.draw"
+      ]
+    },
+    {
+      "text": "Gespeichert wird nur am Lagerfeuer.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.draw"
+      ]
+    },
+    {
+      "text": "Alles seitdem geht verloren.",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.draw"
+      ]
+    },
+    {
+      "text": "PAUSE",
+      "art": "Text",
+      "quellen": [
+        "ui:PauseMenu.draw"
+      ]
+    },
+    {
+      "text": "Neuer Lauf (Ebene 1)",
+      "art": "Text",
+      "quellen": [
+        "ui:GameOverScreen.__init__"
+      ]
+    },
+    {
+      "text": "Hauptmenü",
+      "art": "Text",
+      "quellen": [
+        "ui:GameOverScreen.__init__"
+      ]
+    },
+    {
+      "text": "ERLOSCHEN",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:GameOverScreen.draw"
+      ],
+      "farbe": [60, 200, 230]
+    },
+    {
+      "text": "Neuer Lauf startet auf Ebene 1 mit neuem Layout.",
+      "art": "Text",
+      "quellen": [
+        "ui:GameOverScreen.draw"
+      ]
+    },
+    {
+      "text": "Profil-Statistik und Stadtgedächtnis bleiben.",
+      "art": "Text",
+      "quellen": [
+        "ui:GameOverScreen.draw"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Solange einer aufsteht, brennt das Licht weiter.",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:GameOverScreen.draw"
+      ]
+    },
+    {
+      "text": "Enter / A: Weiter",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:VictoryScreen.draw"
+      ],
+      "farbe": [60, 50, 60]
+    },
+    {
+      "text": "Spielstand und Backup sind gelöscht – dieser Lauf lässt sich nicht fortsetzen.",
+      "art": "Text",
+      "quellen": [
+        "ui:VictoryScreen.draw"
+      ]
+    },
+    {
+      "text": "Weiter im Hauptmenü: Neuer Lauf startet auf Ebene 1 · Profil und Stadtgedächtnis bleiben.",
+      "art": "Text",
+      "quellen": [
+        "ui:VictoryScreen.draw"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Ein Spiel für zwei Brüder - gebaut an Heiligabend",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:VictoryScreen.draw"
+      ]
+    },
+    {
+      "text": "Enter / A: Zurück zum Hauptmenü",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:VictoryScreen.draw"
+      ],
+      "farbe": [230, 220, 200]
+    },
+    {
+      "text": "Item: %s",
+      "art": "Text",
+      "quellen": [
+        "ui:_item_line"
+      ]
+    },
+    {
+      "text": "Flasche",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Hell",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Halbdunkel",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Glühwein",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "Stim",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "Getarnt",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "Brand",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "Eingefroren",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "Betäubt",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "Schlaf",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "Langsam",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "Blutet",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Dunkel",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Schleicht",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "In Deckung",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "Niederschlag",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "AM BODEN · Bruder muss helfen",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "%d%% Leben",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:_hud_player"
+      ],
+      "farbe": [255, 255, 255]
+    },
+    {
+      "text": "Interagieren halten zum Aufhelfen",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": " · Schild %ds",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": " · Schild lädt",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "· lädt %.1fs",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "· Nachladen in %.1fs",
+      "art": "Text",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "Keine Schusswaffe",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:_hud_player"
+      ]
+    },
+    {
+      "text": "+ %d weitere Aufträge",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:draw_hud"
+      ]
+    },
+    {
+      "text": "→ Zum Aufzug!",
+      "art": "Text",
+      "quellen": [
+        "ui:draw_hud"
+      ]
+    },
+    {
+      "text": "%s · Ebene %d/%d",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:draw_hud"
+      ],
+      "farbe": [215, 222, 245]
+    },
+    {
+      "text": "%s Cr · Chips %d",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:draw_hud"
+      ]
+    },
+    {
+      "text": "Chips %d",
+      "art": "Oberfläche",
+      "quellen": [
+        "ui:draw_hud"
+      ],
+      "farbe": [190, 200, 225]
+    }
+  ]
+}

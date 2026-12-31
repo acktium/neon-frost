@@ -1,0 +1,13 @@
+{
+  "name": "Zweites Herz",
+  "description": "Einmal je Ebene: statt zu Boden zu gehen {second_life.healthFraction:percent} % Leben und {second_life.invulnerableSeconds} s unverwundbar.",
+  "color": "#ff78b4",
+  "icon": "icons/mod_second",
+  "passives": [
+    {
+      "type": "second_life",
+      "healthFraction": 0.4,
+      "invulnerableSeconds": 1.5
+    }
+  ]
+}

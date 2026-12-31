@@ -1,0 +1,13 @@
+{
+  "name": "Titanknochen",
+  "description": "{max_health.amount} mehr höchstes Leben, heilt sofort {max_health.healNow} LP.",
+  "color": "#ff5a5a",
+  "icon": "icons/mod_hp",
+  "passives": [
+    {
+      "type": "max_health",
+      "amount": 25,
+      "healNow": 25
+    }
+  ]
+}

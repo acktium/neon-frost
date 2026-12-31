@@ -1,0 +1,22 @@
+{
+  "name": "Explosives Fass",
+  "sprites": ["props/barrel_0"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "low",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 8,
+  "body": {
+    "xPx": -14,
+    "yPx": -8,
+    "widthPx": 28,
+    "heightPx": 24
+  },
+  "explosion": {
+    "radiusPx": 120,
+    "damage": 60
+  }
+}

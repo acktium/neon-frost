@@ -1,0 +1,17 @@
+{
+  "name": "Fadenkreuz",
+  "help": "Größeres Fadenkreuz, wenn das normale im Neon untergeht.",
+  "group": "picture",
+  "order": 7,
+  "defaultChoice": "normal",
+  "choices": [
+    {
+      "id": "normal",
+      "name": "Normal"
+    },
+    {
+      "id": "big",
+      "name": "Groß"
+    }
+  ]
+}

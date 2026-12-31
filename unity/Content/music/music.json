@@ -1,0 +1,135 @@
+{
+  "baseVolume": 0.55,
+  "maxVolume": 0.92,
+  "cancelFadeSeconds": 0.5,
+  "resumePosition": true,
+  "tracks": {
+    "menu": {
+      "file": "menu.mp3",
+      "lengthSeconds": 175.37,
+      "gain": 0.743
+    },
+    "unterstadt": {
+      "file": "unterstadt.mp3",
+      "lengthSeconds": 97.07,
+      "gain": 0.961
+    },
+    "neonbasar": {
+      "file": "neonbasar.mp3",
+      "lengthSeconds": 111.86,
+      "gain": 1.0
+    },
+    "frosthafen": {
+      "file": "frosthafen.mp3",
+      "lengthSeconds": 182.96,
+      "gain": 0.81
+    },
+    "konzern": {
+      "file": "konzern.mp3",
+      "lengthSeconds": 139.78,
+      "gain": 0.714
+    },
+    "nordpol": {
+      "file": "nordpol.mp3",
+      "lengthSeconds": 139.42,
+      "gain": 0.8
+    },
+    "boss": {
+      "file": "boss.mp3",
+      "lengthSeconds": 181.76,
+      "gain": 0.991
+    }
+  },
+  "districts": [
+    {
+      "floors": [
+        1,
+        2
+      ],
+      "track": "unterstadt"
+    },
+    {
+      "floors": [
+        3,
+        4
+      ],
+      "track": "neonbasar"
+    },
+    {
+      "floors": [
+        5,
+        6
+      ],
+      "track": "frosthafen"
+    },
+    {
+      "floors": [
+        7,
+        8
+      ],
+      "track": "konzern"
+    },
+    {
+      "floors": [
+        9,
+        10
+      ],
+      "track": "nordpol"
+    }
+  ],
+  "states": {
+    "menu": {
+      "source": "track",
+      "fadeOutSeconds": 0.9,
+      "fadeInSeconds": 1.8,
+      "id": "menu"
+    },
+    "campfire": {
+      "source": "track",
+      "fadeOutSeconds": 0.9,
+      "fadeInSeconds": 1.8,
+      "id": "menu"
+    },
+    "explore": {
+      "source": "district",
+      "fadeOutSeconds": 0.6,
+      "fadeInSeconds": 1.3
+    },
+    "combat": {
+      "source": "district",
+      "fadeOutSeconds": 0.65,
+      "fadeInSeconds": 1.4
+    },
+    "boss": {
+      "source": "track",
+      "fadeOutSeconds": 0.55,
+      "fadeInSeconds": 0.6,
+      "id": "boss"
+    },
+    "xmas": {
+      "source": "sound",
+      "fadeOutSeconds": 0.75,
+      "fadeInSeconds": 1.3,
+      "id": "xmas"
+    },
+    "gameover": {
+      "source": "sound",
+      "fadeOutSeconds": 0.75,
+      "fadeInSeconds": 1.3,
+      "id": "gameover"
+    }
+  },
+  "duck": {
+    "boss": 0.84,
+    "combatBase": 0.9,
+    "combatPerAttacker": 0.045,
+    "maxAttackers": 4,
+    "combatPerWindup": 0.03,
+    "maxWindups": 3,
+    "combatFloor": 0.66,
+    "attackSeconds": 0.09,
+    "releaseSeconds": 0.85
+  },
+  "treeRadiusPx": 230,
+  "treeReleasePx": 320
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Theke",
+  "sprites": ["props/bar_counter_0", "props/bar_counter_1"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "low",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 90,
+  "body": {
+    "xPx": -24,
+    "yPx": -9,
+    "widthPx": 48,
+    "heightPx": 28
+  }
+}

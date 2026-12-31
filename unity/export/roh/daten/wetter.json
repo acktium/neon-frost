@@ -1,0 +1,148 @@
+{
+  "_kopf": {
+    "tabelle": "wetter",
+    "herkunft": "game.Weather.STATES/NEXT/GUST_*",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "dur s von-bis; Anteile 0-1. Folge kann mehrfach nennen = wahrscheinlicher.",
+    "anzahl": 3
+  },
+  "daten": {
+    "zustaende": {
+      "schnee": {
+        "snow": 0.8,
+        "rain": 0,
+        "storm": 0,
+        "fog": 0.15,
+        "clouds": 0.3,
+        "sun": 0,
+        "wind": 0.25,
+        "amb": 1,
+        "dur": [60, 90],
+        "name": "Schneefall",
+        "hint": ""
+      },
+      "bewoelkt": {
+        "snow": 0.12,
+        "rain": 0,
+        "storm": 0,
+        "fog": 0.35,
+        "clouds": 0.8,
+        "sun": 0,
+        "wind": 0.2,
+        "amb": 0.94,
+        "dur": [40, 55],
+        "name": "Wolken ziehen auf",
+        "hint": ""
+      },
+      "regen": {
+        "snow": 0,
+        "rain": 0.7,
+        "storm": 0.1,
+        "fog": 0.25,
+        "clouds": 0.6,
+        "sun": 0,
+        "wind": 0.4,
+        "amb": 0.88,
+        "dur": [45, 60],
+        "name": "Eisregen",
+        "hint": "dämpft Schritte, löscht Feuer"
+      },
+      "sturm": {
+        "snow": 0,
+        "rain": 1,
+        "storm": 0.9,
+        "fog": 0.3,
+        "clouds": 0.9,
+        "sun": 0,
+        "wind": 0.9,
+        "amb": 0.74,
+        "dur": [32, 42],
+        "name": "Gewitter",
+        "hint": "Blitz-Ring am Boden = weggehen"
+      },
+      "blizzard": {
+        "snow": 1,
+        "rain": 0,
+        "storm": 1,
+        "fog": 0.5,
+        "clouds": 0.8,
+        "sun": 0,
+        "wind": 1,
+        "amb": 0.84,
+        "dur": [32, 42],
+        "name": "Schneesturm",
+        "hint": "Böen nehmen kurz die Sicht"
+      },
+      "sonne": {
+        "snow": 0.08,
+        "rain": 0,
+        "storm": 0,
+        "fog": 0.04,
+        "clouds": 0.25,
+        "sun": 1,
+        "wind": 0.1,
+        "amb": 1.38,
+        "dur": [45, 60],
+        "name": "Die Sonne bricht durch",
+        "hint": "Läden 15 % billiger"
+      },
+      "klar": {
+        "snow": 0.03,
+        "rain": 0,
+        "storm": 0,
+        "fog": 0.08,
+        "clouds": 0.1,
+        "sun": 0,
+        "wind": 0.08,
+        "amb": 1.12,
+        "dur": [40, 55],
+        "name": "Sternklare Nacht",
+        "hint": "Gegner sehen weiter"
+      }
+    },
+    "folge": {
+      "schnee": [
+        "bewoelkt",
+        "bewoelkt",
+        "blizzard",
+        "klar"
+      ],
+      "bewoelkt": [
+        "regen",
+        "schnee",
+        "sonne"
+      ],
+      "regen": [
+        "sturm",
+        "sturm",
+        "bewoelkt"
+      ],
+      "sturm": [
+        "sonne",
+        "sonne",
+        "bewoelkt"
+      ],
+      "blizzard": [
+        "schnee",
+        "sonne"
+      ],
+      "sonne": [
+        "bewoelkt",
+        "schnee",
+        "klar"
+      ],
+      "klar": [
+        "schnee",
+        "bewoelkt"
+      ]
+    },
+    "boe": {
+      "GUST_FADE": 1.5,
+      "GUST_LEN": 4,
+      "GUST_PAUSE": [10, 15],
+      "GUST_FOG": 0.72,
+      "GUST_DARK": 0.22,
+      "GUST_SIGHT": 0.6
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Neues Item",
+  "description": "Heilt {use.health} LP. Selten, also gut überlegen, wann.",
+  "icon": "icons/medkit",
+  "shopPriceCredits": 35,
+  "lootWeight": 2,
+  "vendingWeight": 2,
+  "sound": "heal",
+  "use": {
+    "type": "heal",
+    "health": 55
+  }
+}

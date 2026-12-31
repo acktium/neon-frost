@@ -1,0 +1,101 @@
+{
+  "_kopf": {
+    "tabelle": "bosse",
+    "herkunft": "data.NPCS, const.BOSS_FLOORS, actors.BOSS_ATTACKS, actors.BOSS_RAGE_*, actors.boss_summon_plan/_threshold",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Schaden, Maße und Takte der Angriffe: konstanten_aus_code, Gruppen boss*. Weitere Werte: balance.skalierung",
+    "anzahl": 5
+  },
+  "daten": {
+    "bosse": {
+      "krampus": {
+        "name": "K.R.A.M.P.U.S.",
+        "hp": 2500,
+        "speed": 128,
+        "body": "armor",
+        "faction": "corp",
+        "weapon": null,
+        "dmg": 1,
+        "sight": 900,
+        "radius": 34,
+        "credits": [120, 160],
+        "flying": false,
+        "flee": false,
+        "scale": 1,
+        "kampfart": false
+      },
+      "nikolaus": {
+        "name": "N.I.K.O.L.A.U.S.",
+        "hp": 3100,
+        "speed": 104,
+        "body": "robot",
+        "faction": "corp",
+        "weapon": null,
+        "dmg": 1,
+        "sight": 1000,
+        "radius": 42,
+        "credits": [0, 0],
+        "flying": false,
+        "flee": false,
+        "scale": 1,
+        "kampfart": false
+      }
+    },
+    "ebenen": {
+      "krampus": 6,
+      "nikolaus": 10
+    },
+    "angriffe": {
+      "charge": {
+        "name": "Ansturm",
+        "ansage": 0.95
+      },
+      "chain": {
+        "name": "Kette",
+        "ansage": 1.05
+      },
+      "carpet": {
+        "name": "Geschenk-Teppich",
+        "ansage": 0.6
+      },
+      "sweep": {
+        "name": "Stampfstoß",
+        "ansage": 0.85
+      },
+      "volley": {
+        "name": "Kugelring",
+        "ansage": 0.9
+      },
+      "spiral": {
+        "name": "Spirale",
+        "ansage": 0.8
+      },
+      "mortar": {
+        "name": "Mörser",
+        "ansage": 0.5
+      },
+      "laser": {
+        "name": "Laser",
+        "ansage": 0.9
+      }
+    },
+    "raserei": {
+      "BOSS_RAGE_FRAC": 0.4,
+      "BOSS_RAGE_DMG": 1.2
+    },
+    "beschwoerung": {
+      "krampus": {
+        "beschwoerungen": 1,
+        "helfer": 2,
+        "helferZuZweit": 3,
+        "beiLebensanteil": [0.5]
+      },
+      "nikolaus": {
+        "beschwoerungen": 2,
+        "helfer": 3,
+        "helferZuZweit": 4,
+        "beiLebensanteil": [0.6667, 0.3333]
+      }
+    }
+  }
+}

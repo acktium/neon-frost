@@ -1,0 +1,2402 @@
+{
+  "_kopf": {
+    "tabelle": "konstanten_aus_code",
+    "herkunft": "Muster KONSTANTEN in export_daten.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "wert, einheit, quelle je Eintrag. Mehrteilige Werte als Liste.",
+    "anzahl": 63
+  },
+  "daten": {
+    "rueckstoss": {
+      "hoechsttempo": {
+        "wert": 780,
+        "einheit": "px/s",
+        "quelle": "actors.py:Actor.knock"
+      },
+      "abklingRate": {
+        "wert": 9,
+        "einheit": "1/s (exp)",
+        "quelle": "actors.py:Actor.apply_knock"
+      },
+      "stoppUnter": {
+        "wert": 8,
+        "einheit": "px/s (Betragssumme)",
+        "quelle": "actors.py:Actor.apply_knock"
+      },
+      "wandaufprallAb": {
+        "wert": 300,
+        "einheit": "px/s",
+        "quelle": "actors.py:Actor.apply_knock"
+      },
+      "wandaufprallPause": {
+        "wert": 0.4,
+        "einheit": "s",
+        "quelle": "actors.py:Actor.apply_knock"
+      }
+    },
+    "spieler": {
+      "rollePause": {
+        "wert": 0.9,
+        "einheit": "s",
+        "quelle": "actors.py:Player.__init__"
+      },
+      "farbeSpieler0": {
+        "wert": [80, 230, 255],
+        "einheit": "RGB",
+        "quelle": "actors.py:Player.__init__"
+      },
+      "farbeSpieler1": {
+        "wert": [255, 90, 220],
+        "einheit": "RGB",
+        "quelle": "actors.py:Player.__init__"
+      },
+      "tempoStim": {
+        "wert": 1.25,
+        "einheit": "Faktor",
+        "quelle": "actors.py:Player.speed"
+      },
+      "schadenGluehwein": {
+        "wert": 1.4,
+        "einheit": "Faktor",
+        "quelle": "actors.py:Player.dmg_mult"
+      },
+      "stimAbklingen": {
+        "wert": 2,
+        "einheit": "Faktor auf das Laden der Fähigkeit",
+        "quelle": "actors.py:Player.update"
+      },
+      "gluehweinSchwanken": {
+        "wert": [5, 0.05],
+        "einheit": "(Kreisfrequenz 1/s, Ausschlag Radiant)",
+        "quelle": "actors.py:Player.update"
+      },
+      "beschleunigung": {
+        "wert": [5, 3.5, 26, 14],
+        "einheit": "1/s (exp): Eis bremsen, Eis, Boden bremsen, Boden",
+        "quelle": "actors.py:Player.update"
+      },
+      "stoppUnterQuadrat": {
+        "wert": 144,
+        "einheit": "(px/s)^2",
+        "quelle": "actors.py:Player.update"
+      },
+      "gilt_als_bewegt_ab": {
+        "wert": 30,
+        "einheit": "px/s (Betragssumme)",
+        "quelle": "actors.py:Player.update"
+      },
+      "kollisionsradius": {
+        "wert": 0.8,
+        "einheit": "Faktor auf den Radius",
+        "quelle": "actors.py:Player.update"
+      }
+    },
+    "nachladen": {
+      "teilNachladen": {
+        "wert": 0.6,
+        "einheit": "Faktor der Nachladezeit bei nicht leerem Magazin",
+        "quelle": "actors.py:gun_state"
+      },
+      "ohneAngabe": {
+        "wert": 1.2,
+        "einheit": "s",
+        "quelle": "actors.py:gun_state"
+      }
+    },
+    "eingabepuffer": {
+      "rolle": {
+        "wert": 0.35,
+        "einheit": "s",
+        "quelle": "actors.py:Player.update"
+      },
+      "rolleWaehrendPause": {
+        "wert": [0.35, 0.12, 0.05],
+        "einheit": "s (Höchstwert, Mindestwert, Zuschlag zur Restpause)",
+        "quelle": "actors.py:Player.update"
+      },
+      "faehigkeitWaehrendPause": {
+        "wert": [0.4, 0.05],
+        "einheit": "s (Höchstwert, Zuschlag)",
+        "quelle": "actors.py:Player.update"
+      },
+      "faehigkeit": {
+        "wert": 0.35,
+        "einheit": "s",
+        "quelle": "actors.py:Player.update"
+      },
+      "schuss": {
+        "wert": [2.5, 0.35, 0.1],
+        "einheit": "s (Höchstwert, Mindestwert, Zuschlag zur Wartezeit)",
+        "quelle": "actors.py:Player.update"
+      },
+      "waffenwechsel": {
+        "wert": 0.35,
+        "einheit": "s",
+        "quelle": "actors.py:Player.update"
+      },
+      "gegenstand": {
+        "wert": 0.35,
+        "einheit": "s",
+        "quelle": "actors.py:Player.update"
+      },
+      "gegenstandWahl": {
+        "wert": 0.35,
+        "einheit": "s",
+        "quelle": "actors.py:Player.update"
+      },
+      "interagieren": {
+        "wert": 0.3,
+        "einheit": "s",
+        "quelle": "actors.py:Player.update"
+      },
+      "nahkampf": {
+        "wert": 0.35,
+        "einheit": "s",
+        "quelle": "actors.py:Player.update"
+      },
+      "standard": {
+        "wert": 0.35,
+        "einheit": "s",
+        "quelle": "inputs.py:PressBuffer.press"
+      }
+    },
+    "rolle": {
+      "tempo": {
+        "wert": 560,
+        "einheit": "px/s",
+        "quelle": "actors.py:Player.update"
+      },
+      "dauer": {
+        "wert": 0.26,
+        "einheit": "s",
+        "quelle": "actors.py:Player.update"
+      },
+      "unverwundbar": {
+        "wert": 0.3,
+        "einheit": "s",
+        "quelle": "actors.py:Player.update"
+      },
+      "sprunghiebFenster": {
+        "wert": 0.5,
+        "einheit": "s",
+        "quelle": "actors.py:Player.update"
+      },
+      "profilStart_px_s": {
+        "wert": [380, 260, 560],
+        "einheit": "px/s (Grundwert, Anteil, Bezug): (Grundwert + Anteil * Restanteil) / Bezug",
+        "quelle": "actors.py:Player.update"
+      },
+      "schwungNachRolle": {
+        "wert": 0.62,
+        "einheit": "Faktor",
+        "quelle": "actors.py:Player.update"
+      }
+    },
+    "schritte": {
+      "abstand": {
+        "wert": [0.16, 0.52, 62, 60],
+        "einheit": "s (Mindestwert, Höchstwert, Strecke px, Mindesttempo px/s)",
+        "quelle": "actors.py:Player.update"
+      },
+      "schleichen": {
+        "wert": 1.35,
+        "einheit": "Faktor",
+        "quelle": "actors.py:Player.update"
+      }
+    },
+    "zielhilfe": {
+      "kegelMaus": {
+        "wert": 0.22,
+        "einheit": "Radiant",
+        "quelle": "actors.py:Player.update"
+      },
+      "kegelNurBewegung": {
+        "wert": 0.6,
+        "einheit": "Radiant",
+        "quelle": "actors.py:Player.update"
+      },
+      "kegelStick": {
+        "wert": 0.35,
+        "einheit": "Radiant",
+        "quelle": "actors.py:Player.update"
+      },
+      "reichweite": {
+        "wert": 520,
+        "einheit": "px",
+        "quelle": "game.py:Game.aim_assist"
+      },
+      "abstandsgewicht": {
+        "wert": 4000,
+        "einheit": "px je Radiant",
+        "quelle": "game.py:Game.aim_assist"
+      }
+    },
+    "nahkampf": {
+      "sprunghiebSchaden": {
+        "wert": 1.8,
+        "einheit": "Faktor",
+        "quelle": "actors.py:Player.update"
+      },
+      "sprunghiebSatz": {
+        "wert": 520,
+        "einheit": "px/s",
+        "quelle": "actors.py:Player.update"
+      },
+      "sprunghiebUnverwundbar": {
+        "wert": 0.2,
+        "einheit": "s",
+        "quelle": "actors.py:Player.update"
+      },
+      "ueberwaeltigenNachlauf": {
+        "wert": 0.35,
+        "einheit": "s",
+        "quelle": "actors.py:Player.update"
+      },
+      "minigunAnlaufAbklingen": {
+        "wert": 2,
+        "einheit": "1/s",
+        "quelle": "actors.py:Player.update"
+      },
+      "sprunghiebReichweite": {
+        "wert": 1.45,
+        "einheit": "Faktor",
+        "quelle": "game.py:Game.melee_attack"
+      },
+      "schwungDauer": {
+        "wert": 0.16,
+        "einheit": "s",
+        "quelle": "game.py:Game.melee_attack"
+      },
+      "sprunghiebRueckstoss": {
+        "wert": [2, 240],
+        "einheit": "(Faktor, Zuschlag px/s)",
+        "quelle": "game.py:Game.melee_attack"
+      },
+      "kachelschadenHammer": {
+        "wert": 80,
+        "einheit": "Schaden",
+        "quelle": "game.py:Game.melee_attack"
+      },
+      "kachelschadenSaege": {
+        "wert": 9,
+        "einheit": "Schaden",
+        "quelle": "game.py:Game.melee_attack"
+      },
+      "kachelschadenBrecher": {
+        "wert": 30,
+        "einheit": "Schaden",
+        "quelle": "game.py:Game.melee_attack"
+      },
+      "verschlosseneTuer": {
+        "wert": [2, 0.18],
+        "einheit": "(Mindestwert, Anteil Waffenschaden)",
+        "quelle": "game.py:Game.melee_attack"
+      },
+      "verschlosseneTuerLaerm": {
+        "wert": 420,
+        "einheit": "px",
+        "quelle": "game.py:Game.melee_attack"
+      },
+      "kachel": {
+        "wert": 0.6,
+        "einheit": "Anteil Waffenschaden",
+        "quelle": "game.py:Game.melee_attack"
+      }
+    },
+    "drohneDesSpielers": {
+      "geschossTempo": {
+        "wert": 900,
+        "einheit": "px/s",
+        "quelle": "actors.py:Player.update"
+      }
+    },
+    "gegnerGrundwerte": {
+      "bossLebenJeEbene": {
+        "wert": 0.08,
+        "einheit": "Anteil je Ebene über 1",
+        "quelle": "actors.py:NPC.__init__"
+      },
+      "soloLeben": {
+        "wert": 0.85,
+        "einheit": "Faktor",
+        "quelle": "actors.py:NPC.__init__"
+      },
+      "tempoNahkaempfer": {
+        "wert": 0.9,
+        "einheit": "Faktor auf NPCS.speed",
+        "quelle": "actors.py:NPC.__init__"
+      },
+      "tempoSchuetze": {
+        "wert": 0.85,
+        "einheit": "Faktor auf NPCS.speed",
+        "quelle": "actors.py:NPC.__init__"
+      },
+      "kopfstart": {
+        "wert": 0.6,
+        "einheit": "s (fest, zufällig bis +1)",
+        "quelle": "actors.py:NPC.__init__"
+      },
+      "bossErsterAngriff": {
+        "wert": 2.5,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.__init__"
+      }
+    },
+    "cyberpsycho": {
+      "leben": {
+        "wert": [355, 82, 0.78],
+        "einheit": "(Grundwert, je Ebene, Faktor solo)",
+        "quelle": "actors.py:NPC.make_psycho"
+      },
+      "tempo": {
+        "wert": 1.05,
+        "einheit": "Faktor",
+        "quelle": "actors.py:NPC.make_psycho"
+      },
+      "schaden": {
+        "wert": 1.45,
+        "einheit": "Faktor",
+        "quelle": "actors.py:NPC.make_psycho"
+      },
+      "sicht": {
+        "wert": 620,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.make_psycho"
+      },
+      "hackkonterChance": {
+        "wert": 0.45,
+        "einheit": "Anteil (nur guard, gunner)",
+        "quelle": "actors.py:NPC.make_psycho"
+      },
+      "ersterSpezialangriff": {
+        "wert": [2.5, 4.5],
+        "einheit": "s (von, bis)",
+        "quelle": "actors.py:NPC.make_psycho"
+      },
+      "berserkerUnter": {
+        "wert": 0.35,
+        "einheit": "Anteil Leben",
+        "quelle": "actors.py:NPC.update"
+      },
+      "berserkerSchild": {
+        "wert": 35,
+        "einheit": "Schildpunkte",
+        "quelle": "actors.py:NPC.update"
+      },
+      "berserkerSchaden": {
+        "wert": 1.15,
+        "einheit": "Faktor",
+        "quelle": "actors.py:NPC.update"
+      },
+      "pauseMantis": {
+        "wert": 6,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.psycho_special"
+      },
+      "pauseSandevistan": {
+        "wert": 7,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.psycho_special"
+      },
+      "pauseSchockwelle": {
+        "wert": 8,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.psycho_special"
+      },
+      "pauseHackkonter": {
+        "wert": 9,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.psycho_special"
+      },
+      "mantisSprung": {
+        "wert": 720,
+        "einheit": "px/s",
+        "quelle": "actors.py:NPC.psycho_special"
+      },
+      "sandevistanSatz": {
+        "wert": 560,
+        "einheit": "px/s",
+        "quelle": "actors.py:NPC.psycho_special"
+      },
+      "sandevistanDauer": {
+        "wert": 0.85,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.psycho_special"
+      },
+      "schockwelleRadius": {
+        "wert": 145,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.psycho_special"
+      },
+      "schockwelleSchaden": {
+        "wert": 18,
+        "einheit": "Schaden (mal Gegnerfaktor)",
+        "quelle": "actors.py:NPC.psycho_special"
+      },
+      "schockwelleRueckstoss": {
+        "wert": 360,
+        "einheit": "px/s",
+        "quelle": "actors.py:NPC.psycho_special"
+      },
+      "hackkonterFaehigkeit": {
+        "wert": 2.2,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.psycho_special"
+      },
+      "hackkonterFeuer": {
+        "wert": 0.45,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.psycho_special"
+      },
+      "reichweiteMantis": {
+        "wert": [145, 340],
+        "einheit": "px (von, bis)",
+        "quelle": "actors.py:NPC.psycho_try_special"
+      },
+      "reichweiteSandevistan": {
+        "wert": [150, 440],
+        "einheit": "px (von, bis)",
+        "quelle": "actors.py:NPC.psycho_try_special"
+      },
+      "reichweiteSchockwelle": {
+        "wert": 155,
+        "einheit": "px (bis)",
+        "quelle": "actors.py:NPC.psycho_try_special"
+      },
+      "reichweiteHackkonter": {
+        "wert": 320,
+        "einheit": "px (bis)",
+        "quelle": "actors.py:NPC.psycho_try_special"
+      },
+      "ansageMantis": {
+        "wert": 0.65,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.psycho_try_special"
+      },
+      "ansageSandevistan": {
+        "wert": 0.55,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.psycho_try_special"
+      },
+      "ansageSchockwelle": {
+        "wert": 0.8,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.psycho_try_special"
+      },
+      "ansageHackkonter": {
+        "wert": 0.7,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.psycho_try_special"
+      }
+    },
+    "gegnerReaktion": {
+      "psychoSpezialSperreNachTreffer": {
+        "wert": 3.5,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.on_hit"
+      },
+      "mindestReaktion": {
+        "wert": 0.5,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.on_hit"
+      },
+      "mindestAngriffspause": {
+        "wert": 0.7,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.on_hit"
+      },
+      "reaktionPsycho": {
+        "wert": 0.65,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.think"
+      },
+      "reaktionFest": {
+        "wert": 0.95,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.think"
+      },
+      "reaktionZufall": {
+        "wert": 0.4,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.think"
+      },
+      "alarmzeichen": {
+        "wert": 0.9,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.think"
+      },
+      "verfolgungOhneSicht": {
+        "wert": 5,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.think"
+      },
+      "zivilistenFluchtVorPsycho": {
+        "wert": 460,
+        "einheit": "(Reichweite px)",
+        "quelle": "actors.py:NPC.think"
+      }
+    },
+    "gegnerBewegung": {
+      "denktakt": {
+        "wert": [0.22, 0.1],
+        "einheit": "s (fest, zufällig)",
+        "quelle": "actors.py:NPC.update"
+      },
+      "bedraengtUnter": {
+        "wert": 420,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.update"
+      },
+      "zielSperre": {
+        "wert": 0.2,
+        "einheit": "s vor dem Schlag",
+        "quelle": "actors.py:NPC.update"
+      },
+      "nahkampfSchritt": {
+        "wert": 0.13,
+        "einheit": "(s vor dem Schlag)",
+        "quelle": "actors.py:NPC.update"
+      },
+      "nahkampfSchrittTempo": {
+        "wert": 260,
+        "einheit": "px/s",
+        "quelle": "actors.py:NPC.update"
+      },
+      "warteringAussen": {
+        "wert": 235,
+        "einheit": "px (ohne Angriffsmarke)",
+        "quelle": "actors.py:NPC.update"
+      },
+      "warteringInnen": {
+        "wert": 150,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.update"
+      },
+      "warteringTempo": {
+        "wert": 0.8,
+        "einheit": "Faktor heran",
+        "quelle": "actors.py:NPC.update"
+      },
+      "warteringTempoZurueck": {
+        "wert": 0.55,
+        "einheit": "Faktor zurück",
+        "quelle": "actors.py:NPC.update"
+      },
+      "warteringTempoSeitlich": {
+        "wert": 0.3,
+        "einheit": "Faktor seitlich",
+        "quelle": "actors.py:NPC.update"
+      },
+      "schlagreichweite": {
+        "wert": 0.8,
+        "einheit": "Anteil von reach",
+        "quelle": "actors.py:NPC.update"
+      },
+      "flankenVersatz": {
+        "wert": 95,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.update"
+      },
+      "sprungTempoNahkampf": {
+        "wert": 700,
+        "einheit": "px/s",
+        "quelle": "actors.py:NPC.update"
+      },
+      "zweiteAnsageWarten": {
+        "wert": 0.24,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.update"
+      },
+      "ansageTempo": {
+        "wert": 0.35,
+        "einheit": "Faktor",
+        "quelle": "actors.py:NPC.update"
+      },
+      "flankierPause": {
+        "wert": [3.4, 1.8],
+        "einheit": "s (fest, zufällig)",
+        "quelle": "actors.py:NPC.update"
+      },
+      "wunschabstandHeavy": {
+        "wert": 195,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.update"
+      },
+      "wunschabstandFlanker": {
+        "wert": 232,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.update"
+      },
+      "wunschabstandAnker": {
+        "wert": 318,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.update"
+      },
+      "wunschabstandSonst": {
+        "wert": 278,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.update"
+      },
+      "heranrueckenAb": {
+        "wert": 1.35,
+        "einheit": "Faktor auf den Wunschabstand",
+        "quelle": "actors.py:NPC.update"
+      },
+      "rueckzug": {
+        "wert": [-0.6, 0.55, 0.5],
+        "einheit": "(Tempo, unter Anteil des Wunschabstands, Vorrücken darüber)",
+        "quelle": "actors.py:NPC.update"
+      },
+      "seitlichFlanker": {
+        "wert": 0.55,
+        "einheit": "Anteil Tempo",
+        "quelle": "actors.py:NPC.update"
+      },
+      "seitlichAnker": {
+        "wert": 0.15,
+        "einheit": "Anteil Tempo",
+        "quelle": "actors.py:NPC.update"
+      },
+      "seitlichSonst": {
+        "wert": 0.3,
+        "einheit": "Anteil Tempo",
+        "quelle": "actors.py:NPC.update"
+      },
+      "sprungTempoSchuetze": {
+        "wert": 600,
+        "einheit": "px/s",
+        "quelle": "actors.py:NPC.update"
+      },
+      "salveSmg": {
+        "wert": 3,
+        "einheit": "Schuss je Angriff",
+        "quelle": "actors.py:NPC.update"
+      },
+      "salvenabstand": {
+        "wert": 0.22,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.update"
+      },
+      "ohneMarkeErneut": {
+        "wert": [0.4, 0.35],
+        "einheit": "s (fest, zufällig)",
+        "quelle": "actors.py:NPC.update"
+      },
+      "glaettungKampf": {
+        "wert": 11,
+        "einheit": "1/s (exp)",
+        "quelle": "actors.py:NPC.update"
+      },
+      "glaettungRuhig": {
+        "wert": 9,
+        "einheit": "1/s (exp)",
+        "quelle": "actors.py:NPC.update"
+      },
+      "glaettungBremsen": {
+        "wert": 1.7,
+        "einheit": "Faktor",
+        "quelle": "actors.py:NPC.update"
+      },
+      "kollisionsradius": {
+        "wert": 0.75,
+        "einheit": "Faktor auf den Radius",
+        "quelle": "actors.py:NPC.update"
+      },
+      "drehenBeiVerdacht": {
+        "wert": 2.4,
+        "einheit": "Radiant/s",
+        "quelle": "actors.py:NPC.update"
+      }
+    },
+    "angriffsmarken": {
+      "spaetAbEbene": {
+        "wert": 7,
+        "einheit": "Ebene",
+        "quelle": "actors.py:NPC.token_free"
+      },
+      "bedraengerJeZiel": {
+        "wert": 2,
+        "einheit": "Nahkämpfer zugleich",
+        "quelle": "actors.py:NPC.update_press"
+      },
+      "bedraengerVerliertNach": {
+        "wert": 4,
+        "einheit": "s ohne Nähe",
+        "quelle": "actors.py:NPC.update_press"
+      }
+    },
+    "gegnerAngriff": {
+      "pauseNahkampf": {
+        "wert": [1.05, 1.9],
+        "einheit": "s (Mindestwert, Zähler durch Waffenrate)",
+        "quelle": "actors.py:NPC.do_attack"
+      },
+      "pauseSchuss": {
+        "wert": [1.95, 0.95, 1.35],
+        "einheit": "s (fest, zufällig, Faktor Schrotflinte)",
+        "quelle": "actors.py:NPC.do_attack"
+      }
+    },
+    "gegnerRuhig": {
+      "tempoUmhergehen": {
+        "wert": 0.45,
+        "einheit": "Faktor",
+        "quelle": "actors.py:NPC.calm_move"
+      },
+      "tempoPsycho": {
+        "wert": 0.9,
+        "einheit": "Faktor",
+        "quelle": "actors.py:NPC.calm_move"
+      },
+      "tempoZurueckZumPosten": {
+        "wert": 0.6,
+        "einheit": "Faktor",
+        "quelle": "actors.py:NPC.calm_move"
+      }
+    },
+    "boss": {
+      "erwachtUnter": {
+        "wert": 520,
+        "einheit": "px mit Sichtlinie",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "beruehrungSchaden": {
+        "wert": 24,
+        "einheit": "Schaden",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "beruehrungPause": {
+        "wert": 0.8,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "beruehrungAbstand": {
+        "wert": 4,
+        "einheit": "px über beide Radien",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "phase3Ruhe": {
+        "wert": 2,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "phase3WachenAbstand": {
+        "wert": 190,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "phase3WachenBetaeubt": {
+        "wert": [2, 0.3],
+        "einheit": "s (fest, je Nummer)",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "phase3WachenLeben": {
+        "wert": 1.5,
+        "einheit": "Faktor",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "beschwoerungHoechstensHelferDa": {
+        "wert": 3,
+        "einheit": "Anzahl",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "beschwoerungRuhe": {
+        "wert": 1.5,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "naehertSichAb": {
+        "wert": 150,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "nahangriffUnter": {
+        "wert": 190,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "mittelangriffUnter": {
+        "wert": 450,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "moerserEinschlag": {
+        "wert": [85, 42],
+        "einheit": "(Radius px, Schaden)",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "ruheNachAngriff": {
+        "wert": [1.2, 2],
+        "einheit": "s (Mindestwert, Höchstwert)",
+        "quelle": "actors.py:NPC.end_mode"
+      },
+      "naechsterAngriff": {
+        "wert": 0.6,
+        "einheit": "s nach der Ruhe",
+        "quelle": "actors.py:NPC.end_mode"
+      }
+    },
+    "bossAnsturm": {
+      "zieltBis": {
+        "wert": 0.65,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "ansageBis": {
+        "wert": 0.95,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "laufBis": {
+        "wert": 1.65,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "tempo": {
+        "wert": 580,
+        "einheit": "px/s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "trefferZuschlag": {
+        "wert": 22,
+        "einheit": "px über Bossradius",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "schadenKrampus": {
+        "wert": 46,
+        "einheit": "Schaden",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "schadenNikolaus": {
+        "wert": 40,
+        "einheit": "Schaden",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "rueckstoss": {
+        "wert": 700,
+        "einheit": "px/s",
+        "quelle": "actors.py:NPC.boss_update"
+      }
+    },
+    "bossKette": {
+      "zieltBis": {
+        "wert": 0.7,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "ansageBis": {
+        "wert": 1.05,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "laenge": {
+        "wert": 470,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "halbeBreite": {
+        "wert": 28,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "schaden": {
+        "wert": 14,
+        "einheit": "Schaden",
+        "quelle": "actors.py:NPC.boss_update"
+      }
+    },
+    "bossTeppich": {
+      "start": {
+        "wert": 0.6,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "reiheAbstand": {
+        "wert": [170, 180],
+        "einheit": "px (erste, je weitere)",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "spaltenAbstand": {
+        "wert": [270, 135, 67],
+        "einheit": "px (Abstand, Versatz jeder zweiten Reihe, Grundversatz)",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "zuender": {
+        "wert": [2, 0.7],
+        "einheit": "s (erste Reihe, je weitere)",
+        "quelle": "actors.py:NPC.boss_update"
+      }
+    },
+    "bossStampfstoss": {
+      "ansageBis": {
+        "wert": 0.85,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "radius": {
+        "wert": 155,
+        "einheit": "px",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "schaden": {
+        "wert": 42,
+        "einheit": "Schaden",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "rueckstoss": {
+        "wert": 650,
+        "einheit": "px/s",
+        "quelle": "actors.py:NPC.boss_update"
+      }
+    },
+    "bossKugelring": {
+      "ringeRaserei": {
+        "wert": 3,
+        "einheit": "Anzahl",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "ringe": {
+        "wert": 2,
+        "einheit": "Anzahl",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "takt": {
+        "wert": [0.9, 0.75],
+        "einheit": "s (erster Ring, je weiterer)",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "kugelnKrampus": {
+        "wert": 10,
+        "einheit": "je Ring",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "kugelnNikolaus": {
+        "wert": 12,
+        "einheit": "je Ring",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "kugel": {
+        "wert": [170, 18],
+        "einheit": "(Tempo px/s, Schaden)",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "kugelLebenRadius": {
+        "wert": [3.2, 7],
+        "einheit": "(s, px)",
+        "quelle": "actors.py:NPC.boss_update"
+      }
+    },
+    "bossSpirale": {
+      "start": {
+        "wert": 0.8,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "drehung": {
+        "wert": 1.5,
+        "einheit": "Radiant/s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "armeRaserei": {
+        "wert": 3,
+        "einheit": "Anzahl",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "arme": {
+        "wert": 2,
+        "einheit": "Anzahl",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "schuesse": {
+        "wert": [15, 0.8, 0.16],
+        "einheit": "(Anzahl, erster s, Abstand s)",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "kugel": {
+        "wert": [170, 14],
+        "einheit": "(Tempo px/s, Schaden)",
+        "quelle": "actors.py:NPC.boss_update"
+      }
+    },
+    "bossMoerser": {
+      "start": {
+        "wert": 0.5,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "streuung": {
+        "wert": [60, 70],
+        "einheit": "px (fest, zufällig)",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "zuender": {
+        "wert": [1.6, 0.5],
+        "einheit": "s (erste Marke, je weitere)",
+        "quelle": "actors.py:NPC.boss_update"
+      }
+    },
+    "bossLaser": {
+      "zieltBis": {
+        "wert": 0.65,
+        "einheit": "s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "startwinkel": {
+        "wert": 0.8,
+        "einheit": "Radiant neben dem Ziel",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "drehung": {
+        "wert": 0.75,
+        "einheit": "Radiant/s",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "schuesse": {
+        "wert": [32, 0.9, 0.07],
+        "einheit": "(Anzahl, erster s, Abstand s)",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "kugel": {
+        "wert": [420, 13],
+        "einheit": "(Tempo px/s, Schaden)",
+        "quelle": "actors.py:NPC.boss_update"
+      },
+      "kugelLebenRadius": {
+        "wert": [1.9, 5],
+        "einheit": "(s, px)",
+        "quelle": "actors.py:NPC.boss_update"
+      }
+    },
+    "schuss": {
+      "muendung": {
+        "wert": 22,
+        "einheit": "px vor dem Körper",
+        "quelle": "game.py:Game.fire_weapon"
+      },
+      "gegnerStreuung": {
+        "wert": 3,
+        "einheit": "Grad Zuschlag",
+        "quelle": "game.py:Game.fire_weapon"
+      },
+      "gegnerSchrotStreuung": {
+        "wert": 0.75,
+        "einheit": "Faktor bei mehreren Kugeln in Gegnerhand",
+        "quelle": "game.py:Game.fire_weapon"
+      },
+      "prallgranate": {
+        "wert": [6, 1.15],
+        "einheit": "(Radius px, Lebenszeit s)",
+        "quelle": "game.py:Game.fire_weapon"
+      },
+      "schrotTempo": {
+        "wert": [0.85, 1.1],
+        "einheit": "Faktor (von, bis)",
+        "quelle": "game.py:Game.fire_weapon"
+      },
+      "railgunRueckstoss": {
+        "wert": 300,
+        "einheit": "px/s",
+        "quelle": "game.py:Game.fire_weapon"
+      },
+      "railgunTrefferbreite": {
+        "wert": [8, 16],
+        "einheit": "px um den Strahl",
+        "quelle": "game.py:Game.fire_weapon"
+      },
+      "kettenblitzKegel": {
+        "wert": 0.5,
+        "einheit": "Radiant (erstes Ziel)",
+        "quelle": "game.py:Game.fire_weapon"
+      },
+      "rumble": {
+        "wert": [0.6, 120],
+        "einheit": "(Stärke, ms)",
+        "quelle": "game.py:Game.fire_weapon"
+      }
+    },
+    "schaden": {
+      "gegenBruder": {
+        "wert": 0.25,
+        "einheit": "Faktor",
+        "quelle": "game.py:Game.hurt"
+      },
+      "spielerRueckstoss": {
+        "wert": 0.6,
+        "einheit": "Faktor",
+        "quelle": "game.py:Game.hurt"
+      },
+      "psychoGegenZivilisten": {
+        "wert": 1.85,
+        "einheit": "Faktor",
+        "quelle": "game.py:Game.hurt"
+      },
+      "psychoAusweichen": {
+        "wert": 0.35,
+        "einheit": "Faktor im Sandevistan",
+        "quelle": "game.py:Game.hurt"
+      },
+      "rueckstossFleisch": {
+        "wert": 1.5,
+        "einheit": "Faktor",
+        "quelle": "game.py:Game.hurt"
+      },
+      "rueckstossPanzer": {
+        "wert": 0.8,
+        "einheit": "Faktor",
+        "quelle": "game.py:Game.hurt"
+      },
+      "rueckstossRoboter": {
+        "wert": 1.15,
+        "einheit": "Faktor",
+        "quelle": "game.py:Game.hurt"
+      },
+      "rueckstossNachSchaden": {
+        "wert": [0.35, 1.8, 24, 1.15],
+        "einheit": "(Mindestwert, Höchstwert, Bezugsschaden, Faktor Nahkampf)",
+        "quelle": "game.py:Game.hurt"
+      },
+      "trefferzahlStark": {
+        "wert": 1.25,
+        "einheit": "Multiplikator",
+        "quelle": "game.py:Game.hurt"
+      },
+      "trefferzahlSchwach": {
+        "wert": 0.75,
+        "einheit": "Multiplikator",
+        "quelle": "game.py:Game.hurt"
+      }
+    },
+    "beute": {
+      "credits": {
+        "wert": 1.6,
+        "einheit": "Faktor",
+        "quelle": "game.py:Game.kill"
+      },
+      "psychoCredits": {
+        "wert": 60,
+        "einheit": "Credits",
+        "quelle": "game.py:Game.kill"
+      },
+      "psychoImplantatChance": {
+        "wert": 0.4,
+        "einheit": "Anteil",
+        "quelle": "game.py:Game.kill"
+      },
+      "munition": {
+        "wert": 0.22,
+        "einheit": "Anteil",
+        "quelle": "game.py:Game.kill"
+      },
+      "munitionBisGegenstand": {
+        "wert": 0.06,
+        "einheit": "Anteil Zuschlag",
+        "quelle": "game.py:Game.kill"
+      },
+      "waffeFrueh": {
+        "wert": 0.15,
+        "einheit": "Anteil Zuschlag",
+        "quelle": "game.py:Game.kill"
+      },
+      "waffe": {
+        "wert": 0.11,
+        "einheit": "Anteil Zuschlag",
+        "quelle": "game.py:Game.kill"
+      },
+      "eliteWaffeUnter": {
+        "wert": 0.5,
+        "einheit": "Zufallswert",
+        "quelle": "game.py:Game.kill"
+      },
+      "eliteImplantatUeber": {
+        "wert": 0.975,
+        "einheit": "Zufallswert",
+        "quelle": "game.py:Game.kill"
+      },
+      "waffenwurf": {
+        "wert": [0.035, 0.15],
+        "einheit": "(je Ebene, je Bonus)",
+        "quelle": "game.py:Game.random_weapon"
+      },
+      "stufe3Ab": {
+        "wert": 1,
+        "einheit": "Wurf",
+        "quelle": "game.py:Game.random_weapon"
+      },
+      "stufe2Ab": {
+        "wert": 0.6,
+        "einheit": "Wurf",
+        "quelle": "game.py:Game.random_weapon"
+      },
+      "heilungAlsMunition": {
+        "wert": 0.5,
+        "einheit": "Anteil der gestrichenen Heilung",
+        "quelle": "game.py:Game.add_pickup"
+      },
+      "heilungAlsCredits": {
+        "wert": [8, 3],
+        "einheit": "Credits (fest, je Ebene)",
+        "quelle": "game.py:Game.add_pickup"
+      },
+      "implantatErsatzUeber": {
+        "wert": 0.1,
+        "einheit": "Zufallswert",
+        "quelle": "game.py:Game.add_pickup"
+      },
+      "implantatErsatzCredits": {
+        "wert": [60, 12],
+        "einheit": "Credits (fest, je Ebene)",
+        "quelle": "game.py:Game.add_pickup"
+      },
+      "bossCredits": {
+        "wert": 150,
+        "einheit": "Credits",
+        "quelle": "game.py:Game.boss_dead"
+      },
+      "fruehwaffeAbstand": {
+        "wert": [230, 170, 300],
+        "einheit": "px (Reihenfolge)",
+        "quelle": "combat_fx.py:_early_weapon"
+      },
+      "lautlosBonus": {
+        "wert": [25, 8],
+        "einheit": "Credits je leise erledigtem Auftrag (fest, je Ebene)",
+        "quelle": "combat_fx.py:_update"
+      }
+    },
+    "props": {
+      "safeSprengtAb": {
+        "wert": 45,
+        "einheit": "Schaden in einem Treffer",
+        "quelle": "game.py:Game.hurt_prop"
+      },
+      "fassExplosion": {
+        "wert": [120, 140, 60],
+        "einheit": "(Radius Fass px, Radius sonst px, Schaden)",
+        "quelle": "game.py:Game.hurt_prop"
+      },
+      "kisteCredits": {
+        "wert": [4, 14],
+        "einheit": "(Anteil, von, bis)",
+        "quelle": "game.py:Game.hurt_prop"
+      }
+    },
+    "explosion": {
+      "laerm": {
+        "wert": 600,
+        "einheit": "px",
+        "quelle": "game.py:Game.explode"
+      },
+      "kacheln": {
+        "wert": [60, 160, 10],
+        "einheit": "Schaden (fest, Anteil nach Abstand, Randzuschlag px)",
+        "quelle": "game.py:Game.explode"
+      },
+      "props": {
+        "wert": [40, 1.5],
+        "einheit": "(Radiuszuschlag px, Faktor)",
+        "quelle": "game.py:Game.explode"
+      },
+      "abfall": {
+        "wert": 0.6,
+        "einheit": "Anteil bis zum Rand",
+        "quelle": "game.py:Game.explode"
+      },
+      "eigenbeschuss": {
+        "wert": 0.45,
+        "einheit": "Faktor am Spieler",
+        "quelle": "game.py:Game.explode"
+      },
+      "rueckstoss": {
+        "wert": 420,
+        "einheit": "px/s",
+        "quelle": "game.py:Game.explode"
+      },
+      "fassZuender": {
+        "wert": [0.12, 0.15],
+        "einheit": "s (fest, zufällig)",
+        "quelle": "game.py:Game.explode"
+      }
+    },
+    "emp": {
+      "betaeubungBoss": {
+        "wert": 1.5,
+        "einheit": "s",
+        "quelle": "game.py:Game.emp"
+      },
+      "betaeubung": {
+        "wert": 5,
+        "einheit": "s",
+        "quelle": "game.py:Game.emp"
+      },
+      "schaden": {
+        "wert": 30,
+        "einheit": "Schaden Schock an Robotern",
+        "quelle": "game.py:Game.emp"
+      },
+      "tuerenRadius": {
+        "wert": 190,
+        "einheit": "px",
+        "quelle": "game.py:Game.emp"
+      }
+    },
+    "faehigkeiten": {
+      "rammeFuehler": {
+        "wert": 30,
+        "einheit": "px voraus",
+        "quelle": "game.py:Game.charge_step"
+      },
+      "rammePropSchaden": {
+        "wert": 200,
+        "einheit": "Schaden",
+        "quelle": "game.py:Game.charge_step"
+      },
+      "rammeNachlauf": {
+        "wert": 200,
+        "einheit": "px/s",
+        "quelle": "game.py:Game.charge_step"
+      },
+      "rammeTrefferabstand": {
+        "wert": 34,
+        "einheit": "px über Gegnerradius",
+        "quelle": "game.py:Game.charge_step"
+      },
+      "rammeRueckstoss": {
+        "wert": 700,
+        "einheit": "px/s",
+        "quelle": "game.py:Game.charge_step"
+      },
+      "bossPrallt": {
+        "wert": 260,
+        "einheit": "px/s",
+        "quelle": "game.py:Game.use_ability"
+      },
+      "dashTrefferbreite": {
+        "wert": 34,
+        "einheit": "px um die Linie",
+        "quelle": "game.py:Game.use_ability"
+      },
+      "laerm": {
+        "wert": 350,
+        "einheit": "px",
+        "quelle": "game.py:Game.use_ability"
+      },
+      "tarnungSuchzeit": {
+        "wert": 3,
+        "einheit": "s",
+        "quelle": "game.py:Game.use_ability"
+      },
+      "prallgranate": {
+        "wert": [480, 0.85, 6, 3],
+        "einheit": "(Tempo px/s, Lebenszeit s, Radius px, Abpraller)",
+        "quelle": "game.py:Game.use_ability"
+      },
+      "geschenke": {
+        "wert": [0.3, 430],
+        "einheit": "(Fächer Radiant, Tempo px/s)",
+        "quelle": "game.py:Game.use_ability"
+      },
+      "geschenkeLeben": {
+        "wert": 0.8,
+        "einheit": "s",
+        "quelle": "game.py:Game.use_ability"
+      }
+    },
+    "gegenstaende": {
+      "wurf": {
+        "wert": [470, 70],
+        "einheit": "(Tempo px/s, Schaden)",
+        "quelle": "game.py:Game.use_item"
+      },
+      "wurfLebenRadius": {
+        "wert": [0.8, 6],
+        "einheit": "(s, px)",
+        "quelle": "game.py:Game.use_item"
+      },
+      "wurfAbpraller": {
+        "wert": 3,
+        "einheit": "Anzahl",
+        "quelle": "game.py:Game.use_item"
+      }
+    },
+    "aufhelfen": {
+      "leben": {
+        "wert": 0.4,
+        "einheit": "Anteil",
+        "quelle": "game.py:Game.do_revive"
+      },
+      "unverwundbar": {
+        "wert": 2.5,
+        "einheit": "s",
+        "quelle": "game.py:Game.do_revive"
+      }
+    },
+    "interaktion": {
+      "reichweiteAufhelfen": {
+        "wert": 64,
+        "einheit": "px",
+        "quelle": "game.py:Game.interact"
+      },
+      "reichweiteFund": {
+        "wert": 46,
+        "einheit": "px",
+        "quelle": "game.py:Game.interact"
+      },
+      "reichweiteProp": {
+        "wert": 62,
+        "einheit": "px bis zur Kante",
+        "quelle": "game.py:Game.interact"
+      },
+      "reichweitePerson": {
+        "wert": 60,
+        "einheit": "px",
+        "quelle": "game.py:Game.interact"
+      },
+      "reichweiteTuer": {
+        "wert": 52,
+        "einheit": "px",
+        "quelle": "game.py:Game.interact"
+      },
+      "halteSafe": {
+        "wert": 5,
+        "einheit": "s",
+        "quelle": "game.py:Game.prop_action"
+      },
+      "halteMainframe": {
+        "wert": 5,
+        "einheit": "s",
+        "quelle": "game.py:Game.prop_action"
+      },
+      "halteTerminal": {
+        "wert": 2.5,
+        "einheit": "s",
+        "quelle": "game.py:Game.prop_action"
+      },
+      "halteGeldautomat": {
+        "wert": 3,
+        "einheit": "s",
+        "quelle": "game.py:Game.prop_action"
+      }
+    },
+    "niederlage": {
+      "kartenVersatz": {
+        "wert": 100003,
+        "einheit": "Zufallsstart",
+        "quelle": "game.py:Game.setback"
+      },
+      "leben": {
+        "wert": 0.6,
+        "einheit": "Anteil",
+        "quelle": "game.py:Game.setback"
+      },
+      "unverwundbar": {
+        "wert": 3,
+        "einheit": "s",
+        "quelle": "game.py:Game.setback"
+      },
+      "chipsSolo": {
+        "wert": 3,
+        "einheit": "Anzahl",
+        "quelle": "game.py:Game.__init__"
+      }
+    },
+    "klonchip": {
+      "warten": {
+        "wert": 1.6,
+        "einheit": "s nach dem Niedergang beider",
+        "quelle": "game.py:Game.update"
+      },
+      "leben": {
+        "wert": 0.7,
+        "einheit": "Anteil",
+        "quelle": "game.py:Game.update"
+      },
+      "unverwundbar": {
+        "wert": 3.5,
+        "einheit": "s",
+        "quelle": "game.py:Game.update"
+      },
+      "wegstossen": {
+        "wert": 230,
+        "einheit": "(Reichweite px, Betäubung s)",
+        "quelle": "game.py:Game.update"
+      },
+      "betaeubung": {
+        "wert": 2.5,
+        "einheit": "s",
+        "quelle": "game.py:Game.update"
+      },
+      "stoss": {
+        "wert": 700,
+        "einheit": "px/s",
+        "quelle": "game.py:Game.update"
+      }
+    },
+    "welt": {
+      "aktivBereich": {
+        "wert": [980, 720],
+        "einheit": "px (halbe Breite, halbe Höhe)",
+        "quelle": "game.py:Game.update"
+      },
+      "figurenAbstand": {
+        "wert": 22,
+        "einheit": "px",
+        "quelle": "game.py:Game.update"
+      },
+      "laermWandbruch": {
+        "wert": 380,
+        "einheit": "px",
+        "quelle": "game.py:Game.update"
+      }
+    },
+    "ebene": {
+      "auftragszielLeben": {
+        "wert": 2.2,
+        "einheit": "Faktor",
+        "quelle": "game.py:Game.load_floor"
+      },
+      "eliteChance": {
+        "wert": [0.04, 0.012],
+        "einheit": "Anteil (fest, je Ebene)",
+        "quelle": "game.py:Game.load_floor"
+      },
+      "psychoAbEbene": {
+        "wert": 2,
+        "einheit": "Ebene",
+        "quelle": "game.py:Game.load_floor"
+      },
+      "psychoZweiAbEbene": {
+        "wert": 8,
+        "einheit": "Ebene",
+        "quelle": "game.py:Game.load_floor"
+      },
+      "psychoEbene2Entfaellt": {
+        "wert": 0.3,
+        "einheit": "Anteil",
+        "quelle": "game.py:Game.load_floor"
+      },
+      "psychoAbstandStart": {
+        "wert": 900,
+        "einheit": "px",
+        "quelle": "game.py:Game.load_floor"
+      },
+      "lebenMindestens": {
+        "wert": 0.5,
+        "einheit": "Anteil",
+        "quelle": "game.py:Game.load_floor"
+      },
+      "unverwundbar": {
+        "wert": 2,
+        "einheit": "s",
+        "quelle": "game.py:Game.load_floor"
+      },
+      "creditsFund": {
+        "wert": [15, 4],
+        "einheit": "Credits (fest, je Ebene)",
+        "quelle": "game.py:Game.load_floor"
+      }
+    },
+    "tueren": {
+      "oeffnenAb": {
+        "wert": 0.9,
+        "einheit": "Kacheln",
+        "quelle": "game.py:Game.open_doors_near"
+      },
+      "offenGegner": {
+        "wert": 1.6,
+        "einheit": "s",
+        "quelle": "game.py:Game.open_doors_near"
+      },
+      "schliesstNichtUnter": {
+        "wert": 0.95,
+        "einheit": "Kacheln",
+        "quelle": "world.py:World.update_doors"
+      },
+      "nachlauf": {
+        "wert": 1.2,
+        "einheit": "s",
+        "quelle": "world.py:World.update_doors"
+      },
+      "verschlossenMindestschaden": {
+        "wert": 55,
+        "einheit": "Schaden ohne Werkzeug",
+        "quelle": "world.py:World.damage_tile"
+      }
+    },
+    "geschuetz": {
+      "streuung": {
+        "wert": 0.06,
+        "einheit": "Radiant",
+        "quelle": "game.py:Game.update_props"
+      },
+      "ohneAlarmAbEbene": {
+        "wert": 9,
+        "einheit": "Ebene",
+        "quelle": "game.py:Game.update_props"
+      },
+      "ebeneGrenzen": {
+        "wert": [1, 10],
+        "einheit": "Ebene",
+        "quelle": "game.py:turret_damage"
+      }
+    },
+    "geschosse": {
+      "gegnerKugelnDurchFigurenhoehe": {
+        "wert": [3, 11],
+        "einheit": "px",
+        "quelle": "game.py:Game.update_bullets"
+      },
+      "abwehrTempo": {
+        "wert": 1.3,
+        "einheit": "Faktor",
+        "quelle": "game.py:Game.update_bullets"
+      },
+      "abwehrLeben": {
+        "wert": 1,
+        "einheit": "s",
+        "quelle": "game.py:Game.update_bullets"
+      },
+      "flammeAbfall": {
+        "wert": [0.3, 1.1, 0.36],
+        "einheit": "(Mindestwert, Faktor, Lebenszeit s)",
+        "quelle": "game.py:Game.update_bullets"
+      },
+      "propSchaden": {
+        "wert": 2,
+        "einheit": "Faktor",
+        "quelle": "game.py:Game.update_bullets"
+      },
+      "kachelSchrot": {
+        "wert": 14,
+        "einheit": "Schaden",
+        "quelle": "game.py:Game.update_bullets"
+      },
+      "kachelSaege": {
+        "wert": 6,
+        "einheit": "Schaden",
+        "quelle": "game.py:Game.update_bullets"
+      },
+      "kachelKinetisch": {
+        "wert": 2.5,
+        "einheit": "Schaden",
+        "quelle": "game.py:Game.update_bullets"
+      },
+      "kachelSonst": {
+        "wert": 4,
+        "einheit": "Schaden",
+        "quelle": "game.py:Game.update_bullets"
+      },
+      "molotowZone": {
+        "wert": [85, 6],
+        "einheit": "(Radius px, Dauer s)",
+        "quelle": "game.py:Game.update_bullets"
+      },
+      "hoechstzahl": {
+        "wert": 420,
+        "einheit": "Stück",
+        "quelle": "game.py:Game.spawn_bullet"
+      }
+    },
+    "funde": {
+      "aufnehmenUnter": {
+        "wert": 24,
+        "einheit": "px",
+        "quelle": "game.py:Game.update_pickups"
+      },
+      "magnetAb": {
+        "wert": 0.4,
+        "einheit": "s nach dem Fallen",
+        "quelle": "game.py:Game.update_pickups"
+      },
+      "magnetTempo": {
+        "wert": 330,
+        "einheit": "px/s",
+        "quelle": "game.py:Game.update_pickups"
+      }
+    },
+    "wackeln": {
+      "haupt": {
+        "wert": [7, 0.45],
+        "einheit": "(Höchstwert px, Faktor)",
+        "quelle": "game.py:Game.shake"
+      },
+      "stoss": {
+        "wert": [4.5, 0.38],
+        "einheit": "(Höchstwert px, Faktor)",
+        "quelle": "game.py:Game.shake"
+      },
+      "abklingen": {
+        "wert": [18, 6],
+        "einheit": "px/s (fest, je Stärke)",
+        "quelle": "game.py:Game.update"
+      },
+      "stossAbklingen": {
+        "wert": 11,
+        "einheit": "1/s (exp)",
+        "quelle": "game.py:Game.update"
+      },
+      "blitzAbklingen": {
+        "wert": 2,
+        "einheit": "1/s",
+        "quelle": "game.py:Game.update"
+      }
+    },
+    "schwebetext": {
+      "buendelnWortX": {
+        "wert": 190,
+        "einheit": "px",
+        "quelle": "game.py:Game.float_text"
+      },
+      "buendelnZahlX": {
+        "wert": 70,
+        "einheit": "px",
+        "quelle": "game.py:Game.float_text"
+      },
+      "buendelnWortY": {
+        "wert": 110,
+        "einheit": "px",
+        "quelle": "game.py:Game.float_text"
+      },
+      "buendelnZahlY": {
+        "wert": 40,
+        "einheit": "px",
+        "quelle": "game.py:Game.float_text"
+      },
+      "stapelHoechstens": {
+        "wert": 3,
+        "einheit": "Anzahl",
+        "quelle": "game.py:Game.float_text"
+      },
+      "stapelAbstand": {
+        "wert": 17,
+        "einheit": "px",
+        "quelle": "game.py:Game.float_text"
+      },
+      "steigen": {
+        "wert": 28,
+        "einheit": "px/s",
+        "quelle": "game.py:Game.update"
+      },
+      "dauer": {
+        "wert": 0.9,
+        "einheit": "s",
+        "quelle": "game.py:Game.update"
+      }
+    },
+    "bossHelfer": {
+      "abstand": {
+        "wert": [170, 12],
+        "einheit": "px (fest, je Versuch)",
+        "quelle": "game.py:Game.boss_summon"
+      },
+      "abstandSpieler": {
+        "wert": 260,
+        "einheit": "px",
+        "quelle": "game.py:Game.boss_summon"
+      },
+      "betaeubt": {
+        "wert": [1.6, 0.3],
+        "einheit": "s (fest, je Nummer)",
+        "quelle": "game.py:Game.boss_summon"
+      }
+    },
+    "kamera": {
+      "zoomTempoSchnell": {
+        "wert": 10,
+        "einheit": "1/s",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "zoomTempo": {
+        "wert": 4.2,
+        "einheit": "1/s",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "zoomTempoGemeinsam": {
+        "wert": 2.6,
+        "einheit": "1/s",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "zoomSchnellDauer": {
+        "wert": 0.45,
+        "einheit": "s nach Zoomwechsel",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "gemeinsamPasstIn": {
+        "wert": [0.6, 0.48],
+        "einheit": "Anteil Bild (Breite, Höhe)",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "rasterHaelfte": {
+        "wert": 640,
+        "einheit": "px (Mindestbreite Bild)",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "randOben": {
+        "wert": 48,
+        "einheit": "px",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "randUnten": {
+        "wert": 64,
+        "einheit": "px",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "randSeite": {
+        "wert": 16,
+        "einheit": "px",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "folgen": {
+        "wert": 0.885,
+        "einheit": "Restanteil je Bild bei 60 Hz",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "folgenSplitSchnell": {
+        "wert": [0.8, 0.4],
+        "einheit": "Restanteil je Bild bei 60 Hz (Grenzen: Blendzeit s)",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "folgenSplitNormal": {
+        "wert": [0.84, 0.7],
+        "einheit": "Restanteil je Bild bei 60 Hz (Grenzen: Blendzeit s)",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "folgenSplitWeich": {
+        "wert": 0.88,
+        "einheit": "Restanteil je Bild bei 60 Hz (Grenzen: Blendzeit s)",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "vorausX": {
+        "wert": [22, 0.11],
+        "einheit": "(Höchstwert px, Faktor s)",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "vorausY": {
+        "wert": [16, 0.09],
+        "einheit": "(Höchstwert px, Faktor s)",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "mitteHoehe": {
+        "wert": 20,
+        "einheit": "px über den Füßen",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "sanftesAnhalten": {
+        "wert": [0.22, 95],
+        "einheit": "(Mindestanteil, Abstand px)",
+        "quelle": "game.py:Game.compute_views"
+      }
+    },
+    "split": {
+      "teilenGewolltAb": {
+        "wert": [0.5, 0.34],
+        "einheit": "Anteil Bild (Breite, Höhe)",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "zusammenNachBoss": {
+        "wert": 6,
+        "einheit": "s, s, Anteil Bild",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "zusammenNach": {
+        "wert": 2.5,
+        "einheit": "s, s, Anteil Bild",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "zusammenBreite": {
+        "wert": 0.5,
+        "einheit": "s, s, Anteil Bild",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "zusammenHoehe": {
+        "wert": 0.34,
+        "einheit": "s, s, Anteil Bild",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "teilenNach": {
+        "wert": 2.5,
+        "einheit": "s, dann Anteil Bild",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "teilenBreite": {
+        "wert": 0.8,
+        "einheit": "s, dann Anteil Bild",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "teilenHoehe": {
+        "wert": 0.62,
+        "einheit": "s, dann Anteil Bild",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "sofortBreite": {
+        "wert": 0.9,
+        "einheit": "s, dann Anteil Bild",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "sofortHoehe": {
+        "wert": 0.78,
+        "einheit": "s, dann Anteil Bild",
+        "quelle": "game.py:Game.compute_views"
+      },
+      "seitenwechselAb": {
+        "wert": [0.1, 0.6],
+        "einheit": "(Anteil Breite, Verhältnis zur Höhe)",
+        "quelle": "game.py:Game.compute_views"
+      }
+    },
+    "trefferstopp": {
+      "zeitlupe": {
+        "wert": 0.05,
+        "einheit": "Faktor auf dt",
+        "quelle": "combat_fx.py:attach"
+      },
+      "hoechstdauer": {
+        "wert": 0.06,
+        "einheit": "s",
+        "quelle": "combat_fx.py:stop"
+      },
+      "abstand": {
+        "wert": 0.2,
+        "einheit": "s",
+        "quelle": "combat_fx.py:stop"
+      },
+      "kritisch": {
+        "wert": 0.045,
+        "einheit": "s",
+        "quelle": "combat_fx.py:on_hit"
+      },
+      "nahkampfStark": {
+        "wert": 0.035,
+        "einheit": "s, Schaden, s",
+        "quelle": "combat_fx.py:on_hit"
+      },
+      "nahkampfAb": {
+        "wert": 18,
+        "einheit": "s, Schaden, s",
+        "quelle": "combat_fx.py:on_hit"
+      },
+      "nahkampf": {
+        "wert": 0.022,
+        "einheit": "s, Schaden, s",
+        "quelle": "combat_fx.py:on_hit"
+      },
+      "schuss40": {
+        "wert": 0.05,
+        "einheit": "s",
+        "quelle": "combat_fx.py:on_hit"
+      },
+      "schuss24": {
+        "wert": 0.03,
+        "einheit": "s",
+        "quelle": "combat_fx.py:on_hit"
+      },
+      "schuss17": {
+        "wert": 0.018,
+        "einheit": "s",
+        "quelle": "combat_fx.py:on_hit"
+      }
+    },
+    "trefferzahlen": {
+      "buendeln": {
+        "wert": 0.3,
+        "einheit": "s",
+        "quelle": "combat_fx.py:on_hit"
+      }
+    },
+    "taumeln": {
+      "abstand": {
+        "wert": 0.6,
+        "einheit": "s",
+        "quelle": "combat_fx.py:on_hit"
+      },
+      "dauer": {
+        "wert": [0.07, 0.2, 0.35, 0.07, 0.08, 5000],
+        "einheit": "s (fest, Höchstanteil, Faktor Schadensanteil, Nahkampf, Höchstwert Rückstoß, Teiler)",
+        "quelle": "combat_fx.py:on_hit"
+      }
+    },
+    "toeten": {
+      "wurf": {
+        "wert": [54, 0.11],
+        "einheit": "(ab Rückstoß px/s, Höchstwert px, Faktor s)",
+        "quelle": "combat_fx.py:pre_kill"
+      },
+      "stoppSchwer": {
+        "wert": 0.055,
+        "einheit": "s",
+        "quelle": "combat_fx.py:pre_kill"
+      },
+      "stopp": {
+        "wert": 0.035,
+        "einheit": "s",
+        "quelle": "combat_fx.py:pre_kill"
+      },
+      "stoppSonst": {
+        "wert": 0.025,
+        "einheit": "s",
+        "quelle": "combat_fx.py:pre_kill"
+      }
+    },
+    "rueckschlag": {
+      "wackelnSchwerst": {
+        "wert": 3.4,
+        "einheit": "Stärke",
+        "quelle": "combat_fx.py:on_fire"
+      },
+      "wackelnSchwer": {
+        "wert": 2.9,
+        "einheit": "Stärke",
+        "quelle": "combat_fx.py:on_fire"
+      },
+      "eigenerStoss": {
+        "wert": 70,
+        "einheit": "px/s",
+        "quelle": "combat_fx.py:on_fire"
+      },
+      "eigenerStossRailgun": {
+        "wert": 110,
+        "einheit": "px/s",
+        "quelle": "combat_fx.py:on_fire"
+      }
+    },
+    "elite": {
+      "panzerplatten": {
+        "wert": 1.2,
+        "einheit": "Faktor Leben",
+        "quelle": "combat_fx.py:_floor"
+      },
+      "spaetAbEbene": {
+        "wert": 6,
+        "einheit": "Ebene",
+        "quelle": "combat_fx.py:_floor"
+      }
+    },
+    "fahndung": {
+      "punkteToter": {
+        "wert": 1.2,
+        "einheit": "Hitzepunkte",
+        "quelle": "events.py:Events.on_crime"
+      },
+      "punkteDiebstahl": {
+        "wert": 0.7,
+        "einheit": "Hitzepunkte",
+        "quelle": "events.py:Events.on_crime"
+      },
+      "punkteTreffer": {
+        "wert": 0.25,
+        "einheit": "Hitzepunkte",
+        "quelle": "events.py:Events.on_crime"
+      },
+      "polizistTot": {
+        "wert": 1,
+        "einheit": "Zuschlag Hitzepunkte",
+        "quelle": "events.py:Events.on_crime"
+      },
+      "polizistTreffer": {
+        "wert": 0.35,
+        "einheit": "Zuschlag Hitzepunkte",
+        "quelle": "events.py:Events.on_crime"
+      },
+      "tatWiederholung": {
+        "wert": 4,
+        "einheit": "s",
+        "quelle": "events.py:Events.on_crime"
+      },
+      "abzugWiederholungPolizist": {
+        "wert": 0.6,
+        "einheit": "Hitzepunkte",
+        "quelle": "events.py:Events.on_crime"
+      },
+      "abzugWiederholung": {
+        "wert": 0.25,
+        "einheit": "Hitzepunkte",
+        "quelle": "events.py:Events.on_crime"
+      },
+      "verfolgung": {
+        "wert": [40, 7],
+        "einheit": "s (fest, je Stern)",
+        "quelle": "events.py:Events.on_crime"
+      },
+      "hitzeVerfliegtNach": {
+        "wert": 45,
+        "einheit": "s ohne Tat (ohne Stern)",
+        "quelle": "events.py:Events.update_wanted"
+      },
+      "hitzeVerfliegt": {
+        "wert": 0.03,
+        "einheit": "Punkte/s ohne Stern",
+        "quelle": "events.py:Events.update_wanted"
+      },
+      "hitzeVerfliegtMitStern": {
+        "wert": 0.012,
+        "einheit": "Punkte/s ungesehen",
+        "quelle": "events.py:Events.update_wanted"
+      },
+      "ungesehenNach": {
+        "wert": 18,
+        "einheit": "s ohne Tat",
+        "quelle": "events.py:Events.update_wanted"
+      },
+      "naechsterStern": {
+        "wert": [38, 6],
+        "einheit": "s (fest, je Stern)",
+        "quelle": "events.py:Events.update_wanted"
+      },
+      "schmiergeldPotenz": {
+        "wert": 2,
+        "einheit": "Sterne hoch",
+        "quelle": "events.py:Events.cop_price"
+      }
+    },
+    "preise": {
+      "rundung": {
+        "wert": 5,
+        "einheit": "Credits",
+        "quelle": "events.py:Events.cost"
+      }
+    },
+    "fahrzeuge": {
+      "wunschtempo": {
+        "wert": [40, 1.6],
+        "einheit": "px/s (fest, je px Restweg)",
+        "quelle": "events.py:Events.update_vehicles"
+      },
+      "bremsen": {
+        "wert": 520,
+        "einheit": "px/s^2",
+        "quelle": "events.py:Events.update_vehicles"
+      },
+      "haltVorFigur": {
+        "wert": [64, 170, 46],
+        "einheit": "px (hinten, vorn, seitlich)",
+        "quelle": "events.py:Events.update_vehicles"
+      }
+    },
+    "labor": {
+      "zombieBenommen": {
+        "wert": 1.5,
+        "einheit": "s",
+        "quelle": "events.py:Events.update_tanks"
+      }
+    },
+    "wetter": {
+      "blitzAbstandKampf": {
+        "wert": [150, 300],
+        "einheit": "px (von, bis)",
+        "quelle": "events.py:Events.update_weather"
+      },
+      "blitzAbstand": {
+        "wert": [70, 260],
+        "einheit": "px (von, bis)",
+        "quelle": "events.py:Events.update_weather"
+      },
+      "blitzRadius": {
+        "wert": 78,
+        "einheit": "px",
+        "quelle": "events.py:Events.update_weather"
+      },
+      "blitzSchaden": {
+        "wert": [26, 2],
+        "einheit": "Schaden (fest, je Ebene)",
+        "quelle": "events.py:Events.update_weather"
+      },
+      "blitzBetaeubungSpieler": {
+        "wert": 0.6,
+        "einheit": "s",
+        "quelle": "events.py:Events.update_weather"
+      },
+      "blitzBetaeubung": {
+        "wert": 2,
+        "einheit": "s",
+        "quelle": "events.py:Events.update_weather"
+      }
+    },
+    "vorfaelle": {
+      "hoechstensFigurenNah": {
+        "wert": 13,
+        "einheit": "Anzahl",
+        "quelle": "events.py:Events.can_start"
+      },
+      "haendlerGerettetPreis": {
+        "wert": 0.7,
+        "einheit": "Faktor",
+        "quelle": "events.py:Events.update_incident"
+      },
+      "haendlerVerlorenPreis": {
+        "wert": 1.2,
+        "einheit": "Faktor",
+        "quelle": "events.py:Events.update_incident"
+      }
+    },
+    "gangs": {
+      "abstandStart": {
+        "wert": 620,
+        "einheit": "px",
+        "quelle": "events_gangs.py:Gangs.hangout_spots"
+      },
+      "abstandAusgang": {
+        "wert": 380,
+        "einheit": "px",
+        "quelle": "events_gangs.py:Gangs.hangout_spots"
+      },
+      "abstandBaum": {
+        "wert": 520,
+        "einheit": "px",
+        "quelle": "events_gangs.py:Gangs.hangout_spots"
+      },
+      "abstandHaendler": {
+        "wert": 300,
+        "einheit": "px",
+        "quelle": "events_gangs.py:Gangs.hangout_spots"
+      },
+      "abstandReviere": {
+        "wert": 760,
+        "einheit": "px",
+        "quelle": "events_gangs.py:Gangs.hangout_spots"
+      },
+      "wegzoll": {
+        "wert": [80, 25],
+        "einheit": "Credits (fest, je Ebene)",
+        "quelle": "events_gangs.py:Gangs.toll"
+      },
+      "kriegslohn": {
+        "wert": [110, 40],
+        "einheit": "Credits (fest, je Ebene)",
+        "quelle": "events_gangs.py:Gangs.war_reward"
+      },
+      "revierbeute": {
+        "wert": [60, 25],
+        "einheit": "Credits (fest, je Ebene)",
+        "quelle": "events_gangs.py:Gangs.tick"
+      },
+      "warnenWiederNach": {
+        "wert": 3,
+        "einheit": "s",
+        "quelle": "events_gangs.py:Gangs.tick"
+      },
+      "kriegerJeSeite": {
+        "wert": [4, 1, 1],
+        "einheit": "Anzahl (fest, +1 ab Ebene 3, +1 ab Ebene 7)",
+        "quelle": "events_gangs.py:Gangs.start_war"
+      },
+      "kriegsbeute": {
+        "wert": [40, 15],
+        "einheit": "Credits (fest, je Ebene)",
+        "quelle": "events_gangs.py:Gangs.war_result"
+      }
+    },
+    "bevoelkerung": {
+      "figurenZiel": {
+        "wert": [16, 1.2],
+        "einheit": "Anzahl (fest, je Ebene)",
+        "quelle": "levelgen.py:_Gen.populate"
+      },
+      "feindeZuZweit": {
+        "wert": [8, 0.8],
+        "einheit": "Anzahl (fest, je Ebene)",
+        "quelle": "levelgen.py:_Gen.populate"
+      },
+      "feindeSolo": {
+        "wert": [6, 0.7],
+        "einheit": "Anzahl (fest, je Ebene)",
+        "quelle": "levelgen.py:_Gen.populate"
+      },
+      "figurenMindestens": {
+        "wert": 19,
+        "einheit": "Anzahl",
+        "quelle": "levelgen.py:_Gen.populate"
+      },
+      "schluesselkarteWache": {
+        "wert": 0.25,
+        "einheit": "Anteil",
+        "quelle": "levelgen.py:_Gen.populate"
+      },
+      "schluesselkarteForscher": {
+        "wert": 0.15,
+        "einheit": "Anteil",
+        "quelle": "levelgen.py:_Gen.populate"
+      },
+      "wacheGangSchlaeger": {
+        "wert": 0.35,
+        "einheit": "Anteil",
+        "quelle": "levelgen.py:_Gen.guard_kind"
+      },
+      "wacheAbEbene9": {
+        "wert": 0.16,
+        "einheit": "Anteil",
+        "quelle": "levelgen.py:_Gen.guard_kind"
+      },
+      "wacheAbEbene6": {
+        "wert": 0.62,
+        "einheit": "Anteil",
+        "quelle": "levelgen.py:_Gen.guard_kind"
+      },
+      "wacheAbEbene6Ninja": {
+        "wert": 0.5,
+        "einheit": "Anteil",
+        "quelle": "levelgen.py:_Gen.guard_kind"
+      },
+      "wacheAbEbene3": {
+        "wert": [0.34, 0.03],
+        "einheit": "Anteil (fest, je Ebene)",
+        "quelle": "levelgen.py:_Gen.guard_kind"
+      },
+      "raumbeuteBoss": {
+        "wert": 0.65,
+        "einheit": "Anteil",
+        "quelle": "levelgen.py:_Gen.loot"
+      },
+      "raumbeuteGesperrt": {
+        "wert": 0.5,
+        "einheit": "Anteil",
+        "quelle": "levelgen.py:_Gen.loot"
+      },
+      "raumbeute": {
+        "wert": 0.18,
+        "einheit": "Anteil",
+        "quelle": "levelgen.py:_Gen.loot"
+      }
+    },
+    "eingabe": {
+      "menueErsteWiederholung": {
+        "wert": 0.35,
+        "einheit": "s",
+        "quelle": "inputs.py:_Repeat.pulse"
+      },
+      "menueWiederholung": {
+        "wert": 0.13,
+        "einheit": "s",
+        "quelle": "inputs.py:_Repeat.pulse"
+      },
+      "stickVollausschlag": {
+        "wert": 0.05,
+        "einheit": "Rand vor 1",
+        "quelle": "inputs.py:InputManager._poll_pad"
+      },
+      "schleichenBisWaehrend": {
+        "wert": 0.72,
+        "einheit": "Ausschlag",
+        "quelle": "inputs.py:InputManager._poll_pad"
+      },
+      "schleichenBis": {
+        "wert": 0.62,
+        "einheit": "Ausschlag",
+        "quelle": "inputs.py:InputManager._poll_pad"
+      },
+      "zielenAb": {
+        "wert": 0.13,
+        "einheit": "Zuschlag auf die Totzone",
+        "quelle": "inputs.py:InputManager._poll_pad"
+      },
+      "ausloeserAb": {
+        "wert": 0.35,
+        "einheit": "Druck",
+        "quelle": "inputs.py:InputManager._poll_pad"
+      },
+      "tiefeFrequenz": {
+        "wert": 0.6,
+        "einheit": "Faktor",
+        "quelle": "inputs.py:InputManager.rumble"
+      }
+    }
+  }
+}

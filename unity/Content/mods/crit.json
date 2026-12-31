@@ -1,0 +1,13 @@
+{
+  "name": "Zielauge Mk.II",
+  "description": "{crit.chance:percent} % Chance auf {crit.damageFactor}-fachen Schaden. Alle Boni zusammen höchstens x{combat.maxDamageFactor}.",
+  "color": "#ffdc5a",
+  "icon": "icons/mod_crit",
+  "passives": [
+    {
+      "type": "crit",
+      "chance": 0.2,
+      "damageFactor": 2
+    }
+  ]
+}

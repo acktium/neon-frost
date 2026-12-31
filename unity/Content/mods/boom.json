@@ -1,0 +1,19 @@
+{
+  "name": "Schwarzpulver-Drüse",
+  "description": "Deine Explosionen reichen {stat_factor.factor:bonus} % weiter. {kill_explosion.chance:percent} % deiner Tötungen lösen eine kleine Explosion mit {kill_explosion.damage} Schaden aus.",
+  "color": "#ff963c",
+  "icon": "icons/mod_boom",
+  "passives": [
+    {
+      "type": "stat_factor",
+      "stat": "explosionRadius",
+      "factor": 1.35
+    },
+    {
+      "type": "kill_explosion",
+      "chance": 0.2,
+      "radiusPx": 70,
+      "damage": 30
+    }
+  ]
+}

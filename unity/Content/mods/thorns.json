@@ -1,0 +1,12 @@
+{
+  "name": "Tesla-Haut",
+  "description": "Wer dich im Nahkampf trifft, bekommt {thorns.damage} Schockschaden und ist kurz betäubt.",
+  "color": "#c896ff",
+  "icon": "icons/mod_thorns",
+  "passives": [
+    {
+      "type": "thorns",
+      "damage": 14
+    }
+  ]
+}

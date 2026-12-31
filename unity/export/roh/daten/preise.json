@@ -1,0 +1,105 @@
+{
+  "_kopf": {
+    "tabelle": "preise",
+    "herkunft": "events.PRICE, levelgen.PRICES, data.CHIP_PRICE, game.VENDING_*",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Dienst kostet (grund + jeEbene * Ebene) * Ladenfaktor * Wetterfaktor, abgerundet auf 5 (events.Events.cost)",
+    "anzahl": 4
+  },
+  "daten": {
+    "dienste": {
+      "wine": {
+        "grund": 30,
+        "jeEbene": 6
+      },
+      "heal": {
+        "grund": 40,
+        "jeEbene": 10
+      },
+      "ammo": {
+        "grund": 25,
+        "jeEbene": 6
+      },
+      "plates": {
+        "grund": 90,
+        "jeEbene": 20
+      },
+      "gun2": {
+        "grund": 160,
+        "jeEbene": 40
+      },
+      "gun3": {
+        "grund": 380,
+        "jeEbene": 60
+      },
+      "implant": {
+        "grund": 600,
+        "jeEbene": 70
+      },
+      "merc": {
+        "grund": 200,
+        "jeEbene": 40
+      },
+      "info": {
+        "grund": 50,
+        "jeEbene": 12
+      },
+      "keycard": {
+        "grund": 70,
+        "jeEbene": 14
+      },
+      "guard": {
+        "grund": 100,
+        "jeEbene": 20
+      },
+      "cop": {
+        "grund": 60,
+        "jeEbene": 15
+      },
+      "chip": {
+        "grund": 600,
+        "jeEbene": 80
+      }
+    },
+    "laden": {
+      "pistol": 30,
+      "smg": 60,
+      "shotgun": 70,
+      "rifle": 85,
+      "rocket": 120,
+      "minigun": 130,
+      "tranq": 45,
+      "snowgun": 50,
+      "flamer": 95,
+      "katana": 65,
+      "bat": 20,
+      "medkit": 35,
+      "grenade": 30,
+      "emp": 40,
+      "molotov": 25,
+      "keycard": 55,
+      "cookie": 20,
+      "gluehwein": 20,
+      "stim": 40,
+      "shield": 60,
+      "ammo": 20
+    },
+    "klonchip": 600,
+    "automat": {
+      "VENDING_PRICE": 15,
+      "VENDING_EMPTY_CHANCE": 0.25,
+      "VENDING_POOL": [
+        "medkit",
+        "medkit",
+        "grenade",
+        "emp",
+        "molotov",
+        "cookie",
+        "cookie",
+        "gluehwein",
+        "stim",
+        "shield"
+      ]
+    }
+  }
+}

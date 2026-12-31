@@ -1,0 +1,20 @@
+{
+  "name": "Ladentisch",
+  "sprites": ["props/pedestal_0", "props/pedestal_1"],
+  "blocksMovement": true,
+  "blocksBullets": false,
+  "blocksSight": false,
+  "cover": "low",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": false,
+  "body": {
+    "xPx": -15,
+    "yPx": -6,
+    "widthPx": 30,
+    "heightPx": 20
+  },
+  "interaction": {
+    "kind": "shopDisplay"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Müllcontainer",
+  "sprites": ["props/dumpster_0", "props/dumpster_1"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "high",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 160,
+  "body": {
+    "xPx": -27,
+    "yPx": -12,
+    "widthPx": 54,
+    "heightPx": 32
+  },
+  "interaction": {
+    "kind": "hideout",
+    "holdSeconds": 1.1,
+    "exitHoldSeconds": 0.8
+  }
+}

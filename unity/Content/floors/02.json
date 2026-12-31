@@ -1,0 +1,32 @@
+{
+  "number": 2,
+  "name": "Der Block",
+  "districtName": "Unterstadt",
+  "district": "undercity",
+  "track": "unterstadt",
+  "levels": ["e02_v01", "e02_v02", "e02_v03", "e02_v04", "e02_v05"],
+  "objectives": ["destroy", "kill", "rescue", "steal"],
+  "enemyMix": {
+    "civilian": 64,
+    "thug": 46,
+    "gunner": 43,
+    "hobo": 11,
+    "barkeeper": 10,
+    "dj": 10,
+    "bouncer": 10,
+    "cop": 7,
+    "guard": 7,
+    "dealer": 5,
+    "armorer": 5,
+    "merchant": 5,
+    "merc": 5,
+    "fixer": 5,
+    "streetdoc": 5,
+    "hostage": 4,
+    "reindeer": 3
+  },
+  "ambientLight": [0.25, 0.27, 0.44],
+  "accentColor": "#3cdcff",
+  "bulbColors": ["#ffc878", "#ffaa5a"],
+  "windowColor": "#ffb464"
+}

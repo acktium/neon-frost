@@ -1,0 +1,63 @@
+{
+  "_kopf": {
+    "tabelle": "beute",
+    "herkunft": "game.ATM_CREDITS/SAFE_CREDITS/TERMINAL_CREDITS/MACHINE_DESTRUCTION_CREDITS/LOOT_ITEMS, data.WEAPONS.tier",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Credits von-bis. Wahrscheinlichkeiten beim Töten: konstanten_aus_code, Gruppe beute",
+    "anzahl": 6
+  },
+  "daten": {
+    "geldautomat": {
+      "hacker": 45,
+      "crack": 28
+    },
+    "safe": [25, 50],
+    "terminal": [12, 30],
+    "maschineZerstoert": [8, 20],
+    "fundarten": [
+      "medkit",
+      "medkit",
+      "grenade",
+      "emp",
+      "molotov",
+      "cookie",
+      "cookie",
+      "gluehwein",
+      "stim",
+      "shield",
+      "keycard"
+    ],
+    "waffenJeStufe": {
+      "0": [
+        "pistol",
+        "fist"
+      ],
+      "1": [
+        "smg",
+        "shotgun",
+        "tranq",
+        "bat",
+        "baton"
+      ],
+      "2": [
+        "rifle",
+        "launcher",
+        "snowgun",
+        "flamer",
+        "tesla",
+        "ricochet",
+        "katana",
+        "hammer",
+        "iceblade"
+      ],
+      "3": [
+        "railgun",
+        "rocket",
+        "minigun",
+        "giftgun",
+        "candycane",
+        "chainsaw"
+      ]
+    }
+  }
+}

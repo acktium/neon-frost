@@ -1,0 +1,16 @@
+{
+  "name": "Kryo-Adern",
+  "description": "Treffer kühlen dich {chill_attacks.chillSeconds} s. Beim Tod Kältewelle in der Nähe.",
+  "color": "#aae6ff",
+  "passives": [
+    {
+      "type": "chill_attacks",
+      "chillSeconds": 2
+    },
+    {
+      "type": "death_frost",
+      "radiusPx": 120,
+      "chillSeconds": 3
+    }
+  ]
+}

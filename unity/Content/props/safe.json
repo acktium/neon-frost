@@ -1,0 +1,25 @@
+{
+  "name": "Safe",
+  "sprites": ["props/safe_0", "props/safe_1"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "high",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": false,
+  "body": {
+    "xPx": -19,
+    "yPx": -8,
+    "widthPx": 38,
+    "heightPx": 26
+  },
+  "interaction": {
+    "kind": "safe",
+    "holdSeconds": 5,
+    "creditsMin": 25,
+    "creditsMax": 50,
+    "opensAtHitDamage": 45,
+    "noiseRadiusPx": 330
+  }
+}

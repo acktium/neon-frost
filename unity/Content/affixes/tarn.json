@@ -1,0 +1,14 @@
+{
+  "name": "Tarnhaut",
+  "description": "Fast unsichtbar, bis er nah ist, angreift oder getroffen wird.",
+  "color": "#a078ff",
+  "passives": [
+    {
+      "type": "near_invisible",
+      "nearPx": 130,
+      "farOpacity": 0.11,
+      "nearOpacity": 0.43,
+      "hurtVisibleSeconds": 0.3
+    }
+  ]
+}

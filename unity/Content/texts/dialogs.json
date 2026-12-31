@@ -1,0 +1,65 @@
+{
+  "entries": {
+    "intro": [
+      "Neu-Nordheim, Heiligabend {run.storyYear}.",
+      "Der Konzern POLARIS hat der Unterstadt den Strom abgedreht.",
+      "Kein Licht. Keine Heizung. Kein Weihnachten.",
+      "Oben im Nordpol-Tower rechnet die KI N.I.K.O.L.A.U.S. aus, wer \"artig\" genug für Wärme ist.",
+      "Es begann mit zwei Brüdern, die genug vom Frieren hatten.",
+      "Der Weg durch die Stadt sollte Jahre dauern. Sie gingen ihn trotzdem."
+    ],
+    "outro": [
+      "N.I.K.O.L.A.U.S. ist verstummt.",
+      "Ebene für Ebene springt das Netz wieder an.",
+      "In der Unterstadt gehen die Lichter an - erst eines, dann tausende.",
+      "Irgendwo stellt jemand einen schiefen Baum auf.",
+      "Die Sonne geht auf über Neu-Nordheim.",
+      "Frohe Weihnachten."
+    ],
+    "campfire_1": [
+      "Milo: Weißt du noch, wie Mama den Baum immer schief aufgestellt hat?",
+      "Kai: Absichtlich. Sie sagte, gerade Bäume haben keine Seele.",
+      "Milo: Wir holen das Licht zurück. Für sie."
+    ],
+    "campfire_2": [
+      "Kai: Du hast gut gekämpft da draußen.",
+      "Milo: Hab vom Besten gelernt.",
+      "Kai: ...vom Zweitbesten. Der Beste sitzt neben mir."
+    ],
+    "campfire_3": [
+      "Milo: Die Leute im Basar haben uns zugewinkt.",
+      "Kai: Erstes Mal seit Jahren, dass uns jemand nicht anzeigt.",
+      "Milo: Fühlt sich gut an, oder?"
+    ],
+    "campfire_4": [
+      "Kai: So viel Vorsprung, und du rennst mir trotzdem davon.",
+      "Milo: Einer muss ja auf dich aufpassen, alter Mann."
+    ],
+    "campfire_5": [
+      "Milo: Glaubst du, da oben im Tower schneit es auch?",
+      "Kai: Da oben machen sie den Schnee. Und verkaufen ihn uns.",
+      "Milo: Dann schalten wir die Maschine ab."
+    ],
+    "campfire_6": [
+      "Kai: Krampus ist Schrott. Die halbe Stadt hat wieder Strom.",
+      "Milo: Hast du die Fenster gesehen? Überall Kerzen.",
+      "Kai: Das ist kein Sieg. Das ist ein Anfang."
+    ],
+    "campfire_7": [
+      "Milo: Wenn das vorbei ist, will ich einfach nur schlafen. Im Warmen.",
+      "Kai: Und ich koch uns was. Echtes Essen. Kein Paste-Zeug.",
+      "Milo: Versprochen?",
+      "Kai: Versprochen."
+    ],
+    "campfire_8": [
+      "Kai: Hör mal. Egal was da oben passiert -",
+      "Milo: Sag es nicht. Wir gehen zusammen rein, wir gehen zusammen raus.",
+      "Kai: ...Zusammen."
+    ],
+    "campfire_9": [
+      "Milo: Weißt du noch, wie alles an Heiligabend anfing?",
+      "Kai: Jede Jahreszeit seitdem. Und wir stehen noch.",
+      "Milo: Dann bringen wir das Licht zu Ende zurück."
+    ]
+  }
+}

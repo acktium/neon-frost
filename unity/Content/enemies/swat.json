@@ -1,0 +1,33 @@
+{
+  "name": "SEK",
+  "characters": ["swat"],
+  "health": 120,
+  "speedPxPerSecond": 150,
+  "radiusPx": 15,
+  "body": "armor",
+  "faction": "law",
+  "sightPx": 440,
+  "creditsMin": 10,
+  "creditsMax": 20,
+  "canBeElite": true,
+  "deathSound": "npc_death",
+  "barks": "barks.law",
+  "brain": {
+    "type": "shooter",
+    "stance": "anchor",
+    "shotsPerAttack": 1
+  },
+  "attack": {
+    "weapon": "shotgun",
+    "damageFactor": 0.6,
+    "windupSeconds": 0.72,
+    "pauseMinSeconds": 2.6325,
+    "pauseMaxSeconds": 3.915,
+    "shot": {
+      "projectileSpeedPxPerSecond": 285,
+      "projectileRangePx": 430,
+      "projectilesPerShot": 4,
+      "spreadDegrees": 14.25
+    }
+  }
+}

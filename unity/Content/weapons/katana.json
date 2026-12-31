@@ -1,0 +1,24 @@
+{
+  "name": "Neon-Katana",
+  "description": "Schnell. Wehrt Kugeln im Schwung ab. Ahnungslose nehmen {unawareDamageFactor}-fachen Schaden.",
+  "kind": "melee",
+  "tier": 2,
+  "damageType": "blade",
+  "damage": 27,
+  "attacksPerSecond": 2.3077,
+  "knockbackPxPerSecond": 90,
+  "noiseRadiusPx": 40,
+  "color": "#8cffe6",
+  "icon": "icons/katana",
+  "handSprite": "weapons/katana",
+  "sound": "katana",
+  "shopPriceCredits": 65,
+  "unawareDamageFactor": 3,
+  "behavior": {
+    "type": "melee_arc",
+    "reachPx": 79,
+    "arcDegrees": 130,
+    "deflectsBullets": true,
+    "sprite": "fx/swing_katana"
+  }
+}

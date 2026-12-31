@@ -1,0 +1,37 @@
+{
+  "name": "Knallfrosch",
+  "description": "Rakete. Macht aus Wänden Türen.",
+  "kind": "gun",
+  "tier": 3,
+  "damageType": "explosive",
+  "damage": 88,
+  "attacksPerSecond": 0.8,
+  "knockbackPxPerSecond": 140,
+  "recoilPxPerSecond": 70,
+  "noiseRadiusPx": 800,
+  "feelsHeavy": true,
+  "color": "#ffc850",
+  "icon": "icons/rocket",
+  "handSprite": "weapons/rocket",
+  "sound": "shoot_rocket",
+  "shopPriceCredits": 120,
+  "behavior": {
+    "type": "projectile",
+    "projectilesPerShot": 1,
+    "spreadDegrees": 2,
+    "speedPxPerSecond": 520,
+    "rangePx": 900,
+    "radiusPx": 6,
+    "sprite": "fx/projectile_round"
+  },
+  "onImpact": [
+    {
+      "type": "explode",
+      "radiusPx": 105
+    }
+  ],
+  "magazineSize": 2,
+  "reloadSeconds": 1.9,
+  "maxAmmo": 12,
+  "shotShake": 3.4
+}

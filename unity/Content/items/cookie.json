@@ -1,0 +1,13 @@
+{
+  "name": "Lebkuchen",
+  "description": "Heilt {use.health} LP. Rentiere lieben ihn.",
+  "icon": "icons/cookie",
+  "shopPriceCredits": 20,
+  "lootWeight": 2,
+  "vendingWeight": 2,
+  "sound": "heal",
+  "use": {
+    "type": "heal",
+    "health": 12
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Reflex-Prozessor",
+  "description": "Die Ausweichrolle ist {stat_factor.factor:reduction} % früher wieder bereit und wirft Kugeln zurück.",
+  "color": "#8cffc8",
+  "icon": "icons/mod_dodge",
+  "passives": [
+    {
+      "type": "stat_factor",
+      "stat": "rollCooldown",
+      "factor": 0.65
+    },
+    {
+      "type": "deflecting_roll"
+    }
+  ]
+}

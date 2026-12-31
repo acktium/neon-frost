@@ -1,0 +1,30 @@
+{
+  "name": "Tannenfäller",
+  "description": "Gedrückt halten. Sägt sich durch alles, auch Türen. Überhitzt nach {behavior.heatSeconds} s Dauerbetrieb, dann {behavior.lockSeconds} s Pause.",
+  "kind": "melee",
+  "tier": 3,
+  "damageType": "blade",
+  "damage": 7,
+  "attacksPerSecond": 12,
+  "knockbackPxPerSecond": 20,
+  "noiseRadiusPx": 420,
+  "color": "#8cffe6",
+  "icon": "icons/chainsaw",
+  "handSprite": "weapons/chainsaw",
+  "sound": "katana",
+  "behavior": {
+    "type": "melee_saw",
+    "reachPx": 71,
+    "arcDegrees": 50,
+    "heatSeconds": 3.2,
+    "lockSeconds": 2.2,
+    "coolPerSecond": 1.44,
+    "sprite": "fx/swing_chainsaw"
+  },
+  "onHit": [
+    {
+      "type": "breach",
+      "tileDamage": 9
+    }
+  ]
+}

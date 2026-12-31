@@ -1,0 +1,46 @@
+{
+  "_kopf": {
+    "tabelle": "texte_code_levelgen",
+    "herkunft": "Zeichenketten in levelgen.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "%s/%d = eingesetzter Wert, {...} = Ausdruck der Vorlage. farbe RGB, wenn fest angegeben. pruefen: nennt wohl eine spätere oder weggelassene Mechanik. Bruchstücke möglich.",
+    "anzahl": 5
+  },
+  "daten": [
+    {
+      "text": "AMF",
+      "art": "Text",
+      "quellen": [
+        "levelgen:_Gen.grid_arch"
+      ]
+    },
+    {
+      "text": "Der Krampus-Mech wartet im Hof auf unartige Kinder. Bringt Feuerkraft mit - und Deckung.",
+      "art": "Text",
+      "quellen": [
+        "levelgen:_Gen.do_missions"
+      ]
+    },
+    {
+      "text": "Die abtrünnige Weihnachts-KI residiert in der Halle. Wart ihr brav? Egal - schaltet sie ab.",
+      "art": "Text",
+      "quellen": [
+        "levelgen:_Gen.do_missions"
+      ]
+    },
+    {
+      "text": " Wege: ",
+      "art": "Text",
+      "quellen": [
+        "levelgen:_Gen.do_missions"
+      ]
+    },
+    {
+      "text": "%s - Sektor %d / %s",
+      "art": "Text",
+      "quellen": [
+        "levelgen:_Gen.build"
+      ]
+    }
+  ]
+}

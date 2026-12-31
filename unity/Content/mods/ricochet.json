@@ -1,0 +1,12 @@
+{
+  "name": "Smart-Munition",
+  "description": "Einfache Kugeln prallen {bouncing_bullets.bounces}-mal von Wänden ab. Raketen, Granaten, Flammen und Sägeblätter bleiben, wie sie sind.",
+  "color": "#c8ff78",
+  "icon": "icons/mod_ricochet",
+  "passives": [
+    {
+      "type": "bouncing_bullets",
+      "bounces": 1
+    }
+  ]
+}

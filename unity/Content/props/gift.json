@@ -1,0 +1,18 @@
+{
+  "name": "Geschenk",
+  "sprites": ["props/gift_0", "props/gift_1", "props/gift_2", "props/gift_3"],
+  "blocksMovement": false,
+  "blocksBullets": false,
+  "blocksSight": false,
+  "cover": "none",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": false,
+  "light": {
+    "xPx": 0,
+    "yPx": -0.8,
+    "radiusPx": 70,
+    "intensity": 0.45,
+    "colors": ["#ffdc78"]
+  }
+}

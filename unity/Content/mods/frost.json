@@ -1,0 +1,16 @@
+{
+  "name": "Frostkern",
+  "description": "Direkte Treffer bremsen Gegner {frost_hits.slowSeconds} s auf {frost_hits.speedFactor:percent} % Tempo, {frost_hits.freezeChance:percent} % frieren {frost_hits.freezeSeconds} s ein. Bosse und Cyberpsychos frieren nicht ein.",
+  "color": "#aae6ff",
+  "icon": "icons/mod_frost",
+  "passives": [
+    {
+      "type": "frost_hits",
+      "slowSeconds": 1.5,
+      "bossSlowSeconds": 2,
+      "speedFactor": 0.55,
+      "freezeChance": 0.1,
+      "freezeSeconds": 4
+    }
+  ]
+}

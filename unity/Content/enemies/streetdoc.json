@@ -1,0 +1,18 @@
+{
+  "name": "Straßendoc",
+  "characters": ["streetdoc"],
+  "health": 60,
+  "speedPxPerSecond": 120,
+  "radiusPx": 14,
+  "body": "flesh",
+  "faction": "civil",
+  "sightPx": 380,
+  "creditsMin": 0,
+  "creditsMax": 6,
+  "deathSound": "npc_death",
+  "barks": "barks.streetdoc",
+  "brain": {
+    "type": "service",
+    "service": "doctor"
+  }
+}

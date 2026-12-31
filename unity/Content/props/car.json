@@ -1,0 +1,29 @@
+{
+  "name": "Auto",
+  "sprites": ["props/car_0", "props/car_1", "props/car_2", "props/car_3"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "high",
+  "footprintTilesX": 2,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 170,
+  "body": {
+    "xPx": -46,
+    "yPx": -17,
+    "widthPx": 92,
+    "heightPx": 38
+  },
+  "explosion": {
+    "radiusPx": 140,
+    "damage": 60
+  },
+  "light": {
+    "xPx": 0,
+    "yPx": -0.8,
+    "radiusPx": 110,
+    "intensity": 0.35,
+    "colors": ["#ff503c"]
+  }
+}

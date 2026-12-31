@@ -1,0 +1,152 @@
+{
+  "_kopf": {
+    "tabelle": "texte_code_events_gangs",
+    "herkunft": "Zeichenketten in events_gangs.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "%s/%d = eingesetzter Wert, {...} = Ausdruck der Vorlage. farbe RGB, wenn fest angegeben. pruefen: nennt wohl eine spätere oder weggelassene Mechanik. Bruchstücke möglich.",
+    "anzahl": 19
+  },
+  "daten": [
+    {
+      "text": "Boss der ",
+      "art": "Text",
+      "quellen": [
+        "events_gangs:Gangs.build_hangout"
+      ]
+    },
+    {
+      "text": "Verräter!",
+      "art": "Sprechblase",
+      "quellen": [
+        "events_gangs:Gangs.turn_hostile"
+      ]
+    },
+    {
+      "text": "Die %s greifen an!",
+      "art": "Meldung",
+      "quellen": [
+        "events_gangs:Gangs.turn_hostile"
+      ],
+      "farbe": [255, 130, 110]
+    },
+    {
+      "text": "Die %s hocken %s. Ihr Boss lässt mit sich reden - Wegezoll oder Arbeit.",
+      "art": "Text",
+      "quellen": [
+        "events_gangs:Gangs.tip"
+      ]
+    },
+    {
+      "text": "Die %s sind zerschlagen - ihre Kasse liegt am Feuerfass.",
+      "art": "Meldung",
+      "quellen": [
+        "events_gangs:Gangs.tick"
+      ],
+      "farbe": [255, 220, 120]
+    },
+    {
+      "text": "Revier der %s: erst warnen sie, dann schießen sie.",
+      "art": "Meldung",
+      "quellen": [
+        "events_gangs:Gangs.tick"
+      ]
+    },
+    {
+      "text": "Revier der %s!",
+      "art": "Schwebetext",
+      "quellen": [
+        "events_gangs:Gangs.tick"
+      ]
+    },
+    {
+      "text": "Reden",
+      "art": "Text",
+      "quellen": [
+        "events_gangs:Gangs.label"
+      ]
+    },
+    {
+      "text": "Auftrag (+%d Cr): im Bandenkrieg für die %s kämpfen",
+      "art": "Text",
+      "quellen": [
+        "events_gangs:Gangs.label"
+      ]
+    },
+    {
+      "text": "Wegezoll (%d Cr): freies Geleit auf dieser Ebene",
+      "art": "Text",
+      "quellen": [
+        "events_gangs:Gangs.label"
+      ]
+    },
+    {
+      "text": "Abgemacht. Die %s kommen gleich - haltet euch bereit.",
+      "art": "Sprechblase",
+      "quellen": [
+        "events_gangs:Gangs.interact"
+      ]
+    },
+    {
+      "text": "Auftrag: im Bandenkrieg für die %s kämpfen - %d Cr bei Sieg.",
+      "art": "Meldung",
+      "quellen": [
+        "events_gangs:Gangs.interact"
+      ],
+      "farbe": [255, 220, 120]
+    },
+    {
+      "text": "Bezahlt ist bezahlt. Lasst sie durch!",
+      "art": "Sprechblase",
+      "quellen": [
+        "events_gangs:Gangs.interact"
+      ]
+    },
+    {
+      "text": "Wegezoll bezahlt: die %s lassen euch auf dieser Ebene in Ruhe.",
+      "art": "Meldung",
+      "quellen": [
+        "events_gangs:Gangs.interact"
+      ],
+      "farbe": [120, 255, 200]
+    },
+    {
+      "text": "Anführer der ",
+      "art": "Text",
+      "quellen": [
+        "events_gangs:Gangs.start_war"
+      ]
+    },
+    {
+      "text": "Bandenkrieg in der %s! %s gegen %s - %s.",
+      "art": "Meldung",
+      "quellen": [
+        "events_gangs:Gangs.start_war"
+      ],
+      "farbe": [255, 170, 90]
+    },
+    {
+      "text": "Die %s haben gewonnen: +%d Credits. Die Polizei rückt an!",
+      "art": "Meldung",
+      "quellen": [
+        "events_gangs:Gangs.war_result"
+      ],
+      "farbe": [255, 220, 120]
+    },
+    {
+      "text": "Die %s haben verloren - kein Lohn. Die Polizei rückt an!",
+      "art": "Meldung",
+      "quellen": [
+        "events_gangs:Gangs.war_result"
+      ],
+      "farbe": [255, 170, 120]
+    },
+    {
+      "text": "Bandenkrieg vorbei - die Polizei rückt an. Die Kriegskasse liegt noch da.",
+      "art": "Meldung",
+      "quellen": [
+        "events_gangs:Gangs.war_result"
+      ],
+      "farbe": [255, 200, 120]
+    }
+  ]
+}

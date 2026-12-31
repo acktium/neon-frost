@@ -1,0 +1,6 @@
+{
+  "entries": {
+    "tank_broken": ["Klon-Tank gebrochen! In {outbreak.hatchSeconds} s steigt etwas heraus. Abstand!"],
+    "infected": ["INFIZIERT"]
+  }
+}

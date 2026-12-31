@@ -1,0 +1,41 @@
+{
+  "name": "Bescherung",
+  "description": "Geschenk explodiert im Umkreis von {explode.radiusPx:meters} m. {drop_loot.chance:percent} % Chance auf Lebkuchen, Munition oder Medkit.",
+  "kind": "gun",
+  "tier": 3,
+  "damageType": "explosive",
+  "damage": 40,
+  "attacksPerSecond": 1.5,
+  "knockbackPxPerSecond": 140,
+  "recoilPxPerSecond": 70,
+  "noiseRadiusPx": 500,
+  "feelsHeavy": true,
+  "color": "#ffc850",
+  "icon": "icons/giftgun",
+  "handSprite": "weapons/giftgun",
+  "sound": "shoot_snow",
+  "behavior": {
+    "type": "projectile",
+    "projectilesPerShot": 1,
+    "spreadDegrees": 5,
+    "speedPxPerSecond": 500,
+    "rangePx": 600,
+    "radiusPx": 7,
+    "sprite": "fx/projectile_round"
+  },
+  "onImpact": [
+    {
+      "type": "explode",
+      "radiusPx": 80,
+      "tileDamageChance": 0.5
+    },
+    {
+      "type": "drop_loot",
+      "chance": 0.25,
+      "items": ["cookie", "ammo", "medkit"]
+    }
+  ],
+  "magazineSize": 6,
+  "reloadSeconds": 1.5,
+  "maxAmmo": 24
+}

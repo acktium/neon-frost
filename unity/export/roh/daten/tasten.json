@@ -1,0 +1,307 @@
+{
+  "_kopf": {
+    "tabelle": "tasten",
+    "herkunft": "inputs.KEY_ACTIONS/_KEY_RESERVED/_KEY_LABELS/CONTROLS_HELP/DEAD",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Die Hilfe nennt auch weggelassene Dinge (Verkleidung, Neigung); beim Übernehmen streichen",
+    "anzahl": 5
+  },
+  "daten": {
+    "aktionen": [
+      {
+        "kennung": "up",
+        "name": "Bewegen hoch",
+        "taste": "w",
+        "spaeter": false
+      },
+      {
+        "kennung": "down",
+        "name": "Bewegen runter",
+        "taste": "s",
+        "spaeter": false
+      },
+      {
+        "kennung": "left",
+        "name": "Bewegen links",
+        "taste": "a",
+        "spaeter": false
+      },
+      {
+        "kennung": "right",
+        "name": "Bewegen rechts",
+        "taste": "d",
+        "spaeter": false
+      },
+      {
+        "kennung": "dodge",
+        "name": "Ausweichrolle",
+        "taste": "space",
+        "spaeter": false
+      },
+      {
+        "kennung": "interact",
+        "name": "Interagieren / Aufhelfen",
+        "taste": "e",
+        "spaeter": false
+      },
+      {
+        "kennung": "ability",
+        "name": "Fähigkeit",
+        "taste": "f",
+        "spaeter": false
+      },
+      {
+        "kennung": "melee",
+        "name": "Nahkampf (Taste)",
+        "taste": "v",
+        "spaeter": false
+      },
+      {
+        "kennung": "distract",
+        "name": "Ablenkung werfen",
+        "taste": "g",
+        "spaeter": true
+      },
+      {
+        "kennung": "sneak",
+        "name": "Schleichen (halten)",
+        "taste": "lctrl",
+        "spaeter": false
+      },
+      {
+        "kennung": "switch",
+        "name": "Waffe wechseln",
+        "taste": "q",
+        "spaeter": false
+      },
+      {
+        "kennung": "item",
+        "name": "Item benutzen",
+        "taste": "r",
+        "spaeter": false
+      },
+      {
+        "kennung": "item_next",
+        "name": "Item wählen",
+        "taste": "tab",
+        "spaeter": false
+      },
+      {
+        "kennung": "hack_next",
+        "name": "Hack-Modus wechseln",
+        "taste": "x",
+        "spaeter": true
+      },
+      {
+        "kennung": "map",
+        "name": "Karte",
+        "taste": "m",
+        "spaeter": false
+      },
+      {
+        "kennung": "pause",
+        "name": "Pause",
+        "taste": "escape",
+        "spaeter": false
+      },
+      {
+        "kennung": "disguise",
+        "name": "Verkleidung nehmen/ablegen",
+        "taste": "h",
+        "spaeter": true
+      }
+    ],
+    "gesperrt": [
+      "backspace",
+      "equals",
+      "f11",
+      "f12",
+      "f3",
+      "kp_enter",
+      "minus",
+      "pagedown",
+      "pageup",
+      "plus",
+      "return"
+    ],
+    "tastennamen": {
+      "space": "Leertaste",
+      "escape": "Esc",
+      "tab": "Tab",
+      "lshift": "Shift links",
+      "rshift": "Shift rechts",
+      "lctrl": "Strg links",
+      "rctrl": "Strg rechts",
+      "lalt": "Alt links",
+      "ralt": "Alt rechts",
+      "up": "Pfeil hoch",
+      "down": "Pfeil runter",
+      "left": "Pfeil links",
+      "right": "Pfeil rechts",
+      "return": "Enter",
+      "backspace": "Rücktaste",
+      "comma": ",",
+      "period": ".",
+      "slash": "/",
+      "semicolon": ";",
+      "quote": "'",
+      "leftbracket": "[",
+      "rightbracket": "]",
+      "backslash": "\\",
+      "minus": "−",
+      "equals": "=",
+      "plus": "+"
+    },
+    "hilfe": {
+      "kb": [
+        [
+          "WASD",
+          "Bewegen"
+        ],
+        [
+          "Maus",
+          "Zielen"
+        ],
+        [
+          "LMB",
+          "Schießen"
+        ],
+        [
+          "RMB / V",
+          "Nahkampf"
+        ],
+        [
+          "G",
+          "Ablenkung werfen"
+        ],
+        [
+          "Strg links",
+          "Schleichen (halten)"
+        ],
+        [
+          "Leertaste",
+          "Ausweichrolle"
+        ],
+        [
+          "E",
+          "Interagieren / Aufhelfen"
+        ],
+        [
+          "F / Shift",
+          "Fähigkeit"
+        ],
+        [
+          "Q",
+          "Waffe wechseln"
+        ],
+        [
+          "R",
+          "Item benutzen"
+        ],
+        [
+          "Tab/C/Rad",
+          "Item wählen (Rad: Richtung)"
+        ],
+        [
+          "Mittlere Maustaste",
+          "Kamera schwenken / Neigung (halten)"
+        ],
+        [
+          "X",
+          "Hack-Modus wechseln"
+        ],
+        [
+          "M",
+          "Karte"
+        ],
+        [
+          "H",
+          "Verkleidung nehmen/ablegen"
+        ],
+        [
+          "+ / −",
+          "Zoom näher / weiter"
+        ],
+        [
+          "Bild ↑↓ / Pos1",
+          "Kamera-Neigung / Normal"
+        ],
+        [
+          "Esc",
+          "Pause"
+        ]
+      ],
+      "pad": [
+        [
+          "L-Stick",
+          "Bewegen"
+        ],
+        [
+          "R-Stick",
+          "Zielen"
+        ],
+        [
+          "RT",
+          "Schießen"
+        ],
+        [
+          "RB / X",
+          "Nahkampf"
+        ],
+        [
+          "B",
+          "Ausweichrolle"
+        ],
+        [
+          "A",
+          "Interagieren / Aufhelfen"
+        ],
+        [
+          "LT",
+          "Fähigkeit"
+        ],
+        [
+          "L-Stick drücken",
+          "Ablenkung werfen"
+        ],
+        [
+          "L-Stick halb",
+          "Schleichen"
+        ],
+        [
+          "Y",
+          "Waffe wechseln"
+        ],
+        [
+          "LB",
+          "Item benutzen"
+        ],
+        [
+          "LB+A",
+          "Verkleidung nehmen/ablegen"
+        ],
+        [
+          "Steuerkreuz ←→",
+          "Item wählen"
+        ],
+        [
+          "Steuerkreuz ↑↓",
+          "Hack-Modus wechseln"
+        ],
+        [
+          "Back",
+          "Karte"
+        ],
+        [
+          "R-Stick drücken",
+          "Zoom wechseln"
+        ],
+        [
+          "Start",
+          "Pause"
+        ]
+      ]
+    },
+    "totzone": 0.22
+  }
+}

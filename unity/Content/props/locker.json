@@ -1,0 +1,23 @@
+{
+  "name": "Spind",
+  "sprites": ["props/locker_0", "props/locker_1", "props/locker_2"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "high",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 60,
+  "body": {
+    "xPx": -18,
+    "yPx": -7,
+    "widthPx": 36,
+    "heightPx": 26
+  },
+  "interaction": {
+    "kind": "hideout",
+    "holdSeconds": 1.1,
+    "exitHoldSeconds": 0.8
+  }
+}

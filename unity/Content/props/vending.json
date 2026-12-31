@@ -1,0 +1,42 @@
+{
+  "name": "Automat",
+  "sprites": ["props/vending_0", "props/vending_1", "props/vending_2"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "high",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 90,
+  "body": {
+    "xPx": -19,
+    "yPx": -6,
+    "widthPx": 38,
+    "heightPx": 24
+  },
+  "light": {
+    "xPx": 0,
+    "yPx": -0.8,
+    "radiusPx": 130,
+    "intensity": 0.7,
+    "colors": ["#78dcff"]
+  },
+  "interaction": {
+    "kind": "vending",
+    "holdSeconds": 0,
+    "priceCredits": 15,
+    "emptyChance": 0.25
+  },
+  "lootOnDestroy": [
+    {
+      "chance": 1,
+      "items": ["credits"],
+      "amountMin": 8,
+      "amountMax": 20,
+      "onlyIfUnused": true
+    }
+  ],
+  "breakSound": "robot_death",
+  "breakSoundFactor": 0.91
+}

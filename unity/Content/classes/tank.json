@@ -1,0 +1,42 @@
+{
+  "name": "Brecher",
+  "order": 2,
+  "health": 150,
+  "speedPxPerSecond": 210,
+  "guns": ["shotgun"],
+  "melee": "hammer",
+  "items": [],
+  "characters": {
+    "big": "hero_big_tank",
+    "small": "hero_small_tank"
+  },
+  "portraits": {
+    "big": "ui/portrait_big_tank",
+    "small": "ui/portrait_small_tank"
+  },
+  "abilityName": "Rammbock",
+  "abilityDescription": "{ability.seconds} s geradeaus, bricht Wände, Türen und Props, {ability.damage} Wucht je Gegner, {ability.invulnerableSeconds} s unverwundbar und laut.",
+  "abilityHint": "{ability.seconds} s durch Wände und Türen, {ability.damage} Wucht je Gegner.",
+  "passiveDescription": "{health} Leben, Tempo {speedPxPerSecond}. {stat_factor.factor:reduction} % weniger erlittener Schaden; alle Panzerungen zusammen höchstens {combat.maxDamageReduction:percent} %.",
+  "abilityCooldownSeconds": 6,
+  "abilitySound": "ability_charge",
+  "ability": {
+    "type": "charge",
+    "seconds": 0.42,
+    "speedPxPerSecond": 640,
+    "damage": 45,
+    "hitMarginPx": 34,
+    "knockbackPxPerSecond": 700,
+    "propDamage": 200,
+    "invulnerableSeconds": 0.55,
+    "noiseRadiusPx": 350,
+    "exitPxPerSecond": 200
+  },
+  "passives": [
+    {
+      "type": "stat_factor",
+      "stat": "damageTaken",
+      "factor": 0.75
+    }
+  ]
+}

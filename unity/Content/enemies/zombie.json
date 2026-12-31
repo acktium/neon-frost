@@ -1,0 +1,26 @@
+{
+  "name": "Klon-Zombie",
+  "characters": ["zombie"],
+  "health": 120,
+  "speedPxPerSecond": 88,
+  "radiusPx": 14,
+  "body": "flesh",
+  "faction": "psycho",
+  "sightPx": 320,
+  "creditsMin": 0,
+  "creditsMax": 3,
+  "deathSound": "npc_death",
+  "barks": "barks.zombie",
+  "brain": {
+    "type": "brawler",
+    "stance": "hunter",
+    "attacksEveryone": true
+  },
+  "attack": {
+    "weapon": "fist",
+    "damageFactor": 1.1,
+    "windupSeconds": 0.58,
+    "pauseMinSeconds": 1.05,
+    "pauseMaxSeconds": 1.05
+  }
+}

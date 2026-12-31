@@ -1,0 +1,43 @@
+using System;
+using NeonFrost.Core.Model;
+
+namespace NeonFrost.Core.Api
+{
+    /// <summary>Beschreibt, womit ein neuer Lauf beginnt.</summary>
+    public sealed class RunSetup
+    {
+        /// <param name="seed">Startzahl; dieselbe Zahl mit denselben Eingaben ergibt denselben Lauf.</param>
+        /// <param name="bigClass">Klasse von Kai (Kennung aus classes); leer, wenn er nicht mitspielt.</param>
+        /// <param name="smallClass">Klasse von Milo; leer, wenn er nicht mitspielt.</param>
+        /// <param name="options">Wahl der Brüder; null heißt: Vorgaben.</param>
+        /// <param name="startFloor">Erste Ebene ab 1.</param>
+        /// <param name="level">Feste Karte für die erste Ebene (Kennung aus levels); leer heißt: auslosen.</param>
+        public RunSetup(ulong seed, string bigClass, string smallClass, RunOptions options = null, int startFloor = 1,
+            string level = "")
+        {
+            if (string.IsNullOrEmpty(bigClass) && string.IsNullOrEmpty(smallClass))
+            {
+                throw new ArgumentException("Mindestens ein Bruder muss mitspielen.");
+            }
+
+            Seed = seed;
+            BigClass = bigClass ?? "";
+            SmallClass = smallClass ?? "";
+            Options = options ?? new RunOptions();
+            StartFloor = startFloor;
+            Level = level ?? "";
+        }
+
+        public ulong Seed { get; }
+        public string BigClass { get; }
+        public string SmallClass { get; }
+        public RunOptions Options { get; }
+        public int StartFloor { get; }
+        public string Level { get; }
+
+        public string ClassOf(BrotherId brother)
+        {
+            return brother == BrotherId.Big ? BigClass : SmallClass;
+        }
+    }
+}

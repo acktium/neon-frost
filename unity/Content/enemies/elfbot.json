@@ -1,0 +1,27 @@
+{
+  "name": "Wichtel-Bot",
+  "characters": ["elfbot"],
+  "health": 26,
+  "speedPxPerSecond": 215,
+  "radiusPx": 10,
+  "scale": 0.7,
+  "body": "robot",
+  "faction": "corp",
+  "sightPx": 400,
+  "creditsMin": 2,
+  "creditsMax": 6,
+  "canBeElite": true,
+  "deathSound": "robot_death",
+  "barks": "barks.robot",
+  "brain": {
+    "type": "brawler",
+    "stance": "flanker"
+  },
+  "attack": {
+    "weapon": "baton",
+    "damageFactor": 0.5,
+    "windupSeconds": 0.58,
+    "pauseMinSeconds": 1.05,
+    "pauseMaxSeconds": 1.05
+  }
+}

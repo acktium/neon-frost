@@ -1,0 +1,26 @@
+{
+  "name": "Türsteher",
+  "characters": ["bouncer"],
+  "health": 160,
+  "speedPxPerSecond": 130,
+  "radiusPx": 16,
+  "body": "armor",
+  "faction": "civil",
+  "sightPx": 300,
+  "creditsMin": 8,
+  "creditsMax": 16,
+  "deathSound": "npc_death",
+  "barks": "barks.bouncer",
+  "brain": {
+    "type": "brawler",
+    "stance": "hunter",
+    "onlyWhenProvoked": true
+  },
+  "attack": {
+    "weapon": "bat",
+    "damageFactor": 0.8,
+    "windupSeconds": 0.58,
+    "pauseMinSeconds": 1.05,
+    "pauseMaxSeconds": 1.05
+  }
+}

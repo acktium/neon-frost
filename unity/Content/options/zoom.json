@@ -1,0 +1,34 @@
+{
+  "name": "Zoom",
+  "help": "Kamera näher oder weiter. Im Spiel geht das auch mit + und −.",
+  "group": "picture",
+  "order": 2,
+  "defaultChoice": "x135",
+  "choices": [
+    {
+      "id": "x100",
+      "name": "100 %",
+      "value": 1
+    },
+    {
+      "id": "x120",
+      "name": "120 %",
+      "value": 1.2
+    },
+    {
+      "id": "x135",
+      "name": "135 %",
+      "value": 1.35
+    },
+    {
+      "id": "x150",
+      "name": "150 %",
+      "value": 1.5
+    },
+    {
+      "id": "x170",
+      "name": "170 %",
+      "value": 1.7
+    }
+  ]
+}

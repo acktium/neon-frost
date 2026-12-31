@@ -1,0 +1,35 @@
+{
+  "name": "Querschläger",
+  "description": "Sägeblätter prallen bis zu {behavior.bounces}-mal von Wänden ab und fliegen durch Gegner hindurch.",
+  "kind": "gun",
+  "tier": 2,
+  "damageType": "blade",
+  "damage": 26,
+  "attacksPerSecond": 2.1429,
+  "knockbackPxPerSecond": 140,
+  "noiseRadiusPx": 200,
+  "color": "#8cffe6",
+  "icon": "icons/ricochet",
+  "handSprite": "weapons/ricochet",
+  "sound": "shoot_tranq",
+  "behavior": {
+    "type": "projectile",
+    "projectilesPerShot": 1,
+    "spreadDegrees": 2,
+    "speedPxPerSecond": 700,
+    "rangePx": 1400,
+    "radiusPx": 6,
+    "bounces": 4,
+    "piercesActors": true,
+    "sprite": "fx/projectile_saw"
+  },
+  "onHit": [
+    {
+      "type": "breach",
+      "tileDamage": 6
+    }
+  ],
+  "magazineSize": 8,
+  "reloadSeconds": 1.3,
+  "maxAmmo": 36
+}

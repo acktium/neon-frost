@@ -1,0 +1,123 @@
+{
+  "_kopf": {
+    "tabelle": "gangs",
+    "herkunft": "events_gangs.<Name>",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "gangs: je Viertel (0-3) Name und Farbe. TERRITORY px, Zeiten s, übrige Faktoren",
+    "anzahl": 4
+  },
+  "daten": {
+    "werte": {
+      "TERRITORY": 215,
+      "WARN_TIME": 3,
+      "WAR_CHANCE": 0.55,
+      "WAR_FIGHT_MAX": 55,
+      "WAR_DMG": 0.4,
+      "WAR_HP": 1.25,
+      "WAR_POLICE_STAY": 20
+    },
+    "gangs": {
+      "0": [
+        [
+          "Rostkrähen",
+          [255, 128, 48]
+        ],
+        [
+          "Kellerkinder",
+          [120, 240, 96]
+        ]
+      ],
+      "1": [
+        [
+          "Neon-Vipern",
+          [255, 70, 200]
+        ],
+        [
+          "Basar-Wölfe",
+          [70, 220, 255]
+        ]
+      ],
+      "2": [
+        [
+          "Eisbrecher",
+          [150, 205, 255]
+        ],
+        [
+          "Hafenratten",
+          [255, 214, 80]
+        ]
+      ],
+      "3": [
+        [
+          "Chromjacken",
+          [205, 175, 255]
+        ],
+        [
+          "Nullsummen",
+          [255, 84, 84]
+        ]
+      ]
+    },
+    "strassen": {
+      "0": [
+        "Kohlengasse",
+        "Rohrgasse",
+        "Schachtgasse"
+      ],
+      "1": [
+        "Lampiongasse",
+        "Garküchengasse",
+        "Neonzeile"
+      ],
+      "2": [
+        "Kaistraße",
+        "Werftgasse",
+        "Eisdockstraße"
+      ],
+      "3": [
+        "Aktionärsallee",
+        "Glasstraße",
+        "Bilanzgasse"
+      ]
+    },
+    "sprueche": {
+      "warn": [
+        "Falsches Revier. Verzieht euch!",
+        "Das ist UNSERE Ecke. Abmarsch!",
+        "Drei Sekunden. Dann knallt es."
+      ],
+      "ok": [
+        "Besser so.",
+        "Und bleibt weg."
+      ],
+      "attack": [
+        "Ihr wolltet es so!",
+        "Macht sie fertig!"
+      ],
+      "idle": [
+        "Red mit dem Boss.",
+        "Hier bestimmt der Boss.",
+        "Kalt, was? Das Fass ist für Mitglieder."
+      ],
+      "friend": [
+        "Ihr seid in Ordnung.",
+        "Für euch ist die Ecke frei.",
+        "Frohes Fest, ihr zwei."
+      ],
+      "boss": [
+        "Was wollt ihr in meiner Ecke?",
+        "Redet. Schnell."
+      ],
+      "war": [
+        "Für das Viertel!",
+        "Die Straße gehört uns!",
+        "Keinen Meter zurück!"
+      ],
+      "flee": [
+        "Bullen! Weg hier!",
+        "Abhauen!",
+        "Das war es noch nicht!"
+      ]
+    }
+  }
+}

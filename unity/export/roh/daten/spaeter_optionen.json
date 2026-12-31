@@ -1,0 +1,166 @@
+{
+  "_kopf": {
+    "tabelle": "spaeter_optionen",
+    "herkunft": "wie optionen",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "anzahl": 3
+  },
+  "daten": {
+    "vorgaben": {
+      "deadzone_level": {
+        "vorgabe": 1,
+        "erlaubt": [0, 1, 2]
+      },
+      "fps_level": {
+        "vorgabe": 0,
+        "erlaubt": [0, 1, 2, 3, 4, 5]
+      },
+      "fps_show_level": {
+        "vorgabe": 0,
+        "erlaubt": [0, 1, 2, 3]
+      },
+      "ui_level": {
+        "vorgabe": 0,
+        "erlaubt": [0, 1]
+      },
+      "caption_level": {
+        "vorgabe": 0,
+        "erlaubt": [0, 1, 2]
+      },
+      "assist_level": {
+        "vorgabe": 0,
+        "erlaubt": [0, 1, 2]
+      },
+      "marker_level": {
+        "vorgabe": 1,
+        "erlaubt": [0, 1, 2]
+      },
+      "text_level": {
+        "vorgabe": 0,
+        "erlaubt": [0, 1, 2]
+      },
+      "hold_level": {
+        "vorgabe": 0,
+        "erlaubt": [0, 1]
+      },
+      "hud_level": {
+        "vorgabe": 2,
+        "erlaubt": [0, 1, 2]
+      }
+    },
+    "stufen": {
+      "DEADZONE_LEVELS": [
+        "Klein",
+        "Normal",
+        "Groß"
+      ],
+      "HOLD_LEVELS": [
+        "Halten",
+        "Tippen"
+      ],
+      "FPS_CAPS": [60, 90, 120, 144, 180, 0],
+      "FPS_SHOW_LEVELS": [
+        "Aus",
+        "FPS",
+        "FPS + Framezeit",
+        "FPS + Min/1% Low"
+      ],
+      "UI_LEVELS": [
+        "Klein",
+        "Normal"
+      ],
+      "CAPTION_LEVELS": [
+        "Aus",
+        "Wichtig",
+        "Alle"
+      ],
+      "ASSIST_LEVELS": [
+        "Normal",
+        "Sanft",
+        "Stark"
+      ],
+      "MARKER_LEVELS": [
+        "Aus",
+        "Formen",
+        "Formen + Text"
+      ],
+      "TEXT_LEVELS": [
+        "Normal",
+        "Groß",
+        "Sehr groß"
+      ],
+      "HUD_LEVELS": [
+        "Normal",
+        "Durchsichtig",
+        "Minimal"
+      ]
+    },
+    "zeilen": [
+      {
+        "zeile": 25,
+        "gruppe": "Bild & Split",
+        "hilfe": "60 ist der Standard, Aus heißt ohne Deckel so schnell wie der PC kann. VSync ist aus; die FPS-Anzeige (F3) zeigt Rate, Framezeit und Renderer."
+      },
+      {
+        "zeile": 56,
+        "gruppe": "Bild & Split",
+        "hilfe": "Aus, nur FPS, plus Framezeit in ms oder plus Min/1% Low mit Verlauf. F3 schaltet im Spiel weiter; gemessen wird der echte Bildabstand inkl. Bildraten-Deckel."
+      },
+      {
+        "zeile": 51,
+        "gruppe": "Bild & Split",
+        "hilfe": "Draufsicht bis Fernsicht: Die Welt neigt sich leicht in 3D, Fassaden wachsen. Im Spiel: mittlere Maustaste + hoch/runter oder Bild hoch/runter, Pos1 = Normal."
+      },
+      {
+        "zeile": 54,
+        "gruppe": "Bild & Split",
+        "hilfe": "Wie weit die Kamera der Maus folgt: Aus, Minimal oder Normal. Nah am Charakter bleibt sie still (Totzone), weiter weg schaut sie nur ein kleines Stück in Mausrichtung und fährt langsam dorthin statt zu springen."
+      },
+      {
+        "zeile": 14,
+        "gruppe": "Grafik",
+        "hilfe": "Bildberechnung relativ zur Ausgabe: 100 % = Monitorauflösung (WQHD 2560×1440, scharf), 75/50 % schneller und weicher, 150/200 % glättet zusätzlich. Figuren/Text bleiben in ihrer gezeichneten Auflösung."
+      },
+      {
+        "zeile": 15,
+        "gruppe": "Welt",
+        "hilfe": "Dynamisch lässt ein Jahr vergehen; fest gilt ab der nächsten Ebene."
+      },
+      {
+        "zeile": 46,
+        "gruppe": "Welt",
+        "hilfe": "Normal ist das bisherige Spiel. Sanft/Stark: weniger Schaden von Gegnern, schneller aufhelfen, mehr Leben beim Aufstehen."
+      },
+      {
+        "zeile": 47,
+        "gruppe": "Welt",
+        "hilfe": "Raute feindlich · Doppelraute Elite/Gefahr · Haken verbündet · Quadrat neutral · Punkt Zivil."
+      },
+      {
+        "zeile": 48,
+        "gruppe": "Welt",
+        "hilfe": "Normal ist das bisherige Bild. Groß/Sehr groß macht kleine HUD- und Menüschrift lesbarer, Titel wachsen nur gedämpft."
+      },
+      {
+        "zeile": 50,
+        "gruppe": "Welt",
+        "hilfe": "Minimal ist der Standard. Durchsichtig/Minimal macht nur Panel-Hintergründe leichter; Text, Balken, Boss und Warnungen bleiben lesbar."
+      },
+      {
+        "zeile": 55,
+        "gruppe": "Welt",
+        "hilfe": "Klein ist der Standard: Spieler-/Auftrags-Panels und Texte kompakter, die Karte bekommt relativ mehr Platz. Normal ist das bisherige HUD."
+      },
+      {
+        "zeile": 44,
+        "gruppe": "Ton",
+        "hilfe": "Wichtige Geräusche als Text mit Richtung, auch bei stumm. Aus ist das bisherige Bild."
+      },
+      {
+        "zeile": 49,
+        "gruppe": "Steuerung",
+        "hilfe": "Halten ist bisher. Tippen: einmal drücken startet Aufhelfen/Hacken, erneut drücken bricht ab; Weggehen bricht auch ab."
+      }
+    ]
+  }
+}

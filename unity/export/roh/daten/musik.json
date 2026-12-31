@@ -1,0 +1,25 @@
+{
+  "_kopf": {
+    "tabelle": "musik",
+    "herkunft": "music.DISTRICT_FILES, music.VOLUME, Aufrufe music.play in main und game",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "anzahl": 3
+  },
+  "daten": {
+    "viertel": [
+      "unterstadt",
+      "neonbasar",
+      "frosthafen",
+      "konzern",
+      "nordpol"
+    ],
+    "lautstaerke": 0.55,
+    "weitere": [
+      "campfire",
+      "explore",
+      "gameover",
+      "menu",
+      "xmas"
+    ]
+  }
+}

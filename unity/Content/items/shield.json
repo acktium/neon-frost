@@ -1,0 +1,14 @@
+{
+  "name": "Schildzelle",
+  "description": "Gibt {use.shield} Schild, höchstens bis {use.maxShield}.",
+  "icon": "icons/shield",
+  "shopPriceCredits": 60,
+  "lootWeight": 1,
+  "vendingWeight": 1,
+  "sound": "powerup",
+  "use": {
+    "type": "add_shield",
+    "shield": 35,
+    "maxShield": 60
+  }
+}

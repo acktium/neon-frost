@@ -1,0 +1,11 @@
+{
+  "name": "Blutpumpe",
+  "description": "Heilt sich um {drain.damageFraction:percent} % des Schadens, der wirklich durchkommt.",
+  "color": "#e63c64",
+  "passives": [
+    {
+      "type": "drain",
+      "damageFraction": 0.5
+    }
+  ]
+}

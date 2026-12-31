@@ -1,0 +1,20 @@
+{
+  "runtimePlaceholders": ["n", "name", "text"],
+  "entries": {
+    "stars": ["Streife sucht euch", "Verstärkte Streife sucht euch", "Das SEK sucht euch"],
+    "because": ["{text}: {name}"],
+    "star_lost": ["Die Fahndung lässt nach. Sterne: {n}"],
+    "seen": ["GESEHEN"],
+    "chase": ["noch {n} s"],
+    "unseen": ["Niemand hat es gesehen. Trotzdem wird die Polizei misstrauisch."],
+    "one_witness": ["Jemand hat es gesehen und meldet euch."],
+    "many_witnesses": ["{n} Leute haben es gesehen und melden euch."],
+    "witness_calls": ["Hallo, Polizei?"],
+    "crime_hit": ["Unbeteiligter verletzt"],
+    "crime_kill": ["Unbeteiligter getötet"],
+    "crime_theft": ["Diebstahl"],
+    "crime_police_hit": ["Polizist verletzt"],
+    "crime_police_kill": ["Polizist getötet"],
+    "crime_police_theft": ["Diebstahl bei der Polizei"]
+  }
+}

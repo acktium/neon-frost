@@ -1,0 +1,13 @@
+{
+  "name": "Schildgenerator",
+  "description": "{shield_emitter.shield} Schild, lädt nach {shield_emitter.delaySeconds} s ohne Treffer wieder auf.",
+  "color": "#6eaaff",
+  "passives": [
+    {
+      "type": "shield_emitter",
+      "shield": 40,
+      "delaySeconds": 3,
+      "shieldPerSecond": 20
+    }
+  ]
+}

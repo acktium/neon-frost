@@ -1,0 +1,206 @@
+{
+  "_kopf": {
+    "tabelle": "spaeter_balance",
+    "herkunft": "data.BAL",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Nur für Mechaniken der Triage \"später\" oder strittig",
+    "anzahl": 17
+  },
+  "daten": {
+    "body": {
+      "body_sight": 340,
+      "body_detect_s": 0.9,
+      "body_search_s": 9,
+      "body_decay_s": 2.5
+    },
+    "down": {
+      "down_sight": 340,
+      "down_detect_s": 0.9,
+      "down_decay_s": 2.5,
+      "down_wake_range": 70,
+      "down_wake_s": 1.2,
+      "down_search_s": 9,
+      "down_groggy_s": 0.8
+    },
+    "drag": {
+      "drag_range": 56,
+      "drag_speed_mult": 0.45,
+      "drag_follow": 34,
+      "drag_pull_speed": 260,
+      "drag_noise_radius": 120,
+      "drag_noise_every": 0.6,
+      "drag_sleep_extra": 0.5
+    },
+    "light": {
+      "light_ambient": 0.15,
+      "light_dark_max": 0.3,
+      "light_neutral": 0.5,
+      "light_bright_min": 0.7,
+      "light_dark_sight_mult": 0.65,
+      "light_bright_sight_mult": 1.1,
+      "light_dark_detect_mult": 1.7,
+      "light_bright_detect_mult": 0.75
+    },
+    "dyn": {
+      "dyn_muzzle_quiet_noise": 160,
+      "dyn_muzzle_quiet_r": 70,
+      "dyn_muzzle_quiet_strength": 0.35,
+      "dyn_muzzle_quiet_s": 0.18,
+      "dyn_muzzle_loud_r": 300,
+      "dyn_muzzle_loud_strength": 0.85,
+      "dyn_muzzle_loud_s": 0.45,
+      "dyn_explosion_r_mult": 2.2,
+      "dyn_explosion_strength": 0.95,
+      "dyn_explosion_s": 0.7,
+      "dyn_emp_r_mult": 1.6,
+      "dyn_emp_strength": 0.8,
+      "dyn_emp_s": 0.5,
+      "dyn_melee_r": 110,
+      "dyn_melee_strength": 0.6,
+      "dyn_melee_s": 0.25,
+      "dyn_fire_zone_r": 150,
+      "dyn_fire_zone_strength": 0.75,
+      "dyn_burning_r": 90,
+      "dyn_burning_strength": 0.75,
+      "dyn_lightning_exposure": 0.8
+    },
+    "distract": {
+      "distract_range": 340,
+      "distract_speed": 620,
+      "distract_cd": 4,
+      "distract_noise": 300,
+      "distract_search_s": 7,
+      "distract_memory_s": 20
+    },
+    "window": {
+      "window_climb_hold": 2.8,
+      "window_through_hold": 1.4,
+      "window_close_hold": 1.2,
+      "window_open_noise": 70,
+      "window_break_noise": 260,
+      "window_sill_range": 78,
+      "window_glass_detect_mult": 1.35
+    },
+    "hide": {
+      "hide_enter_hold": 1.1,
+      "hide_exit_hold": 0.8,
+      "hide_enter_noise": 90,
+      "hide_exit_noise": 70,
+      "hide_sneak_noise_mult": 0.55,
+      "hide_seen_range": 460,
+      "hide_known_s": 18,
+      "hide_open_hold": 1.6,
+      "hide_eject_stun": 0.7,
+      "hide_discover_range": 96,
+      "hide_discover_s": 2.2,
+      "hide_calm_range": 54,
+      "hide_calm_mult": 0.35,
+      "hide_decay_s": 3,
+      "hide_suspicion_decay_mult": 2.5
+    },
+    "bind": {
+      "bind_hold": 2.2,
+      "bind_s": 55,
+      "bind_robot_s": 35,
+      "bind_noise": 80,
+      "bind_rustle_every": 0.55,
+      "bind_untie_hold": 1.4,
+      "bind_helper_untie_s": 2,
+      "bind_heavy_hold_mult": 1.4,
+      "bind_heavy_s_mult": 0.65,
+      "bind_elite_hold_mult": 1.5,
+      "bind_elite_s_mult": 0.6,
+      "bind_fast_hold_mult": 1.2,
+      "bind_struggle_every": 4,
+      "bind_struggle_noise": 110,
+      "bind_shout_noise": 240,
+      "bind_break_noise": 160,
+      "bind_groggy_s": 0.8,
+      "bind_suspicion": 0.85
+    },
+    "interrogate": {
+      "interrogate_hold": 3.5,
+      "interrogate_noise": 150,
+      "interrogate_noise_every": 1,
+      "interrogate_intel_s": 60,
+      "interrogate_heavy_mult": 1.4,
+      "interrogate_elite_mult": 1.5,
+      "interrogate_lowhp_mult": 0.75,
+      "interrogate_lowhp_frac": 0.35,
+      "interrogate_disguise_mult": 0.6,
+      "interrogate_disguise_noise_mult": 0.55,
+      "interrogate_hacker_robot_mult": 0.5
+    },
+    "surrender": {
+      "surrender_range": 170,
+      "surrender_hold": 1.2,
+      "surrender_s": 20,
+      "surrender_noise": 180,
+      "surrender_noise_every": 0.6,
+      "surrender_ally_range": 280,
+      "surrender_ally_mult": 1.8,
+      "surrender_lowhp_frac": 0.35,
+      "surrender_lowhp_mult": 0.7,
+      "surrender_brother_mult": 0.7,
+      "surrender_disguise_mult": 0.7,
+      "surrender_guard_range": 240,
+      "surrender_suspicion": 0.85
+    },
+    "stash": {
+      "stash_hold": 1.8,
+      "stash_out_hold": 1.2,
+      "stash_noise": 100,
+      "stash_out_noise": 80,
+      "stash_known_s": 18,
+      "stash_open_hold": 1.6,
+      "stash_discover_mult": 0.6,
+      "stash_shout_noise": 150,
+      "stash_struggle_noise": 70,
+      "stash_escape_s": 7,
+      "stash_bang_noise": 170
+    },
+    "disguise": {
+      "disguise_range": 62,
+      "disguise_hold": 2.6,
+      "disguise_off_hold": 1.4,
+      "disguise_noise": 70,
+      "disguise_rustle_every": 0.65,
+      "disguise_known_s": 20,
+      "disguise_inspect_range": 120,
+      "disguise_detect_mult": 2.2,
+      "disguise_elite_detect_mult": 0.55,
+      "disguise_sneak_range_mult": 1.3,
+      "disguise_drag_range_mult": 1.8,
+      "disguise_alarm_range_mult": 1.4,
+      "disguise_alarm_detect_mult": 0.6,
+      "disguise_dead_integrity": 0.55,
+      "disguise_down_integrity": 0.85,
+      "disguise_bound_integrity": 1
+    },
+    "cover": {
+      "cover_near": 46,
+      "cover_close_range": 90,
+      "cover_stand_detect_mult": 1.8,
+      "cover_stand_sight_mult": 0.8,
+      "cover_reveal_s": 1.2
+    },
+    "radio": {
+      "radio_first_s": 24,
+      "radio_interval_s": 30,
+      "radio_range": 950,
+      "radio_search_s": 10,
+      "radio_escalate_s": 14,
+      "radio_spread": 500
+    },
+    "lamp": {
+      "lamp_hp": 18,
+      "lamp_switch_hold": 1.2,
+      "lamp_switch_noise": 70,
+      "lamp_break_noise": 240,
+      "lamp_relight_range": 64
+    },
+    "neon": {
+      "neon_hp": 14
+    }
+  }
+}

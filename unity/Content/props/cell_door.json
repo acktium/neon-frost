@@ -1,0 +1,21 @@
+{
+  "name": "Zellengitter",
+  "sprites": ["props/cell_door_0", "props/cell_door_1"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "none",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 60,
+  "body": {
+    "xPx": -21,
+    "yPx": -4,
+    "widthPx": 42,
+    "heightPx": 16
+  },
+  "interaction": {
+    "kind": "cellBarrier"
+  }
+}

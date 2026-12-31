@@ -1,0 +1,63 @@
+{
+  "_kopf": {
+    "tabelle": "spaeter_wetter",
+    "herkunft": "game.Weather.STATES",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "nebel ist später, die Jahreszeiten entfallen eigentlich",
+    "anzahl": 4
+  },
+  "daten": {
+    "nebel": {
+      "snow": 0,
+      "rain": 0.08,
+      "storm": 0,
+      "fog": 0.82,
+      "clouds": 0.75,
+      "sun": 0,
+      "wind": 0.12,
+      "amb": 0.82,
+      "dur": [45, 65],
+      "name": "Neon-Nebel",
+      "hint": "kurze Sicht, Neon blüht auf"
+    },
+    "fruehling": {
+      "snow": 0,
+      "rain": 0.38,
+      "storm": 0.05,
+      "fog": 0.28,
+      "clouds": 0.55,
+      "sun": 0.25,
+      "wind": 0.3,
+      "amb": 1.02,
+      "dur": [45, 65],
+      "name": "Frühlingsregen",
+      "hint": "nasse Straßen spiegeln Neon"
+    },
+    "sommer": {
+      "snow": 0,
+      "rain": 0.12,
+      "storm": 0.08,
+      "fog": 0.12,
+      "clouds": 0.3,
+      "sun": 0.75,
+      "wind": 0.22,
+      "amb": 1.22,
+      "dur": [45, 70],
+      "name": "Warme Neon-Nacht",
+      "hint": "die Stadt schläft nicht"
+    },
+    "herbst": {
+      "snow": 0,
+      "rain": 0.45,
+      "storm": 0.12,
+      "fog": 0.55,
+      "clouds": 0.8,
+      "sun": 0.05,
+      "wind": 0.55,
+      "amb": 0.86,
+      "dur": [40, 60],
+      "name": "Herbststurm",
+      "hint": "Blätter, Regen, Sirenen fern"
+    }
+  }
+}

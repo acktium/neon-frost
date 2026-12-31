@@ -1,0 +1,28 @@
+{
+  "number": 6,
+  "name": "Das Trockendock",
+  "districtName": "Frosthafen",
+  "district": "frost_harbor",
+  "boss": "krampus",
+  "track": "boss",
+  "levels": ["e06_v01", "e06_v02", "e06_v03", "e06_v04", "e06_v05"],
+  "objectives": ["boss", "destroy", "kill", "rescue", "steal"],
+  "enemyMix": {
+    "civilian": 50,
+    "hobo": 15,
+    "drone": 13,
+    "cop": 8,
+    "guard": 7,
+    "heavy": 6,
+    "merchant": 5,
+    "reindeer": 2,
+    "thug": 2,
+    "gunner": 1,
+    "hostage": 1,
+    "ninja": 1
+  },
+  "ambientLight": [0.22, 0.33, 0.4],
+  "accentColor": "#ffaa46",
+  "bulbColors": ["#ffaa46", "#ffd28c"],
+  "windowColor": "#ffbe6e"
+}

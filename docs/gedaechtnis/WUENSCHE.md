@@ -127,6 +127,12 @@ Chat 26.12.: Ein öffentliches Repository, mit mehreren Zweigen; vorher persönl
 ### W-47 (gilt, offen) Das Spiel soll auch auf anderen Geräten laufen: Android und Web
 Chat 26.12.: Ein Bruder arbeitet an einer Android-Fassung; eine Web-Fassung soll Versionen direkt spielbar und teilbar machen. Das PC-Spiel bleibt die Hauptfassung (W-03). Ob Grafikeffekte, Klang und Tempo im Browser reichen, ist ungeprüft.
 
+### W-48 (gilt, offen) Das Spiel entsteht neu in Unity, als sauberes Remake
+Chat 30.12.: Ein Unity-Port ist gewünscht; software-technisch ein Remake mit Plan, kein Flickwerk. Vorlage ist die Weiterentwicklung eines Bruders. Umsetzung: E-0071, `plaene/unity-remake.md`. Für das Remake löst das W-03 ab; die Python-Fassung bleibt spielbar.
+
+### W-49 (gilt) Der Code des Remakes hat hohe Qualität und lässt sich von schwächeren Agenten weiterbauen
+Chat 30.12.: Ein Bruder hat keine Programmiererfahrung und baut mit einem eigenen KI-Agenten; das System muss ihn dabei führen und aufgeräumt bleiben. Folge: strenge, automatisch geprüfte Regeln, Inhalte als Daten, Rezepte, deutsche Fehlermeldungen mit Lösungsweg (E-0072).
+
 ## 7 Dauerhafter Geschmack aus den Spielabenden (alles Feedback, keine Zitate)
 
 ### W-36 (gilt) Was den Brüdern gefallen hat, darf bei Umbauten nicht schlechter werden

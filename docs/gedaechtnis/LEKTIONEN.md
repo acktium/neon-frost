@@ -1,6 +1,6 @@
 # LEKTIONEN
 
-Stand: 2026-12-25. Fallstricke, die schon Zeit gekostet haben; je Thema das Teuerste zuerst. Neue
+Stand: 2026-12-30. Fallstricke, die schon Zeit gekostet haben; je Thema das Teuerste zuerst. Neue
 Einträge sofort, mit der nächsten freien Nummer (Lücken sind Absicht).
 
 Klammer am Ende = geprüft am. `C` am Code nachgelesen, `L` durch Lauf bestätigt, `Chat` ungeprüft aus
@@ -213,3 +213,92 @@ schriftlich festhalten und als Pflichtschritt danach einplanen. [2026-12-24 Erf]
 die Standardbibliothek, dann der Wurzelordner (L-75); Umgebungsvariablen wie `PYTHONPATH` wirken dort
 nicht. Was mit `.venv` läuft, vor der Weitergabe auch mit `runtime/python/python.exe` prüfen (P-15).
 [2026-12-25 C, L: Importe]
+
+## 9 Unity-Remake (Ordner `unity/`)
+
+**L-170 Die Vorlage "Polishing 15" enthält Klarnamen und eine persönliche Angabe** (Heldentabelle,
+Dialoge, Kommentare). Abhilfe: Exportskripte lesen die Namen zur Laufzeit und ersetzen sie durch Kai und
+Milo; danach mit einer Namensliste AUSSERHALB des Projekts suchen (`NF_NAMENSLISTE`, sonst meldet der
+Prüfbefehl nur "Klarnamen: nicht geprüft"). Ein Rest stand trotzdem in den Rohdaten; erst die
+Gegenprüfung fand ihn. [2026-12-30 L]
+
+**L-171 `.bat`-Dateien mit Umlauten brechen** unter `chcp 65001` (cmd.exe verschluckt Zeichen, Befehle
+werden zerhackt). Abhilfe: `.bat` in `unity/` bleiben ASCII mit CRLF. [2026-12-30 Chat]
+
+**L-172 Der Namespace `NeonFrost.Core.Math` verdeckt `System.Math`.** Im Kern `MathF` benutzen oder
+`System.Math` ausschreiben. [2026-12-30 Chat]
+
+**L-173 Tests dürfen nicht an Zahlen echter Inhalte hängen.** Eine neue Waffe per JSON ließ einen Test
+rot werden, der genau 22 Waffen verlangte. Abhilfe: Mindestzahlen und Vertragstests über alle Inhalte;
+feste Zahlen nur als benannte Kennwerte. [2026-12-30 L]
+
+**L-174 Parallele Pakete an einem C#-Kern brauchen getrennte Kopien.** Im selben Ordner bricht jeder
+Zwischenstand den Bau der anderen. Abhilfe: erst Verträge und Durchstich von einem Agenten, dann je Paket
+eine Kopie von `unity/` mit eigenem Dateibesitz, am Ende ein Zusammenführer. `NF_BUILD_ID` trennt nur
+die Bauordner, nicht die Quellen. [2026-12-30 Erf]
+
+**L-175 `winget install` für den Unity-Editor wartet auf die Windows-Sicherheitsabfrage.** Aus der Ferne
+nicht zu bestätigen; die Personal-Lizenz braucht zusätzlich eine Anmeldung im Hub. winget legt den Editor
+im Programme-Ordner unter `Unity <Fassung>` ab, nicht im Hub-Ordner. [2026-12-30 L]
+
+**L-176 Tests einzelner Pakete finden Fehler im Zusammenspiel nicht.** Erst der Bot auf echten Karten
+fand den Absturz neben Bossen, nicht zu öffnende Schlösser und Figuren in der Wand. Abhilfe: nach jeder
+Zusammenführung zuerst `dotnet run --project dotnet/Tools -- bot` mit mehreren Seeds. [2026-12-30 L]
+
+**L-177 `dotnet test --no-build` meldet nach einem Übersetzungsfehler scheinbar grün** (es läuft die
+alte DLL). Erst die Bauausgabe lesen, dann das Testergebnis; `NF_BUILD_ID` auch bei `--no-build` setzen.
+[2026-12-30 L]
+
+**L-178 Ein Stellwert in `unity/Content/tuning` kann ohne Leser im Code bleiben,** ohne dass eine Prüfung
+anschlägt (so bremste der Schneesturm nicht). Die bekannten stehen in `unity/docs/systeme.md`. In den
+Rohdaten des Exports sind zudem Namen vertauscht (Zielhilfe Maus/Stick): bei Zweifeln die Zeile der
+Vorlage nachsehen. [2026-12-30 L]
+
+**L-179 Berichte paralleler Prüfer sind Momentaufnahmen.** Zwei meldeten rote Tests, der dritte einen
+sauberen Lauf. Nur ein eigener vollständiger Prüflauf vor der ersten Änderung zeigt den Ausgangsstand.
+[2026-12-30 L]
+
+**L-180 Der Trefferstopp hält die Welt an.** Tests, die nach einer Tötung etwas erwarten, warten mit
+`StepUntil` statt genau einen Schritt. Tests laufen klassenweise parallel: Testhelfer ohne gemeinsamen
+veränderlichen Zustand. [2026-12-30 L]
+
+**L-181 Eine Kopie von `unity/` zum Ausprobieren braucht den Ordner `music/` daneben** und keine der
+Unity-Ordner `Library`, `Temp`, `Logs`. [2026-12-30 Erf]
+
+**L-182 Unity ohne `ProjectSettings/ProjectVersion.txt` öffnet das Projekt als Umzug** und trägt rund
+40 Standardpakete ein (auch Analytics und Käufe). `ProjectSettings/` und alle `.meta` gehören deshalb
+ins Repository; Abhilfe sonst: Manifest kürzen, `packages-lock.json` löschen, neu einrichten.
+[2026-12-31 L]
+
+**L-183 Unity 6000.7 warnt bei jedem static-Feld (UAL0010/UAL0013).** Der Kern darf keine
+Unity-Attribute tragen und hat keine veränderlichen statics: je Assembly mit `csc.rsp` (`-nowarn`)
+neben der asmdef abgeschaltet. [2026-12-31 L]
+
+**L-184 Im Batchmodus zeichnet Unity Kameras nicht von selbst.** Ohne `Camera.Render()` und
+`Canvas.ForceUpdateCanvases()` sind alle Bilder schwarz und der Lauf meldet trotzdem Erfolg. Ansehen
+ohne zu stören: `Builds/spielen/NEON FROST.exe -batchmode -bildtest <ordner>`, dann die PNGs selbst
+ansehen (`unity/docs/unity-host.md`). [2026-12-31 L]
+
+**L-185 Das Remake rechnet im Farbraum Gamma mit eigenem Licht-Shader.** In Linear waren die Lampen
+der Vorlage fast unsichtbar, Tonemapping wusch das Bild aus. Ein Wechsel des Farbraums übersetzt alle
+Shader neu (rund 20 Minuten). [2026-12-31 L]
+
+**L-186 Mehrere volle Prüfläufe zugleich reißen das Zeitlimit der Teststufe** und sahen wie ein
+Absturz aus; die Kern-Tests brauchten dann 25 statt 3 Minuten. Volltests nacheinander fahren, bei
+Paketen in Kopien `NF_ZEITLIMIT_MINUTEN` hochsetzen und Unity nie daneben bauen (erster Bau rund eine
+Stunde, danach eine Viertelstunde). [2026-12-31 L]
+
+**L-187 Schwächere Agenten scheitern am Abbrechen, nicht am Bauen.** Ein Zeitlimit, das wie ein
+Fehler aussieht, oder eine Regel mit "erst fragen" genügen, damit nichts entsteht. Jede Verbotsregel
+nennt, was erlaubt ist und was ohne Antwort gilt (Annahme treffen und nennen); Schnellprüfungen stehen
+vor der vollen Prüfung. "Ohne FEHLER" heißt nicht gut: eine fast leere Karte bestand. [2026-12-31 L]
+
+**L-188 Ein Abgleich Bereich für Bereich gegen die Vorlage fand 182 Abweichungen,** die 1.416 grüne
+Tests nicht zeigten (ganze Vorfälle fehlten, Texte versprachen Wirkungsloses). Nach einem Neubau
+immer so abgleichen; Behebungen danach von anderen Agenten widerlegen lassen, weil Pakete ihre Tests
+meist erst nach dem Code schreiben. [2026-12-31 L]
+
+**L-189 Pakete in Kopien führt `git merge-file` je Datei zusammen** (Basis, Ziel, Paket). Zehn Pakete
+ergaben rund 530 saubere Übernahmen und 60 Konflikte, fast alle an Listenenden (Ereignisarten,
+Stellwert-Klassen, Textdateien). Erzeugte Dateien (`docs/felder.md`) nie mischen, sondern neu erzeugen.
+[2026-12-31 L]

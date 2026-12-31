@@ -1,0 +1,13 @@
+{
+  "name": "Subdermal-Panzer",
+  "description": "{stat_factor.factor:reduction} % weniger erlittener Schaden. Alle Panzerungen zusammen höchstens {combat.maxDamageReduction:percent} %.",
+  "color": "#a0aac8",
+  "icon": "icons/mod_armor",
+  "passives": [
+    {
+      "type": "stat_factor",
+      "stat": "damageTaken",
+      "factor": 0.8
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "Kartoffelwerfer",
+  "description": "Granaten prallen bis zu {behavior.bounces}-mal ab und explodieren im Umkreis von {explode.radiusPx:meters} m, auch um Ecken.",
+  "kind": "gun",
+  "tier": 2,
+  "damageType": "explosive",
+  "damage": 55,
+  "attacksPerSecond": 1.2766,
+  "knockbackPxPerSecond": 140,
+  "recoilPxPerSecond": 70,
+  "noiseRadiusPx": 700,
+  "feelsHeavy": true,
+  "color": "#ffc850",
+  "icon": "icons/launcher",
+  "handSprite": "weapons/launcher",
+  "sound": "shoot_rocket",
+  "behavior": {
+    "type": "lob",
+    "speedPxPerSecond": 460,
+    "spreadDegrees": 4,
+    "flightSeconds": 1.15,
+    "bounces": 3,
+    "radiusPx": 6,
+    "sprite": "fx/projectile_round"
+  },
+  "onImpact": [
+    {
+      "type": "explode",
+      "radiusPx": 95
+    }
+  ],
+  "magazineSize": 4,
+  "reloadSeconds": 1.6,
+  "maxAmmo": 14
+}

@@ -1,0 +1,18 @@
+{
+  "_kopf": {
+    "tabelle": "farben_oberflaeche",
+    "herkunft": "ui.<Name>",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "anzahl": 8
+  },
+  "daten": {
+    "CYAN": [80, 220, 255],
+    "MAGENTA": [255, 70, 200],
+    "AMBER": [255, 190, 90],
+    "WHITE": [235, 240, 255],
+    "DIM": [172, 182, 208],
+    "RED": [255, 70, 80],
+    "GREEN": [110, 255, 150],
+    "PANEL": [10, 14, 28]
+  }
+}

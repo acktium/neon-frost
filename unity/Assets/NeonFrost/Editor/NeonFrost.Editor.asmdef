@@ -1,0 +1,22 @@
+{
+    "name": "NeonFrost.Editor",
+    "rootNamespace": "NeonFrost.EditorTools",
+    "references": [
+        "NeonFrost.Core",
+        "NeonFrost.Host",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

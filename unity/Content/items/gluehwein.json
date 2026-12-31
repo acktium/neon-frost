@@ -1,0 +1,17 @@
+{
+  "name": "Glühwein",
+  "description": "Heilt {use.health} LP und gibt {use.seconds} s lang {use.damageFactor:bonus} % mehr Schaden. Leicht wackelig.",
+  "icon": "icons/gluehwein",
+  "shopPriceCredits": 20,
+  "lootWeight": 1,
+  "vendingWeight": 1,
+  "sound": "heal",
+  "use": {
+    "type": "mulled_wine",
+    "health": 20,
+    "seconds": 20,
+    "minGainSeconds": 1,
+    "damageFactor": 1.4,
+    "aimSwayDegrees": 2.86
+  }
+}

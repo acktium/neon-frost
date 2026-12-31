@@ -1,0 +1,283 @@
+{
+  "_kopf": {
+    "tabelle": "texte_code_meta",
+    "herkunft": "Zeichenketten in meta.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "%s/%d = eingesetzter Wert, {...} = Ausdruck der Vorlage. farbe RGB, wenn fest angegeben. pruefen: nennt wohl eine spätere oder weggelassene Mechanik. Bruchstücke möglich.",
+    "anzahl": 38
+  },
+  "daten": [
+    {
+      "text": "Ebene %d, %s, %s",
+      "art": "Text",
+      "quellen": [
+        "meta:save_info"
+      ]
+    },
+    {
+      "text": "Stand von Ebene %d bleibt gespeichert",
+      "art": "Text",
+      "quellen": [
+        "meta:quit_run"
+      ]
+    },
+    {
+      "text": "Kein Spielstand - gespeichert wird an jedem Lagerfeuer",
+      "art": "Text",
+      "quellen": [
+        "meta:quit_run"
+      ]
+    },
+    {
+      "text": "Ebene",
+      "art": "Text",
+      "quellen": [
+        "meta:summary"
+      ]
+    },
+    {
+      "text": "Zeit",
+      "art": "Text",
+      "quellen": [
+        "meta:summary"
+      ]
+    },
+    {
+      "text": "Ausgeschaltet",
+      "art": "Text",
+      "quellen": [
+        "meta:summary",
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Credits verdient",
+      "art": "Text",
+      "quellen": [
+        "meta:summary",
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Am Boden / aufgeholfen",
+      "art": "Text",
+      "quellen": [
+        "meta:summary"
+      ]
+    },
+    {
+      "text": "Lieblingswaffe",
+      "art": "Text",
+      "quellen": [
+        "meta:summary",
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Freigeschaltet: Sieg-Stern und Goldspur für die Brüder",
+      "art": "Text",
+      "quellen": [
+        "meta:end_run"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Freigeschaltet: Heiligabend-Modus +%d (Auswahl-Bildschirm)",
+      "art": "Text",
+      "quellen": [
+        "meta:end_run"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Siege %d   ·   Läufe %d   ·   Bestzeit %s",
+      "art": "Text",
+      "quellen": [
+        "meta:end_run"
+      ]
+    },
+    {
+      "text": "Läufe gestartet",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Geschafft",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Erloschen",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Bestzeit (Sieg)",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Tiefste Ebene",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Spielzeit",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Ebenen geschafft",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Aufträge erledigt",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Siege je Klasse",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Bestes Duo",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "geschafft bis +%d",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "frei bis +%d",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Bosse besiegt",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Cyberpsychos",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Am Boden",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Bruder aufgeholfen",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Klon-Chips verbraucht",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Credits ausgegeben",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Implantate",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Gelaufen",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "%.1f km",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Geheimräume",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Schaden ausgeteilt",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "LÄUFE",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "KAMPF",
+      "art": "Text",
+      "quellen": [
+        "meta:pages"
+      ]
+    },
+    {
+      "text": "Spielstand gespeichert - Ebene %d",
+      "art": "Meldung",
+      "quellen": [
+        "meta:attach"
+      ],
+      "farbe": [160, 255, 190]
+    }
+  ]
+}

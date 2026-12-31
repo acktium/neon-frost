@@ -1,0 +1,20 @@
+{
+  "name": "Fäuste",
+  "description": "Immer dabei.",
+  "kind": "melee",
+  "tier": 0,
+  "damageType": "blunt",
+  "damage": 12,
+  "attacksPerSecond": 2.5,
+  "knockbackPxPerSecond": 160,
+  "noiseRadiusPx": 60,
+  "color": "#e6e6e6",
+  "icon": "icons/fist",
+  "sound": "melee_swing",
+  "behavior": {
+    "type": "melee_arc",
+    "reachPx": 59,
+    "arcDegrees": 80,
+    "sprite": "fx/swing_fist"
+  }
+}

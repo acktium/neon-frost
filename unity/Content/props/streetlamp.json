@@ -1,0 +1,30 @@
+{
+  "name": "Laterne",
+  "sprites": ["props/streetlamp_0", "props/streetlamp_1"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "none",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 18,
+  "body": {
+    "xPx": -5,
+    "yPx": 5,
+    "widthPx": 10,
+    "heightPx": 10
+  },
+  "light": {
+    "xPx": 0,
+    "yPx": -10.8,
+    "radiusPx": 250,
+    "intensity": 0.95,
+    "colors": ["#ffcd96"]
+  },
+  "interaction": {
+    "kind": "lightSwitch",
+    "holdSeconds": 1.2
+  },
+  "breakSound": "glass"
+}

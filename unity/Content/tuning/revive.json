@@ -1,0 +1,15 @@
+{
+  "reviveSeconds": 2.2,
+  "reviveRangePx": 64,
+  "reviveHealthFraction": 0.4,
+  "reviveInvulnerableSeconds": 2.5,
+  "chipDelaySeconds": 1.6,
+  "chipHealthFraction": 0.7,
+  "chipInvulnerableSeconds": 3.5,
+  "chipPushRadiusPx": 230,
+  "chipPushPxPerSecond": 700,
+  "chipStunSeconds": 2.5,
+  "setbackHealthFraction": 0.6,
+  "setbackCreditsFraction": 0.5,
+  "setbackInvulnerableSeconds": 3
+}

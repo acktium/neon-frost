@@ -1,0 +1,19 @@
+{
+  "name": "Richtung der Teilung",
+  "help": "Teilt das Bild links und rechts oder oben und unten.",
+  "group": "picture",
+  "order": 4,
+  "defaultChoice": "side",
+  "choices": [
+    {
+      "id": "side",
+      "name": "Nebeneinander",
+      "value": 0
+    },
+    {
+      "id": "stacked",
+      "name": "Übereinander",
+      "value": 1
+    }
+  ]
+}

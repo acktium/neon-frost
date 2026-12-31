@@ -1,0 +1,17 @@
+{
+  "name": "Antippen statt Halten",
+  "help": "An: Ein Druck auf die Aktionstaste beginnt Aufhelfen, Schlösser und Safes, ein zweiter bricht ab. Aus: Taste halten.",
+  "group": "controls",
+  "order": 16,
+  "defaultChoice": "hold",
+  "choices": [
+    {
+      "id": "hold",
+      "name": "Aus"
+    },
+    {
+      "id": "tap",
+      "name": "An"
+    }
+  ]
+}

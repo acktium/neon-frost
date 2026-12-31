@@ -1,0 +1,18 @@
+{
+  "name": "Passant",
+  "characters": ["civilian", "civilian_1", "civilian_2", "civilian_3", "civilian_4", "civilian_5", "civilian_6", "civilian_7"],
+  "health": 30,
+  "speedPxPerSecond": 120,
+  "radiusPx": 14,
+  "body": "flesh",
+  "faction": "civil",
+  "sightPx": 380,
+  "creditsMin": 0,
+  "creditsMax": 6,
+  "deathSound": "npc_death",
+  "barks": "barks.civil_idle",
+  "brain": {
+    "type": "civilian",
+    "reportsCrimes": true
+  }
+}

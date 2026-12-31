@@ -1,0 +1,23 @@
+{
+  "name": "EMP-Granate",
+  "description": "Betäubt Roboter {use.robotStunSeconds} s, legt Geschütze, Kameras und Lampen {use.deviceOffSeconds} s lahm, beschädigt Generatoren und öffnet verriegelte Türen.",
+  "icon": "icons/emp",
+  "shopPriceCredits": 40,
+  "lootWeight": 1,
+  "vendingWeight": 1,
+  "sound": "ability_grenade",
+  "use": {
+    "type": "throw_emp",
+    "robotRadiusPx": 210,
+    "deviceRadiusPx": 230,
+    "doorRadiusPx": 190,
+    "robotStunSeconds": 5,
+    "bossStunSeconds": 1.5,
+    "robotDamage": 30,
+    "deviceOffSeconds": 20,
+    "generatorDamage": 65,
+    "throwSpeedPxPerSecond": 470,
+    "flightSeconds": 0.8,
+    "bounces": 3
+  }
+}

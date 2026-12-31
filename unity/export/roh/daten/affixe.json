@@ -1,0 +1,46 @@
+{
+  "_kopf": {
+    "tabelle": "affixe",
+    "herkunft": "data.AFFIXES",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Zahlen: balance.affixe. \"schnell\" ist nicht enthalten (W-10).",
+    "anzahl": 7
+  },
+  "daten": {
+    "panzer": {
+      "name": "Panzerhaut",
+      "color": [170, 180, 210],
+      "desc": "+80% Leben, Körper zählt als Panzerung (Energie wirkt, Klinge weniger)."
+    },
+    "schild": {
+      "name": "Schildgenerator",
+      "color": [110, 170, 255],
+      "desc": "40 Schild, lädt nach 3 s ohne Treffer mit 20/s wieder auf."
+    },
+    "tarn": {
+      "name": "Tarnhaut",
+      "color": [160, 120, 255],
+      "desc": "Fast unsichtbar, bis er nah ist (130 px), angreift oder getroffen wird."
+    },
+    "sprung": {
+      "name": "Sprungbeine",
+      "color": [255, 220, 90],
+      "desc": "Springt alle 4,5 s auf dich zu oder seitlich weg."
+    },
+    "feuer": {
+      "name": "Brandsatz",
+      "color": [255, 130, 40],
+      "desc": "Angriffe sind Feuer und zünden; beim Tod Explosion (22 Schaden, Abstand halten)."
+    },
+    "frost": {
+      "name": "Kryo-Adern",
+      "color": [170, 230, 255],
+      "desc": "Treffer kühlen dich 2 s (langsamer); beim Tod Kältewelle 3 s in der Nähe."
+    },
+    "vampir": {
+      "name": "Blutpumpe",
+      "color": [230, 60, 100],
+      "desc": "Heilt sich um die Hälfte des Schadens, der wirklich durchkommt."
+    }
+  }
+}

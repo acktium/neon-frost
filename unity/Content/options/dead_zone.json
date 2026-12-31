@@ -1,0 +1,24 @@
+{
+  "name": "Totzone der Sticks",
+  "help": "Größer hilft, wenn die Figur von selbst läuft. Kleiner reagiert feiner.",
+  "group": "controls",
+  "order": 15,
+  "defaultChoice": "normal",
+  "choices": [
+    {
+      "id": "small",
+      "name": "Klein",
+      "value": 0.12
+    },
+    {
+      "id": "normal",
+      "name": "Normal",
+      "value": 0.22
+    },
+    {
+      "id": "large",
+      "name": "Groß",
+      "value": 0.32
+    }
+  ]
+}

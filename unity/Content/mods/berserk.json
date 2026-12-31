@@ -1,0 +1,14 @@
+{
+  "name": "Adrenalinpumpe",
+  "description": "Unter {low_health_rage.belowHealthFraction:percent} % Leben {low_health_rage.damageFactor:bonus} % mehr Schaden und {low_health_rage.speedFactor:bonus} % mehr Tempo. Alle Boni zusammen höchstens x{combat.maxDamageFactor}.",
+  "color": "#ff4628",
+  "icon": "icons/mod_berserk",
+  "passives": [
+    {
+      "type": "low_health_rage",
+      "belowHealthFraction": 0.35,
+      "damageFactor": 1.5,
+      "speedFactor": 1.2
+    }
+  ]
+}

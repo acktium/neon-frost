@@ -1,0 +1,34 @@
+{
+  "name": "Neues Prop",
+  "sprites": ["props/crate_0", "props/crate_1", "props/crate_2"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "low",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 22,
+  "body": {
+    "xPx": -17,
+    "yPx": -9,
+    "widthPx": 34,
+    "heightPx": 26
+  },
+  "lootOnDestroy": [
+    {
+      "chance": 0.3,
+      "items": ["credits"],
+      "amountMin": 4,
+      "amountMax": 14
+    },
+    {
+      "chance": 0.15,
+      "items": ["ammo"]
+    },
+    {
+      "chance": 0.1,
+      "items": ["medkit", "medkit", "grenade", "emp", "molotov", "cookie", "cookie", "gluehwein", "stim", "shield", "keycard"]
+    }
+  ]
+}

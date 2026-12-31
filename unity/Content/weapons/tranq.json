@@ -1,0 +1,35 @@
+{
+  "name": "Sandmännchen",
+  "description": "Lautlos. Schläfert Menschen {sleep.fleshSeconds} s ein, Gepanzerte {sleep.armorSeconds} s. Kein Schaden. Roboter lachen nur.",
+  "kind": "gun",
+  "tier": 1,
+  "damageType": "tranq",
+  "damage": 0,
+  "attacksPerSecond": 1.5789,
+  "knockbackPxPerSecond": 140,
+  "noiseRadiusPx": 40,
+  "color": "#8cff8c",
+  "icon": "icons/tranq",
+  "handSprite": "weapons/tranq",
+  "sound": "shoot_tranq",
+  "shopPriceCredits": 45,
+  "behavior": {
+    "type": "projectile",
+    "projectilesPerShot": 1,
+    "spreadDegrees": 1,
+    "speedPxPerSecond": 800,
+    "rangePx": 620,
+    "radiusPx": 4,
+    "sprite": "fx/bullet_small"
+  },
+  "onHit": [
+    {
+      "type": "sleep",
+      "fleshSeconds": 14,
+      "armorSeconds": 7
+    }
+  ],
+  "magazineSize": 5,
+  "reloadSeconds": 1.2,
+  "maxAmmo": 14
+}

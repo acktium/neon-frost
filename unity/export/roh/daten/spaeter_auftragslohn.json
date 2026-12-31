@@ -1,0 +1,18 @@
+{
+  "_kopf": {
+    "tabelle": "spaeter_auftragslohn",
+    "herkunft": "game.MISSION_APPROACH_BONUS",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Zuschlag Credits je Lösungsweg zum Grundlohn",
+    "anzahl": 7
+  },
+  "daten": {
+    "leise": 20,
+    "hack": 15,
+    "sozial": 10,
+    "laut": 0,
+    "gewalt": 5,
+    "deal": 10,
+    "vertrieben": 5
+  }
+}

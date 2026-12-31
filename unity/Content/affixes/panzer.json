@@ -1,0 +1,11 @@
+{
+  "name": "Panzerhaut",
+  "description": "{armor_skin.healthFactor:bonus} % mehr Leben, der Körper zählt als Panzerung: Energie wirkt, Klingen weniger.",
+  "color": "#aab4d2",
+  "passives": [
+    {
+      "type": "armor_skin",
+      "healthFactor": 1.8
+    }
+  ]
+}

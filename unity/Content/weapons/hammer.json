@@ -1,0 +1,27 @@
+{
+  "name": "Abrissbirne",
+  "description": "Langsam. Reißt Wände und verriegelte Türen ein.",
+  "kind": "melee",
+  "tier": 2,
+  "damageType": "blunt",
+  "damage": 55,
+  "attacksPerSecond": 0.8955,
+  "knockbackPxPerSecond": 520,
+  "noiseRadiusPx": 300,
+  "color": "#e6e6e6",
+  "icon": "icons/hammer",
+  "handSprite": "weapons/hammer",
+  "sound": "melee_swing",
+  "behavior": {
+    "type": "melee_arc",
+    "reachPx": 83,
+    "arcDegrees": 150,
+    "sprite": "fx/swing_hammer"
+  },
+  "onHit": [
+    {
+      "type": "breach",
+      "tileDamage": 80
+    }
+  ]
+}

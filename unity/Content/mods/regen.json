@@ -1,0 +1,14 @@
+{
+  "name": "Nanoschwarm",
+  "description": "Nach {regenerate.delaySeconds} s ohne Treffer heilt {regenerate.healthPerSecond} LP je Sekunde, bis {regenerate.maxHealthFraction:percent} % Leben.",
+  "color": "#78ffa0",
+  "icon": "icons/mod_regen",
+  "passives": [
+    {
+      "type": "regenerate",
+      "delaySeconds": 8,
+      "healthPerSecond": 0.8,
+      "maxHealthFraction": 0.6
+    }
+  ]
+}

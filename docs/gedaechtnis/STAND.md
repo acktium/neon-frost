@@ -1,30 +1,36 @@
 # STAND
 
-Stand: 2026-12-25, 19:50 Uhr (Projektleitung, nach Runde 3). Zeigt der Ordner etwas anderes, gilt der Ordner.
+Stand: 2026-12-31, mittags (Projektleitung, Unity-Remake abgeschlossen). Zeigt der Ordner etwas anderes, gilt der Ordner.
 
-## Was spielbar ist
-- Hauptordner = Runde 3, committet, Tag `stabil_v4`. Start: `NEON FROST starten.bat`.
-- Geprüft ohne Fenster: Volltest `SIM OK`, Menüs `ALL OK`, Bot 30/30 Ebenen, 68 Prüfungen der neun Review-Korrekturen, Standbilder von sechs Ebenen und dem geteilten Bild.
-- NICHT geprüft: Runde 3 hat noch niemand gespielt; `main.py` lief seither nie im echten Fenster; kein Ton, kein Gamepad; Balance nur per Bot.
-- Rückfall: Tag `stabil_v3` (Stand nach Partie 2).
+## Zwei Fassungen
+- **Python-Fassung (gespielt wird diese):** Zweig `main` = Runde 3, Tag `stabil_v4`. Start: `NEON FROST starten.bat`. Unverändert seit dem 26.12.
+- **Unity-Remake:** Ordner `unity/`, Zweig `unity-remake`. Einstieg: `unity/AGENTS.md`, Bauplan `unity/docs/ARCHITEKTUR.md`, Plan `plaene/unity-remake.md`, Gründe E-0071 bis E-0073, Stand im Einzelnen `unity/STAND.md`.
 
-## Runde 3 (Haken und Lücken: `plaene/runde-3.md`)
-- Nicht drin: Teilung oben/unten, neue Gebäudearten und Themen-Details.
-- Bekannte Schwächen: Heilung halbiert und nur 2 Klon-Chips kann auf den Ebenen 5 und 10 zu hart sein (STELLSCHRAUBEN.md). Pause > Hauptmenü > Fortsetzen ist ein freier Ausweg, wenn beide am Boden liegen. Auf Ebene 9 erscheinen manche Ereignisse noch in der Lobby. Der Affix `schnell` widerspricht W-10.
+## Python-Fassung
+- Geprüft ohne Fenster (25.12.): Volltest `SIM OK`, Menüs `ALL OK`, Bot 30/30 Ebenen, Standbilder.
+- NICHT geprüft: Runde 3 hat noch niemand gespielt; kein Ton, kein Gamepad; Balance nur per Bot.
+- Bekannte Schwächen: Heilung und Klon-Chips auf den Ebenen 5 und 10 eventuell zu hart; freier Ausweg über Pause > Hauptmenü; Affix `schnell` widerspricht W-10.
+- Die Weiterentwicklung eines Bruders ("Polishing 15", 65.600 Zeilen) kam am 30.12. als ZIP. Sie läuft (`SIM OK`, `ALL OK`), liegt aber nicht im Repository (enthält Klarnamen). Sie ist die Vorlage des Remakes.
 
-## Gedächtnis, Git, Weitergabe
-- Gedächtnis vollständig (E-0061), `GEDAECHTNIS OK`. Kaltstart-Test: 20 Fragen, keine falsch, 3 unsicher, Ursachen behoben; zweiter Durchlauf steht aus. Ob Claude Code den Start-Hook wirklich ausführt, ist ungeprüft (`/hooks`).
-- Git: lokales Repository, Zweig `main`, Tags `stabil_v1` bis `stabil_v4` (E-0069). Gemeinsames Repository auf GitHub, seit dem 26.12. öffentlich (E-0070); Commit-Texte ohne Sitzungs-Links (W-29). Web-Fassung: Zweig `web`.
-- Weitergegeben am 25.12. als ZIP des ganzen Projekts mit `runtime/` (Einzelauftrag, W-35). Im entpackten Paket geprüft (P-15).
-- Die alte Sammeldatei PLAN.md liegt nur auf dem Entwicklungsrechner unter `archiv/` (privat, reist nicht mit).
+## Unity-Remake
+- **Fertig gebaut auf dem Stand von "Polishing 15" (31.12.):** Kern, Oberfläche, Unity-Teil, Werkzeuge, 19 Rezepte. Spielen: erst `unity/BAUEN.bat`, dann `unity/SPIELEN.bat`.
+- **Geprüft:** `PRUEFEN` endet mit "ALLES GUT" (1.884 Tests, 46 Host-Tests, 50 Karten, Klarnamen ohne Fund, Unity-Bau aktuell), von der Leitung nachgefahren. Bot: sechs ganze Läufe bis zum Sieg; einzelne Ebenen mit Startausrüstung 56 von 60, Verluste nur am Boss der Ebene 10.
+- **Abgleich mit der Vorlage:** 182 Abweichungen gefunden, bearbeitet und von vier Prüfern gegengelesen; was bewusst anders ist, steht in `unity/ABWEICHUNGEN.md`.
+- **In Unity gesehen:** 23 Standbilder ohne Fenster (`-bildtest`).
+- **NICHT geprüft:** Niemand hat es gespielt, gehört oder im echten Fenster gesehen; kein Gamepad. Bildrate ohne Fenster im geteilten Bild 15 ms im Mittel (Ziel 16,7), einzelne Ausreißer darüber, Ursache offen.
+- **Mängel im Einzelnen:** `unity/STAND.md` (z. B. Ebenen-Schild verdeckt den Boss auf Ebene 10, E tauscht die Waffe vor einem Terminal).
+- Zweig `unity-remake`; Hochladen zu GitHub am 31.12. freigegeben, `main` bleibt die Python-Fassung.
 
 ## Nächste Schritte
-1. Die Brüder spielen Runde 3; danach Protokoll auswerten (P-13) und Balance nachstellen (W-20), zuerst Heilung und Chips.
-2. Zweiter Rechner: ZIP entpacken und spielen. Zum Weiterbauen den Ordner mit Claude Code öffnen, ihm vertrauen, Hook prüfen, Kaltstart-Test wiederholen (KALTSTART.md).
-3. Die bekannten Schwächen oben, je nach Urteil der Brüder. Danach: mehr Cyber-Mods (W-45), mehr Zerstörbares (W-42).
+1. Die Brüder spielen den Unity-Build; danach Balance nach dem Protokoll (W-20) und Bildrate im echten Fenster messen.
+2. Polishing 16 bis 20 und der End Tower entstehen beim anderen Bruder noch in Python. Empfehlung: Delta-Liste jetzt, Umsetzung in Unity erst nach dessen PC-Abnahme. Von den Brüdern noch nicht bestätigt.
 
 ## Offene Fragen an die Brüder
-- AGENTS.md und WUENSCHE.md einmal gegenlesen: stimmt das so?
-- Sollen Agenten nach jedem fertigen Schritt von selbst lokal committen? Bis zur Antwort nur auf Bitte (W-29).
-- Soll die Schneesturm-Böe wieder die Sicht nehmen (W-14)? Soll der Affix `schnell` bleiben (W-10)?
-- Gilt W-25 (kein Fenster, ein Prozess) auch auf dem zweiten Rechner?
+- Gilt für das Remake: Unity statt Python (W-03, E-0005) und Bilddateien statt erzeugter Grafik (E-0006)? Angenommen: ja (E-0071).
+- Soll das Remake später auf `main` zusammengeführt werden oder ein eigener Zweig bleiben?
+- Die Zweige `kombiniert` und `unity-port` auf GitHub enthalten echte Vornamen als Heldennamen; das Repository ist öffentlich. Bereinigen?
+- Eigene Musikstücke für Weihnachtsbaum, Game Over und Lagerfeuer, oder die bisherigen behalten?
+- Schneesturm-Böe: Sicht nehmen wie in der Vorlage (W-14)? Teilung oben/unten als Option?
+- Remake: Darf ein Schuss das Nachladen abbrechen (Vorlage: nein)? Sollen Klinge und Wichtel-Bot sofort angreifen (Vorlage: ja, Remake: ruhiger)? Waffenverkauf im Laden behalten?
+- Unity ist zweimal installiert (unter Programme und im Hub-Ordner): Welche Installation soll bleiben?
+- Alte Fragen bleiben: von selbst lokal committen? Gilt W-25 auch auf dem zweiten Rechner?

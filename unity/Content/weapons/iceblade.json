@@ -1,0 +1,28 @@
+{
+  "name": "Eiszapfen",
+  "description": "Friert bei einem Treffer sofort {freeze.freezeSeconds} s ein. Bosse und Cyberpsychos werden nur langsamer.",
+  "kind": "melee",
+  "tier": 2,
+  "damageType": "cryo",
+  "damage": 24,
+  "attacksPerSecond": 2.2222,
+  "knockbackPxPerSecond": 100,
+  "noiseRadiusPx": 40,
+  "color": "#aadcff",
+  "icon": "icons/iceblade",
+  "handSprite": "weapons/iceblade",
+  "sound": "melee_swing",
+  "behavior": {
+    "type": "melee_arc",
+    "reachPx": 77,
+    "arcDegrees": 110,
+    "sprite": "fx/swing_iceblade"
+  },
+  "onHit": [
+    {
+      "type": "freeze",
+      "freezeSeconds": 4,
+      "bossSlowSeconds": 2
+    }
+  ]
+}

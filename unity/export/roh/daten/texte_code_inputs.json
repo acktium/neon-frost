@@ -1,0 +1,277 @@
+{
+  "_kopf": {
+    "tabelle": "texte_code_inputs",
+    "herkunft": "Zeichenketten in inputs.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "%s/%d = eingesetzter Wert, {...} = Ausdruck der Vorlage. farbe RGB, wenn fest angegeben. pruefen: nennt wohl eine spätere oder weggelassene Mechanik. Bruchstücke möglich.",
+    "anzahl": 37
+  },
+  "daten": [
+    {
+      "text": "Unbekannte Aktion.",
+      "art": "Text",
+      "quellen": [
+        "inputs:bind_key"
+      ]
+    },
+    {
+      "text": "Diese Taste geht nicht.",
+      "art": "Text",
+      "quellen": [
+        "inputs:bind_key"
+      ]
+    },
+    {
+      "text": "%s ist fest belegt (Menü/Zoom/Vollbild).",
+      "art": "Text",
+      "quellen": [
+        "inputs:bind_key"
+      ]
+    },
+    {
+      "text": "Bleibt %s.",
+      "art": "Text",
+      "quellen": [
+        "inputs:bind_key"
+      ]
+    },
+    {
+      "text": "Nicht gespeichert, Belegung bleibt.",
+      "art": "Text",
+      "quellen": [
+        "inputs:bind_key"
+      ]
+    },
+    {
+      "text": "Getauscht mit %s.",
+      "art": "Text",
+      "quellen": [
+        "inputs:bind_key"
+      ]
+    },
+    {
+      "text": "%s belegt.",
+      "art": "Text",
+      "quellen": [
+        "inputs:bind_key"
+      ]
+    },
+    {
+      "text": "Bewegen",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Maus",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Zielen",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "LMB",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Schießen",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "RMB / %s",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Nahkampf",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Ablenkung werfen",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Schleichen (halten)",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Ausweichrolle",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Interagieren / Aufhelfen",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "%s / Shift",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Fähigkeit",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Waffe wechseln",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Item benutzen",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "%s/C/Rad",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Item wählen (Rad: Richtung)",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Mittlere Maustaste",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Kamera schwenken / Neigung (halten)",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Hack-Modus wechseln",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Karte",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Verkleidung nehmen/ablegen",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Zoom näher / weiter",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Bild ↑↓ / Pos1",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Kamera-Neigung / Normal",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Pause",
+      "art": "Text",
+      "quellen": [
+        "inputs:controls_help_kb"
+      ]
+    },
+    {
+      "text": "Tastatur + Maus",
+      "art": "Text",
+      "quellen": [
+        "inputs:InputManager.label"
+      ]
+    },
+    {
+      "text": "Tastatur 2 (Pfeile + , . /)",
+      "art": "Text",
+      "quellen": [
+        "inputs:InputManager.label"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Controller %d",
+      "art": "Text",
+      "quellen": [
+        "inputs:InputManager.label"
+      ]
+    },
+    {
+      "text": "Controller",
+      "art": "Text",
+      "quellen": [
+        "inputs:InputManager.label"
+      ]
+    }
+  ]
+}

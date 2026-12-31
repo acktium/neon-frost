@@ -1,0 +1,17 @@
+{
+  "gaugeWidthPx": 36,
+  "gaugeHeightPx": 4,
+  "reloadGaugeRisePx": 64,
+  "chargeGaugeRisePx": 71,
+  "heatGaugeFrom": 0.05,
+  "stationTipRangePx": 330,
+  "suspicionPauseSeconds": 20,
+  "heldBackSeconds": 0.4,
+  "witnessSeconds": 1.6,
+  "nearbyPx": 60,
+  "bannerSeconds": 3.5,
+  "lineSeconds": 1.6,
+  "splitNameSeconds": 1.6,
+  "zoomLabelSeconds": 1.6,
+  "lowHealthPulseSeconds": 1.2
+}

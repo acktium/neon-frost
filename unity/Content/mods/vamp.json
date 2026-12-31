@@ -1,0 +1,13 @@
+{
+  "name": "Blutfilter",
+  "description": "Tötungen im Nahkampf heilen {kill_heal.health} LP, höchstens alle {kill_heal.cooldownSeconds} s.",
+  "color": "#dc3c5a",
+  "icon": "icons/mod_vamp",
+  "passives": [
+    {
+      "type": "kill_heal",
+      "health": 5,
+      "cooldownSeconds": 2
+    }
+  ]
+}

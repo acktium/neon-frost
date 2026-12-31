@@ -1,0 +1,89 @@
+{
+  "entries": {
+    "revive": ["Aufhelfen"],
+    "door_hack": ["Schloss hacken"],
+    "door_key": ["Mit Schlüsselkarte öffnen"],
+    "door_pick": ["Schloss mit Dietrich öffnen"],
+    "door_open": ["Tür leise öffnen"],
+    "door_close": ["Tür leise schließen"],
+    "free_hostage": ["Geisel befreien"],
+    "vending": ["Automat: Überraschung ziehen"],
+    "atm_hack": ["Geldautomat hacken"],
+    "atm_break": ["Geldautomat aufbrechen (Verbrechen)"],
+    "terminal": ["Terminal: Kameras und Geschütze ausschalten"],
+    "mainframe": ["Mainframe hacken (löst Alarm aus)"],
+    "safe_key": ["Safe mit Schlüsselkarte öffnen"],
+    "safe_crack": ["Safe knacken (laut)"],
+    "tree": ["Weihnachtsbaum: beide wärmen sich auf"],
+    "wine": ["Glühwein: +{economy.barWineHealth} Leben, {economy.barWineSeconds} s lang {economy.barWineDamageFactor:bonus} % mehr Schaden"],
+    "wine_enough": ["Erst austrinken, dann nachbestellen."],
+    "doc_heal": ["Zusammenflicken: alle, die stehen, wieder volles Leben"],
+    "doc_chip": ["Klon-Chip kaufen"],
+    "chip_sold_out": ["Den einen Klon-Chip dieses Laufs habt ihr schon."],
+    "chip_full": ["Mehr Klon-Chips könnt ihr nicht tragen."],
+    "ammo": ["Munition für alle Waffen"],
+    "ammo_full": ["Deine Taschen sind voll."],
+    "plates": ["Panzerplatten: +{economy.platesShield} Schild, höchstens {economy.platesMaxShield}"],
+    "plates_full": ["Mehr Platten passen nicht."],
+    "sell_gun": ["Waffe in der Hand verkaufen"],
+    "take_job": ["Nebenauftrag annehmen"],
+    "buy_keycard": ["Schlüsselkarte kaufen"],
+    "hire": ["Söldnerin anheuern: kämpft auf dieser Ebene mit"],
+    "info": ["Hinweis kaufen"],
+    "bribe_police": ["Polizei bestechen: Fahndung beenden"],
+    "bribe_guard": ["Wache bestechen: Türen in der Nähe auf"],
+    "donate": ["Spenden: Er teilt sein Essen, +{interaction.hoboHealth} Leben"],
+    "feed_reindeer": ["Lebkuchen verfüttern"],
+    "reindeer_hungry": ["Dafür brauchst du einen Lebkuchen."],
+    "reindeer_tired": ["Rudi ruht sich noch aus."],
+    "talk": ["Ansprechen"],
+    "gang_toll": ["Wegezoll zahlen: freies Geleit auf dieser Ebene"],
+    "gang_job": ["Im Bandenkrieg für diese Gang kämpfen, Lohn nur bei Sieg"],
+    "no_credits": ["Dafür reichen die Credits nicht."],
+    "no_offer": ["Das wird hier nicht angeboten."],
+    "sign_doc": ["+ DOC"],
+    "sign_weapon_dealer": ["WAFFEN"],
+    "sign_armorer": ["RÜSTUNG"],
+    "tip_bar": ["Eine Bar: Glühwein heilt und macht eine Weile stärker."],
+    "tip_doc": ["Ein Straßendoc: Er heilt euch. Seid ihr gesund, verkauft er einen Klon-Chip."],
+    "tip_weapon_dealer": ["Ein Waffenhändler: Hier gibt es Munition und Waffen."],
+    "hint_doc": [
+      "Der Straßendoc? Nach Norden, der flickt euch zusammen.",
+      "Der Straßendoc? Nach Osten, der flickt euch zusammen.",
+      "Der Straßendoc? Nach Süden, der flickt euch zusammen.",
+      "Der Straßendoc? Nach Westen, der flickt euch zusammen."
+    ],
+    "hint_dealer": [
+      "Waffen? Im Norden sitzt einer, der fragt nicht viel.",
+      "Waffen? Im Osten sitzt einer, der fragt nicht viel.",
+      "Waffen? Im Süden sitzt einer, der fragt nicht viel.",
+      "Waffen? Im Westen sitzt einer, der fragt nicht viel."
+    ],
+    "hint_secret": [
+      "Im Norden gibt es einen Raum, der auf keinem Plan steht.",
+      "Im Osten gibt es einen Raum, der auf keinem Plan steht.",
+      "Im Süden gibt es einen Raum, der auf keinem Plan steht.",
+      "Im Westen gibt es einen Raum, der auf keinem Plan steht."
+    ],
+    "hint_keycard": [
+      "Im Norden läuft jemand mit einer Schlüsselkarte herum.",
+      "Im Osten läuft jemand mit einer Schlüsselkarte herum.",
+      "Im Süden läuft jemand mit einer Schlüsselkarte herum.",
+      "Im Westen läuft jemand mit einer Schlüsselkarte herum."
+    ],
+    "hint_target": [
+      "Wen ihr sucht? Der steckt im Norden. Von mir habt ihr das nicht.",
+      "Wen ihr sucht? Der steckt im Osten. Von mir habt ihr das nicht.",
+      "Wen ihr sucht? Der steckt im Süden. Von mir habt ihr das nicht.",
+      "Wen ihr sucht? Der steckt im Westen. Von mir habt ihr das nicht."
+    ],
+    "secret_marked": ["Der Geheimraum ist jetzt auf der kleinen Karte markiert."],
+    "secret_found": ["Geheimraum entdeckt!"],
+    "hint_gang": [
+      "Im Norden hockt eine Gang. Ihr Boss lässt mit sich reden: Wegezoll oder Arbeit.",
+      "Im Osten hockt eine Gang. Ihr Boss lässt mit sich reden: Wegezoll oder Arbeit.",
+      "Im Süden hockt eine Gang. Ihr Boss lässt mit sich reden: Wegezoll oder Arbeit.",
+      "Im Westen hockt eine Gang. Ihr Boss lässt mit sich reden: Wegezoll oder Arbeit."
+    ]
+  }
+}

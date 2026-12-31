@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Übersetzt Host und Editor gegen die echten Unity-DLLs, ohne Unity zu starten. Nur zum Prüfen, nichts davon wird benutzt.
+       Den Aufruf kennt dotnet/Tools/Commands/UnityStageHost.cs:
+       UnityManaged    Ordner mit UnityEngine.CoreModule.dll der installierten Unity-Version
+       UnityPackages   Library/ScriptAssemblies; Unity füllt ihn beim ersten Öffnen des Projekts
+       NurSpieler      true: nur Host, so wie ihn das fertige Spiel bekommt (ohne UNITY_EDITOR) -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>NeonFrost.HostCompile</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Unity meldet veraltete Aufrufe als Warnung. Sie sollen auffallen, aber den Spielabend nicht verhindern. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <DefineConstants>$(DefineConstants);UNITY_6000_7_OR_NEWER;UNITY_STANDALONE_WIN</DefineConstants>
+    <DefineConstants Condition="'$(NurSpieler)' != 'true'">$(DefineConstants);UNITY_EDITOR</DefineConstants>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/NeonFrost/Host/**/*.cs" LinkBase="Host" />
+    <Compile Include="../../Assets/NeonFrost/Editor/**/*.cs" LinkBase="Editor" Condition="'$(NurSpieler)' != 'true'" />
+    <ProjectReference Include="../Core/Core.csproj" />
+    <ProjectReference Include="../Presentation/Presentation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(UnityManaged)/UnityEngine*.dll" Private="false" />
+    <Reference Include="$(UnityManaged)/UnityEditor*.dll" Private="false" Condition="'$(NurSpieler)' != 'true'" />
+    <Reference Include="$(UnityPackages)/Unity.RenderPipelines.*.dll" Private="false" />
+    <Reference Include="$(UnityPackages)/Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(UnityPackages)/UnityEngine.UI.dll" Private="false" />
+  </ItemGroup>
+</Project>

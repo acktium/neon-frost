@@ -1,0 +1,17 @@
+{
+  "name": "Wer sitzt links",
+  "help": "Im gemeinsamen Bild stehen die Anzeigen dieses Bruders links. Teilt sich das Bild, bekommt die linke Hälfte, wer links läuft; nur im Zweifel und bei 'Immer geteilt' gilt diese Wahl.",
+  "group": "picture",
+  "order": 4,
+  "defaultChoice": "big",
+  "choices": [
+    {
+      "id": "big",
+      "name": "Kai"
+    },
+    {
+      "id": "small",
+      "name": "Milo"
+    }
+  ]
+}

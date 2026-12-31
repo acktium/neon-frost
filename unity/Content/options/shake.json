@@ -1,0 +1,24 @@
+{
+  "name": "Wackeln",
+  "help": "Aus heißt wirklich aus: kein Wackeln und kein Kamerastoß.",
+  "group": "comfort",
+  "order": 8,
+  "defaultChoice": "normal",
+  "choices": [
+    {
+      "id": "off",
+      "name": "Aus",
+      "value": 0
+    },
+    {
+      "id": "soft",
+      "name": "Sanft",
+      "value": 0.35
+    },
+    {
+      "id": "normal",
+      "name": "Normal",
+      "value": 1
+    }
+  ]
+}

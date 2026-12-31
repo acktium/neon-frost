@@ -1,0 +1,23 @@
+<Project>
+  <!-- Gemeinsame Einstellungen aller Projekte. Zwischenstände liegen je NF_BUILD_ID getrennt,
+       damit parallele Agenten einander nicht blockieren. -->
+  <PropertyGroup>
+    <NfBuildId>$(NF_BUILD_ID)</NfBuildId>
+    <NfBuildId Condition="'$(NfBuildId)' == ''">standard</NfBuildId>
+    <NfBuildRoot>$(MSBuildThisFileDirectory).build/$(NfBuildId)/$(MSBuildProjectName)/</NfBuildRoot>
+    <BaseIntermediateOutputPath>$(NfBuildRoot)obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(NfBuildRoot)bin/</BaseOutputPath>
+
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildThisFileDirectory)=/dotnet/,$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=/unity</PathMap>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <!-- Auf Rechnern mit neuerer .NET-Laufzeit laufen Tests und Werkzeuge ebenfalls. -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+</Project>

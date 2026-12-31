@@ -1,0 +1,17 @@
+{
+  "name": "Anzeige",
+  "help": "Vollbild oder Fenster. Die Wahl wird gespeichert.",
+  "group": "picture",
+  "order": 1,
+  "defaultChoice": "fullscreen",
+  "choices": [
+    {
+      "id": "fullscreen",
+      "name": "Vollbild"
+    },
+    {
+      "id": "window",
+      "name": "Fenster"
+    }
+  ]
+}

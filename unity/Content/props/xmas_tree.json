@@ -1,0 +1,28 @@
+{
+  "name": "Weihnachtsbaum",
+  "sprites": ["props/xmas_tree_0", "props/xmas_tree_1"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "high",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": false,
+  "body": {
+    "xPx": -12,
+    "yPx": 0,
+    "widthPx": 24,
+    "heightPx": 20
+  },
+  "light": {
+    "xPx": 0,
+    "yPx": -20.8,
+    "radiusPx": 250,
+    "intensity": 1.2,
+    "colors": ["#ffbe6e"]
+  },
+  "interaction": {
+    "kind": "christmasTree",
+    "holdSeconds": 0
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "_kopf": {
+    "tabelle": "texte_code_actors",
+    "herkunft": "Zeichenketten in actors.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "%s/%d = eingesetzter Wert, {...} = Ausdruck der Vorlage. farbe RGB, wenn fest angegeben. pruefen: nennt wohl eine spätere oder weggelassene Mechanik. Bruchstücke möglich.",
+    "anzahl": 36
+  },
+  "daten": [
+    {
+      "text": "lädt %.1fs",
+      "art": "Text",
+      "quellen": [
+        "actors:gun_state"
+      ]
+    },
+    {
+      "text": "Magazin leer",
+      "art": "Text",
+      "quellen": [
+        "actors:gun_state"
+      ]
+    },
+    {
+      "text": "Reserve leer",
+      "art": "Text",
+      "quellen": [
+        "actors:gun_state"
+      ]
+    },
+    {
+      "text": "Aus dem Versteck gefallen",
+      "art": "Text",
+      "quellen": [
+        "actors:Player.update"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Rolle lässt los",
+      "art": "Text",
+      "quellen": [
+        "actors:Player.update"
+      ]
+    },
+    {
+      "text": "Hände voll - E lässt den Körper los",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:Player.update"
+      ],
+      "pruefen": true,
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Keine zweite Schusswaffe",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:Player.update"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Leer · keine geladene Waffe",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:Player.update"
+      ],
+      "farbe": [255, 140, 110]
+    },
+    {
+      "text": "Leer · Wechsel zu %s (%s) · erneut drücken",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:Player.update"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Säge bereit",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:Player.update"
+      ],
+      "farbe": [140, 255, 230]
+    },
+    {
+      "text": "ÜBERHITZT!",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:Player.update"
+      ],
+      "farbe": [255, 120, 60]
+    },
+    {
+      "text": "MEUCHELN!",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:Player.update"
+      ],
+      "farbe": [190, 150, 255]
+    },
+    {
+      "text": "SPRUNGHIEB!",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:Player.update"
+      ],
+      "farbe": [255, 220, 120]
+    },
+    {
+      "text": "Flasche in %ds",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:Player.update"
+      ],
+      "pruefen": true,
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "CYBERPSYCHO",
+      "art": "Text",
+      "quellen": [
+        "actors:NPC.make_psycho"
+      ]
+    },
+    {
+      "text": "... Funk abgebrochen.",
+      "art": "Sprechblase",
+      "quellen": [
+        "actors:NPC.update_alarm_call"
+      ]
+    },
+    {
+      "text": "Position gemeldet!",
+      "art": "Sprechblase",
+      "quellen": [
+        "actors:NPC.update_alarm_call"
+      ]
+    },
+    {
+      "text": "Alarmruf durch: Die Fraktion sucht am gemeldeten Ort.",
+      "art": "Meldung",
+      "quellen": [
+        "actors:NPC.update_alarm_call"
+      ],
+      "farbe": [255, 170, 120]
+    },
+    {
+      "text": "ALARM! Position wird gemeldet!",
+      "art": "Sprechblase",
+      "quellen": [
+        "actors:NPC.alert"
+      ]
+    },
+    {
+      "text": "FÄHIGKEIT GEBROCHEN",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:NPC.on_hit"
+      ],
+      "farbe": [170, 240, 255]
+    },
+    {
+      "text": "KURZ BETÄUBT",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:NPC.update"
+      ],
+      "farbe": [200, 150, 255]
+    },
+    {
+      "text": "IMMUN",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:NPC.update"
+      ],
+      "farbe": [170, 170, 185]
+    },
+    {
+      "text": "DURCHGEBRANNT",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:NPC.update"
+      ],
+      "farbe": [220, 90, 255]
+    },
+    {
+      "text": "*schnauft* (Pause)",
+      "art": "Sprechblase",
+      "quellen": [
+        "actors:NPC.update"
+      ]
+    },
+    {
+      "text": "Rudi braucht eine Pause",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:NPC.update"
+      ],
+      "farbe": [255, 170, 150]
+    },
+    {
+      "text": "SANDEVISTAN",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:NPC.psycho_special"
+      ],
+      "farbe": [120, 240, 255]
+    },
+    {
+      "text": "HACK-KONTER: FÄHIGKEIT GESTÖRT",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:NPC.psycho_special"
+      ],
+      "farbe": [220, 120, 255]
+    },
+    {
+      "text": "SANDEVISTAN ...",
+      "art": "Text",
+      "quellen": [
+        "actors:NPC.psycho_try_special"
+      ]
+    },
+    {
+      "text": "SCHOCKWELLE ...",
+      "art": "Text",
+      "quellen": [
+        "actors:NPC.psycho_try_special"
+      ]
+    },
+    {
+      "text": "HACK-KONTER ...",
+      "art": "Text",
+      "quellen": [
+        "actors:NPC.psycho_try_special"
+      ]
+    },
+    {
+      "text": "Weg versperrt. Naechster Punkt.",
+      "art": "Sprechblase",
+      "quellen": [
+        "actors:NPC.calm_move"
+      ]
+    },
+    {
+      "text": "Kontrolle",
+      "art": "Text",
+      "quellen": [
+        "actors:NPC.think"
+      ]
+    },
+    {
+      "text": "KEIN DURCHKOMMEN!",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:NPC.boss_update"
+      ],
+      "farbe": [255, 150, 90]
+    },
+    {
+      "text": "Schild-Wichtel erledigt - N.I.K.O.L.A.U.S. ist wieder verwundbar!",
+      "art": "Meldung",
+      "quellen": [
+        "actors:NPC.boss_update"
+      ],
+      "farbe": [160, 255, 190]
+    },
+    {
+      "text": "Phase 3: erst die Schild-Wichtel, dann N.I.K.O.L.A.U.S.!",
+      "art": "Meldung",
+      "quellen": [
+        "actors:NPC.boss_update"
+      ],
+      "farbe": [255, 160, 90]
+    },
+    {
+      "text": "HERANGEZOGEN!",
+      "art": "Schwebetext",
+      "quellen": [
+        "actors:NPC.boss_update"
+      ],
+      "farbe": [220, 225, 240]
+    }
+  ]
+}

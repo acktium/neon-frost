@@ -1,0 +1,19 @@
+{
+  "name": "Trefferstopp",
+  "help": "Bei schweren Treffern hält das Bild einen winzigen Moment an. Aus: Es läuft immer weiter.",
+  "group": "comfort",
+  "order": 10,
+  "defaultChoice": "normal",
+  "choices": [
+    {
+      "id": "off",
+      "name": "Aus",
+      "value": 0
+    },
+    {
+      "id": "normal",
+      "name": "An",
+      "value": 1
+    }
+  ]
+}

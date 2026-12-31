@@ -1,0 +1,18 @@
+{
+  "name": "Fixerin",
+  "titles": ["Besuch bei der Gang", "Kehrwoche im Viertel"],
+  "descriptions": [
+    "Die Fixerin will Ruhe im Viertel. Schaltet Gangmitglieder aus, egal welche und egal wo.",
+    "Nebenauftrag der Fixerin: Die Gang soll kleiner werden. Der Lohn kommt von selbst."
+  ],
+  "ways": ["Einzelne abpassen statt alle auf einmal", "Andere mitkämpfen lassen zählt nicht: Es müssen eure Treffer sein"],
+  "rewardCredits": 90,
+  "rewardCreditsPerFloor": 35,
+  "side": true,
+  "goal": {
+    "type": "hunt",
+    "faction": "gang",
+    "count": 4,
+    "floorsPerExtra": 2
+  }
+}

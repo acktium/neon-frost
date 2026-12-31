@@ -1,0 +1,322 @@
+{
+  "_kopf": {
+    "tabelle": "optionen",
+    "herkunft": "settings.DEFAULTS/_VALID/<Stufentabellen>, ui.PauseMenu.OPT_HELP/OPT_CATEGORIES",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "wirkung: Zahl je Stufe, durch Aufruf von settings.comfort/controls/blend_time ermittelt",
+    "anzahl": 4
+  },
+  "daten": {
+    "vorgaben": {
+      "zoom": {
+        "vorgabe": 1.35,
+        "erlaubt": null
+      },
+      "screen": {
+        "vorgabe": "dyn",
+        "erlaubt": [
+          "dyn",
+          "split",
+          "never"
+        ]
+      },
+      "seat": {
+        "vorgabe": "big",
+        "erlaubt": [
+          "big",
+          "small"
+        ]
+      },
+      "blend": {
+        "vorgabe": "normal",
+        "erlaubt": [
+          "fast",
+          "normal",
+          "soft"
+        ]
+      },
+      "splitzoom": {
+        "vorgabe": 1,
+        "erlaubt": [0, 1, 2]
+      },
+      "cross": {
+        "vorgabe": "normal",
+        "erlaubt": [
+          "normal",
+          "big"
+        ]
+      },
+      "shake_level": {
+        "vorgabe": 2,
+        "erlaubt": [0, 1, 2]
+      },
+      "flash_level": {
+        "vorgabe": 2,
+        "erlaubt": [0, 1, 2]
+      },
+      "vol_master": {
+        "vorgabe": 10,
+        "erlaubt": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      "vol_music": {
+        "vorgabe": 10,
+        "erlaubt": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      "vol_sfx": {
+        "vorgabe": 10,
+        "erlaubt": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      "aim_level": {
+        "vorgabe": 2,
+        "erlaubt": [0, 1, 2, 3]
+      },
+      "rumble_level": {
+        "vorgabe": 2,
+        "erlaubt": [0, 1, 2]
+      },
+      "resolution": {
+        "vorgabe": "native",
+        "erlaubt": [
+          "1280x720",
+          "1920x1080",
+          "2560x1440",
+          "native"
+        ]
+      },
+      "display": {
+        "vorgabe": "fullscreen",
+        "erlaubt": [
+          "fullscreen",
+          "window"
+        ]
+      }
+    },
+    "stufen": {
+      "ZOOMS": [1, 1.2, 1.35, 1.5, 1.7],
+      "SCREENS": [
+        [
+          "dyn",
+          "Dynamisch"
+        ],
+        [
+          "split",
+          "Immer geteilt"
+        ],
+        [
+          "never",
+          "Nie geteilt"
+        ]
+      ],
+      "SEATS": [
+        "big",
+        "small"
+      ],
+      "BLENDS": [
+        [
+          "fast",
+          "Schnell",
+          0.3
+        ],
+        [
+          "normal",
+          "Normal",
+          0.55
+        ],
+        [
+          "soft",
+          "Sanft",
+          0.9
+        ]
+      ],
+      "SPLITZOOMS": [
+        [
+          0,
+          "Gleich"
+        ],
+        [
+          1,
+          "Eine Stufe weiter"
+        ],
+        [
+          2,
+          "Zwei Stufen weiter"
+        ]
+      ],
+      "CROSSES": [
+        [
+          "normal",
+          "Normal"
+        ],
+        [
+          "big",
+          "Groß"
+        ]
+      ],
+      "COMFORT_LEVELS": [
+        "Aus",
+        "Sanft",
+        "Normal"
+      ],
+      "VOL_STEPS": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "AIM_LEVELS": [
+        "Aus",
+        "Sanft",
+        "Normal",
+        "Stark"
+      ],
+      "RESOLUTIONS": [
+        [
+          "1280x720",
+          "1280×720"
+        ],
+        [
+          "1920x1080",
+          "1920×1080"
+        ],
+        [
+          "2560x1440",
+          "2560×1440 (WQHD)"
+        ],
+        [
+          "native",
+          "Nativ (Monitor)"
+        ]
+      ],
+      "DISPLAY_MODES": [
+        [
+          "fullscreen",
+          "Vollbild"
+        ],
+        [
+          "window",
+          "Fenster"
+        ]
+      ],
+      "RUMBLE_LEVELS": [
+        "Aus",
+        "Sanft",
+        "Normal"
+      ]
+    },
+    "wirkung": {
+      "shake_level.shake_mult": {
+        "0": 0,
+        "1": 0.35,
+        "2": 1
+      },
+      "flash_level.flash_mult": {
+        "0": 0,
+        "1": 0.3,
+        "2": 1
+      },
+      "flash_level.light_mult": {
+        "0": 0.15,
+        "1": 0.5,
+        "2": 1
+      },
+      "flash_level.hurt_mult": {
+        "0": 0.25,
+        "1": 0.6,
+        "2": 1
+      },
+      "aim_level.aim_mult": {
+        "0": 0,
+        "1": 0.5,
+        "2": 1,
+        "3": 1.6
+      },
+      "blend.dauer": {
+        "fast": 0.3,
+        "normal": 0.55,
+        "soft": 0.9
+      }
+    },
+    "zeilen": [
+      {
+        "zeile": 52,
+        "gruppe": "Bild & Split",
+        "hilfe": "Ausgabeauflösung für Monitor/Fenster: 1280×720, 1920×1080, 2560×1440 (WQHD) oder Nativ. Mit Render-Skalierung 100 % wird das Bild in dieser Auflösung berechnet statt nur hochskaliert; niedriger entlastet den PC."
+      },
+      {
+        "zeile": 53,
+        "gruppe": "Bild & Split",
+        "hilfe": "Vollbild oder Fenster. F11 / Alt+Enter schaltet auch um; die Wahl wird gespeichert."
+      },
+      {
+        "zeile": 0,
+        "gruppe": "Bild & Split",
+        "hilfe": "Kamera näher oder weiter. Im Spiel geht das auch mit + und −."
+      },
+      {
+        "zeile": 1,
+        "gruppe": "Bild & Split",
+        "hilfe": "Dynamisch teilt das Bild nur bei Abstand, sonst bleibt eine gemeinsame Kamera."
+      },
+      {
+        "zeile": 2,
+        "gruppe": "Bild & Split",
+        "hilfe": "Wer links sitzt: HUD-Seite und Bildhälfte im Split folgen dieser Wahl."
+      },
+      {
+        "zeile": 3,
+        "gruppe": "Bild & Split",
+        "hilfe": "Wie ruhig das Bild beim Teilen und Zusammenführen überblendet."
+      },
+      {
+        "zeile": 4,
+        "gruppe": "Bild & Split",
+        "hilfe": "Im Split etwas weiter herauszoomen, damit beide mehr Umgebung sehen."
+      },
+      {
+        "zeile": 5,
+        "gruppe": "Bild & Split",
+        "hilfe": "Größeres Fadenkreuz, wenn das normale im Neon untergeht."
+      },
+      {
+        "zeile": 6,
+        "gruppe": "Grafik",
+        "hilfe": "Zeigt erst genau, welche zehn Werte das Preset ändert. Abbrechen ist vorausgewählt; Komfort, Ton und Steuerung bleiben."
+      },
+      {
+        "zeile": 18,
+        "gruppe": "Welt",
+        "hilfe": "Aus ist ehrlich aus: kein Wackeln und kein Kamera-Kick."
+      },
+      {
+        "zeile": 19,
+        "gruppe": "Welt",
+        "hilfe": "Aus entfernt Vollbild-Blitze; Warnungen bleiben schwach sichtbar."
+      },
+      {
+        "zeile": 20,
+        "gruppe": "Ton",
+        "hilfe": "Gesamtpegel. 0 % ist ehrlich stumm, kein Sprung zurück auf laut."
+      },
+      {
+        "zeile": 21,
+        "gruppe": "Ton",
+        "hilfe": "Musikpegel zusätzlich zum Gesamtpegel."
+      },
+      {
+        "zeile": 22,
+        "gruppe": "Ton",
+        "hilfe": "Effekte und Stadtgeräusche zusätzlich zum Gesamtpegel."
+      },
+      {
+        "zeile": 23,
+        "gruppe": "Steuerung",
+        "hilfe": "Nur Pad und zweite Tastatur. Aus heißt ehrlich keine Zielhilfe."
+      },
+      {
+        "zeile": 24,
+        "gruppe": "Steuerung",
+        "hilfe": "Größer schluckt Stick-Drift, kleiner reagiert früher."
+      },
+      {
+        "zeile": 45,
+        "gruppe": "Steuerung",
+        "hilfe": "Controller-Vibration. Aus ist ehrlich aus, Normal wie bisher."
+      }
+    ]
+  }
+}

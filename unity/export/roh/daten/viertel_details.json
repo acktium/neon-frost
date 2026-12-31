@@ -1,0 +1,114 @@
+{
+  "_kopf": {
+    "tabelle": "viertel_details",
+    "herkunft": "districts.<Name>",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "anzahl": 6
+  },
+  "daten": {
+    "lamp": {
+      "0": [
+        [255, 190, 130],
+        0.85,
+        230
+      ],
+      "1": [
+        [255, 130, 100],
+        0.95,
+        225
+      ],
+      "2": [
+        [255, 166, 70],
+        0.82,
+        250
+      ],
+      "3": [
+        [200, 228, 255],
+        0.8,
+        250
+      ],
+      "4": [
+        [255, 214, 150],
+        1,
+        250
+      ]
+    },
+    "bulbs": {
+      "0": [
+        [255, 200, 120],
+        [255, 170, 90]
+      ],
+      "1": [
+        [255, 80, 200],
+        [90, 230, 255],
+        [255, 200, 80],
+        [120, 255, 140],
+        [255, 90, 80]
+      ],
+      "2": [
+        [255, 170, 70],
+        [255, 210, 140]
+      ],
+      "3": [
+        [200, 230, 255],
+        [110, 210, 255]
+      ],
+      "4": [
+        [255, 70, 70],
+        [255, 210, 110],
+        [90, 220, 120]
+      ]
+    },
+    "window": {
+      "0": [255, 180, 100],
+      "1": [255, 160, 120],
+      "2": [255, 190, 110],
+      "3": [180, 215, 255],
+      "4": [255, 205, 130]
+    },
+    "steam_kinds": {
+      "0": [
+        "hydrant",
+        "dumpster"
+      ],
+      "1": [
+        "neon_sign",
+        "vending",
+        "hydrant"
+      ],
+      "2": [
+        "hydrant",
+        "generator"
+      ],
+      "3": [],
+      "4": []
+    },
+    "cover_kinds": [
+      "atm",
+      "bar_counter",
+      "barrel",
+      "bed",
+      "car",
+      "crate",
+      "desk",
+      "dumpster",
+      "fire_barrel",
+      "generator",
+      "lab_tank",
+      "locker",
+      "mainframe",
+      "safe",
+      "server",
+      "shelf",
+      "sofa",
+      "table",
+      "terminal",
+      "vending"
+    ],
+    "door_col": {
+      "25": [110, 255, 160],
+      "23": [255, 205, 140],
+      "24": [255, 100, 90]
+    }
+  }
+}

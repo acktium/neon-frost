@@ -1,0 +1,181 @@
+{
+  "_kopf": {
+    "tabelle": "texte_dialoge",
+    "herkunft": "data.INTRO, data.OUTRO, data.CAMPFIRE",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "anzahl": 3
+  },
+  "daten": {
+    "intro": [
+      "Neu-Nordheim, 24. Dezember 2099.",
+      "Der Konzern POLARIS hat der Unterstadt den Strom abgedreht.",
+      "Kein Licht. Keine Heizung. Kein Weihnachten.",
+      "Oben im Nordpol-Tower rechnet die KI N.I.K.O.L.A.U.S. aus, wer \"artig\" genug für Wärme ist.",
+      "Es begann mit zwei Brüdern, die genug vom Frieren hatten.",
+      "Der Weg durch die Stadt sollte Jahre dauern. Sie gingen ihn trotzdem."
+    ],
+    "outro": [
+      "N.I.K.O.L.A.U.S. ist verstummt.",
+      "Ebene für Ebene springt das Netz wieder an.",
+      "In der Unterstadt gehen die Lichter an - erst eines, dann tausende.",
+      "Irgendwo stellt jemand einen schiefen Baum auf.",
+      "Die Sonne geht auf über Neu-Nordheim.",
+      "Frohe Weihnachten."
+    ],
+    "lagerfeuer": [
+      [
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Weißt du noch, wie Mama den Baum immer schief aufgestellt hat?"
+        },
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "Absichtlich. Sie sagte, gerade Bäume haben keine Seele."
+        },
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Wir holen das Licht zurück. Für sie."
+        }
+      ],
+      [
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "Du hast gut gekämpft da draußen."
+        },
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Hab vom Besten gelernt."
+        },
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "...vom Zweitbesten. Der Beste sitzt neben mir."
+        }
+      ],
+      [
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Die Leute im Basar haben uns zugewinkt."
+        },
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "Erstes Mal seit Jahren, dass uns jemand nicht anzeigt."
+        },
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Fühlt sich gut an, oder?"
+        }
+      ],
+      [
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "So viel Vorsprung, und du rennst mir trotzdem davon."
+        },
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Einer muss ja auf dich aufpassen, alter Mann."
+        }
+      ],
+      [
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Glaubst du, da oben im Tower schneit es auch?"
+        },
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "Da oben machen sie den Schnee. Und verkaufen ihn uns."
+        },
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Dann schalten wir die Maschine ab."
+        }
+      ],
+      [
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "Krampus ist Schrott. Die halbe Stadt hat wieder Strom."
+        },
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Hast du die Fenster gesehen? Überall Kerzen."
+        },
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "Das ist kein Sieg. Das ist ein Anfang."
+        }
+      ],
+      [
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Wenn das vorbei ist, will ich einfach nur schlafen. Im Warmen."
+        },
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "Und ich koch uns was. Echtes Essen. Kein Paste-Zeug."
+        },
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Versprochen?"
+        },
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "Versprochen."
+        }
+      ],
+      [
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "Hör mal. Egal was da oben passiert -"
+        },
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Sag es nicht. Wir gehen zusammen rein, wir gehen zusammen raus."
+        },
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "...Zusammen."
+        }
+      ],
+      [
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Weißt du noch, wie alles an Heiligabend anfing?"
+        },
+        {
+          "wer": "Kai",
+          "kennung": "big",
+          "text": "Jede Jahreszeit seitdem. Und wir stehen noch."
+        },
+        {
+          "wer": "Milo",
+          "kennung": "small",
+          "text": "Dann bringen wir das Licht zu Ende zurück."
+        }
+      ]
+    ]
+  }
+}

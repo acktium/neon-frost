@@ -1,0 +1,21 @@
+{
+  "maxProjectileSpeedPxPerSecond": 285,
+  "maxProjectileRangePx": 430,
+  "maxProjectilesPerShot": 4,
+  "minRangedWindupSeconds": 0.72,
+  "eliteRangedWindupSeconds": 0.74,
+  "minMeleeWindupSeconds": 0.46,
+  "minSpecialWindupSeconds": 0.55,
+  "minTurretWindupSeconds": 0.45,
+  "minBossAnnounceSeconds": 0.8,
+  "minBossRecoverySeconds": 1.2,
+  "minAttackPauseSeconds": 1.05,
+  "maxSpeedPxPerSecond": 250,
+  "shootersPerBrotherByFloor": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+  "shootersTotalByFloor": [2, 2, 2, 2, 2, 2, 3, 3, 3, 3],
+  "brawlersPerBrotherByFloor": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+  "rightPauseSeconds": 1.65,
+  "brawlerTimeoutSeconds": 4,
+  "maxBossHelpers": 4,
+  "minBossThresholdGap": 0.1
+}

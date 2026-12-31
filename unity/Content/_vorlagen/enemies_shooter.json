@@ -1,0 +1,33 @@
+{
+  "name": "Neuer Schütze",
+  "characters": ["gunner"],
+  "health": 36,
+  "speedPxPerSecond": 150,
+  "radiusPx": 14,
+  "body": "flesh",
+  "faction": "gang",
+  "sightPx": 420,
+  "creditsMin": 4,
+  "creditsMax": 12,
+  "canBeElite": true,
+  "deathSound": "npc_death",
+  "barks": "barks.gang",
+  "brain": {
+    "type": "shooter",
+    "stance": "mixed",
+    "shotsPerAttack": 1
+  },
+  "attack": {
+    "weapon": "pistol",
+    "damageFactor": 0.55,
+    "windupSeconds": 0.72,
+    "pauseMinSeconds": 1.95,
+    "pauseMaxSeconds": 2.9,
+    "shot": {
+      "projectileSpeedPxPerSecond": 285,
+      "projectileRangePx": 430,
+      "projectilesPerShot": 1,
+      "spreadDegrees": 6
+    }
+  }
+}

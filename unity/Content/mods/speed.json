@@ -1,0 +1,13 @@
+{
+  "name": "Sehnen-Booster",
+  "description": "{stat_factor.factor:bonus} % mehr Tempo.",
+  "color": "#5affdc",
+  "icon": "icons/mod_speed",
+  "passives": [
+    {
+      "type": "stat_factor",
+      "stat": "moveSpeed",
+      "factor": 1.12
+    }
+  ]
+}

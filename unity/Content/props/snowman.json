@@ -1,0 +1,26 @@
+{
+  "name": "Schneemann",
+  "sprites": ["props/snowman_0", "props/snowman_1"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "low",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 8,
+  "body": {
+    "xPx": -15,
+    "yPx": -6,
+    "widthPx": 30,
+    "heightPx": 24
+  },
+  "lootOnDestroy": [
+    {
+      "chance": 0.5,
+      "items": ["cookie"]
+    }
+  ],
+  "breakSound": "step_snow",
+  "breakSoundFactor": 0
+}

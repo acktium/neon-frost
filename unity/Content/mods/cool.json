@@ -1,0 +1,13 @@
+{
+  "name": "Kryo-Kühler",
+  "description": "Die Fähigkeit ist {stat_factor.factor:reduction} % früher wieder bereit.",
+  "color": "#78c8ff",
+  "icon": "icons/mod_cool",
+  "passives": [
+    {
+      "type": "stat_factor",
+      "stat": "abilityCooldown",
+      "factor": 0.7
+    }
+  ]
+}

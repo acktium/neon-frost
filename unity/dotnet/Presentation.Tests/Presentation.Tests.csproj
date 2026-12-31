@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+    <AssemblyName>NeonFrost.Presentation.Tests</AssemblyName>
+    <RootNamespace>NeonFrost.Presentation.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj" />
+    <ProjectReference Include="../Presentation/Presentation.csproj" />
+  </ItemGroup>
+  <!-- Dieselben Helfer wie in Core.Tests: echte und künstliche Inhalte, kleine Karten. -->
+  <ItemGroup>
+    <Compile Include="../Core.Tests/Support/**/*.cs" LinkBase="Support" />
+    <Compile Include="../Core.Tests/Content/RealContent.cs" Link="Support/RealContent.cs" />
+  </ItemGroup>
+</Project>

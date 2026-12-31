@@ -1,0 +1,39 @@
+{
+  "name": "Neonreklame",
+  "sprites": [
+    "props/neon_sign_0",
+    "props/neon_sign_1",
+    "props/neon_sign_2",
+    "props/neon_sign_3",
+    "props/neon_sign_4",
+    "props/neon_sign_5",
+    "props/neon_sign_6",
+    "props/neon_sign_7"
+  ],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "none",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 14,
+  "body": {
+    "xPx": -18,
+    "yPx": 2,
+    "widthPx": 36,
+    "heightPx": 12
+  },
+  "light": {
+    "xPx": 0,
+    "yPx": -6.8,
+    "radiusPx": 190,
+    "intensity": 0.95,
+    "colors": ["#ff3cc8", "#3ce6ff", "#ffbe3c", "#78ff78", "#ff5050", "#aa6eff"]
+  },
+  "interaction": {
+    "kind": "lightSwitch",
+    "holdSeconds": 1.2
+  },
+  "breakSound": "glass"
+}

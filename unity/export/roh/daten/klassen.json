@@ -1,0 +1,136 @@
+{
+  "_kopf": {
+    "tabelle": "klassen",
+    "herkunft": "data.CLASSES, data.CLASS_ORDER, data.ABILITY_HINT",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "hp Leben; speed px/s; cd s; spielbar = falsch: Geheimklasse (Triage: später). Zahlen der Fähigkeiten: balance.klassen",
+    "anzahl": 7
+  },
+  "daten": {
+    "runner": {
+      "name": "Kurier",
+      "hp": 100,
+      "speed": 265,
+      "gun": "smg",
+      "melee": "fist",
+      "items": [
+        "medkit"
+      ],
+      "ability": "dash",
+      "cd": 3,
+      "aname": "Blitzschritt",
+      "adesc": "Blitzschritt: bis 3,9 m in Blickrichtung durch Gegner/Kugeln, 22 Schock auf der Linie, 0,35 s unverwundbar. Wand/Boss stoppt ihn.",
+      "passive": "Tempo 265. Ausweichrolle: 0,54 statt 0,90 s Wartezeit.",
+      "kurzhinweis": "Blitzschritt: bis 3,9 m durch Gegner/Kugeln, 22 Schock.",
+      "reihenfolge": 0,
+      "spielbar": true
+    },
+    "hacker": {
+      "name": "Netzläufer",
+      "hp": 85,
+      "speed": 235,
+      "gun": "pistol",
+      "melee": "baton",
+      "items": [
+        "emp"
+      ],
+      "ability": "hack",
+      "cd": 7,
+      "aname": "Fernhack",
+      "adesc": "Netzläufer-Scan: Die Klammer zeigt vor F genau das Ziel in Blickrichtung (Gegner, Roboter, Kamera, Safe, Generator, Mainframe) mit RAM-Kosten, Wirkung, Trace und Alarm/Gegenhack. RAM-Budget 10 regeneriert, X wechselt abseits von Terminals Übernahme/Kurzschluss/Überhitzung/Systemreset. Am Terminal wechselt X stattdessen den taktischen Terminal-Modus.",
+      "passive": "Hacken: Tür 0,35 s, Safe/Terminal/Geldautomat 0,40 s, Mainframe 1,20 s. Feindliche Nicht-Fliehende (520×420 px) sind durch Wände markiert.",
+      "kurzhinweis": "Klammer = Ziel, Kosten und Folge. F hackt genau dieses Ziel, X wechselt den Quickhack.",
+      "reihenfolge": 1,
+      "spielbar": true
+    },
+    "tank": {
+      "name": "Brecher",
+      "hp": 150,
+      "speed": 210,
+      "gun": "shotgun",
+      "melee": "hammer",
+      "items": [],
+      "ability": "charge",
+      "cd": 6,
+      "aname": "Rammbock",
+      "adesc": "Rammbock: 0,42 s geradeaus, bricht Wände/Türen/Props, 45 Wucht je Gegner-Kontakt, 0,55 s unverwundbar und laut.",
+      "passive": "150 Leben, Tempo 210. Erlittener Schaden ×0,75; alle Panzerungen zusammen höchstens -42%.",
+      "kurzhinweis": "Rammbock: 0,42 s durch Wände/Türen, 45 Wucht je Kontakt.",
+      "reihenfolge": 2,
+      "spielbar": true
+    },
+    "medic": {
+      "name": "Straßendoc",
+      "hp": 100,
+      "speed": 235,
+      "gun": "tranq",
+      "melee": "fist",
+      "items": [
+        "medkit",
+        "medkit"
+      ],
+      "ability": "heal",
+      "cd": 17,
+      "aname": "Nanowolke",
+      "adesc": "Nanowolke: Brüder bis 5,4 m heilen 30 LP und Brand geht aus; ein liegender Bruder im Kreis steht mit 40% Leben auf.",
+      "passive": "Aufhelfen 1,10 statt 2,20 s. Nach 8 s ohne Treffer +0,5 LP/s bis 50% Leben. Startet mit Pistole + Sandmännchen.",
+      "kurzhinweis": "Nanowolke: bis 5,4 m +30 LP, Bruder steht mit 40% auf.",
+      "reihenfolge": 3,
+      "spielbar": true
+    },
+    "ghost": {
+      "name": "Schatten",
+      "hp": 85,
+      "speed": 250,
+      "gun": "pistol",
+      "melee": "katana",
+      "items": [],
+      "ability": "cloak",
+      "cd": 9,
+      "aname": "Tarnfeld",
+      "adesc": "Tarnfeld: 6 s unsichtbar, +30% Tempo, Gegner verlieren dich. Erster direkter Angriff ×3 insgesamt; stapelt nicht mit ahnungslos/Schlaf/gefroren.",
+      "passive": "Schritte machen keinen Lärm. Direkter Treffer auf Ahnungslose ×3 statt ×2; Bosse/Fliehende geben keinen Ahnungslos-Bonus.",
+      "kurzhinweis": "Tarnfeld: 6 s, erster direkter Angriff x3 insgesamt.",
+      "reihenfolge": 4,
+      "spielbar": true
+    },
+    "pyro": {
+      "name": "Feuerwerker",
+      "hp": 110,
+      "speed": 230,
+      "gun": "launcher",
+      "melee": "fist",
+      "items": [
+        "grenade",
+        "molotov"
+      ],
+      "ability": "nade",
+      "cd": 5,
+      "aname": "Böllerwurf",
+      "adesc": "Böllerwurf: Sprengladung mit 65 Explosivschaden; bricht Wände/Türen und trifft Gruppen. Abstand halten!",
+      "passive": "Eigenes Feuer schadet dir nicht. Explosivschaden an dir wird halbiert.",
+      "kurzhinweis": "Böllerwurf: 65 Explosivschaden. Abstand halten!",
+      "reihenfolge": 5,
+      "spielbar": true
+    },
+    "santa": {
+      "name": "Der Alte in Rot",
+      "hp": 120,
+      "speed": 235,
+      "gun": "giftgun",
+      "melee": "candycane",
+      "items": [
+        "cookie",
+        "gluehwein"
+      ],
+      "ability": "gifts",
+      "cd": 10,
+      "aname": "Bescherung",
+      "adesc": "Bescherung: 5 Sprenggeschenke nach vorn (40 Explosivschaden), 3 Päckchen hinter dich (Medkit/Munition/Lebkuchen/Glühwein/Schildzelle).",
+      "passive": "Ho. Ho. Ho. Keine zusätzliche Passive; die Stärke sind Bescherung, Geschenkwerfer und Zuckerstange.",
+      "kurzhinweis": "Bescherung: 5 Sprenggeschenke vorn, 3 Päckchen hinten.",
+      "reihenfolge": null,
+      "spielbar": false
+    }
+  }
+}

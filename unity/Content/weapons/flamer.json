@@ -1,0 +1,36 @@
+{
+  "name": "Glühweinkocher",
+  "description": "Kurze Reichweite, säuft Sprit. Aus der Nähe brutal, zündet Fässer und Kisten. Stahl und Türen halten stand.",
+  "kind": "gun",
+  "tier": 2,
+  "damageType": "fire",
+  "damage": 3,
+  "attacksPerSecond": 30,
+  "knockbackPxPerSecond": 140,
+  "noiseRadiusPx": 260,
+  "color": "#ff8c28",
+  "icon": "icons/flamer",
+  "handSprite": "weapons/flamer",
+  "sound": "flame",
+  "shopPriceCredits": 95,
+  "behavior": {
+    "type": "cone",
+    "spreadDegrees": 12,
+    "speedPxPerSecond": 420,
+    "rangePx": 150,
+    "radiusPx": 7,
+    "maxTargets": 2,
+    "farDamageFactor": 0.3,
+    "sprite": "fx/flame_puff"
+  },
+  "onHit": [
+    {
+      "type": "burn",
+      "secondsPerHit": 0.12,
+      "maxSeconds": 2
+    }
+  ],
+  "magazineSize": 50,
+  "reloadSeconds": 1.5,
+  "maxAmmo": 250
+}

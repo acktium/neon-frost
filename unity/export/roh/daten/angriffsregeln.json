@@ -1,0 +1,24 @@
+{
+  "_kopf": {
+    "tabelle": "angriffsregeln",
+    "herkunft": "actors.<Name>",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Angriffsmarken: Schützen zugleich je Ziel, insgesamt, ab Ebene 7, allein. Zeiten s.",
+    "anzahl": 13
+  },
+  "daten": {
+    "ATK_TOKEN_PER_TARGET": 2,
+    "ATK_TOKEN_GLOBAL": 2,
+    "ATK_TOKEN_GLOBAL_LATE": 3,
+    "ATK_TOKEN_SOLO": 2,
+    "TOKEN_PAUSE": 1.65,
+    "WINDUP_RANGED": 0.72,
+    "WINDUP_RANGED_ELITE": 0.74,
+    "WINDUP_RANGED_HEAVY": 0.88,
+    "WINDUP_MELEE": 0.58,
+    "WINDUP_MELEE_FAST": 0.46,
+    "BARK_BUDGET": 3,
+    "BARK_WINDOW": 2.2,
+    "RELOAD_IDLE_S": 2.2
+  }
+}

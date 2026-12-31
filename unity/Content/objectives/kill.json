@@ -1,0 +1,16 @@
+{
+  "name": "Zielperson",
+  "titles": ["Kein Fest für {target}", "Letzte Runde für {target}", "Rute statt Geschenke"],
+  "descriptions": [
+    "Schaltet {target} aus. Die Leibwächter verstehen keinen Spaß - und keinen Weihnachtsfrieden.",
+    "{target} steht auf der unartigen Liste. Ganz oben. Vordertür, Hintertür oder frisches Loch in der Wand.",
+    "{target} feiert schwer bewacht. Crasht die Party."
+  ],
+  "ways": ["Leise aus dem Hinterhalt", "Ein explosives Fass in der Nähe nutzen", "Offener Kampf mit Deckung"],
+  "rewardCredits": 25,
+  "goal": {
+    "type": "kill",
+    "targetHealthFactor": 2.2,
+    "targetAffixes": ["schild", "panzer", "tarn"]
+  }
+}

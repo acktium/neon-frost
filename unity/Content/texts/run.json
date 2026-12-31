@@ -1,0 +1,23 @@
+{
+  "runtimePlaceholders": ["gang", "rival", "street", "place", "n"],
+  "entries": {
+    "elevator_brother_down": ["Der Aufzug wartet: Erst aufhelfen, dann hoch."],
+    "shakedown": ["Schutzgeld! Gangster bedrängen die Händlerin."],
+    "shakedown_saved": ["Händlerin gerettet. Ihr zahlt ab jetzt weniger."],
+    "shakedown_lost": ["Die Händlerin hat gezahlt. Jetzt zahlt ihr mit."],
+    "delivery": ["Fehllieferung! Eine Drohne hat in der Nähe etwas verloren."],
+    "quarrel": ["Unruhe in der Nähe: Die Gang legt sich mit der Polizei an."],
+    "patrol": ["Eine Streife fährt durch das Viertel."],
+    "gang_hint": ["Revier der {gang}: Erst warnen sie, dann schießen sie."],
+    "gang_warn": ["Revier der {gang}! In {n} Sekunden greifen sie an. Geht, oder redet mit ihnen."],
+    "gang_attack": ["Die {gang} greifen an!"],
+    "gang_betrayed": ["Verräter! Die {gang} greifen an!"],
+    "gang_wiped": ["Die {gang} sind zerschlagen. Ihre Kasse liegt am Feuerfass."],
+    "gang_toll": ["Wegezoll bezahlt: Die {gang} lassen euch auf dieser Ebene in Ruhe."],
+    "gang_job": ["Auftrag: Kämpft im Bandenkrieg für die {gang}. {n} Credits, wenn sie gewinnen."],
+    "war": ["Bandenkrieg in der {street}, {place}: {gang} gegen {rival}!"],
+    "war_won": ["Die {gang} haben gewonnen: {n} Credits für euch. Die Polizei rückt an!"],
+    "war_lost": ["Die {gang} haben verloren, also kein Lohn. Die Polizei rückt an!"],
+    "war_over": ["Der Bandenkrieg ist vorbei, die Polizei rückt an. Die Kriegskasse liegt noch da."]
+  }
+}

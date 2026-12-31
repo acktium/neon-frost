@@ -1,0 +1,19 @@
+{
+  "entries": {
+    "ability_jammed": ["Fähigkeit gestört"],
+    "already_active": ["Wirkt schon"],
+    "nobody_to_heal": ["Niemand im Kreis braucht Heilung"],
+    "no_hack_target": ["Kein Ziel in Blickrichtung"],
+    "not_enough_memory": ["Zu wenig Speicher"],
+    "health_full": ["Leben ist voll"],
+    "shield_full": ["Schild ist voll"],
+    "use_at_lock": ["An Tür oder Safe benutzen"],
+    "ammo_full": ["Munition ist voll"],
+    "same_weapon": ["Hast du schon"],
+    "mod_owned": ["Schon eingebaut"],
+    "too_expensive": ["Zu teuer"],
+    "no_second_gun": ["Keine zweite Waffe dabei"],
+    "pockets_empty": ["Kein Item dabei"],
+    "ability_cooling": ["Fähigkeit lädt noch"]
+  }
+}

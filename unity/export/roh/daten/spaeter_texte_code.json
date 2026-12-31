@@ -1,0 +1,2816 @@
+{
+  "_kopf": {
+    "tabelle": "spaeter_texte_code",
+    "herkunft": "Zeichenketten der Funktionen für spätere Mechaniken",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "anzahl": 6
+  },
+  "daten": {
+    "events": [
+      {
+        "text": "für diese Ebene leer · Zerstören gibt 0 Cr",
+        "art": "Text",
+        "quellen": [
+          "events:slot_preview"
+        ]
+      },
+      {
+        "text": "fehlen %d Cr (hast %d) · %s · Schnitt %s",
+        "art": "Text",
+        "quellen": [
+          "events:slot_preview"
+        ]
+      },
+      {
+        "text": "%s · Schnitt %s · %d Spiele · Zerstören 0",
+        "art": "Text",
+        "quellen": [
+          "events:slot_preview"
+        ]
+      },
+      {
+        "text": "%s · netto %d Cr (Einsatz weg)",
+        "art": "Text",
+        "quellen": [
+          "events:slot_result_text"
+        ]
+      },
+      {
+        "text": "%s · netto ±0 Cr",
+        "art": "Text",
+        "quellen": [
+          "events:slot_result_text"
+        ]
+      },
+      {
+        "text": "%s · +%d Cr Auszahlung, netto %+d Cr",
+        "art": "Text",
+        "quellen": [
+          "events:slot_result_text"
+        ]
+      },
+      {
+        "text": "nur %s steht sofort mit %d%% Leben auf, %s bleibt liegen",
+        "art": "Text",
+        "quellen": [
+          "events:bless_preview"
+        ]
+      },
+      {
+        "text": "%s steht sofort mit %d%% Leben auf",
+        "art": "Text",
+        "quellen": [
+          "events:bless_preview"
+        ]
+      },
+      {
+        "text": "erster gefallener Bruder steht einmal mit %d%% Leben auf",
+        "art": "Text",
+        "quellen": [
+          "events:bless_preview"
+        ]
+      },
+      {
+        "text": "fehlen %d Cr (hast %d)",
+        "art": "Text",
+        "quellen": [
+          "events:bless_preview"
+        ]
+      },
+      {
+        "text": "danach %d Cr übrig",
+        "art": "Text",
+        "quellen": [
+          "events:bless_preview"
+        ]
+      },
+      {
+        "text": "%s · verfällt am Ebenenende · %s",
+        "art": "Text",
+        "quellen": [
+          "events:bless_preview"
+        ]
+      },
+      {
+        "text": "HACK GESPERRT · %ds",
+        "art": "Text",
+        "quellen": [
+          "events:trace_hud"
+        ]
+      },
+      {
+        "text": "HACK BEREIT IN %ds",
+        "art": "Text",
+        "quellen": [
+          "events:trace_hud"
+        ]
+      },
+      {
+        "text": "TRACE %d%%",
+        "art": "Text",
+        "quellen": [
+          "events:trace_hud"
+        ]
+      },
+      {
+        "text": "HACK WIRKT",
+        "art": "Text",
+        "quellen": [
+          "events:trace_hud"
+        ]
+      },
+      {
+        "text": "+%d%% Risiko beim nächsten Hack",
+        "art": "Text",
+        "quellen": [
+          "events:trace_hud"
+        ]
+      },
+      {
+        "text": "Trace weg in spätestens %ds",
+        "art": "Text",
+        "quellen": [
+          "events:trace_hud"
+        ]
+      },
+      {
+        "text": "Sensoren blind",
+        "art": "Text",
+        "quellen": [
+          "events:trace_hud"
+        ]
+      },
+      {
+        "text": "Stromausfall",
+        "art": "Text",
+        "quellen": [
+          "events:trace_hud"
+        ]
+      },
+      {
+        "text": "Falsches Signal",
+        "art": "Text",
+        "quellen": [
+          "events:trace_hud"
+        ]
+      },
+      {
+        "text": "%s: noch %ds",
+        "art": "Text",
+        "quellen": [
+          "events:trace_hud"
+        ]
+      },
+      {
+        "text": "Quickhack: %s - %s RAM %s/10. Die Klammer zeigt Ziel, Kosten und Folge vor F.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.cycle_hack_mode"
+        ],
+        "farbe": [220, 140, 255]
+      },
+      {
+        "text": "Terminal-Modus: %s (%d Cr, %s). X / Steuerkreuz ↑↓ wechselt.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.cycle_hack_mode"
+        ],
+        "farbe": [220, 140, 255]
+      },
+      {
+        "text": "Risiko %d%% (davon +%d Trace)",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_risk_text"
+        ]
+      },
+      {
+        "text": "Risiko %d%%",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_risk_text"
+        ]
+      },
+      {
+        "text": "%d Sensoren %d s blind",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "keine Kamera/Geschütz in %d px",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "%d Streifen %d s falsch suchen",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "Fahndung %d s abgelenkt",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "ab 5 Sternen Position bekannt, falsches Signal wirkt nicht",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "keine Polizei/Fahndung für falsches Signal",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "%d Türen auf, %d zu · Wachen %d s ausgesperrt",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "keine Tür, die sich hier ändert",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "%d Geschütze %d s für euch (danach %d s aus)",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "%d Drohnen %d s für euch (brennen dann durch)",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "keine Drohne/Geschütz in %d px",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "Alarm aus · Ort vergessen · Sterne %d→%d",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "keine Fahndung/Alarm zum Löschen",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "Festung %d s dunkel · %d Sensoren aus · Wachen 2,5 s betäubt",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "keine Polizei-Festung auf dieser Ebene",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "%d Cyberpsychos leise frei",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "kein Knast-Schloss in %d px",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "unbekannter Modus",
+        "art": "Text",
+        "quellen": [
+          "events:Events.hack_target_state"
+        ]
+      },
+      {
+        "text": "Kein Ziel: %s · kostet nichts · X wechselt Modus",
+        "art": "Text",
+        "quellen": [
+          "events:Events.terminal_preview"
+        ]
+      },
+      {
+        "text": "Hack noch %d s gesperrt · kostet nichts · danach %s",
+        "art": "Text",
+        "quellen": [
+          "events:Events.terminal_preview"
+        ]
+      },
+      {
+        "text": "fehlen %d Cr (hast %d) · kostet nichts · X wechselt Modus",
+        "art": "Text",
+        "quellen": [
+          "events:Events.terminal_preview"
+        ]
+      },
+      {
+        "text": "Daten weg (0 Cr)",
+        "art": "Text",
+        "quellen": [
+          "events:Events.terminal_preview"
+        ]
+      },
+      {
+        "text": "+%d-%d Cr einmal",
+        "art": "Text",
+        "quellen": [
+          "events:Events.terminal_preview"
+        ]
+      },
+      {
+        "text": "%s · %s · Trace +%d · Fehlschlag Sperre %d s/Alarm",
+        "art": "Text",
+        "quellen": [
+          "events:Events.terminal_preview"
+        ]
+      },
+      {
+        "text": "Festungs-Terminal: %s (%d Cr, %s, X / Steuerkreuz ↑↓ Modus)",
+        "art": "Text",
+        "quellen": [
+          "events:Events.terminal_action"
+        ]
+      },
+      {
+        "text": "Terminal hacken: %s (%d Cr, %s, X / Steuerkreuz ↑↓ Modus)",
+        "art": "Text",
+        "quellen": [
+          "events:Events.terminal_action"
+        ]
+      },
+      {
+        "text": "Hack: %s. Modus mit X wechseln.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.do_hack"
+        ],
+        "farbe": [255, 190, 120]
+      },
+      {
+        "text": "Hack noch gesperrt: %.0f s Abklingzeit.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.do_hack"
+        ],
+        "farbe": [255, 190, 120]
+      },
+      {
+        "text": "Hack braucht %d Credits für falsche IDs und Relais.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.do_hack"
+        ],
+        "farbe": [255, 190, 120]
+      },
+      {
+        "text": "Hack zurückverfolgt! Wachen prüfen das Terminal.",
+        "art": "Text",
+        "quellen": [
+          "events:Events.do_hack"
+        ]
+      },
+      {
+        "text": "Sensoren blind für %d s: %d Kameras/Geschütze sehen euch nicht.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.do_hack"
+        ],
+        "farbe": [170, 255, 220]
+      },
+      {
+        "text": "Falsches Signal gesetzt: Patrouillen suchen am falschen Ort.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.do_hack"
+        ],
+        "farbe": [170, 255, 220]
+      },
+      {
+        "text": "Türen: %d geöffnet, %d hinter Wachen verriegelt.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.do_hack"
+        ],
+        "farbe": [170, 255, 220]
+      },
+      {
+        "text": "%d Geschütze %d s",
+        "art": "Text",
+        "quellen": [
+          "events:Events.do_hack"
+        ]
+      },
+      {
+        "text": "%d Drohnen %d s, brennen dann durch",
+        "art": "Text",
+        "quellen": [
+          "events:Events.do_hack"
+        ]
+      },
+      {
+        "text": "Übernommen: ",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.do_hack"
+        ],
+        "farbe": [170, 255, 220]
+      },
+      {
+        "text": "Alarm gelöscht, Fahndungsdaten beschädigt. Sterne jetzt: %d.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.do_hack"
+        ],
+        "farbe": [170, 255, 220]
+      },
+      {
+        "text": "Stromausfall: Festung dunkel, Sensoren aus, Wachen orientierungslos. Jetzt rein oder raus.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.do_hack"
+        ],
+        "pruefen": true,
+        "farbe": [255, 220, 150]
+      },
+      {
+        "text": "ÜBERNAHME ENDET",
+        "art": "Schwebetext",
+        "quellen": [
+          "events:Events.update_hacking"
+        ],
+        "farbe": [220, 90, 255]
+      },
+      {
+        "text": "%d Sterne und Verdacht weg, Streifen ziehen ab · %s",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "%d verschlossene Türen im Umkreis auf, er wird Zivilist und sieht weg · %s",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "+%d LP für dich%s",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": " (voll)",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "+%d%% Schaden %d s%s, Zielen wackelt leicht",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": " (frischt nur auf, stapelt nicht)",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "dazu ein Weg-Tipp",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "nichts davon wirkt: kein Kauf",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "Geheimraum schon markiert, kein Ziel offen: kein Kauf, danach Schlüsselkarten",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "Geheimraum auf Karte (M)%s",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": " (schon markiert)",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "Ziel-Richtung dazu",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "+1 Schlüsselkarte (hast %d) · %s",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "%d Gang-Mitglieder ausschalten, dann %d Cr automatisch · kostet nichts, kein Zeitlimit auf dieser Ebene",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "noch %d von %d, Belohnung %d Cr bei Fertigstellung",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "Auftrag bezahlt · nur reden, kostet nichts",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "kämpft diese Ebene an deiner Seite, Leben %d→%d · %s",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "heilt %s%s · %s",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": " · %s liegt und bleibt liegen",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "Klon-Chips %d→%d, nur einer pro Lauf · %s",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "alle gesund, kein Chip offen · nur reden, kostet nichts",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "alle Magazine am Limit (2× Magazin) oder endlos: kein Kauf",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "Schild %d/%d, fast voll: kein Kauf",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "Schild %d→%d%s · %s",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": " (gedeckelt)",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "schon geholfen · nur reden, kostet nichts",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "einmalig: zufälliges Item + %d Cr fallen hier · kostet nichts",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "alle Stehenden voll: keine Spende nötig",
+        "art": "Text",
+        "quellen": [
+          "events:Events.npc_preview"
+        ]
+      },
+      {
+        "text": "Kontrollraum",
+        "art": "Text",
+        "quellen": [
+          "events:Events.make_fortresses"
+        ]
+      },
+      {
+        "text": "Verhörraum",
+        "art": "Text",
+        "quellen": [
+          "events:Events.make_fortresses"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Folterkammer",
+        "art": "Text",
+        "quellen": [
+          "events:Events.make_fortresses"
+        ]
+      },
+      {
+        "text": "Folter",
+        "art": "Text",
+        "quellen": [
+          "events:Events.make_fortresses"
+        ]
+      },
+      {
+        "text": "Knast",
+        "art": "Text",
+        "quellen": [
+          "events:Events.make_fortresses"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Polizei-Festung: Terminator-Wachen, Hochsicherheits-Knast, große Beute. Gefangene Cyberpsychos sind Hilfe und Risiko.",
+        "art": "Text",
+        "quellen": [
+          "events:Events.make_fortresses"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Gefangener Cyberpsycho",
+        "art": "Text",
+        "quellen": [
+          "events:Events.make_fortresses"
+        ]
+      },
+      {
+        "text": "Wegen der Großfahndung: %d Polizei-Festung%s auf dieser Ebene. Beute lohnt sich, Wachen sind Terminator-Polizei.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.make_fortresses"
+        ],
+        "pruefen": true,
+        "farbe": [120, 170, 255]
+      },
+      {
+        "text": "Knast geöffnet: Cyberpsychos mischen die Festung auf. Danach müsst ihr sie töten, sonst fliehen sie in die Stadt.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.release_prisoners"
+        ],
+        "pruefen": true,
+        "farbe": [255, 170, 90]
+      },
+      {
+        "text": "%s: kurze Sicht, Kamera nah. Langsam und zusammen bleiben.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.update_fortresses"
+        ],
+        "farbe": [255, 120, 120]
+      },
+      {
+        "text": "Polizei-Festung übernommen: +%d Credits, Cyber-Mod, Waffe, Heilung. Ein Stern weniger.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.update_fortresses"
+        ],
+        "farbe": [140, 255, 190]
+      },
+      {
+        "text": "Die befreiten Cyberpsychos sind noch frei. Tötet sie, bevor sie in die Stadt fliehen.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.update_fortresses"
+        ],
+        "farbe": [255, 120, 120]
+      },
+      {
+        "text": "Die befreiten Cyberpsychos sind gestoppt. Die Stadt bleibt ruhig.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.update_fortresses"
+        ],
+        "farbe": [160, 255, 190]
+      },
+      {
+        "text": "Die Cyberpsychos sind in die Stadt geflohen und versetzen die Ebene in Chaos.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.update_fortresses"
+        ],
+        "farbe": [255, 80, 80]
+      },
+      {
+        "text": "Die Sanitäter haben %s wieder aufgepäppelt.",
+        "art": "Meldung",
+        "quellen": [
+          "events:Events.update_ambulance"
+        ],
+        "farbe": [160, 255, 190]
+      }
+    ],
+    "events_gangs": [
+      {
+        "text": "nur reden, kostet nichts",
+        "art": "Text",
+        "quellen": [
+          "events_gangs:Gangs.preview"
+        ]
+      },
+      {
+        "text": "schon freundlich · nur reden, kostet nichts",
+        "art": "Text",
+        "quellen": [
+          "events_gangs:Gangs.preview"
+        ]
+      },
+      {
+        "text": "Bandenkrieg gegen %s startet gleich, %d Cr nur bei Sieg · kostet nichts, Reden stoppt ihre Warnung",
+        "art": "Text",
+        "quellen": [
+          "events_gangs:Gangs.preview"
+        ]
+      },
+      {
+        "text": "fehlen %d Cr (hast %d)",
+        "art": "Text",
+        "quellen": [
+          "events_gangs:Gangs.preview"
+        ]
+      },
+      {
+        "text": "danach %d Cr übrig",
+        "art": "Text",
+        "quellen": [
+          "events_gangs:Gangs.preview"
+        ]
+      },
+      {
+        "text": "%s lassen euch diese Ebene in Ruhe · %s",
+        "art": "Text",
+        "quellen": [
+          "events_gangs:Gangs.preview"
+        ]
+      }
+    ],
+    "game": [
+      {
+        "text": "Schloss geschmolzen (laut)",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "übernommen %d s, brennt dann durch",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "Implantat/Waffe 4 s blockiert",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "%s s betäubt + 25 Schock",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "%g s Brand + 15 Feuer",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "%d s Systemreset",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "übernommen, kämpft %d s für euch (Schaden %g, Reichweite %d px), dann %d s aus",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "30 s lahmgelegt",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect",
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "70 Schaden durch Überhitzung",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "60 s zurückgesetzt",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect",
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "übernommen/aus (dauerhaft)",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "30 s blind",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect",
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "60 s aus",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect",
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "öffnet den Safe",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": " + Alarm",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "Daten abziehen + Alarm",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "Sicherheit %d s gestört, Daten bleiben drin%s",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "%d s aus · Strom schon umgeleitet (0 Cr)",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "%d s aus + %d Cr umgeleitet (nur einmal)",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "%d Schaden · Generator zerstört",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "%d Schaden · Hülle %d→%d",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "%d-%d Cr + ",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "%sSicherheit 30 s aus",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "45 s lahmgelegt",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect",
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "55 Schaden + Alarm",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "%d Cr abziehen, danach leer%s",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "Ware auswerfen, danach leer",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": " (laut)",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "Quickhack ausführen",
+        "art": "Text",
+        "quellen": [
+          "game:quickhack_effect"
+        ]
+      },
+      {
+        "text": "Unbekanntes Item · bleibt",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "Am Boden nicht nutzbar · bleibt",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "Leben voll",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "+%s LP",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": " (%s verfallen)",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": " · Rudi mag ihn",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "%s · bleibt%s",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "%s heilt %s (von %s LP)",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "+40%% Schaden %ss%s",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "Buff laeuft noch %ss",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "taut Kaelte/Frost auf",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "Gluehwein: %s · leicht wackelig, Buff wird nie verkuerzt",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "Stim laeuft noch %ss · bleibt",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "+25%% Tempo, Faehigkeit x2 · %ss%s",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "Stim: %s",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "Schild schon %s/%s · bleibt",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "+%s Schild (%s→%s)",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "Schildzelle: %s, Hoechstwert %s",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "Wirft: Sprengung, Waende/Tueren weg",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "Wirft: Systeme 20s lahm, Generator 65 + 20s aus",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "Wirft: Feuerteppich",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "E an verschlossener Tuer/Safe · bleibt",
+        "art": "Text",
+        "quellen": [
+          "game:item_preview"
+        ]
+      },
+      {
+        "text": "Fähigkeit",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · am Boden",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s am Boden nicht nutzbar · keine Abklingzeit",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s noch %ss · Druck wird gepuffert",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "Fernhack · kein Ziel",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "Fernhack: kein Ziel · keine Abklingzeit",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · RAM %s",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s auf %s · %s RAM",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "Ziel",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · RAM fehlt",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s: %s braucht %s RAM (hast %s) · keine Abklingzeit",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · kein Ziel",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s: kein Ziel in Blickrichtung · keine Abklingzeit",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · Boss prallt",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s prallt am Boss ab · Schutz %ss",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · Wand/Schutz",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s: Wand direkt davor, kein Weg · nur Schutz %ss",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": " · %d Ziel",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": " · %d Ziele",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s: %sm, %d Schaden auf der Linie, Schutz %ss",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · Wand/Gegner",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s: %ss geradeaus, Waende/Tueren/Gegner, Schutz %ss, laut",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s zu weit",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s steht mit %d%% auf",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s +%s LP",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s Brand aus",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · keine Wirkung",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s: %s · keine Abklingzeit",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "niemand im Kreis",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · Bruder auf",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · +%s LP",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · Brand aus",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · läuft %ss",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s laeuft noch %ss · Auffrischen gaebe nur +%ss, keine Abklingzeit",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s: %ss unsichtbar/schneller, Gegner verlieren dich, erster Treffer x3",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · Sprengung",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s: Sprengladung, Waende/Tueren/Gruppen",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s: 5 Sprenggeschenke nach vorn, 3 Paeckchen hinter dich",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s · unbekannt",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "%s unbekannt · keine Abklingzeit",
+        "art": "Text",
+        "quellen": [
+          "game:ability_preview"
+        ]
+      },
+      {
+        "text": "folgt dem Befreier · kein offener Rettungs-Auftrag, keine Belohnung",
+        "art": "Text",
+        "quellen": [
+          "game:hostage_preview"
+        ]
+      },
+      {
+        "text": "folgt dem Befreier · Auftrag sozial geloest: +%d Cr, Stehende +%d%% LP",
+        "art": "Text",
+        "quellen": [
+          "game:hostage_preview"
+        ]
+      },
+      {
+        "text": "schon geholfen · nur reden, kostet nichts",
+        "art": "Text",
+        "quellen": [
+          "game:hobo_preview"
+        ]
+      },
+      {
+        "text": "kein Kauf: niemand braucht Heilung und der Geheimraum ist schon auf der Karte",
+        "art": "Text",
+        "quellen": [
+          "game:hobo_preview"
+        ]
+      },
+      {
+        "text": "verbraucht 1 Lebkuchen",
+        "art": "Text",
+        "quellen": [
+          "game:hobo_preview"
+        ]
+      },
+      {
+        "text": "fehlen %d Cr (hast %d) · %s",
+        "art": "Text",
+        "quellen": [
+          "game:hobo_preview"
+        ]
+      },
+      {
+        "text": "-%d Cr (danach %d)",
+        "art": "Text",
+        "quellen": [
+          "game:hobo_preview"
+        ]
+      },
+      {
+        "text": "Geheimraum-Tipp auf die Karte (M)",
+        "art": "Text",
+        "quellen": [
+          "game:hobo_preview"
+        ]
+      },
+      {
+        "text": "Geheimraum schon auf der Karte",
+        "art": "Text",
+        "quellen": [
+          "game:hobo_preview"
+        ]
+      },
+      {
+        "text": "%s · %s · %s · nur einmal",
+        "art": "Text",
+        "quellen": [
+          "game:hobo_preview"
+        ]
+      },
+      {
+        "text": "leise, keine Karte noetig",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "verbraucht 1 Karte (hast %d), leise",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "laut: Geraeusch %dpx waehrenddessen",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "Beute %d-%d Cr liegt dann da (aufsammeln)",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "kein offener Auftrag dazu: kein Ausloesen, kein Alarm, keine Belohnung",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "kein offener Auftrag dazu",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "Auftrag '%s' fertig (%s, +%d Cr)",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "Trace -10",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "Trace %d -> %d",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "Alarm %ss -> %ss",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "Konzernwachen in %dpx alarmiert",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "%d Konzernwache(n) in %dpx alarmiert",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": " (frisst den Leise-Alarmbonus)",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "danach ALARM %s, %s%s",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "keine Beute-Credits",
+        "art": "Text",
+        "quellen": [
+          "game:objective_prop_preview"
+        ]
+      },
+      {
+        "text": "leer · Zerstoeren gibt 0 Cr",
+        "art": "Text",
+        "quellen": [
+          "game:vending_preview"
+        ]
+      },
+      {
+        "text": "Medkit/Lebkuchen je 20%, Granate/EMP/Molotow/Gluehwein/Stim/Schild je 10%",
+        "art": "Text",
+        "quellen": [
+          "game:vending_preview"
+        ]
+      },
+      {
+        "text": "fehlen %d Cr (hast %d) · %s · Zerstoeren stattdessen %d-%d Cr",
+        "art": "Text",
+        "quellen": [
+          "game:vending_preview"
+        ]
+      },
+      {
+        "text": "%s · danach %d%% leer · hast %d Cr · Zerstoeren stattdessen %d-%d Cr",
+        "art": "Text",
+        "quellen": [
+          "game:vending_preview"
+        ]
+      },
+      {
+        "text": "hast du schon",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "tauscht gegen %s (faellt hier)",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "gleiche Waffe, Munition unendlich: keine Wirkung",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "gleiche Waffe ohne Munition: keine Wirkung",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "gleiche Waffe: +%d Munition (%d→%d)%s",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": " inkl. Mag-Schmied",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "tauscht gegen %s (faellt hier, Munition unendlich)",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "tauscht gegen %s (faellt hier mit %d Schuss)",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "tauscht gegen %s (leer, verschwindet statt zu fallen)",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "wird aktive 2. Waffe",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "wird aktive Waffe",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "Munition unendlich",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "%d Schuss dabei",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "unbekannter Mod: keine Wirkung",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "%s: wird zufaelliger anderer Mod (aus %d uebrigen)",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "solo nutzlos",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "kein anderer Mod mehr uebrig: keine Wirkung",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "Schwarzmarkt: Kauf packt %s weg (eins pro Ebene, danach nicht mehr kaufbar)",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "Schwarzmarkt: letztes Implantat dieser Ebene",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "alle Waffen voll oder unendlich: keine Wirkung",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "hast schon %d, danach %d",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "danach 1 im Inventar",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "keine Wirkung",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "kein Kauf: bleibt liegen, 0 Cr",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "fehlen %d Cr (hast %d)",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": "danach %d Cr uebrig",
+        "art": "Text",
+        "quellen": [
+          "game:pickup_preview"
+        ]
+      },
+      {
+        "text": ", fern",
+        "art": "Text",
+        "quellen": [
+          "game:Game.caption"
+        ]
+      },
+      {
+        "text": "TRICK ERKANNT",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.distract_impact"
+        ],
+        "farbe": [255, 200, 120]
+      },
+      {
+        "text": "GLAS!",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.distract_impact"
+        ],
+        "farbe": [170, 230, 255]
+      },
+      {
+        "text": "%s-Uniform nehmen (H)",
+        "art": "Text",
+        "quellen": [
+          "game:Game.disguise_hint"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "%s s halten · Rascheln bis %d px · Uniform %d%% · eigene Fraktion kontrolliert erst ab %d px · %s",
+        "art": "Text",
+        "quellen": [
+          "game:Game.disguise_hint"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "ACHTUNG: %d Zeuge(n) sehen den Wechsel - Gesicht wird bekannt",
+        "art": "Text",
+        "quellen": [
+          "game:Game.disguise_hint"
+        ]
+      },
+      {
+        "text": "niemand sieht dich gerade",
+        "art": "Text",
+        "quellen": [
+          "game:Game.disguise_hint"
+        ]
+      },
+      {
+        "text": "Schon als %s verkleidet",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.start_disguise"
+        ],
+        "pruefen": true,
+        "farbe": [255, 210, 140]
+      },
+      {
+        "text": "Keine Uniform in Reichweite",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.start_disguise"
+        ],
+        "pruefen": true,
+        "farbe": [255, 200, 120]
+      },
+      {
+        "text": "VERKLEIDUNG AUFGEFLOGEN!",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.blow_disguise"
+        ],
+        "pruefen": true,
+        "farbe": [255, 120, 90]
+      },
+      {
+        "text": "%s: %s-Uniform aufgeflogen - Gesicht %d s bekannt.",
+        "art": "Meldung",
+        "quellen": [
+          "game:Game.blow_disguise"
+        ],
+        "pruefen": true,
+        "farbe": [255, 170, 130]
+      },
+      {
+        "text": "UNIFORM ZERSTÖRT!",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.update_disguises"
+        ],
+        "pruefen": true,
+        "farbe": [255, 140, 110]
+      },
+      {
+        "text": "Wechsel abgebrochen",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.update_disguises"
+        ],
+        "farbe": [255, 200, 120]
+      },
+      {
+        "text": "Uniform abgelegt",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.update_disguises"
+        ],
+        "pruefen": true,
+        "farbe": [190, 220, 255]
+      },
+      {
+        "text": "Als %s verkleidet",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.update_disguises"
+        ],
+        "pruefen": true,
+        "farbe": [170, 255, 190]
+      },
+      {
+        "text": "Wechsel gesehen",
+        "art": "Text",
+        "quellen": [
+          "game:Game.update_disguises"
+        ]
+      },
+      {
+        "text": "MEINE UNIFORM!",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.update_disguises"
+        ],
+        "pruefen": true,
+        "farbe": [255, 170, 130]
+      },
+      {
+        "text": "Opfer aufgewacht",
+        "art": "Text",
+        "quellen": [
+          "game:Game.update_disguises"
+        ]
+      },
+      {
+        "text": "Kamera hat das Versteck gesehen - ALARM!",
+        "art": "Text",
+        "quellen": [
+          "game:Game.enter_hideout"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "GESEHEN! Versteck bekannt",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.enter_hideout"
+        ],
+        "pruefen": true,
+        "farbe": [255, 110, 90]
+      },
+      {
+        "text": "Das Einsteigen wurde gesehen - das Versteck ist bekannt, Sucher kommen her.",
+        "art": "Meldung",
+        "quellen": [
+          "game:Game.enter_hideout"
+        ],
+        "pruefen": true,
+        "farbe": [255, 170, 120]
+      },
+      {
+        "text": "Versteckt",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.enter_hideout"
+        ],
+        "pruefen": true,
+        "farbe": [160, 230, 255]
+      },
+      {
+        "text": "Versteck zerstört!",
+        "art": "Text",
+        "quellen": [
+          "game:Game.update_hideouts"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Aus dem Versteck gefallen",
+        "art": "Text",
+        "quellen": [
+          "game:Game.update_hideouts"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Feuer treibt dich raus!",
+        "art": "Text",
+        "quellen": [
+          "game:Game.update_hideouts"
+        ]
+      },
+      {
+        "text": "VERSTECK ENTDECKT!",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.update_hideouts"
+        ],
+        "pruefen": true,
+        "farbe": [255, 110, 90]
+      },
+      {
+        "text": "Ein Versteck wurde entdeckt - raus, bevor es geöffnet wird!",
+        "art": "Meldung",
+        "quellen": [
+          "game:Game.update_hideouts"
+        ],
+        "pruefen": true,
+        "farbe": [255, 170, 120]
+      },
+      {
+        "text": "Versteck wird geöffnet!",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.update_hideouts"
+        ],
+        "pruefen": true,
+        "farbe": [255, 150, 110]
+      },
+      {
+        "text": "Herausgezogen!",
+        "art": "Text",
+        "quellen": [
+          "game:Game.update_hideouts"
+        ]
+      },
+      {
+        "text": "Verriegelte Tür",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack_candidates"
+        ]
+      },
+      {
+        "text": "Kamera",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack_candidates"
+        ]
+      },
+      {
+        "text": "Geschütz",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack_candidates"
+        ]
+      },
+      {
+        "text": "Safe",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack_candidates"
+        ]
+      },
+      {
+        "text": "Geldautomat",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack_candidates"
+        ]
+      },
+      {
+        "text": "Automat",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack_candidates"
+        ]
+      },
+      {
+        "text": "Generator",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack_candidates"
+        ]
+      },
+      {
+        "text": "Mainframe",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack_candidates"
+        ]
+      },
+      {
+        "text": "Terminal",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack_candidates"
+        ]
+      },
+      {
+        "text": "Server",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack_candidates"
+        ]
+      },
+      {
+        "text": "SCAN: kein Ziel in Blickrichtung (X = %s) · keine Abklingzeit",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "%s: %s braucht %d RAM (%s/10) · keine Abklingzeit",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.quickhack"
+        ],
+        "farbe": [255, 190, 120]
+      },
+      {
+        "text": "Schloss geschmolzen",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Gehackt: ",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "übernommen (%d s, brennt dann durch)",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Implantat/Waffe blockiert",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "überhitzt",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Systemreset",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "übernommen (%d s, dann %d s aus)",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "übernommen/aus",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "leise geöffnet",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "geöffnet",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Safe-Quickhack löst Alarm aus!",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Hack entdeckt - Sicherheitskräfte unterwegs!",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Daten abgezogen",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Sicherheit %d s gestört, Daten noch drin",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Mainframe-Überhitzung löst Alarm aus!",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "%d s aus, Strom schon umgeleitet (0 Cr)",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "%d s aus, %d Cr umgeleitet (nur einmal)",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "schwer überhitzt",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": ", Generator zerstört",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Daten/Sicherheit übernommen",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Überhitzung löst Alarm aus!",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Credits abgezogen, Automat leer",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Geldautomat-Quickhack löst Alarm aus!",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Ware ausgeworfen, Automat leer",
+        "art": "Text",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "%s: %s %s · RAM %s/10 · Trace +%s%s",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": " · GEGENHACK!",
+        "art": "Schwebetext",
+        "quellen": [
+          "game:Game.quickhack"
+        ]
+      },
+      {
+        "text": "Körper losgelassen",
+        "art": "Text",
+        "quellen": [
+          "game:Game.update_drag"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Aufgewacht!",
+        "art": "Text",
+        "quellen": [
+          "game:Game.update_drag"
+        ]
+      },
+      {
+        "text": "F %s: %s · %d RAM",
+        "art": "Text",
+        "quellen": [
+          "game:Game.draw_quickhack_preview"
+        ]
+      },
+      {
+        "text": "%s · Trace +%s",
+        "art": "Text",
+        "quellen": [
+          "game:Game.draw_quickhack_preview"
+        ]
+      },
+      {
+        "text": "ALARM",
+        "art": "Text",
+        "quellen": [
+          "game:Game.draw_quickhack_preview"
+        ]
+      },
+      {
+        "text": "GEGENHACK",
+        "art": "Text",
+        "quellen": [
+          "game:Game.draw_quickhack_preview"
+        ]
+      },
+      {
+        "text": "LAUT",
+        "art": "Text",
+        "quellen": [
+          "game:Game.draw_quickhack_preview"
+        ]
+      },
+      {
+        "text": "RAM fehlt %s",
+        "art": "Text",
+        "quellen": [
+          "game:Game.draw_quickhack_preview"
+        ]
+      },
+      {
+        "text": "bereit in %ds",
+        "art": "Text",
+        "quellen": [
+          "game:Game.draw_quickhack_preview"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "text": "Alle %d Tasten sind bereits Standard.",
+        "art": "Text",
+        "quellen": [
+          "inputs:keybind_reset_preview"
+        ]
+      },
+      {
+        "text": "Es wird nichts geändert.",
+        "art": "Text",
+        "quellen": [
+          "inputs:keybind_reset_preview"
+        ]
+      },
+      {
+        "text": "%d von %d Tasten weichen vom Standard ab:",
+        "art": "Text",
+        "quellen": [
+          "inputs:keybind_reset_preview"
+        ]
+      },
+      {
+        "text": "Nur diese Tasten ändern sich. Andere Einstellungen bleiben.",
+        "art": "Text",
+        "quellen": [
+          "inputs:keybind_reset_preview"
+        ]
+      },
+      {
+        "text": "Keine Rückgängig-Funktion. Maus, Shift, C und Esc gehen immer.",
+        "art": "Text",
+        "quellen": [
+          "inputs:keybind_reset_preview"
+        ]
+      }
+    ],
+    "meta": [
+      {
+        "text": "Kein Spielstand vorhanden.",
+        "art": "Text",
+        "quellen": [
+          "meta:overwrite_preview",
+          "meta:continue_preview",
+          "meta:quit_preview"
+        ]
+      },
+      {
+        "text": "Der neue Lauf beginnt auf Ebene 1.",
+        "art": "Text",
+        "quellen": [
+          "meta:overwrite_preview"
+        ]
+      },
+      {
+        "text": "Gespeichert: Ebene %d · Zeit %s · %d Cr · %d Klon-Chips · %d Ausgeschaltet%s",
+        "art": "Text",
+        "quellen": [
+          "meta:overwrite_preview"
+        ]
+      },
+      {
+        "text": " · Heiligabend +%d",
+        "art": "Text",
+        "quellen": [
+          "meta:overwrite_preview",
+          "meta:retry_preview",
+          "meta:victory_preview"
+        ]
+      },
+      {
+        "text": "%s (%s): LP %d/%d · %d Implantate%s",
+        "art": "Text",
+        "quellen": [
+          "meta:overwrite_preview"
+        ]
+      },
+      {
+        "text": "Gelöscht wird erst beim Start nach der Klassenwahl; Abbrechen dort behält ihn.",
+        "art": "Text",
+        "quellen": [
+          "meta:overwrite_preview"
+        ]
+      },
+      {
+        "text": "Dann sind Lauf und Backup weg – keine Wiederherstellung.",
+        "art": "Text",
+        "quellen": [
+          "meta:overwrite_preview"
+        ]
+      },
+      {
+        "text": "Profil-Statistik, Einstellungen und Stadtgedächtnis bleiben.",
+        "art": "Text",
+        "quellen": [
+          "meta:overwrite_preview"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Der neue Lauf beginnt auf Ebene 1, gespeichert wird ab Ebene 2.",
+        "art": "Text",
+        "quellen": [
+          "meta:overwrite_preview"
+        ]
+      },
+      {
+        "text": "Ebene %d   ·   Spielzeit %s   ·   %d Cr   ·   %d Klon-Chips   ·   %d Ausgeschaltet%s",
+        "art": "Text",
+        "quellen": [
+          "meta:continue_preview"
+        ]
+      },
+      {
+        "text": "   ·   Heiligabend +%d",
+        "art": "Text",
+        "quellen": [
+          "meta:continue_preview"
+        ]
+      },
+      {
+        "text": "Fahndung bleibt: %d Sterne",
+        "art": "Text",
+        "quellen": [
+          "meta:continue_preview"
+        ]
+      },
+      {
+        "text": "Keine Fahndung",
+        "art": "Text",
+        "quellen": [
+          "meta:continue_preview"
+        ]
+      },
+      {
+        "text": " · Festung wartet",
+        "art": "Text",
+        "quellen": [
+          "meta:continue_preview"
+        ]
+      },
+      {
+        "text": "Ebene %d wird neu gebaut: neues Layout, Aufträge und Beute frisch · %s",
+        "art": "Text",
+        "quellen": [
+          "meta:continue_preview"
+        ]
+      },
+      {
+        "text": "Trace, Hack-Sperre und Buffs zurückgesetzt · Spielstand bleibt bis zum nächsten Lagerfeuer",
+        "art": "Text",
+        "quellen": [
+          "meta:continue_preview"
+        ]
+      },
+      {
+        "text": "Verloren auf Ebene %d · Zeit %s · %d Cr · %d Klon-Chips übrig%s",
+        "art": "Text",
+        "quellen": [
+          "meta:retry_preview"
+        ]
+      },
+      {
+        "text": "Spielstand und Backup sind schon gelöscht – Hauptmenü stellt nichts wieder her.",
+        "art": "Text",
+        "quellen": [
+          "meta:retry_preview"
+        ]
+      },
+      {
+        "text": "Neuer Lauf: Ebene 1, neues Layout, gleiche Brüder/Klassen/Geräte: %s",
+        "art": "Text",
+        "quellen": [
+          "meta:retry_preview"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Neuer Lauf: Ebene 1, neues Layout.",
+        "art": "Text",
+        "quellen": [
+          "meta:retry_preview"
+        ]
+      },
+      {
+        "text": " · Heiligabend +%d statt +%d im verlorenen Lauf",
+        "art": "Text",
+        "quellen": [
+          "meta:retry_preview"
+        ]
+      },
+      {
+        "text": "Start: %d Cr · %d Klon-Chips · nur Startwaffen, keine Implantate/Items von vorher%s",
+        "art": "Text",
+        "quellen": [
+          "meta:retry_preview"
+        ]
+      },
+      {
+        "text": "Profil-Statistik und Stadtgedächtnis bleiben – die Stadt erinnert sich an diesen Lauf.",
+        "art": "Text",
+        "quellen": [
+          "meta:retry_preview"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Sieg Nr. %d gebucht · Ebene %d · Zeit %s · %d Cr und %d Klon-Chips übrig%s",
+        "art": "Text",
+        "quellen": [
+          "meta:victory_preview"
+        ]
+      },
+      {
+        "text": "Erste Bestzeit: %s",
+        "art": "Text",
+        "quellen": [
+          "meta:victory_preview"
+        ]
+      },
+      {
+        "text": "Neue Bestzeit: %s (%s schneller als %s)",
+        "art": "Text",
+        "quellen": [
+          "meta:victory_preview"
+        ]
+      },
+      {
+        "text": "Bestzeit bleibt %s · dieser Lauf %s langsamer",
+        "art": "Text",
+        "quellen": [
+          "meta:victory_preview"
+        ]
+      },
+      {
+        "text": "Bestzeit eingestellt: %s",
+        "art": "Text",
+        "quellen": [
+          "meta:victory_preview"
+        ]
+      },
+      {
+        "text": " · Boden-Rekord: %d-mal am Boden",
+        "art": "Text",
+        "quellen": [
+          "meta:victory_preview"
+        ]
+      },
+      {
+        "text": " · neuer Boden-Rekord: %d statt %d-mal am Boden",
+        "art": "Text",
+        "quellen": [
+          "meta:victory_preview"
+        ]
+      },
+      {
+        "text": "Spielstand und Backup sind gelöscht – dieser Lauf lässt sich nicht fortsetzen.",
+        "art": "Text",
+        "quellen": [
+          "meta:victory_preview"
+        ]
+      },
+      {
+        "text": "Heiligabend-Modus frei bis +%d (Auswahl-Bildschirm, Gegner +%d%% Leben je Stufe)",
+        "art": "Text",
+        "quellen": [
+          "meta:victory_preview"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Weiter im Hauptmenü: Neuer Lauf startet auf Ebene 1 · Profil und Stadtgedächtnis bleiben.",
+        "art": "Text",
+        "quellen": [
+          "meta:victory_preview"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Jetzt: Ebene %d · Zeit %s · %d Cr · %d Klon-Chips",
+        "art": "Text",
+        "quellen": [
+          "meta:quit_preview"
+        ]
+      },
+      {
+        "text": "Leben jetzt: ",
+        "art": "Text",
+        "quellen": [
+          "meta:quit_preview"
+        ]
+      },
+      {
+        "text": "Gespeichert: Ebene %d · Zeit %s · %d Cr · %d Klon-Chips",
+        "art": "Text",
+        "quellen": [
+          "meta:quit_preview"
+        ]
+      },
+      {
+        "text": "Fortsetzen startet Ebene %d am gespeicherten Stand, mit neuem Layout.",
+        "art": "Text",
+        "quellen": [
+          "meta:quit_preview"
+        ]
+      },
+      {
+        "text": "Alles seitdem geht verloren: Aufträge (%d/%d vorbei), Beute, Waffen, Items, Mods und Leben.",
+        "art": "Text",
+        "quellen": [
+          "meta:quit_preview"
+        ]
+      },
+      {
+        "text": "Profil-Statistik wird gebucht, der Spielstand bleibt.",
+        "art": "Text",
+        "quellen": [
+          "meta:quit_preview"
+        ]
+      },
+      {
+        "text": "Gespeichert wird erst nach dem ersten Lagerfeuer (Ebene 2).",
+        "art": "Text",
+        "quellen": [
+          "meta:quit_preview"
+        ]
+      },
+      {
+        "text": "Der ganze Lauf geht verloren, auch Aufträge (%d/%d vorbei), Beute und Ausrüstung.",
+        "art": "Text",
+        "quellen": [
+          "meta:quit_preview"
+        ]
+      },
+      {
+        "text": "Profil-Statistik wird gebucht.",
+        "art": "Text",
+        "quellen": [
+          "meta:quit_preview"
+        ]
+      },
+      {
+        "text": "Nicht möglich, solange niemand steht.",
+        "art": "Text",
+        "quellen": [
+          "meta:quit_preview"
+        ]
+      }
+    ],
+    "ui": [
+      {
+        "text": "Nicht gespeichert – Heiligabend-Modus bleibt wie vorher.",
+        "art": "Text",
+        "quellen": [
+          "ui:SelectScreen._extras"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Nicht gespeichert – Goldspur bleibt wie vorher.",
+        "art": "Text",
+        "quellen": [
+          "ui:SelectScreen._extras"
+        ],
+        "pruefen": true
+      },
+      {
+        "text": "Nicht gespeichert – Auswahl bleibt wie vorher.",
+        "art": "Text",
+        "quellen": [
+          "ui:SelectScreen._extras"
+        ]
+      }
+    ]
+  }
+}

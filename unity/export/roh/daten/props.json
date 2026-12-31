@@ -1,0 +1,257 @@
+{
+  "_kopf": {
+    "tabelle": "props",
+    "herkunft": "game.PROP_HP/BULLET_STOP/PROP_FOOTPRINT/PROP_LIGHT/NEON_COLORS/CALM_ROOMS, data.COVER_*",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "licht: Versatz x, y, Radius px, Farbe, Stärke. leben 1e9 und mehr = unzerstörbar",
+    "anzahl": 8
+  },
+  "daten": {
+    "leben": {
+      "crate": 22,
+      "barrel": 8,
+      "fire_barrel": 60,
+      "vending": 90,
+      "atm": 90,
+      "terminal": 50,
+      "server": 70,
+      "generator": 130,
+      "turret": 85,
+      "camera": 12,
+      "table": 40,
+      "chair": 15,
+      "bed": 50,
+      "sofa": 50,
+      "shelf": 50,
+      "plant": 10,
+      "bar_counter": 90,
+      "lab_tank": 45,
+      "desk": 45,
+      "locker": 60,
+      "car": 170,
+      "dumpster": 160,
+      "bench": 50,
+      "hydrant": 80,
+      "snowman": 8,
+      "streetlamp": 18,
+      "neon_sign": 14,
+      "mainframe": 1000000000.0,
+      "safe": 1000000000.0,
+      "xmas_tree": 1000000000.0,
+      "elevator": 1000000000.0,
+      "gift": 1000000000.0,
+      "cell_door": 60,
+      "pedestal": 1000000000.0
+    },
+    "haeltKugelnAuf": [
+      "atm",
+      "bar_counter",
+      "barrel",
+      "camera",
+      "car",
+      "cell_door",
+      "crate",
+      "dumpster",
+      "fire_barrel",
+      "generator",
+      "hydrant",
+      "lab_tank",
+      "locker",
+      "mainframe",
+      "neon_sign",
+      "safe",
+      "server",
+      "shelf",
+      "snowman",
+      "streetlamp",
+      "terminal",
+      "turret",
+      "vending",
+      "xmas_tree"
+    ],
+    "standflaeche": {
+      "crate": [34, 26, 4],
+      "barrel": [28, 24, 4],
+      "fire_barrel": [28, 24, 4],
+      "streetlamp": [10, 10, 10],
+      "neon_sign": [36, 12, 8],
+      "vending": [38, 24, 6],
+      "atm": [34, 22, 6],
+      "terminal": [34, 22, 6],
+      "mainframe": [84, 34, 4],
+      "server": [38, 24, 6],
+      "safe": [38, 26, 5],
+      "generator": [60, 32, 4],
+      "turret": [34, 26, 5],
+      "camera": [10, 10, 10],
+      "table": [48, 30, 2],
+      "chair": [24, 20, 4],
+      "bed": [44, 62, 0],
+      "sofa": [60, 30, 3],
+      "shelf": [40, 26, 6],
+      "plant": [24, 20, 7],
+      "bar_counter": [48, 28, 5],
+      "lab_tank": [34, 28, 5],
+      "desk": [48, 30, 3],
+      "locker": [36, 26, 6],
+      "car": [92, 38, 2],
+      "dumpster": [54, 32, 4],
+      "bench": [46, 20, 3],
+      "hydrant": [16, 16, 7],
+      "xmas_tree": [24, 20, 10],
+      "snowman": [30, 24, 6],
+      "cell_door": [42, 16, 4],
+      "pedestal": [30, 20, 4]
+    },
+    "licht": {
+      "streetlamp": [
+        0,
+        -10,
+        250,
+        [255, 205, 150],
+        0.95
+      ],
+      "neon_sign": [
+        0,
+        -6,
+        190,
+        null,
+        0.95
+      ],
+      "fire_barrel": [
+        0,
+        -10,
+        210,
+        [255, 150, 60],
+        1.1
+      ],
+      "vending": [
+        0,
+        0,
+        130,
+        [120, 220, 255],
+        0.7
+      ],
+      "atm": [
+        0,
+        0,
+        100,
+        [120, 255, 160],
+        0.5
+      ],
+      "terminal": [
+        0,
+        0,
+        110,
+        [90, 255, 200],
+        0.55
+      ],
+      "mainframe": [
+        0,
+        0,
+        170,
+        [110, 160, 255],
+        0.7
+      ],
+      "server": [
+        0,
+        0,
+        80,
+        [90, 140, 255],
+        0.35
+      ],
+      "xmas_tree": [
+        0,
+        -20,
+        250,
+        [255, 190, 110],
+        1.2
+      ],
+      "elevator": [
+        0,
+        0,
+        190,
+        [90, 255, 140],
+        0
+      ],
+      "lab_tank": [
+        0,
+        0,
+        120,
+        [90, 255, 170],
+        0.6
+      ],
+      "generator": [
+        0,
+        0,
+        120,
+        [255, 200, 90],
+        0.5
+      ],
+      "car": [
+        0,
+        0,
+        110,
+        [255, 80, 60],
+        0.35
+      ],
+      "gift": [
+        0,
+        0,
+        70,
+        [255, 220, 120],
+        0.45
+      ],
+      "turret": [
+        0,
+        -6,
+        90,
+        [255, 60, 60],
+        0.5
+      ]
+    },
+    "neonfarben": [
+      [255, 60, 200],
+      [60, 230, 255],
+      [255, 190, 60],
+      [120, 255, 120],
+      [255, 80, 80],
+      [170, 110, 255]
+    ],
+    "deckungNiedrig": [
+      "bar_counter",
+      "barrel",
+      "bed",
+      "bench",
+      "crate",
+      "desk",
+      "fire_barrel",
+      "pedestal",
+      "snowman",
+      "sofa",
+      "table"
+    ],
+    "deckungHoch": [
+      "atm",
+      "car",
+      "dumpster",
+      "generator",
+      "lab_tank",
+      "locker",
+      "mainframe",
+      "safe",
+      "server",
+      "shelf",
+      "terminal",
+      "vending",
+      "xmas_tree"
+    ],
+    "ruheraeume": [
+      "bar",
+      "clinic",
+      "hideout",
+      "home",
+      "shop"
+    ]
+  }
+}

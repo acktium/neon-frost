@@ -1,0 +1,29 @@
+{
+  "name": "Neun-Volt",
+  "description": "Treue Dienstpistole. Munition geht nie aus.",
+  "kind": "gun",
+  "tier": 0,
+  "damageType": "kinetic",
+  "damage": 14,
+  "attacksPerSecond": 3.5294,
+  "knockbackPxPerSecond": 140,
+  "noiseRadiusPx": 380,
+  "color": "#ffe696",
+  "icon": "icons/pistol",
+  "handSprite": "weapons/pistol",
+  "sound": "shoot_pistol",
+  "shopPriceCredits": 30,
+  "behavior": {
+    "type": "projectile",
+    "projectilesPerShot": 1,
+    "spreadDegrees": 3,
+    "speedPxPerSecond": 950,
+    "rangePx": 620,
+    "radiusPx": 4,
+    "sprite": "fx/bullet_small"
+  },
+  "magazineSize": 12,
+  "reloadSeconds": 0.9,
+  "endlessAmmo": true,
+  "ejectsCasings": true
+}

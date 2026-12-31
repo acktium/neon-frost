@@ -1,0 +1,45 @@
+{
+  "entries": {
+    "streets": [
+      "Glühweingasse",
+      "Lamettaallee",
+      "Zimtsternweg",
+      "Krampusgraben",
+      "Neonmarkt",
+      "Frostkai",
+      "Lebkuchenhof",
+      "Platinenplatz",
+      "Rauhnachtgasse",
+      "Eiszapfenring",
+      "Wichtelwerk",
+      "Kabelsalat-Passage",
+      "Rentierrampe",
+      "Punschufer",
+      "Sternsingersteg",
+      "Christstollen",
+      "Schneekanonenweg",
+      "Bescherungsbrücke"
+    ],
+    "targets": [
+      "'Lametta' Kowalski",
+      "Dr. Frost",
+      "Eiszapfen-Ede",
+      "Madame Neon",
+      "Der Nussknacker",
+      "Rotnase Rolf",
+      "Zimt-Zora",
+      "Direktor Tannenbaum"
+    ],
+    "streets_undercity": ["Kohlengasse", "Rohrgasse", "Schachtgasse"],
+    "gangs_undercity": ["Rostkrähen", "Kellerkinder"],
+    "streets_neon_bazaar": ["Lampiongasse", "Garküchengasse", "Neonzeile"],
+    "gangs_neon_bazaar": ["Neon-Vipern", "Basar-Wölfe"],
+    "streets_frost_harbor": ["Kaistraße", "Werftgasse", "Eisdockstraße"],
+    "gangs_frost_harbor": ["Eisbrecher", "Hafenratten"],
+    "streets_corporate": ["Aktionärsallee", "Glasstraße", "Bilanzgasse"],
+    "gangs_corporate": ["Chromjacken", "Nullsummen"],
+    "armored": ["Gepanzerter"],
+    "gang_rival": ["Konzern-Sicherheit"],
+    "directions": ["im Norden", "im Osten", "im Süden", "im Westen"]
+  }
+}

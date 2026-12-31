@@ -1,6 +1,6 @@
 # Entscheidungen - Index
 
-generiert am 2026-12-26 - nicht von Hand ändern
+generiert am 2026-12-31 - nicht von Hand ändern
 
 Erzeugt von `tools_codekarte.py` aus Titel, Status und Datum der Dateien in diesem Ordner. Angenommene
 Entscheidungen werden nie geändert, sondern durch eine neue abgelöst.
@@ -39,3 +39,6 @@ Entscheidungen werden nie geändert, sondern durch eine neue abgelöst.
 | 0068 | [Gedächtnis auf Deutsch, Dateinamen ohne Umlaute](0068-gedaechtnis-auf-deutsch.md) | angenommen | 2026-12-25 |
 | 0069 | [Git-Tags ersetzen die Ordnerkopien; Weitergabe als ZIP des ganzen Projekts](0069-git-tags-statt-ordnerkopien.md) | angenommen | 2026-12-25 |
 | 0070 | [GitHub ist das gemeinsame Repository; erst privat, dann öffentlich](0070-github-als-gemeinsames-repository.md) | angenommen | 2026-12-26 |
+| 0071 | [Das Unity-Remake ist ein Neubau im Ordner `unity/`, keine Übersetzung](0071-unity-remake-als-neubau.md) | angenommen | 2026-12-30 |
+| 0072 | [Im Remake liegen die Spielregeln in engine-freiem C#, Inhalte in geprüften JSON-Dateien](0072-remake-engine-freier-kern-und-daten.md) | angenommen | 2026-12-30 |
+| 0073 | [Das Remake nutzt Unity 6000.7 LTS mit URP 2D](0073-unity-6000-7-lts.md) | angenommen | 2026-12-30 |

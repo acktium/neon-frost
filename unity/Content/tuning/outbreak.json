@@ -1,0 +1,17 @@
+{
+  "tank": "lab_tank",
+  "clone": "zombie",
+  "maxClones": 5,
+  "hatchSeconds": 3,
+  "hatchBelowPx": 20,
+  "hatchStunSeconds": 1.5,
+  "chainRadiusPx": 300,
+  "chainSeconds": 5,
+  "infectionRadiusPx": 90,
+  "infectionStunSeconds": 2.5,
+  "maxInfections": 5,
+  "warningSeconds": 6,
+  "crackLoudness": 0.94,
+  "crackShake": 0.5,
+  "moanSeconds": 3
+}

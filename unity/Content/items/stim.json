@@ -1,0 +1,16 @@
+{
+  "name": "Stim",
+  "description": "{use.seconds} s lang {use.speedFactor:bonus} % mehr Tempo, und die Fähigkeit lädt {use.abilityRechargeFactor}-mal so schnell.",
+  "icon": "icons/stim",
+  "shopPriceCredits": 40,
+  "lootWeight": 1,
+  "vendingWeight": 1,
+  "sound": "powerup",
+  "use": {
+    "type": "stimulate",
+    "seconds": 15,
+    "minGainSeconds": 1,
+    "speedFactor": 1.25,
+    "abilityRechargeFactor": 2
+  }
+}

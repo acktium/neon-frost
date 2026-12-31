@@ -1,0 +1,42 @@
+{
+  "name": "Feuerwerker",
+  "order": 5,
+  "health": 110,
+  "speedPxPerSecond": 230,
+  "guns": ["launcher"],
+  "melee": "fist",
+  "items": ["grenade", "molotov"],
+  "characters": {
+    "big": "hero_big_pyro",
+    "small": "hero_small_pyro"
+  },
+  "portraits": {
+    "big": "ui/portrait_big_pyro",
+    "small": "ui/portrait_small_pyro"
+  },
+  "abilityName": "Böllerwurf",
+  "abilityDescription": "Sprengladung mit {ability.damage} Explosivschaden. Bricht Wände und Türen und trifft Gruppen. Abstand halten!",
+  "abilityHint": "{ability.damage} Explosivschaden. Abstand halten!",
+  "passiveDescription": "Eigenes Feuer schadet dir nicht. Explosionen treffen dich {stat_factor.factor:reduction} % schwächer.",
+  "abilityCooldownSeconds": 5,
+  "abilitySound": "ability_grenade",
+  "ability": {
+    "type": "throw_charge",
+    "damage": 65,
+    "radiusPx": 95,
+    "speedPxPerSecond": 480,
+    "flightSeconds": 0.85,
+    "bounces": 3,
+    "projectileRadiusPx": 6
+  },
+  "passives": [
+    {
+      "type": "own_fire_immunity"
+    },
+    {
+      "type": "stat_factor",
+      "stat": "explosionDamageTaken",
+      "factor": 0.5
+    }
+  ]
+}

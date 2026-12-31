@@ -1,0 +1,326 @@
+{
+  "maxVoices": 24,
+  "minAudibleGain": 0.003,
+  "effectFactor": 0.88,
+  "ambienceFactor": 0.8,
+  "gridPx": 96,
+  "impactGapSeconds": 0.07,
+  "nearFraction": 0.22,
+  "nearPower": 1.6,
+  "edgeFraction": 0.7,
+  "edgePower": 0.7,
+  "maxWalls": 4,
+  "maxWindows": 3,
+  "windowKeep": 0.82,
+  "roomKeep": 0.72,
+  "wallMuffle": 0.38,
+  "windowMuffle": 0.15,
+  "roomMuffle": 0.25,
+  "panMax": 0.85,
+  "panHalfPx": 220,
+  "panDepthPx": 700,
+  "panMuffleLoss": 0.45,
+  "farPanMax": 0.7,
+  "farPanHalfPx": 300,
+  "duckCombat": 0.62,
+  "duckBoss": 0.5,
+  "duckEmitterKeep": 0.35,
+  "duckBedKeep": 0.8,
+  "insideSeconds": 0.35,
+  "bedInsideLoss": 0.65,
+  "windInsideLoss": 0.55,
+  "rainInsideLoss": 0.78,
+  "stormInsideLoss": 0.68,
+  "windBase": 0.19,
+  "windPerWind": 0.62,
+  "windPerSnow": 0.19,
+  "emitterPower": 1.5,
+  "emitterSumMax": 1.2,
+  "emitterPanPx": 260,
+  "bigExplosionPx": 111,
+  "impactFactor": 0.5,
+  "indoorStepFactor": 0.5,
+  "npcStepFactor": 0.6,
+  "metalKinds": [
+    "wall_steel",
+    "door_locked",
+    "atm",
+    "barrel",
+    "camera",
+    "car",
+    "cell_door",
+    "dumpster",
+    "elevator",
+    "fire_barrel",
+    "generator",
+    "hydrant",
+    "lab_tank",
+    "locker",
+    "mainframe",
+    "safe",
+    "server",
+    "streetlamp",
+    "terminal",
+    "turret",
+    "vending"
+  ],
+  "farFirstMinSeconds": 6,
+  "farFirstMaxSeconds": 12,
+  "farMinSeconds": 10,
+  "farMaxSeconds": 26,
+  "farSounds": [
+    {
+      "district": "undercity",
+      "dark": [
+        {
+          "sound": "siren_far",
+          "weight": 3,
+          "gain": 0.5
+        },
+        {
+          "sound": "dog_far",
+          "weight": 3,
+          "gain": 0.5
+        },
+        {
+          "sound": "metal_clank",
+          "weight": 1,
+          "gain": 0.3
+        },
+        {
+          "sound": "drone_pass",
+          "weight": 1,
+          "gain": 0.3
+        }
+      ],
+      "hope": [
+        {
+          "sound": "church_bell",
+          "weight": 3,
+          "gain": 0.3
+        },
+        {
+          "sound": "dog_far",
+          "weight": 1,
+          "gain": 0.3
+        },
+        {
+          "sound": "drone_pass",
+          "weight": 1,
+          "gain": 0.25
+        }
+      ]
+    },
+    {
+      "district": "neonBazaar",
+      "dark": [
+        {
+          "sound": "siren_far",
+          "weight": 2,
+          "gain": 0.4
+        },
+        {
+          "sound": "drone_pass",
+          "weight": 2,
+          "gain": 0.35
+        },
+        {
+          "sound": "dog_far",
+          "weight": 1,
+          "gain": 0.4
+        },
+        {
+          "sound": "toy_jingle",
+          "weight": 1,
+          "gain": 0.25
+        },
+        {
+          "sound": "metal_clank",
+          "weight": 1,
+          "gain": 0.3
+        }
+      ],
+      "hope": [
+        {
+          "sound": "church_bell",
+          "weight": 2,
+          "gain": 0.3
+        },
+        {
+          "sound": "crowd_cheer",
+          "weight": 2,
+          "gain": 0.18
+        },
+        {
+          "sound": "toy_jingle",
+          "weight": 1,
+          "gain": 0.25
+        }
+      ]
+    },
+    {
+      "district": "frostHarbor",
+      "dark": [
+        {
+          "sound": "foghorn",
+          "weight": 3,
+          "gain": 0.5
+        },
+        {
+          "sound": "gull",
+          "weight": 3,
+          "gain": 0.45
+        },
+        {
+          "sound": "metal_clank",
+          "weight": 2,
+          "gain": 0.4
+        },
+        {
+          "sound": "siren_far",
+          "weight": 1,
+          "gain": 0.3
+        }
+      ],
+      "hope": [
+        {
+          "sound": "church_bell",
+          "weight": 2,
+          "gain": 0.3
+        },
+        {
+          "sound": "gull",
+          "weight": 3,
+          "gain": 0.45
+        },
+        {
+          "sound": "foghorn",
+          "weight": 2,
+          "gain": 0.4
+        }
+      ]
+    },
+    {
+      "district": "corporate",
+      "dark": [
+        {
+          "sound": "pa_chime",
+          "weight": 3,
+          "gain": 0.4
+        },
+        {
+          "sound": "drone_pass",
+          "weight": 3,
+          "gain": 0.4
+        },
+        {
+          "sound": "siren_far",
+          "weight": 1,
+          "gain": 0.3
+        }
+      ],
+      "hope": [
+        {
+          "sound": "church_bell",
+          "weight": 2,
+          "gain": 0.28
+        },
+        {
+          "sound": "pa_chime",
+          "weight": 3,
+          "gain": 0.35
+        }
+      ]
+    },
+    {
+      "district": "northTower",
+      "dark": [
+        {
+          "sound": "toy_jingle",
+          "weight": 3,
+          "gain": 0.4
+        },
+        {
+          "sound": "metal_clank",
+          "weight": 3,
+          "gain": 0.4
+        },
+        {
+          "sound": "pa_chime",
+          "weight": 1,
+          "gain": 0.3
+        },
+        {
+          "sound": "drone_pass",
+          "weight": 1,
+          "gain": 0.3
+        }
+      ],
+      "hope": [
+        {
+          "sound": "church_bell",
+          "weight": 3,
+          "gain": 0.3
+        },
+        {
+          "sound": "toy_jingle",
+          "weight": 2,
+          "gain": 0.3
+        }
+      ]
+    }
+  ],
+  "events": {
+    "rollFactor": 0.7,
+    "takedownFactor": 0.75,
+    "secretRoomFactor": 0.89,
+    "wantedSirenFactor": 0.59,
+    "propBreakSound": "wall_break",
+    "propBreakFactor": 0.5,
+    "hitGapSeconds": 0.03,
+    "hitRapidFactor": 0.6,
+    "hitRapidGapSeconds": 0.09,
+    "hitNpcFactor": 0.44,
+    "hitNpcGapSeconds": 0.14,
+    "holdTickSeconds": 0.5,
+    "gustDistancePx": 520,
+    "combatLingerSeconds": 4
+  },
+  "ambience": {
+    "stormRainShare": 0.9,
+    "bedRainLoss": 0.38,
+    "bedStormLoss": 0.18,
+    "bedWindLoss": 0.1,
+    "bedSnowLoss": 0.12,
+    "bedFogLoss": 0.08,
+    "bedWeatherMin": 0.35,
+    "bedHopeFactor": 0.78,
+    "indoorRainGain": 0.25,
+    "indoorFightFactor": 0.8,
+    "emitterRainLoss": 0.15,
+    "fireZoneReach": 0.6,
+    "glidePerSecond": 3,
+    "campfireLevel": 0.6,
+    "farGainMin": 0.7,
+    "farInsideLoss": 0.45,
+    "farPan": 0.9,
+    "farPanInsideLoss": 0.4,
+    "farInsideMuffle": 0.55,
+    "farAfterFightSeconds": 9,
+    "hopeCalmSeconds": 14,
+    "hopeSounds": [
+      {
+        "sound": "crowd_cheer",
+        "delaySeconds": 0.5,
+        "gain": 0.6,
+        "pan": 0.3
+      },
+      {
+        "sound": "church_bell",
+        "delaySeconds": 2.4,
+        "gain": 0.55,
+        "pan": 0.4
+      }
+    ]
+  }
+}

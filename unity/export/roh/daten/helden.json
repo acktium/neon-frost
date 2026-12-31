@@ -1,0 +1,19 @@
+{
+  "_kopf": {
+    "tabelle": "helden",
+    "herkunft": "data.BROTHERS (nur die Kennungen)",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Namen fest vergeben. Die Farbe hängt an der Spielernummer: konstanten_aus_code, spieler.farbeSpieler0/1",
+    "anzahl": 2
+  },
+  "daten": {
+    "big": {
+      "name": "Kai",
+      "kennung": "big"
+    },
+    "small": {
+      "name": "Milo",
+      "kennung": "small"
+    }
+  }
+}

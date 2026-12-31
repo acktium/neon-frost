@@ -1,0 +1,14 @@
+{
+  "name": "Bruderherz",
+  "description": "Steht dein Bruder höchstens {brother_bond.rangePx:meters} m neben dir: {brother_bond.damageFactor:bonus} % mehr Schaden, {brother_bond.damageTakenFactor:reduction} % weniger erlittener Schaden.",
+  "color": "#ffc8dc",
+  "icon": "icons/mod_brother",
+  "passives": [
+    {
+      "type": "brother_bond",
+      "rangePx": 260,
+      "damageFactor": 1.2,
+      "damageTakenFactor": 0.85
+    }
+  ]
+}

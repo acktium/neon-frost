@@ -1,0 +1,18 @@
+{
+  "name": "Fixerin",
+  "characters": ["fixer"],
+  "health": 60,
+  "speedPxPerSecond": 130,
+  "radiusPx": 14,
+  "body": "flesh",
+  "faction": "civil",
+  "sightPx": 380,
+  "creditsMin": 0,
+  "creditsMax": 6,
+  "deathSound": "npc_death",
+  "barks": "barks.fixer",
+  "brain": {
+    "type": "service",
+    "service": "jobs"
+  }
+}

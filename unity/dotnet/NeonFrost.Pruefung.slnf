@@ -1,0 +1,12 @@
+{
+  "solution": {
+    "path": "NeonFrost.sln",
+    "projects": [
+      "Core\\Core.csproj",
+      "Presentation\\Presentation.csproj",
+      "Core.Tests\\Core.Tests.csproj",
+      "Presentation.Tests\\Presentation.Tests.csproj",
+      "Tools.Tests\\Tools.Tests.csproj"
+    ]
+  }
+}

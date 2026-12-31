@@ -1,0 +1,29 @@
+{
+  "name": "Laserkarabiner",
+  "description": "Durchschlägt Gegner. Stark gegen Panzerung.",
+  "kind": "gun",
+  "tier": 2,
+  "damageType": "energy",
+  "damage": 19,
+  "attacksPerSecond": 4,
+  "knockbackPxPerSecond": 140,
+  "noiseRadiusPx": 420,
+  "color": "#78ffff",
+  "icon": "icons/rifle",
+  "handSprite": "weapons/rifle",
+  "sound": "shoot_rifle",
+  "shopPriceCredits": 85,
+  "behavior": {
+    "type": "projectile",
+    "projectilesPerShot": 1,
+    "spreadDegrees": 1,
+    "speedPxPerSecond": 1500,
+    "rangePx": 800,
+    "radiusPx": 4,
+    "piercesActors": true,
+    "sprite": "fx/bullet_large"
+  },
+  "magazineSize": 20,
+  "reloadSeconds": 1.3,
+  "maxAmmo": 60
+}

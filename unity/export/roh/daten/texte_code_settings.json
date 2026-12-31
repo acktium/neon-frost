@@ -1,0 +1,25 @@
+{
+  "_kopf": {
+    "tabelle": "texte_code_settings",
+    "herkunft": "Zeichenketten in settings.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "%s/%d = eingesetzter Wert, {...} = Ausdruck der Vorlage. farbe RGB, wenn fest angegeben. pruefen: nennt wohl eine spätere oder weggelassene Mechanik. Bruchstücke möglich.",
+    "anzahl": 2
+  },
+  "daten": [
+    {
+      "text": "Aus (max)",
+      "art": "Text",
+      "quellen": [
+        "settings:frame_cap_name"
+      ]
+    },
+    {
+      "text": "%d FPS",
+      "art": "Text",
+      "quellen": [
+        "settings:frame_cap_name"
+      ]
+    }
+  ]
+}

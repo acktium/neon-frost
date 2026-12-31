@@ -1,0 +1,29 @@
+{
+  "name": "Mainframe",
+  "sprites": ["props/mainframe_0"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "high",
+  "footprintTilesX": 2,
+  "footprintTilesY": 1,
+  "destructible": false,
+  "body": {
+    "xPx": -42,
+    "yPx": -13,
+    "widthPx": 84,
+    "heightPx": 34
+  },
+  "light": {
+    "xPx": 0,
+    "yPx": -0.8,
+    "radiusPx": 170,
+    "intensity": 0.7,
+    "colors": ["#6ea0ff"]
+  },
+  "interaction": {
+    "kind": "mainframe",
+    "holdSeconds": 5,
+    "raisesAlarm": true
+  }
+}

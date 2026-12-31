@@ -1,0 +1,203 @@
+{
+  "_kopf": {
+    "tabelle": "texte_sprueche",
+    "herkunft": "data.BARKS",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Sprechblasen je Gruppe",
+    "anzahl": 34
+  },
+  "daten": {
+    "civil_idle": [
+      "Kalt heute.",
+      "Seit der Abschaltung friert sogar das WLAN.",
+      "Früher gab es hier Lichterketten.",
+      "POLARIS sieht alles.",
+      "Hast du Strom? Nein? Niemand hat Strom.",
+      "Meine Tochter fragt, ob der Baum wieder leuchtet.",
+      "Schnee ist das Einzige, was hier noch gratis ist.",
+      "Frohes Fest. Oder so."
+    ],
+    "civil_hope": [
+      "Das Licht ist wieder da!",
+      "Ihr seid die zwei Brüder, oder? Danke.",
+      "Es ist warm. Zum ersten Mal seit Wochen.",
+      "Frohe Weihnachten, ihr zwei.",
+      "Seht nur, der Baum!",
+      "Meine Kinder werden das nie vergessen."
+    ],
+    "civil_flee": [
+      "Nicht schießen!",
+      "Hilfe!",
+      "Weg hier!",
+      "Ich hab nichts gesehen!"
+    ],
+    "hobo": [
+      "Setz dich ans Feuer, Junge.",
+      "Ein Lebkuchen für einen alten Mann?",
+      "Hinter mancher Wand liegt mehr als Dämmwolle.",
+      "Die im Tower feiern. Wir frieren.",
+      "Ich hab mal ein Rentier mit roter Nase gesehen. Ich schwör."
+    ],
+    "gang": [
+      "Falsches Viertel!",
+      "Her mit den Credits!",
+      "Die Brüder! Schnappt sie!",
+      "Das wird teuer für euch!"
+    ],
+    "corp": [
+      "Eindringling!",
+      "Sektor sichern!",
+      "POLARIS-Eigentum! Stehenbleiben!",
+      "Ziel erfasst."
+    ],
+    "law": [
+      "Keine Bewegung!",
+      "Waffe fallen lassen!",
+      "Verstärkung anfordern!"
+    ],
+    "psycho": [
+      "ES JUCKT UNTER DEM CHROM!",
+      "ICH HÖRE DIE GLOCKEN!!",
+      "ZU VIEL METALL, ZU WENIG ICH!",
+      "HAHAHAHA!",
+      "ALLE LICHTER AUS!"
+    ],
+    "robot": [
+      "BZZT.",
+      "FROHE. FEINDTAGE.",
+      "UNARTIG.",
+      "ARTIGKEIT: 0%."
+    ],
+    "merchant": [
+      "Schau dich um. Anfassen kostet.",
+      "Heute alles zum Normalpreis. Ist ja Weihnachten.",
+      "Gute Ware, kalte Finger."
+    ],
+    "hostage": [
+      "Danke! Ich dachte, das war's.",
+      "Ihr schickt der Himmel!",
+      "Ich erzähle allen von euch."
+    ],
+    "rudi": [
+      "*schnaub*",
+      "*Nase blinkt fröhlich*"
+    ],
+    "zombie": [
+      "Hrrrrgh ...",
+      "Kloooon ...",
+      "Fleeeisch.",
+      "*gurgelt*"
+    ],
+    "sani": [
+      "Platz da, Sanitäter!",
+      "Puls? ... Na ja.",
+      "Den flicken wir wieder zusammen.",
+      "Nicht anfassen, das ist Kassenleistung."
+    ],
+    "fireman": [
+      "Wasser marsch!",
+      "Zurücktreten!",
+      "Wer zündet an Heiligabend Mülltonnen an?!",
+      "Schlauch steht!"
+    ],
+    "barkeeper": [
+      "Was darf's sein?",
+      "Wer redet, erfährt was. Wer zahlt, erfährt mehr.",
+      "Heute Glühwein-Spezial."
+    ],
+    "bouncer": [
+      "Benehmt euch da drin.",
+      "Waffen bleiben im Holster.",
+      "Ich seh alles."
+    ],
+    "dj": [
+      "Nächster Track: Stille Nacht, 174 BPM.",
+      "Hände hoch! ... Nein, zum Tanzen.",
+      "Bass ist auch Heizung."
+    ],
+    "fixer": [
+      "Ich hätte da was für zwei wie euch.",
+      "Gutes Geld, kurze Arbeit.",
+      "Diskretion kostet extra."
+    ],
+    "merc": [
+      "Für Credits schieße ich in jede Richtung.",
+      "Ich arbeite auch an Feiertagen.",
+      "Bezahlt wird vorher."
+    ],
+    "streetdoc": [
+      "Tut gleich kurz weh. Also: lang.",
+      "Chrom rein, Schmerz raus.",
+      "Garantie? Haha."
+    ],
+    "dealer": [
+      "Fällt alles vom Laster. Fast neu.",
+      "Qualität hat ihren Preis.",
+      "Keine Fragen, keine Quittung."
+    ],
+    "drunk_santa": [
+      "Hohoho-hick!",
+      "Wo hab ich den Schlitten geparkt?",
+      "Ihr wart ... hick ... halbwegs artig.",
+      "Rudi! RUDI! Ach, vergiss es."
+    ],
+    "singer": [
+      "♪ Stille Nacht ... ♪",
+      "♪ O Tannenbaum ... ♪",
+      "♪ Leise rieselt der Schnee ... ♪",
+      "♪ Alle Jahre wieder ... ♪"
+    ],
+    "ev_watch": [
+      "Das film ich!",
+      "Guck mal, da drüben!",
+      "Schon wieder Blaulicht.",
+      "Hier ist immer was los.",
+      "Nicht hinschauen, Kind."
+    ],
+    "shakedown": [
+      "Schutzgeld. Heute doppelt, ist ja Weihnachten.",
+      "Schöner Laden. Wäre schade drum.",
+      "Kasse auf!"
+    ],
+    "cop_arrive": [
+      "Aussteigen! Zugriff!",
+      "Da sind sie!",
+      "Fahndung läuft - stehenbleiben!"
+    ],
+    "maxtac": [
+      "MaxTac: Cyberpsycho-Verdacht. Keine Verhandlungen.",
+      "Ziel als Cyberpsycho einstufen. Zugriff.",
+      "MaxTac übernimmt die Jagd."
+    ],
+    "terminator": [
+      "WIDERSTAND IST ZWECKLOS.",
+      "ZIEL ERFASST. STILLSTEHEN.",
+      "MAXTAC-SPEZIALEINHEIT AKTIV."
+    ],
+    "cop_calm": [
+      "Weitergehen.",
+      "Alles ruhig hier?",
+      "Frohe Weihnachten. Und keine Dummheiten."
+    ],
+    "guest": [
+      "Prost!",
+      "Der DJ ist heute gut.",
+      "Noch einer geht.",
+      "Hier drin ist es wenigstens warm."
+    ],
+    "informant": [
+      "Ich höre viel. Kostet aber.",
+      "Psst. Ihr sucht doch was."
+    ],
+    "armorer": [
+      "Platten halten, was Haut nicht hält.",
+      "Kevlar ist auch nur Stoff mit Abitur.",
+      "Einmal festschnallen - hält bis zum nächsten Treffer."
+    ],
+    "cop_leave": [
+      "Einsatz beendet. Abrücken.",
+      "Zurück zum Wagen.",
+      "Hier ist nichts mehr."
+    ]
+  }
+}

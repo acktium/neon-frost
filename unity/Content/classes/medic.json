@@ -1,0 +1,42 @@
+{
+  "name": "Straßendoc",
+  "order": 3,
+  "health": 100,
+  "speedPxPerSecond": 235,
+  "guns": ["pistol", "tranq"],
+  "melee": "fist",
+  "items": ["medkit", "medkit"],
+  "characters": {
+    "big": "hero_big_medic",
+    "small": "hero_small_medic"
+  },
+  "portraits": {
+    "big": "ui/portrait_big_medic",
+    "small": "ui/portrait_small_medic"
+  },
+  "abilityName": "Nanowolke",
+  "abilityDescription": "Heilt Brüder im Umkreis von {ability.radiusPx:meters} m um {ability.health} LP und löscht Brand. Ein liegender Bruder im Kreis steht mit {ability.reviveHealthFraction:percent} % Leben auf.",
+  "abilityHint": "Heilt im Umkreis {ability.health} LP und stellt den Bruder auf.",
+  "passiveDescription": "Hilft {stat_factor.factor:reduction} % schneller auf. Nach {regenerate.delaySeconds} s ohne Treffer heilt er {regenerate.healthPerSecond} LP je Sekunde bis {regenerate.maxHealthFraction:percent} % Leben. Startet mit Pistole und Sandmännchen.",
+  "abilityCooldownSeconds": 17,
+  "abilitySound": "ability_heal",
+  "ability": {
+    "type": "heal_cloud",
+    "radiusPx": 260,
+    "health": 30,
+    "reviveHealthFraction": 0.4
+  },
+  "passives": [
+    {
+      "type": "stat_factor",
+      "stat": "reviveTime",
+      "factor": 0.5
+    },
+    {
+      "type": "regenerate",
+      "delaySeconds": 8,
+      "healthPerSecond": 0.5,
+      "maxHealthFraction": 0.5
+    }
+  ]
+}

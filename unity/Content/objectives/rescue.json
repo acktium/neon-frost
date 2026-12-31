@@ -1,0 +1,15 @@
+{
+  "name": "Geisel",
+  "titles": ["Niemand bleibt Heiligabend allein", "Geisel im Geschenkpapier", "Heimkehr zum Fest"],
+  "descriptions": [
+    "Befreit die Geisel aus der Zelle. Tür: verriegelt. Wände: verhandelbar.",
+    "Jemand sitzt hier unfreiwillig fest. Holt die Geisel raus - Schlüsselkarte, Hack oder Rammbock.",
+    "Die Geisel wartet hinter einer verriegelten Tür. Die Wachen warten auch."
+  ],
+  "ways": ["Zellentür mit einer Schlüsselkarte", "Als Netzläufer die Tür hacken", "Wachen ablenken, dann rein"],
+  "rewardCredits": 25,
+  "goal": {
+    "type": "free",
+    "captive": "hostage"
+  }
+}

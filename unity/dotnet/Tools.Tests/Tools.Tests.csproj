@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+    <AssemblyName>NeonFrost.Tools.Tests</AssemblyName>
+    <RootNamespace>NeonFrost.Tools.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Quellen statt Projektverweis: "Tools check" baut dieses Projekt, während Tools selbst läuft.
+         Ein Verweis würde die laufende (gesperrte) Programmdatei überschreiben wollen. -->
+    <Compile Include="../Tools/**/*.cs" Exclude="../Tools/Program.cs" LinkBase="Quellen" />
+    <Compile Include="../../Assets/NeonFrost/Host/WavFile.cs" LinkBase="Quellen" />
+    <ProjectReference Include="../Core/Core.csproj" />
+    <ProjectReference Include="../Presentation/Presentation.csproj" />
+  </ItemGroup>
+</Project>

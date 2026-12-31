@@ -1,0 +1,67 @@
+{
+  "_kopf": {
+    "tabelle": "spaeter_vorfaelle",
+    "herkunft": "events.<Name>",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Glücksautomat, Segen, Terminal-Hack, Hintergrundstreife",
+    "anzahl": 26
+  },
+  "daten": {
+    "AMBIENT_PATROL_EVERY": [120, 180],
+    "SLOT_STAKE": 25,
+    "SLOT_PLAYS": 8,
+    "BLESS_REVIVE_FRAC": 0.5,
+    "SLOT_TABLE": [
+      [
+        0.48,
+        0,
+        "Niete"
+      ],
+      [
+        0.27,
+        1,
+        "Einsatz zurück"
+      ],
+      [
+        0.18,
+        2,
+        "Doppelt!"
+      ],
+      [
+        0.06,
+        4,
+        "VIERFACH!"
+      ],
+      [
+        0.01,
+        10,
+        "JACKPOT x10!"
+      ]
+    ],
+    "HACK_LOOT_CREDITS": [12, 30],
+    "HACK_FAIL_LOCK_SECONDS": 18,
+    "HACK_FAIL_TRACE": 25,
+    "HACK_FAIL_HEAT": 1.2,
+    "HACK_TRACE_PER_RISK": 0.35,
+    "HACK_COOLDOWN": {
+      "hacker": 7,
+      "other": 13,
+      "solo_mult": 0.75
+    },
+    "HACK_BLIND_RADIUS": 850,
+    "HACK_BLIND_SECONDS": 45,
+    "HACK_DECOY_SECONDS": 35,
+    "HACK_DOOR_RADIUS": 520,
+    "HACK_DOOR_LOCK_SECONDS": 25,
+    "HACK_TURRET_RADIUS": 750,
+    "HACK_TURRET_SECONDS": 25,
+    "HACK_DRONE_SECONDS": 30,
+    "HACK_BLACKOUT_RADIUS": 950,
+    "HACK_BLACKOUT_SECONDS": 28,
+    "HACK_BLACKOUT_STUN": 2.5,
+    "HACK_CELL_RADIUS": 900,
+    "TRACE_DECAY": 1.4,
+    "TRACE_RISK_PER": 0.2,
+    "TRACE_RISK_CAP": 75
+  }
+}

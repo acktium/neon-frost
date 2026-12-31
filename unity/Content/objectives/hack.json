@@ -1,0 +1,16 @@
+{
+  "name": "Mainframe",
+  "titles": ["Wunschzettel umschreiben", "Frohes Hacken", "Datenpunsch"],
+  "descriptions": [
+    "Hackt den Mainframe und zieht die Daten ab. Tipp: Kameras mögen keine EMPs.",
+    "Der Mainframe weiß, wer brav war. Löscht die Liste - oder kopiert sie.",
+    "Rein, einstöpseln, raus. Der Mainframe steht tief im Gebäude."
+  ],
+  "ways": ["Mainframe direkt hacken", "Vorher die Kameras ausschalten", "Der Netzläufer braucht viel weniger Zeit"],
+  "rewardCredits": 25,
+  "goal": {
+    "type": "interact",
+    "prop": "mainframe",
+    "raisesAlarm": true
+  }
+}

@@ -1,0 +1,31 @@
+# Von Unity erzeugt
+/Library/
+/Temp/
+/Logs/
+/obj/
+/Builds/
+/UserSettings/
+/MemoryCaptures/
+/Recordings/
+/*.csproj
+/*.sln
+/*.slnx
+/.vs/
+/.vscode/
+/.idea/
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+crashlytics-build.properties
+
+# Zwischenstände der dotnet-Projekte
+/dotnet/.build/
+/dotnet/**/bin/
+/dotnet/**/obj/
+/dotnet/**/TestResults/
+
+# Private Namensliste für die Prüfung (W-29): gehört nie ins Projekt
+namensliste*.txt
+
+# Python-Zwischenstände der Exporter
+__pycache__/

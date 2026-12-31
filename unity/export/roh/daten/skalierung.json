@@ -1,0 +1,23 @@
+{
+  "_kopf": {
+    "tabelle": "skalierung",
+    "herkunft": "data.CALM",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Leben je Ebene = hp_base + hp_floor * (Ebene - 1); Schaden ebenso; proj_*: Gegnergeschosse; turret_*: Geschütze",
+    "anzahl": 12
+  },
+  "daten": {
+    "proj_range": 430,
+    "proj_mult": 0.34,
+    "proj_cap": 285,
+    "turret_speed": 270,
+    "turret_cd": 0.55,
+    "hp_base": 1.85,
+    "hp_floor": 0.11,
+    "dmg_base": 1.55,
+    "dmg_floor": 0.09,
+    "armor_chance": 0.25,
+    "armor_floor": 0.02,
+    "elite_late": 0.02
+  }
+}

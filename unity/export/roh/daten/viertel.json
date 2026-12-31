@@ -1,0 +1,46 @@
+{
+  "_kopf": {
+    "tabelle": "viertel",
+    "herkunft": "const.DISTRICTS, const.FLOORS_PER_DISTRICT, music.DISTRICT_FILES",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "umgebungslicht RGB 0-1",
+    "anzahl": 5
+  },
+  "daten": [
+    {
+      "name": "Unterstadt",
+      "umgebungslicht": [0.25, 0.27, 0.44],
+      "akzent": [60, 220, 255],
+      "musik": "unterstadt",
+      "ebenen": [1, 2]
+    },
+    {
+      "name": "Neon-Basar",
+      "umgebungslicht": [0.4, 0.25, 0.46],
+      "akzent": [255, 60, 200],
+      "musik": "neonbasar",
+      "ebenen": [3, 4]
+    },
+    {
+      "name": "Frosthafen",
+      "umgebungslicht": [0.22, 0.33, 0.4],
+      "akzent": [255, 170, 70],
+      "musik": "frosthafen",
+      "ebenen": [5, 6]
+    },
+    {
+      "name": "Konzernviertel",
+      "umgebungslicht": [0.31, 0.35, 0.47],
+      "akzent": [150, 215, 255],
+      "musik": "konzern",
+      "ebenen": [7, 8]
+    },
+    {
+      "name": "Nordpol-Tower",
+      "umgebungslicht": [0.46, 0.31, 0.25],
+      "akzent": [255, 70, 70],
+      "musik": "nordpol",
+      "ebenen": [9, 10]
+    }
+  ]
+}

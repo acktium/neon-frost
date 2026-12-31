@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>NeonFrost.Core</AssemblyName>
+    <RootNamespace>NeonFrost.Core</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/NeonFrost/Core/**/*.cs" LinkBase="Quellen" />
+    <InternalsVisibleTo Include="NeonFrost.Core.Tests" />
+    <InternalsVisibleTo Include="NeonFrost.Presentation.Tests" />
+  </ItemGroup>
+</Project>

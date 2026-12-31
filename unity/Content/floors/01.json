@@ -1,0 +1,33 @@
+{
+  "number": 1,
+  "name": "Die Gasse",
+  "districtName": "Unterstadt",
+  "district": "undercity",
+  "track": "unterstadt",
+  "levels": ["e01_v01", "e01_v02", "e01_v03", "e01_v04", "e01_v05"],
+  "objectives": ["hack", "kill", "rescue", "steal"],
+  "enemyMix": {
+    "civilian": 50,
+    "thug": 48,
+    "gunner": 34,
+    "hobo": 13,
+    "cop": 8,
+    "barkeeper": 8,
+    "bouncer": 8,
+    "dj": 8,
+    "armorer": 5,
+    "merchant": 5,
+    "streetdoc": 5,
+    "dealer": 5,
+    "fixer": 5,
+    "guard": 4,
+    "hostage": 3,
+    "merc": 3,
+    "reindeer": 2,
+    "scientist": 2
+  },
+  "ambientLight": [0.25, 0.27, 0.44],
+  "accentColor": "#3cdcff",
+  "bulbColors": ["#ffc878", "#ffaa5a"],
+  "windowColor": "#ffb464"
+}

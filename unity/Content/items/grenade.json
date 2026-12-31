@@ -1,0 +1,17 @@
+{
+  "name": "Splittergranate",
+  "description": "Werfen. Bumm. Reißt Wände und verriegelte Türen weg.",
+  "icon": "icons/grenade",
+  "shopPriceCredits": 30,
+  "lootWeight": 1,
+  "vendingWeight": 1,
+  "sound": "ability_grenade",
+  "use": {
+    "type": "throw_explosive",
+    "damage": 70,
+    "radiusPx": 95,
+    "throwSpeedPxPerSecond": 470,
+    "flightSeconds": 0.8,
+    "bounces": 3
+  }
+}

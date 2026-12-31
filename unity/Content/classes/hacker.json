@@ -1,0 +1,55 @@
+{
+  "name": "Netzläufer",
+  "order": 1,
+  "health": 85,
+  "speedPxPerSecond": 235,
+  "guns": ["pistol"],
+  "melee": "baton",
+  "items": ["emp"],
+  "characters": {
+    "big": "hero_big_hacker",
+    "small": "hero_small_hacker"
+  },
+  "portraits": {
+    "big": "ui/portrait_big_hacker",
+    "small": "ui/portrait_small_hacker"
+  },
+  "abilityName": "Fernhack",
+  "abilityDescription": "Die Klammer zeigt Ziel und Kosten. Roboter und Geschütze kämpfen {ability.takeoverSeconds} s für euch, danach brennen Roboter durch; Menschen und Bosse bekommen {ability.personDamage} Schockschaden, Türen und Safes gehen auf, Kameras aus. Terminals und Geldautomaten geben Credits, Automaten Ware. Speicher {ability.memoryMax}, lädt nach.",
+  "abilityHint": "Klammer zeigt Ziel und Kosten. Hackt genau dieses Ziel.",
+  "passiveDescription": "Hackt Türen in {fast_hacking.doorSeconds} s, Safe, Terminal und Geldautomat in {fast_hacking.machineSeconds} s, den Mainframe in {fast_hacking.mainframeSeconds} s. Sieht nahe Gegner durch Wände.",
+  "abilityCooldownSeconds": 7,
+  "abilitySound": "hack_done",
+  "ability": {
+    "type": "hack",
+    "rangePx": 420,
+    "coneRadians": 0.9,
+    "closeRangePx": 70,
+    "memoryMax": 10,
+    "memoryPerSecond": 0.8,
+    "memoryCostPerson": 3,
+    "memoryCostRobot": 4,
+    "memoryCostTurret": 4,
+    "memoryCostDoor": 2,
+    "memoryCostSafe": 3,
+    "memoryCostMainframe": 6,
+    "takeoverSeconds": 25,
+    "takeoverStunSeconds": 0.6,
+    "personStunSeconds": 3,
+    "personDamage": 25,
+    "cameraOffSeconds": 20
+  },
+  "passives": [
+    {
+      "type": "fast_hacking",
+      "doorSeconds": 0.35,
+      "machineSeconds": 0.4,
+      "mainframeSeconds": 1.2
+    },
+    {
+      "type": "enemy_sense",
+      "halfWidthPx": 520,
+      "halfHeightPx": 420
+    }
+  ]
+}

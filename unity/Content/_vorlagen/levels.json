@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "floor": 1,
+  "name": "Neue Karte",
+  "district": 1,
+  "theme": "undercity",
+  "seed": 0,
+  "checked": true,
+  "check": {
+    "startPoints": 2,
+    "elevator": true,
+    "objectiveTargets": 1,
+    "stations": 0,
+    "rooms": 1,
+    "pickups": 1,
+    "spawns": 1,
+    "keycardWithoutLockedDoor": true,
+    "roomShareReachable": 1,
+    "checkRadiusPx": 11,
+    "gridPx": 12,
+    "reachPx": 62
+  },
+  "repairs": [],
+  "movedSpawns": 0,
+  "droppedSpawns": 0,
+  "widthTiles": 14,
+  "heightTiles": 12,
+  "tileSizePx": 48,
+  "surroundings": "roof",
+  "weather": {
+    "outdoor": true,
+    "roofedTileRects": []
+  },
+  "startPoints": [
+    {
+      "player": "big",
+      "xPx": 456,
+      "yPx": 120
+    },
+    {
+      "player": "small",
+      "xPx": 504,
+      "yPx": 120
+    }
+  ],
+  "elevator": {
+    "xPx": 528,
+    "yPx": 432,
+    "tileRect": [10, 8, 2, 2],
+    "prop": "p1"
+  },
+  "landmarks": {
+    "mainPx": [480, 240],
+    "quietPx": [480, 288],
+    "discoveryPx": [144, 144]
+  },
+  "legend": {
+    "#": "wall_steel",
+    ".": "sidewalk",
+    "h": "floor_home",
+    "D": "door"
+  },
+  "tiles": [
+    "##############",
+    "#hhhhhh#.....#",
+    "#hhhhhh#.....#",
+    "#hhhhhh#.....#",
+    "#hhhhhhD.....#",
+    "#hhhhhh#.....#",
+    "#hhhhhh#.....#",
+    "#hhhhhh#.....#",
+    "#hhhhhh#.....#",
+    "#hhhhhh#.....#",
+    "#hhhhhh#.....#",
+    "##############"
+  ],
+  "objectives": [
+    {
+      "type": "kill",
+      "tag": "ziel_1",
+      "room": 0,
+      "target": "Neues Ziel",
+      "props": [],
+      "spawns": ["s1"]
+    }
+  ],
+  "rooms": [
+    {
+      "id": 0,
+      "kind": "home",
+      "tileRect": [1, 1, 6, 10],
+      "owner": "gang",
+      "restricted": false
+    }
+  ],
+  "buildings": [
+    {
+      "kind": "home",
+      "owner": "gang",
+      "restricted": false,
+      "rooms": [0],
+      "outerTileRects": [[0, 0, 8, 12]]
+    }
+  ],
+  "cutCorners": [],
+  "zones": [
+    {
+      "kind": "start",
+      "xPx": 456,
+      "yPx": 120,
+      "radiusPx": 96
+    }
+  ],
+  "doors": [
+    {
+      "id": "d1",
+      "tileX": 7,
+      "tileY": 4,
+      "wall": "vertical",
+      "locked": false,
+      "rooms": [0],
+      "outsideTile": [8, 4],
+      "front": true
+    }
+  ],
+  "stations": [],
+  "security": [],
+  "spawns": [
+    {
+      "id": "s1",
+      "kind": "thug",
+      "xPx": 168,
+      "yPx": 408,
+      "faction": "gang",
+      "behavior": "guard",
+      "room": 0,
+      "role": "target",
+      "tag": "ziel_1"
+    }
+  ],
+  "pickups": [
+    {
+      "item": "medkit",
+      "xPx": 120,
+      "yPx": 120
+    }
+  ],
+  "props": [
+    {
+      "id": "p1",
+      "kind": "elevator",
+      "xPx": 528,
+      "yPx": 432,
+      "rotationDeg": 0,
+      "variant": 0
+    },
+    {
+      "id": "p2",
+      "kind": "streetlamp",
+      "xPx": 600,
+      "yPx": 264,
+      "rotationDeg": 0,
+      "variant": 0
+    }
+  ],
+  "lights": [
+    {
+      "prop": "p2",
+      "xPx": 600,
+      "yPx": 264,
+      "radiusPx": 250,
+      "color": "#ffcd96",
+      "intensity": 0.95
+    }
+  ]
+}

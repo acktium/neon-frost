@@ -1,0 +1,199 @@
+{
+  "_kopf": {
+    "tabelle": "texte_code_combat_fx",
+    "herkunft": "Zeichenketten in combat_fx.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "%s/%d = eingesetzter Wert, {...} = Ausdruck der Vorlage. farbe RGB, wenn fest angegeben. pruefen: nennt wohl eine spätere oder weggelassene Mechanik. Bruchstücke möglich.",
+    "anzahl": 25
+  },
+  "daten": [
+    {
+      "text": " (%d Schild)",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:on_hit",
+        "combat_fx:_update"
+      ]
+    },
+    {
+      "text": "KRIT %d!%s",
+      "art": "Schwebetext",
+      "quellen": [
+        "combat_fx:on_hit"
+      ],
+      "farbe": [255, 150, 60]
+    },
+    {
+      "text": "WIDERSTAND",
+      "art": "Schwebetext",
+      "quellen": [
+        "combat_fx:on_hit"
+      ],
+      "farbe": [135, 140, 155]
+    },
+    {
+      "text": "Laerm im Sperrbereich - ALARM!",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:loud_add"
+      ]
+    },
+    {
+      "text": "Verstärkung gerufen: %d Mann in %d s - sie suchen am gemeldeten Ort.",
+      "art": "Meldung",
+      "quellen": [
+        "combat_fx:loud_add"
+      ],
+      "farbe": [255, 150, 110]
+    },
+    {
+      "text": "in der Nähe",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:_reinf_direction"
+      ]
+    },
+    {
+      "text": "Osten",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:_reinf_direction"
+      ]
+    },
+    {
+      "text": "Südosten",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:_reinf_direction"
+      ]
+    },
+    {
+      "text": "Süden",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:_reinf_direction"
+      ]
+    },
+    {
+      "text": "Südwesten",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:_reinf_direction"
+      ]
+    },
+    {
+      "text": "Westen",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:_reinf_direction"
+      ]
+    },
+    {
+      "text": "Nordwesten",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:_reinf_direction"
+      ]
+    },
+    {
+      "text": "Norden",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:_reinf_direction"
+      ]
+    },
+    {
+      "text": "Nordosten",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:_reinf_direction"
+      ]
+    },
+    {
+      "text": "aus dem ",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:_reinf_direction"
+      ]
+    },
+    {
+      "text": "Verstärkung eingetroffen: %d Mann %s - sie suchen am gemeldeten Ort.",
+      "art": "Meldung",
+      "quellen": [
+        "combat_fx:reinforce"
+      ],
+      "farbe": [255, 150, 110]
+    },
+    {
+      "text": "VERRIEGELT",
+      "art": "Schwebetext",
+      "quellen": [
+        "combat_fx:locked"
+      ],
+      "farbe": [255, 120, 120]
+    },
+    {
+      "text": "Verriegelt: E halten knackt das Schloss leise in 6 s - oder Schlüsselkarte, Hack, Sprengstoff, Türöffner, Abrissbirne.",
+      "art": "Meldung",
+      "quellen": [
+        "combat_fx:locked"
+      ],
+      "farbe": [255, 190, 150]
+    },
+    {
+      "text": "Gepanzerter ",
+      "art": "Text",
+      "quellen": [
+        "combat_fx:_floor"
+      ]
+    },
+    {
+      "text": "Alarm gelöscht - Verstärkung abbestellt.",
+      "art": "Meldung",
+      "quellen": [
+        "combat_fx:_update"
+      ],
+      "farbe": [150, 255, 200]
+    },
+    {
+      "text": "Verstärkung in %d s - weg vom gemeldeten Ort!",
+      "art": "Meldung",
+      "quellen": [
+        "combat_fx:_update"
+      ],
+      "farbe": [255, 170, 110]
+    },
+    {
+      "text": "Verstärkung findet keinen Eingang ausser Sicht - sie sucht weiter.",
+      "art": "Meldung",
+      "quellen": [
+        "combat_fx:_update"
+      ],
+      "farbe": [255, 190, 150]
+    },
+    {
+      "text": "Verstärkung kommt nicht durch - kein Eingang frei.",
+      "art": "Meldung",
+      "quellen": [
+        "combat_fx:_update"
+      ],
+      "farbe": [150, 255, 200]
+    },
+    {
+      "text": "Lautlos erledigt - kein Alarm: +%d Credits Bonus",
+      "art": "Meldung",
+      "quellen": [
+        "combat_fx:_update"
+      ],
+      "farbe": [150, 255, 200]
+    },
+    {
+      "text": "LAUTLOS +%d",
+      "art": "Schwebetext",
+      "quellen": [
+        "combat_fx:_update"
+      ],
+      "farbe": [150, 255, 200]
+    }
+  ]
+}

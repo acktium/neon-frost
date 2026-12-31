@@ -1,0 +1,38 @@
+{
+  "_kopf": {
+    "tabelle": "vorfaelle",
+    "herkunft": "events.<Name>",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Zeiten s (von, bis). SERVICE: Figuren, die Dienste anbieten. SINGER_*: Straßensänger",
+    "anzahl": 17
+  },
+  "daten": {
+    "INCIDENT_FIRST": [85, 125],
+    "INCIDENT_EVERY": [140, 210],
+    "QUIET_AFTER_FIGHT": 35,
+    "MAX_ZOMBIES": 5,
+    "MAX_INFECTIONS": 5,
+    "TANK_HATCH": 3,
+    "TANK_CHAIN": [1, 300, 5],
+    "STRIKE_EVERY": [12, 18],
+    "STRIKE_WARN": 2,
+    "SERVICE": [
+      "barkeeper",
+      "dj",
+      "fixer",
+      "merc",
+      "streetdoc",
+      "dealer",
+      "drunk_santa",
+      "bouncer",
+      "armorer"
+    ],
+    "PLATES_SHIELD": 60,
+    "PLATES_CAP": 120,
+    "WINE_HEAL": 25,
+    "WINE_SECONDS": 30,
+    "WINE_DMG_MULT": 1.4,
+    "SINGER_PRICE": 10,
+    "SINGER_HEAL": 12
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "_kopf": {
+    "tabelle": "fahndung",
+    "herkunft": "events.<Name>",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "STAR_HEAT: Hitzepunkte je Stern. Sterne 4-6 sind laut Triage später.",
+    "anzahl": 13
+  },
+  "daten": {
+    "STAR_HEAT": [2, 5, 9, 14, 20, 28],
+    "STAR_NAMES": [
+      "",
+      "Streife sucht euch",
+      "Mehrere Streifen suchen",
+      "SEK und Razzien",
+      "Großfahndung",
+      "Position bekannt",
+      "MAXTAC: Cyberpsycho-Verdacht"
+    ],
+    "MAX_EVENT_COPS": 8,
+    "PATROL_WARN": 11,
+    "PATROL_RUN": 5,
+    "PATROL_FIRST": [4, 8],
+    "PATROL_EVERY": [75, 110],
+    "COLUMN_GAP": 132,
+    "LEAVE_TIMEOUT": 30,
+    "LANE_REACH": 560,
+    "VEH_SPEED": 170,
+    "VEH_SPEED_OUT": 150,
+    "VEH_ACCEL": 140
+  }
+}

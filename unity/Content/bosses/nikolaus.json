@@ -1,0 +1,199 @@
+{
+  "name": "N.I.K.O.L.A.U.S.",
+  "character": "nikolaus",
+  "health": 3100,
+  "speedPxPerSecond": 104,
+  "radiusPx": 42,
+  "body": "robot",
+  "faction": "corp",
+  "sightPx": 1000,
+  "wakePx": 520,
+  "creditsMin": 0,
+  "creditsMax": 0,
+  "touchDamage": 24,
+  "touchPauseSeconds": 0.8,
+  "firstAttackSeconds": 2.5,
+  "approachSeconds": 0.6,
+  "approachUntilPx": 150,
+  "roarSound": "boss_roar",
+  "deathSound": "robot_death",
+  "phases": [
+    {
+      "fromHealthFraction": 1,
+      "damageFactor": 1,
+      "attacks": [
+        {
+          "type": "bullet_spiral",
+          "weight": 1,
+          "announceSeconds": 0.8,
+          "recoverySeconds": 1.8,
+          "arms": 2,
+          "turnDegreesPerSecond": 85.94,
+          "shotsPerArm": 15,
+          "shotGapSeconds": 0.16,
+          "projectileSpeedPxPerSecond": 170,
+          "projectileRangePx": 430,
+          "projectileRadiusPx": 7,
+          "damage": 14
+        },
+        {
+          "type": "mortar",
+          "weight": 1,
+          "announceSeconds": 0.5,
+          "recoverySeconds": 2,
+          "marksPerBrother": 2,
+          "fuseSeconds": 1.6,
+          "fuseStepSeconds": 0.5,
+          "scatterMinPx": 60,
+          "scatterMaxPx": 130,
+          "radiusPx": 85,
+          "damage": 42
+        },
+        {
+          "type": "laser_sweep",
+          "weight": 1,
+          "announceSeconds": 0.9,
+          "recoverySeconds": 1.6,
+          "lockSeconds": 0.65,
+          "startOffsetDegrees": 45.84,
+          "turnDegreesPerSecond": 42.97,
+          "shots": 32,
+          "shotGapSeconds": 0.07,
+          "projectileSpeedPxPerSecond": 285,
+          "projectileRangePx": 430,
+          "projectileRadiusPx": 5,
+          "damage": 13
+        },
+        {
+          "type": "bullet_ring",
+          "weight": 1,
+          "announceSeconds": 0.9,
+          "recoverySeconds": 1.7,
+          "rings": 2,
+          "ringGapSeconds": 0.75,
+          "bulletsPerRing": 12,
+          "projectileSpeedPxPerSecond": 170,
+          "projectileRangePx": 430,
+          "projectileRadiusPx": 7,
+          "damage": 18,
+          "damageType": "energy"
+        }
+      ]
+    },
+    {
+      "fromHealthFraction": 0.35,
+      "damageFactor": 1.2,
+      "notice": "notices.nikolaus_guards",
+      "attacks": [
+        {
+          "type": "bullet_spiral",
+          "weight": 1,
+          "announceSeconds": 0.8,
+          "recoverySeconds": 1.8,
+          "arms": 3,
+          "turnDegreesPerSecond": 85.94,
+          "shotsPerArm": 15,
+          "shotGapSeconds": 0.16,
+          "projectileSpeedPxPerSecond": 170,
+          "projectileRangePx": 430,
+          "projectileRadiusPx": 7,
+          "damage": 14
+        },
+        {
+          "type": "mortar",
+          "weight": 1,
+          "announceSeconds": 0.5,
+          "recoverySeconds": 2,
+          "marksPerBrother": 3,
+          "fuseSeconds": 1.6,
+          "fuseStepSeconds": 0.5,
+          "scatterMinPx": 60,
+          "scatterMaxPx": 130,
+          "radiusPx": 85,
+          "damage": 42
+        },
+        {
+          "type": "laser_sweep",
+          "weight": 1,
+          "announceSeconds": 0.9,
+          "recoverySeconds": 1.6,
+          "lockSeconds": 0.65,
+          "startOffsetDegrees": 45.84,
+          "turnDegreesPerSecond": 42.97,
+          "shots": 32,
+          "shotGapSeconds": 0.07,
+          "projectileSpeedPxPerSecond": 285,
+          "projectileRangePx": 430,
+          "projectileRadiusPx": 5,
+          "damage": 13
+        },
+        {
+          "type": "bullet_ring",
+          "weight": 1,
+          "announceSeconds": 0.9,
+          "recoverySeconds": 1.7,
+          "rings": 3,
+          "ringGapSeconds": 0.75,
+          "bulletsPerRing": 12,
+          "projectileSpeedPxPerSecond": 170,
+          "projectileRangePx": 430,
+          "projectileRadiusPx": 7,
+          "damage": 18,
+          "damageType": "energy"
+        },
+        {
+          "type": "bomb_carpet",
+          "weight": 2,
+          "announceSeconds": 0.6,
+          "recoverySeconds": 2,
+          "rows": 3,
+          "bombsPerRow": 3,
+          "firstRowPx": 170,
+          "rowGapPx": 180,
+          "bombGapPx": 270,
+          "fuseSeconds": 2,
+          "fuseStepSeconds": 0.7,
+          "radiusPx": 85,
+          "damage": 42
+        }
+      ]
+    }
+  ],
+  "summons": [
+    {
+      "atHealthFraction": 0.6667,
+      "enemies": ["elfbot"],
+      "countSolo": 3,
+      "countCoop": 4,
+      "stunSeconds": 1.6
+    },
+    {
+      "atHealthFraction": 0.5,
+      "enemies": ["elfbot"],
+      "countSolo": 3,
+      "countCoop": 4,
+      "stunSeconds": 1.6
+    },
+    {
+      "atHealthFraction": 0.35,
+      "enemies": ["elfbot"],
+      "countSolo": 2,
+      "countCoop": 3,
+      "stunSeconds": 2,
+      "healthFactor": 1.5,
+      "bossDamageTakenFactor": 0.3,
+      "endNotice": "notices.nikolaus_guards_down"
+    }
+  ],
+  "rollAnswer": [
+    {
+      "type": "stomp",
+      "weight": 1,
+      "announceSeconds": 0.85,
+      "recoverySeconds": 1.5,
+      "radiusPx": 155,
+      "damage": 42,
+      "knockbackPxPerSecond": 650
+    }
+  ]
+}

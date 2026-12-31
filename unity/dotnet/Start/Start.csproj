@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Startprogramm von PRUEFEN.bat. Bewusst ohne Verweis auf Core und Presentation: Es muss auch dann laufen, wenn dort
+       etwas nicht übersetzt, denn genau das soll es melden. Es teilt sich Regeln und Berichtsform mit Tools über die Quellen. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net7.0</TargetFramework>
+    <AssemblyName>NeonFrost.Start</AssemblyName>
+    <RootNamespace>NeonFrost.Start</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Tools/ToolContext.cs" LinkBase="Quellen" />
+    <Compile Include="../Tools/Rules/*.cs" LinkBase="Quellen/Rules" />
+    <Compile Include="../Tools/Check/BuildOutput.cs;../Tools/Check/BuildStage.cs;../Tools/Check/CheckReport.cs" LinkBase="Quellen/Check" />
+    <Compile Include="../Tools/Check/CheckRun.cs;../Tools/Check/CompilerHints.cs;../Tools/Check/Finding.cs" LinkBase="Quellen/Check" />
+    <Compile Include="../Tools/Check/Handover.cs;../Tools/Check/IStage.cs;../Tools/Check/ProcessRunner.cs" LinkBase="Quellen/Check" />
+    <Compile Include="../Tools/Check/RuleStage.cs" LinkBase="Quellen/Check" />
+    <Compile Include="../Tools/Check/TimeLimit.cs" LinkBase="Quellen/Check" />
+  </ItemGroup>
+</Project>

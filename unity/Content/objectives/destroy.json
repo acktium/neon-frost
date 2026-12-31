@@ -1,0 +1,15 @@
+{
+  "name": "Generatoren",
+  "titles": ["Lichterkette aus", "Stromausfall zum Fest", "Kurzschluss unterm Baum"],
+  "descriptions": [
+    "Zerstört die Generatoren. Laut, leise oder mit der Wand voran - Hauptsache dunkel.",
+    "Die Generatoren halten den Laden am Laufen. Ändert das. Explosive Fässer helfen gern.",
+    "Zieht dem Werk den Stecker: alle Generatoren müssen weg."
+  ],
+  "ways": ["Generatoren beschießen", "EMP-Granate legt sie lahm und beschädigt sie", "Explosive Fässer daneben zünden"],
+  "rewardCredits": 25,
+  "goal": {
+    "type": "destroy",
+    "prop": "generator"
+  }
+}

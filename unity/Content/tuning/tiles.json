@@ -1,0 +1,168 @@
+{
+  "kinds": {
+    "void": {
+      "solid": true,
+      "blocksSight": true,
+      "outdoor": false,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#121624"
+    },
+    "street": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": true,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#485068"
+    },
+    "sidewalk": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": true,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#626a82"
+    },
+    "snow": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": true,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#a5b2c8"
+    },
+    "ice": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": true,
+      "tall": false,
+      "slippery": true,
+      "minimapColor": "#82afcd"
+    },
+    "floor_home": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": false,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#78583e"
+    },
+    "floor_bar": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": false,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#683460"
+    },
+    "floor_shop": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": false,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#346e68"
+    },
+    "floor_office": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": false,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#545a6c"
+    },
+    "floor_lab": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": false,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#8cb4ba"
+    },
+    "floor_vault": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": false,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#46608c"
+    },
+    "floor_factory": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": false,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#706042"
+    },
+    "rubble": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": false,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#5a5046"
+    },
+    "wall": {
+      "solid": true,
+      "blocksSight": true,
+      "outdoor": false,
+      "tall": true,
+      "slippery": false,
+      "health": 70,
+      "becomes": "rubble",
+      "breakSound": "wall_break",
+      "minimapColor": "#aaaac8"
+    },
+    "wall_steel": {
+      "solid": true,
+      "blocksSight": true,
+      "outdoor": false,
+      "tall": true,
+      "slippery": false,
+      "minimapColor": "#7882aa"
+    },
+    "window": {
+      "solid": true,
+      "blocksSight": false,
+      "outdoor": false,
+      "tall": true,
+      "slippery": false,
+      "health": 6,
+      "becomes": "rubble",
+      "breakSound": "glass",
+      "minimapColor": "#78d2f0"
+    },
+    "door": {
+      "solid": true,
+      "blocksSight": true,
+      "outdoor": false,
+      "tall": true,
+      "slippery": false,
+      "health": 45,
+      "becomes": "rubble",
+      "breakSound": "wall_break",
+      "minimapColor": "#5ae678"
+    },
+    "door_locked": {
+      "solid": true,
+      "blocksSight": true,
+      "outdoor": false,
+      "tall": true,
+      "slippery": false,
+      "health": 90,
+      "becomes": "rubble",
+      "breakSound": "wall_break",
+      "minimapColor": "#f05a5a"
+    },
+    "door_open": {
+      "solid": false,
+      "blocksSight": false,
+      "outdoor": false,
+      "tall": false,
+      "slippery": false,
+      "minimapColor": "#3c965a"
+    }
+  }
+}

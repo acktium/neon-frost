@@ -1,0 +1,31 @@
+{
+  "name": "Schneefräse",
+  "description": "Braucht {behavior.spinUpSeconds} s Anlauf, macht langsam, hört nicht auf.",
+  "kind": "gun",
+  "tier": 3,
+  "damageType": "kinetic",
+  "damage": 7,
+  "attacksPerSecond": 15,
+  "knockbackPxPerSecond": 60,
+  "noiseRadiusPx": 420,
+  "color": "#ffe696",
+  "icon": "icons/minigun",
+  "handSprite": "weapons/minigun",
+  "sound": "shoot_minigun",
+  "shopPriceCredits": 130,
+  "behavior": {
+    "type": "projectile",
+    "projectilesPerShot": 1,
+    "spreadDegrees": 9,
+    "speedPxPerSecond": 1000,
+    "rangePx": 620,
+    "radiusPx": 4,
+    "spinUpSeconds": 0.55,
+    "chargeSpeedFactor": 0.6,
+    "sprite": "fx/bullet_small"
+  },
+  "magazineSize": 90,
+  "reloadSeconds": 2.2,
+  "maxAmmo": 320,
+  "ejectsCasings": true
+}

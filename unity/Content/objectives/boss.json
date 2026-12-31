@@ -1,0 +1,10 @@
+{
+  "name": "Boss",
+  "titles": ["Der Weg nach oben führt über {target}"],
+  "descriptions": ["{target} wartet. Bringt Feuerkraft mit, und nutzt die Deckung."],
+  "ways": ["Ansagen lesen, ausweichen, in der Erholung angreifen"],
+  "rewardCredits": 25,
+  "goal": {
+    "type": "defeat_boss"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "_kopf": {
+    "tabelle": "spaeter_bewohner",
+    "herkunft": "stadtleben.RESIDENTS/PSYCHO_PEOPLE",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Benannte Figuren je Viertel: Name, Satz, Farbe",
+    "anzahl": 2
+  },
+  "daten": {
+    "bewohner": {
+      "0": [
+        [
+          "Mina, Tee-Stand",
+          "Tee für kalte Hände. Eure kenne ich.",
+          [255, 205, 150]
+        ],
+        [
+          "Oskar, Hausmeister",
+          "Heizung läuft wieder. Fragt nicht, wie.",
+          [170, 220, 255]
+        ],
+        [
+          "Ruth, Nachtapotheke",
+          "Verband oder nur Wärme? Beides geht.",
+          [190, 255, 210]
+        ]
+      ],
+      "1": [
+        [
+          "Jae, Neon-Werkstatt",
+          "Eure Schilder flackern weniger, seit ihr da wart.",
+          [255, 120, 220]
+        ],
+        [
+          "Pia, Marktstand",
+          "Frische Ware. Für Freunde wird es günstiger.",
+          [255, 220, 150]
+        ],
+        [
+          "Tomas, Straßenmusik",
+          "Ich spiele leiser, wenn Streifen kommen.",
+          [150, 230, 255]
+        ]
+      ],
+      "2": [
+        [
+          "Sven, Kranführer",
+          "Der Hafen vergisst nichts. Ich auch nicht.",
+          [255, 190, 110]
+        ],
+        [
+          "Aya, Fährfrau",
+          "Bei Nebel fahre ich nur für Leute, die ich kenne.",
+          [140, 230, 220]
+        ],
+        [
+          "Bruno, Dock-Küche",
+          "Suppe ist fertig. Setzt euch kurz.",
+          [255, 210, 160]
+        ]
+      ],
+      "3": [
+        [
+          "Lena, Klinik-Technik",
+          "Eure Herzschläge sind ruhiger als früher.",
+          [190, 225, 255]
+        ],
+        [
+          "Ivo, Campus-Pförtner",
+          "Kameras sehen viel. Ich entscheide, was ich melde.",
+          [220, 230, 255]
+        ],
+        [
+          "Noor, Archiv",
+          "Akten lügen. Menschen manchmal weniger.",
+          [200, 255, 230]
+        ]
+      ],
+      "4": [
+        [
+          "Vera, Tower-Kantine",
+          "Oben gibt es Wärme nur für Artige. Hier unten auch für euch.",
+          [255, 170, 140]
+        ],
+        [
+          "Kian, Aufzugwart",
+          "Der Tower atmet. Hört ihr es?",
+          [255, 220, 170]
+        ],
+        [
+          "Marta, Glasreinigung",
+          "Von oben sieht die Stadt kleiner aus. Und trauriger.",
+          [180, 215, 255]
+        ]
+      ]
+    },
+    "psychos": [
+      [
+        "Mara, Ex-Sanitäterin",
+        "Sie hat Wunden genäht, bis ihre Hände nicht mehr aufhörten."
+      ],
+      [
+        "Viktor, Ex-Polizist",
+        "Er jagt noch immer Verbrecher. Nur weiss er nicht mehr, wer das ist."
+      ],
+      [
+        "Juno, Straßenmusikerin",
+        "Ihre Implantate spielen weiter, auch wenn sie schreit."
+      ],
+      [
+        "Silas, Hafenarbeiter",
+        "Er hat Krane mit bloßen Händen gestoppt. Danach ihn niemand."
+      ],
+      [
+        "Noa, Klinik-Technikerin",
+        "Sie kennt jeden Herzschlag der Stadt. Und jeden Stillstand."
+      ],
+      [
+        "Rex, Arena-Kämpfer",
+        "Die Menge hat ihn geliebt. Das hat ihn zerstoert."
+      ]
+    ]
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "name": "Neuer Boss",
+  "character": "krampus",
+  "health": 2500,
+  "speedPxPerSecond": 128,
+  "radiusPx": 34,
+  "body": "armor",
+  "faction": "corp",
+  "sightPx": 900,
+  "wakePx": 520,
+  "creditsMin": 120,
+  "creditsMax": 160,
+  "touchDamage": 24,
+  "touchPauseSeconds": 0.8,
+  "firstAttackSeconds": 2.5,
+  "approachSeconds": 0.6,
+  "approachUntilPx": 150,
+  "roarSound": "boss_roar",
+  "deathSound": "robot_death",
+  "phases": [
+    {
+      "fromHealthFraction": 1,
+      "damageFactor": 1,
+      "attacks": [
+        {
+          "type": "charge",
+          "weight": 2,
+          "announceSeconds": 0.95,
+          "recoverySeconds": 1.6,
+          "lockSeconds": 0.65,
+          "runSeconds": 0.7,
+          "speedPxPerSecond": 580,
+          "damage": 46,
+          "hitMarginPx": 22,
+          "knockbackPxPerSecond": 700,
+          "wallRecoverySeconds": 2
+        },
+        {
+          "type": "chain_pull",
+          "weight": 2,
+          "minDistancePx": 190,
+          "maxDistancePx": 450,
+          "announceSeconds": 1.05,
+          "recoverySeconds": 1.6,
+          "lockSeconds": 0.7,
+          "lengthPx": 470,
+          "halfWidthPx": 28,
+          "damage": 14
+        },
+        {
+          "type": "stomp",
+          "weight": 3,
+          "maxDistancePx": 190,
+          "announceSeconds": 0.85,
+          "recoverySeconds": 1.5,
+          "radiusPx": 155,
+          "damage": 42,
+          "knockbackPxPerSecond": 650
+        },
+        {
+          "type": "bullet_ring",
+          "weight": 1,
+          "announceSeconds": 0.9,
+          "recoverySeconds": 1.7,
+          "rings": 2,
+          "ringGapSeconds": 0.75,
+          "bulletsPerRing": 10,
+          "projectileSpeedPxPerSecond": 170,
+          "projectileRangePx": 430,
+          "projectileRadiusPx": 7,
+          "damage": 18,
+          "damageType": "fire"
+        }
+      ]
+    },
+    {
+      "fromHealthFraction": 0.4,
+      "damageFactor": 1.2,
+      "notice": "notices.krampus_rage",
+      "attacks": [
+        {
+          "type": "charge",
+          "weight": 2,
+          "announceSeconds": 0.95,
+          "recoverySeconds": 1.6,
+          "lockSeconds": 0.65,
+          "runSeconds": 0.7,
+          "speedPxPerSecond": 580,
+          "damage": 46,
+          "hitMarginPx": 22,
+          "knockbackPxPerSecond": 700,
+          "wallRecoverySeconds": 2
+        },
+        {
+          "type": "chain_pull",
+          "weight": 2,
+          "minDistancePx": 190,
+          "maxDistancePx": 450,
+          "announceSeconds": 1.05,
+          "recoverySeconds": 1.6,
+          "lockSeconds": 0.7,
+          "lengthPx": 470,
+          "halfWidthPx": 28,
+          "damage": 14
+        },
+        {
+          "type": "stomp",
+          "weight": 3,
+          "maxDistancePx": 190,
+          "announceSeconds": 0.85,
+          "recoverySeconds": 1.5,
+          "radiusPx": 155,
+          "damage": 42,
+          "knockbackPxPerSecond": 650
+        },
+        {
+          "type": "bullet_ring",
+          "weight": 1,
+          "announceSeconds": 0.9,
+          "recoverySeconds": 1.7,
+          "rings": 3,
+          "ringGapSeconds": 0.75,
+          "bulletsPerRing": 10,
+          "projectileSpeedPxPerSecond": 170,
+          "projectileRangePx": 430,
+          "projectileRadiusPx": 7,
+          "damage": 18,
+          "damageType": "fire"
+        }
+      ]
+    }
+  ],
+  "summons": [
+    {
+      "atHealthFraction": 0.5,
+      "enemies": ["thug", "elfbot"],
+      "countSolo": 2,
+      "countCoop": 3,
+      "stunSeconds": 1.6
+    }
+  ]
+}

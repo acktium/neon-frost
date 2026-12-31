@@ -1,0 +1,23 @@
+# Texte überall mit LF, damit Diffs auf Windows und Linux gleich aussehen.
+*.cs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.asmdef text eol=lf
+*.csproj text eol=lf
+*.props text eol=lf
+*.sln text eol=lf
+*.slnf text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.unity text eol=lf
+*.asset text eol=lf
+*.meta text eol=lf
+
+# cmd.exe findet Sprungmarken nur mit CRLF zuverlässig.
+*.bat text eol=crlf
+
+*.png binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.ttf binary

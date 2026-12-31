@@ -1,0 +1,14 @@
+{
+  "name": "Schildemitter",
+  "description": "Eigener Schild bis {shield_emitter.shield}. Lädt nach {shield_emitter.delaySeconds} s ohne Treffer mit {shield_emitter.shieldPerSecond} je Sekunde nach.",
+  "color": "#6eaaff",
+  "icon": "icons/mod_shield",
+  "passives": [
+    {
+      "type": "shield_emitter",
+      "shield": 20,
+      "delaySeconds": 8,
+      "shieldPerSecond": 2.5
+    }
+  ]
+}

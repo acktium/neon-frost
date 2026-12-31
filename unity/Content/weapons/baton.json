@@ -1,0 +1,27 @@
+{
+  "name": "Schockstab",
+  "description": "Betäubt {stun.seconds} s (Bosse nicht). Brät Roboter.",
+  "kind": "melee",
+  "tier": 1,
+  "damageType": "shock",
+  "damage": 18,
+  "attacksPerSecond": 2.3077,
+  "knockbackPxPerSecond": 120,
+  "noiseRadiusPx": 70,
+  "color": "#c88cff",
+  "icon": "icons/baton",
+  "handSprite": "weapons/baton",
+  "sound": "melee_swing",
+  "behavior": {
+    "type": "melee_arc",
+    "reachPx": 71,
+    "arcDegrees": 90,
+    "sprite": "fx/swing_baton"
+  },
+  "onHit": [
+    {
+      "type": "stun",
+      "seconds": 0.7
+    }
+  ]
+}

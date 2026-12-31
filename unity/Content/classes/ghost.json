@@ -1,0 +1,40 @@
+{
+  "name": "Schatten",
+  "order": 4,
+  "health": 85,
+  "speedPxPerSecond": 250,
+  "guns": ["pistol"],
+  "melee": "katana",
+  "items": [],
+  "characters": {
+    "big": "hero_big_ghost",
+    "small": "hero_small_ghost"
+  },
+  "portraits": {
+    "big": "ui/portrait_big_ghost",
+    "small": "ui/portrait_small_ghost"
+  },
+  "abilityName": "Tarnfeld",
+  "abilityDescription": "{ability.seconds} s unsichtbar, {ability.speedFactor:bonus} % mehr Tempo, Gegner verlieren dich. Der erste Schuss oder Schlag trifft mit {ability.ambushDamageFactor}-fachem Schaden. Jeder Angriff beendet die Tarnung, auch ein Wurf.",
+  "abilityHint": "{ability.seconds} s unsichtbar, erster Schuss oder Schlag {ability.ambushDamageFactor}-facher Schaden.",
+  "passiveDescription": "Schritte machen keinen Lärm. Ahnungslose nehmen {ambusher.damageFactor}-fachen statt {combat.unawareDamageFactor}-fachen Schaden.",
+  "abilityCooldownSeconds": 9,
+  "abilitySound": "ability_cloak",
+  "ability": {
+    "type": "cloak",
+    "seconds": 6,
+    "minGainSeconds": 1,
+    "speedFactor": 1.3,
+    "ambushDamageFactor": 3,
+    "enemySearchSeconds": 3
+  },
+  "passives": [
+    {
+      "type": "silent_steps"
+    },
+    {
+      "type": "ambusher",
+      "damageFactor": 3
+    }
+  ]
+}

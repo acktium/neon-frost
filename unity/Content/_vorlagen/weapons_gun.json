@@ -1,0 +1,29 @@
+{
+  "name": "Neue Schusswaffe",
+  "description": "Kurzer Text. Feuert {attacksPerSecond} Kugeln je Sekunde.",
+  "kind": "gun",
+  "tier": 1,
+  "damageType": "kinetic",
+  "damage": 8,
+  "attacksPerSecond": 10,
+  "knockbackPxPerSecond": 140,
+  "noiseRadiusPx": 420,
+  "color": "#ffe696",
+  "icon": "icons/smg",
+  "handSprite": "weapons/smg",
+  "sound": "shoot_smg",
+  "shopPriceCredits": 60,
+  "behavior": {
+    "type": "projectile",
+    "projectilesPerShot": 1,
+    "spreadDegrees": 7,
+    "speedPxPerSecond": 950,
+    "rangePx": 620,
+    "radiusPx": 4,
+    "sprite": "fx/bullet_small"
+  },
+  "magazineSize": 30,
+  "reloadSeconds": 1.2,
+  "maxAmmo": 180,
+  "ejectsCasings": true
+}

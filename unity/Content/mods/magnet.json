@@ -1,0 +1,18 @@
+{
+  "name": "Geldmagnet",
+  "description": "Credits fliegen aus doppelter Entfernung zu dir und sind mehr wert.",
+  "color": "#ffe664",
+  "icon": "icons/mod_magnet",
+  "passives": [
+    {
+      "type": "stat_factor",
+      "stat": "creditPickupRange",
+      "factor": 2.1429
+    },
+    {
+      "type": "stat_factor",
+      "stat": "creditGain",
+      "factor": 1.25
+    }
+  ]
+}

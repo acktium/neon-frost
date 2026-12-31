@@ -1,0 +1,24 @@
+{
+  "name": "Übergang",
+  "help": "Wie ruhig das Bild beim Teilen und Zusammenführen überblendet.",
+  "group": "picture",
+  "order": 5,
+  "defaultChoice": "normal",
+  "choices": [
+    {
+      "id": "fast",
+      "name": "Schnell",
+      "value": 0.3
+    },
+    {
+      "id": "normal",
+      "name": "Normal",
+      "value": 0.55
+    },
+    {
+      "id": "soft",
+      "name": "Sanft",
+      "value": 0.9
+    }
+  ]
+}

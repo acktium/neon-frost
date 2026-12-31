@@ -1,0 +1,111 @@
+{
+  "_kopf": {
+    "tabelle": "mods",
+    "herkunft": "data.MODS",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Wirkung als Zahl: balance.implantate, heilungUndSchild, skalierung",
+    "anzahl": 20
+  },
+  "daten": {
+    "hp": {
+      "name": "Titanknochen",
+      "desc": "+25 max. Leben, heilt 25 LP.",
+      "color": [255, 90, 90]
+    },
+    "speed": {
+      "name": "Sehnen-Booster",
+      "desc": "+12% Tempo.",
+      "color": [90, 255, 220]
+    },
+    "crit": {
+      "name": "Zielauge Mk.II",
+      "desc": "20% Chance auf doppelten Schaden (Gesamtbonus höchstens ×2,6).",
+      "color": [255, 220, 90]
+    },
+    "vamp": {
+      "name": "Blutfilter",
+      "desc": "Nahkampf-Kills heilen 5 LP (höchstens alle 2 s).",
+      "color": [220, 60, 90]
+    },
+    "armor": {
+      "name": "Subdermal-Panzer",
+      "desc": "-20% erlittener Schaden (alle Panzerungen zusammen höchstens -42%).",
+      "color": [160, 170, 200]
+    },
+    "ammo": {
+      "name": "Mag-Schmied",
+      "desc": "Munition aus Pickups/Händler +50%. 20% der Schüsse kosten nichts.",
+      "color": [240, 200, 120]
+    },
+    "cool": {
+      "name": "Kryo-Kühler",
+      "desc": "Fähigkeit lädt schneller: Wartezeit ×0,70 (Stim/Wärme ändern sie weiter).",
+      "color": [120, 200, 255]
+    },
+    "ricochet": {
+      "name": "Smart-Munition",
+      "desc": "Normale, durchschlagende, Schlaf- und Frostkugeln prallen 1× von Wänden ab. Spezialgeschosse unverändert.",
+      "color": [200, 255, 120]
+    },
+    "regen": {
+      "name": "Nanoschwarm",
+      "desc": "Nach 8 s ohne Treffer: +0,8 LP/s bis 60% Leben.",
+      "color": [120, 255, 160]
+    },
+    "boom": {
+      "name": "Schwarzpulver-Drüse",
+      "desc": "Deine Explosionen: Radius +35% (Kill-Explosion: 70 px Basis, 30 Schaden, 20% je Kill).",
+      "color": [255, 150, 60]
+    },
+    "frost": {
+      "name": "Frostkern",
+      "desc": "Direkte Treffer: Gegner 1,5 s auf 55% Tempo, 10% frieren 4 s ein. Bosse/Psychos frieren nicht ein.",
+      "color": [170, 230, 255]
+    },
+    "second": {
+      "name": "Zweites Herz",
+      "desc": "1× pro Ebene: statt zu Boden zu gehen, 40% Leben und 1,5 s unverwundbar.",
+      "color": [255, 120, 180]
+    },
+    "magnet": {
+      "name": "Geldmagnet",
+      "desc": "Credits fliegen aus 150 statt 70 px her. +25% Credits, Rest-Cent wird mitgenommen.",
+      "color": [255, 230, 100]
+    },
+    "berserk": {
+      "name": "Adrenalinpumpe",
+      "desc": "Unter 35% Leben: +50% Schaden (Gesamtbonus höchstens ×2,6), +20% Tempo.",
+      "color": [255, 70, 40]
+    },
+    "drone": {
+      "name": "Begleitdrohne \"Wichtel\"",
+      "desc": "Drohne: 7 Schaden alle 0,55 s auf feindliche Gegner mit Sichtlinie, Kantenabstand bis 330 px.",
+      "color": [150, 255, 255]
+    },
+    "thorns": {
+      "name": "Tesla-Haut",
+      "desc": "Nahkampf-Angreifer bekommt 14 Schock (betäubt kurz).",
+      "color": [200, 150, 255]
+    },
+    "dodge": {
+      "name": "Reflex-Prozessor",
+      "desc": "Ausweichrolle: Wartezeit -35%, wehrt Kugeln ab (zurückgeworfen).",
+      "color": [140, 255, 200]
+    },
+    "melee": {
+      "name": "Gorilla-Arme",
+      "desc": "+40% Nahkampfschaden, +30% Reichweite.",
+      "color": [255, 170, 110]
+    },
+    "shield": {
+      "name": "Schildemitter",
+      "desc": "Sofort bis 20 Schild. Lädt nach 8 s ohne Treffer bis 20 auf (+2,5/s); Zellen/Platten darüber bleiben, laden nicht nach.",
+      "color": [110, 170, 255]
+    },
+    "brother": {
+      "name": "Bruderherz",
+      "desc": "Stehender Bruder unter 260 px neben dir: +20% Schaden, -15% erlittener Schaden.",
+      "color": [255, 200, 220]
+    }
+  }
+}

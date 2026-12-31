@@ -1,0 +1,2328 @@
+{
+  "_kopf": {
+    "tabelle": "texte_code_game",
+    "herkunft": "Zeichenketten in game.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "%s/%d = eingesetzter Wert, {...} = Ausdruck der Vorlage. farbe RGB, wenn fest angegeben. pruefen: nennt wohl eine spätere oder weggelassene Mechanik. Bruchstücke möglich.",
+    "anzahl": 307
+  },
+  "daten": [
+    {
+      "text": "ZERSPLITTERT!",
+      "art": "Text",
+      "quellen": [
+        "game:surprise_mult",
+        "game:Game.hurt"
+      ]
+    },
+    {
+      "text": "MEUCHELN!",
+      "art": "Text",
+      "quellen": [
+        "game:surprise_mult"
+      ]
+    },
+    {
+      "text": "HINTERHALT!",
+      "art": "Text",
+      "quellen": [
+        "game:surprise_mult"
+      ]
+    },
+    {
+      "text": "Brand",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips",
+        "game:status_label"
+      ]
+    },
+    {
+      "text": "Eingefroren",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips",
+        "game:status_label"
+      ]
+    },
+    {
+      "text": "Betäubt",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips",
+        "game:status_label"
+      ]
+    },
+    {
+      "text": "Schlaf",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips",
+        "game:status_label"
+      ]
+    },
+    {
+      "text": "Langsam",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips",
+        "game:status_label"
+      ]
+    },
+    {
+      "text": "Niederschlag",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips"
+      ]
+    },
+    {
+      "text": "Schleicht",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips"
+      ]
+    },
+    {
+      "text": "In Deckung",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips"
+      ]
+    },
+    {
+      "text": "Verkleidet %s",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": " · bekannt",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips"
+      ]
+    },
+    {
+      "text": "Uniform wechselt",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Wird geöffnet",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips"
+      ]
+    },
+    {
+      "text": "Versteck bekannt",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Versteckt",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Blutet",
+      "art": "Text",
+      "quellen": [
+        "game:status_chips"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Verbündet %ds · brennt dann durch",
+      "art": "Text",
+      "quellen": [
+        "game:ally_label"
+      ]
+    },
+    {
+      "text": "Rudi Pause %ds",
+      "art": "Text",
+      "quellen": [
+        "game:ally_label"
+      ]
+    },
+    {
+      "text": "Rudi kämpft %ds",
+      "art": "Text",
+      "quellen": [
+        "game:ally_label"
+      ]
+    },
+    {
+      "text": "Verbündet",
+      "art": "Text",
+      "quellen": [
+        "game:ally_label"
+      ]
+    },
+    {
+      "text": "VERDACHT %d %%",
+      "art": "Text",
+      "quellen": [
+        "game:suspicion_label"
+      ]
+    },
+    {
+      "text": "Nahkampf: EMP-Griff %s s · Roboter %d s aus",
+      "art": "Text",
+      "quellen": [
+        "game:takedown_label"
+      ]
+    },
+    {
+      "text": "Nahkampf: Niederschlag %s s · schläft %d s",
+      "art": "Text",
+      "quellen": [
+        "game:takedown_label"
+      ]
+    },
+    {
+      "text": "GEFESSELT %ds",
+      "art": "Text",
+      "quellen": [
+        "game:status_label"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "ERGIBT SICH %ds",
+      "art": "Text",
+      "quellen": [
+        "game:status_label"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "ALARMRUF %ss",
+      "art": "Text",
+      "quellen": [
+        "game:status_label"
+      ]
+    },
+    {
+      "text": "PARTNER VERMISST",
+      "art": "Text",
+      "quellen": [
+        "game:status_label"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "SUCHT %ds",
+      "art": "Text",
+      "quellen": [
+        "game:status_label"
+      ]
+    },
+    {
+      "text": "Kälte: noch %d Treffer",
+      "art": "Text",
+      "quellen": [
+        "game:status_label"
+      ]
+    },
+    {
+      "text": "KAMERA AUS",
+      "art": "Text",
+      "quellen": [
+        "game:camera_label"
+      ]
+    },
+    {
+      "text": "KAMERA AUS %ds",
+      "art": "Text",
+      "quellen": [
+        "game:camera_label"
+      ]
+    },
+    {
+      "text": "KAMERA SIEHT EUCH · Alarm in %ss",
+      "art": "Text",
+      "quellen": [
+        "game:camera_label"
+      ]
+    },
+    {
+      "text": " · Sensoren blind",
+      "art": "Text",
+      "quellen": [
+        "game:camera_label"
+      ]
+    },
+    {
+      "text": "GESCHÜTZ AUS",
+      "art": "Text",
+      "quellen": [
+        "game:turret_label"
+      ]
+    },
+    {
+      "text": "GESCHÜTZ AUS %ds",
+      "art": "Text",
+      "quellen": [
+        "game:turret_label"
+      ]
+    },
+    {
+      "text": "VERBÜNDET %ds",
+      "art": "Text",
+      "quellen": [
+        "game:turret_label"
+      ]
+    },
+    {
+      "text": "VERBÜNDET",
+      "art": "Text",
+      "quellen": [
+        "game:turret_label"
+      ]
+    },
+    {
+      "text": "GESCHÜTZ BLIND · Sensoren blind",
+      "art": "Text",
+      "quellen": [
+        "game:turret_label"
+      ]
+    },
+    {
+      "text": "GESCHÜTZ ZIELT · Schuss in %ss",
+      "art": "Text",
+      "quellen": [
+        "game:turret_label"
+      ]
+    },
+    {
+      "text": "GESCHÜTZ BEREIT · nur Alarm/Sperrbereich",
+      "art": "Text",
+      "quellen": [
+        "game:turret_label"
+      ]
+    },
+    {
+      "text": "AM BODEN · Klon-Chip rettet",
+      "art": "Text",
+      "quellen": [
+        "game:downed_hud"
+      ]
+    },
+    {
+      "text": "Klon-Chip in %.1fs · danach noch %d übrig",
+      "art": "Text",
+      "quellen": [
+        "game:downed_hud"
+      ]
+    },
+    {
+      "text": "AM BODEN · kein Klon-Chip",
+      "art": "Text",
+      "quellen": [
+        "game:downed_hud"
+      ]
+    },
+    {
+      "text": "In %.1fs Ebene zurück · halbe Credits",
+      "art": "Text",
+      "quellen": [
+        "game:downed_hud"
+      ]
+    },
+    {
+      "text": "In %.1fs ist der Lauf vorbei",
+      "art": "Text",
+      "quellen": [
+        "game:downed_hud"
+      ]
+    },
+    {
+      "text": "AM BODEN · Bruder muss helfen",
+      "art": "Text",
+      "quellen": [
+        "game:downed_hud"
+      ]
+    },
+    {
+      "text": "Kein Bruder auf den Beinen",
+      "art": "Text",
+      "quellen": [
+        "game:downed_hud"
+      ]
+    },
+    {
+      "text": "%s hilft auf · noch %.1fs",
+      "art": "Text",
+      "quellen": [
+        "game:downed_hud"
+      ]
+    },
+    {
+      "text": "%s ist da · Interagieren drücken (%.1fs)",
+      "art": "Text",
+      "quellen": [
+        "game:downed_hud"
+      ]
+    },
+    {
+      "text": "%s ist da · Interagieren halten (%.1fs)",
+      "art": "Text",
+      "quellen": [
+        "game:downed_hud"
+      ]
+    },
+    {
+      "text": "%s ist %dm weg · Aufhelfen dauert %.1fs",
+      "art": "Text",
+      "quellen": [
+        "game:downed_hud"
+      ]
+    },
+    {
+      "text": "Beschwörung unter %s",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Wut unter %s",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Phase 3 unter %s",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Betäubt noch %.1fs",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Schild: %d Wichtel · direkter Schaden nur %d%%",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Angriff: %s in %.1fs",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Angriff: %s läuft",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Erholung %.1fs · kein Kontaktschaden",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Nächster Angriff in %.1fs",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Bereit",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Wut: +%d%% Schaden",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "DoT wirkt voll · erst Wichtel erledigen",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Phase 3 steht an: Schild-Wichtel nach Angriff",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Beschwörung wartet: Angriff endet erst",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Beschwörung wartet: %d Helfer aktiv",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Beschwörung steht an: +%d Helfer",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Beschwörung unter %s (+%d Helfer)",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Wut unter %s (+%d%% Schaden)",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Phase 3 unter %s (Schild-Wichtel)",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Keine Schwelle mehr",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Stun-immun %.0fs",
+      "art": "Text",
+      "quellen": [
+        "game:boss_hud"
+      ]
+    },
+    {
+      "text": "Boss lebt · Deal geschlossen",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Boss lebt · vertrieben",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Ziel nicht gefunden",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Ziel lebt · %d/%d · Leben %s",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Ziel ausgeschaltet",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Generatoren %d/%d · Hülle %s",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": " · aus %ds",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": " · %d aus max %ds",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Generator nicht gefunden",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Safe geöffnet",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Safe noch geschlossen",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Safe nicht gefunden",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Daten abgezogen",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Daten noch im Mainframe",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Mainframe nicht gefunden",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Geisel nicht gefunden",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Geisel ist tot",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Geisel befreit · Leben %s",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Geisel wartet · Leben %s",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Ziel offen",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Kein Ziel mehr",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "0 Cr · gescheitert",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "+%d Cr%s",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "%d–%d Cr",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Auftrag",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud",
+        "game:Game.draw_markers",
+        "game:Game.draw_overlay"
+      ]
+    },
+    {
+      "text": "Aufträge",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Aufzug zu · noch %d %s offen",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": " · %d gescheitert",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Aufzug offen · erst %s aufhelfen",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "du bist da",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "beide da",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Aufzug fährt in %.1fs · %s",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Aufzug offen · fernster Bruder %dm · %d/%d da",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "Aufzug offen · niemand auf den Beinen",
+      "art": "Text",
+      "quellen": [
+        "game:mission_hud"
+      ]
+    },
+    {
+      "text": "%s liegt (keine Heilung)",
+      "art": "Text",
+      "quellen": [
+        "game:heal_truth"
+      ]
+    },
+    {
+      "text": "%s +%d LP%s",
+      "art": "Text",
+      "quellen": [
+        "game:heal_truth"
+      ]
+    },
+    {
+      "text": " (voll)",
+      "art": "Text",
+      "quellen": [
+        "game:heal_truth"
+      ]
+    },
+    {
+      "text": "Tür hacken",
+      "art": "Text",
+      "quellen": [
+        "game:door_lock_action"
+      ]
+    },
+    {
+      "text": "Mit Schlüsselkarte öffnen",
+      "art": "Text",
+      "quellen": [
+        "game:door_lock_action"
+      ]
+    },
+    {
+      "text": "Schloss knacken",
+      "art": "Text",
+      "quellen": [
+        "game:door_lock_action"
+      ]
+    },
+    {
+      "text": "Ziel: ",
+      "art": "Text",
+      "quellen": [
+        "game:Game.load_floor"
+      ]
+    },
+    {
+      "text": "%s, Jahr %d - %s",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.load_floor"
+      ],
+      "pruefen": true,
+      "farbe": [170, 225, 255]
+    },
+    {
+      "text": "die Stadt hat sich verändert",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.load_floor"
+      ],
+      "farbe": [170, 225, 255]
+    },
+    {
+      "text": "eine lange Nacht in dieser Jahreszeit",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.load_floor"
+      ],
+      "pruefen": true,
+      "farbe": [170, 225, 255]
+    },
+    {
+      "text": "Bewegen WASD / Stick · Schießen Maus / RT · Interagieren E / A.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.load_floor"
+      ],
+      "farbe": [190, 240, 255]
+    },
+    {
+      "text": "Aufträge stehen oben links - gelbe Pfeile zeigen den Weg.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.load_floor"
+      ],
+      "farbe": [255, 230, 140]
+    },
+    {
+      "text": "Klassen-Fähigkeit: F oder Shift (Tastatur), LT (Controller).",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.load_floor"
+      ],
+      "farbe": [160, 255, 190]
+    },
+    {
+      "text": "EMP-GRIFF …",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.start_takedown"
+      ],
+      "farbe": [170, 240, 255]
+    },
+    {
+      "text": "GRIFF …",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.start_takedown"
+      ],
+      "farbe": [170, 240, 255]
+    },
+    {
+      "text": "ENTDECKT!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.cancel_takedown"
+      ],
+      "farbe": [255, 120, 110]
+    },
+    {
+      "text": "EMP-GRIFF · %d s aus",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.finish_takedown"
+      ],
+      "farbe": [160, 255, 190]
+    },
+    {
+      "text": "NIEDERGESCHLAGEN · schläft %d s",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.finish_takedown"
+      ],
+      "farbe": [160, 255, 190]
+    },
+    {
+      "text": "WRACK ENTDECKT!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.check_bodies"
+      ],
+      "pruefen": true,
+      "farbe": [255, 190, 120]
+    },
+    {
+      "text": "LEICHE ENTDECKT!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.check_bodies"
+      ],
+      "pruefen": true,
+      "farbe": [255, 190, 120]
+    },
+    {
+      "text": "Body",
+      "art": "Text",
+      "quellen": [
+        "game:Game.check_bodies"
+      ]
+    },
+    {
+      "text": "Eine Leiche wurde entdeckt - der Ort wird abgesucht.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.check_bodies"
+      ],
+      "pruefen": true,
+      "farbe": [255, 190, 120]
+    },
+    {
+      "text": "GEFESSELT ENTDECKT!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.check_downed"
+      ],
+      "pruefen": true,
+      "farbe": [255, 210, 140]
+    },
+    {
+      "text": "GEFROREN ENTDECKT!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.check_downed"
+      ],
+      "farbe": [255, 210, 140]
+    },
+    {
+      "text": "BEWUSSTLOS ENTDECKT!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.check_downed"
+      ],
+      "pruefen": true,
+      "farbe": [255, 210, 140]
+    },
+    {
+      "text": "Ein %s Polizist wurde entdeckt und gemeldet.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.check_downed"
+      ],
+      "farbe": [255, 190, 120]
+    },
+    {
+      "text": "Ein %s wurde entdeckt - jemand geht hin.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.check_downed"
+      ],
+      "farbe": [255, 210, 140]
+    },
+    {
+      "text": "Gefesselter",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.check_downed"
+      ],
+      "pruefen": true,
+      "farbe": [255, 210, 140]
+    },
+    {
+      "text": "Bewusstloser",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.check_downed"
+      ],
+      "pruefen": true,
+      "farbe": [255, 210, 140]
+    },
+    {
+      "text": "*löst Fesseln*",
+      "art": "Sprechblase",
+      "quellen": [
+        "game:Game.check_downed"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "*rüttelt wach*",
+      "art": "Sprechblase",
+      "quellen": [
+        "game:Game.check_downed"
+      ]
+    },
+    {
+      "text": "FESSELN GELÖST!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.check_downed",
+        "game:Game.do_interact"
+      ],
+      "pruefen": true,
+      "farbe": [170, 255, 190]
+    },
+    {
+      "text": "Jemand wurde von den Fesseln befreit - der Ort wird abgesucht.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.check_downed"
+      ],
+      "pruefen": true,
+      "farbe": [170, 255, 190]
+    },
+    {
+      "text": "AUFGEWACHT!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.check_downed"
+      ],
+      "farbe": [170, 255, 190]
+    },
+    {
+      "text": "Jemand wurde wachgerüttelt - der Ort wird abgesucht.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.check_downed"
+      ],
+      "farbe": [170, 255, 190]
+    },
+    {
+      "text": "Verbrechen beobachtet - die Polizei sucht euch!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.crime"
+      ],
+      "farbe": [255, 120, 120]
+    },
+    {
+      "text": "Schuss gesehen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.fire_weapon"
+      ]
+    },
+    {
+      "text": "Nahkampf gesehen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.melee_attack"
+      ]
+    },
+    {
+      "text": "COMBO x3!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.melee_attack"
+      ],
+      "pruefen": true,
+      "farbe": [255, 220, 140]
+    },
+    {
+      "text": "Combo %d",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.melee_attack"
+      ],
+      "pruefen": true,
+      "farbe": [255, 240, 200]
+    },
+    {
+      "text": "%s: Zweites Herz schlägt an!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.hurt"
+      ],
+      "farbe": [255, 120, 180]
+    },
+    {
+      "text": "Aus dem Versteck gefallen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.hurt"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "%s ist am Boden!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.hurt"
+      ],
+      "farbe": [255, 90, 90]
+    },
+    {
+      "text": "AUSGEWICHEN",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.hurt"
+      ],
+      "farbe": [120, 240, 255]
+    },
+    {
+      "text": "ABGESCHIRMT - erst die Wichtel!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.hurt"
+      ],
+      "farbe": [110, 170, 255]
+    },
+    {
+      "text": "IMMUN",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.hurt"
+      ],
+      "farbe": [160, 160, 160]
+    },
+    {
+      "text": " (%d Schild)",
+      "art": "Text",
+      "quellen": [
+        "game:Game.hurt"
+      ]
+    },
+    {
+      "text": "WIDERSTAND",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.hurt"
+      ]
+    },
+    {
+      "text": "Cyberpsycho ausgeschaltet! Er hinterlässt ein Implantat.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.kill"
+      ],
+      "farbe": [255, 220, 90]
+    },
+    {
+      "text": "Cyberpsycho ausgeschaltet! Sein Implantat ist durchgebrannt - Waffe und Credits bleiben.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.kill"
+      ],
+      "farbe": [255, 220, 90]
+    },
+    {
+      "text": "Versteck zerstört!",
+      "art": "Text",
+      "quellen": [
+        "game:Game.hurt_prop"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Versteck zerstört - Körper liegt offen!",
+      "art": "Text",
+      "quellen": [
+        "game:Game.hurt_prop"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Glücksautomat zerstört: 0 Cr, Spiele weg",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.hurt_prop"
+      ],
+      "pruefen": true,
+      "farbe": [190, 200, 215]
+    },
+    {
+      "text": "Leer: 0 Cr",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.hurt_prop"
+      ],
+      "farbe": [190, 200, 215]
+    },
+    {
+      "text": "LICHT AUS!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.hurt_prop"
+      ],
+      "pruefen": true,
+      "farbe": [255, 220, 150]
+    },
+    {
+      "text": "EMP: %d Generator%s zerstört",
+      "art": "Text",
+      "quellen": [
+        "game:Game.emp"
+      ]
+    },
+    {
+      "text": "EMP: Generator %d Schaden · %d s aus",
+      "art": "Text",
+      "quellen": [
+        "game:Game.emp"
+      ]
+    },
+    {
+      "text": "%s erwacht!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.boss_intro"
+      ],
+      "farbe": [255, 90, 90]
+    },
+    {
+      "text": "%s ruft Verstärkung!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.boss_summon"
+      ],
+      "farbe": [255, 160, 90]
+    },
+    {
+      "text": "%s ist Schrott! Ein Klon-Chip ist repariert (%d/%d).",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.boss_dead"
+      ],
+      "farbe": [255, 220, 90]
+    },
+    {
+      "text": "%s ist Schrott!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.boss_dead"
+      ],
+      "farbe": [255, 220, 90]
+    },
+    {
+      "text": "Nur ein Chip pro Lauf",
+      "art": "Text",
+      "quellen": [
+        "game:Game.buy_chip"
+      ]
+    },
+    {
+      "text": "Chips sind voll (%d)",
+      "art": "Text",
+      "quellen": [
+        "game:Game.buy_chip"
+      ]
+    },
+    {
+      "text": "Zu teuer! (%d Cr)",
+      "art": "Text",
+      "quellen": [
+        "game:Game.buy_chip"
+      ]
+    },
+    {
+      "text": "Klon-Chip gekauft (%d/%d) - mehr gibt es in diesem Lauf nicht.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.buy_chip"
+      ],
+      "farbe": [255, 220, 120]
+    },
+    {
+      "text": "Zurückgeworfen auf Ebene %d",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.setback"
+      ],
+      "farbe": [255, 120, 120]
+    },
+    {
+      "text": "Kein Klon-Chip mehr: %d Credits verloren. %s",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.setback"
+      ],
+      "farbe": [255, 200, 150]
+    },
+    {
+      "text": "Das geht noch %d mal gut.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.setback"
+      ],
+      "farbe": [255, 200, 150]
+    },
+    {
+      "text": "Beim nächsten Mal ist Schluss.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.setback"
+      ],
+      "farbe": [255, 200, 150]
+    },
+    {
+      "text": "WARNUNG: CYBERPSYCHO in der Nähe!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.psycho_seen"
+      ],
+      "farbe": [255, 60, 60]
+    },
+    {
+      "text": "ABGEPRALLT!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.use_ability"
+      ],
+      "farbe": [255, 170, 110]
+    },
+    {
+      "text": "steht mit %d%% auf",
+      "art": "Text",
+      "quellen": [
+        "game:Game.use_ability"
+      ]
+    },
+    {
+      "text": "+%s LP",
+      "art": "Text",
+      "quellen": [
+        "game:Game.use_ability",
+        "game:Game.use_item"
+      ],
+      "farbe": [90, 255, 170]
+    },
+    {
+      "text": "Brand aus",
+      "art": "Text",
+      "quellen": [
+        "game:Game.use_ability"
+      ]
+    },
+    {
+      "text": " · Brand aus",
+      "art": "Text",
+      "quellen": [
+        "game:Game.use_ability"
+      ]
+    },
+    {
+      "text": "GETARNT - nächster Treffer x3",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.use_ability"
+      ],
+      "farbe": [170, 150, 255]
+    },
+    {
+      "text": "Schlüsselkarte: an verschlossener Tür oder Safe Interagieren drücken.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.use_item"
+      ],
+      "farbe": [200, 220, 255]
+    },
+    {
+      "text": "+%s LP Mmmh.",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.use_item"
+      ],
+      "farbe": [255, 200, 140]
+    },
+    {
+      "text": "Prost! ",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.use_item"
+      ],
+      "farbe": [255, 120, 120]
+    },
+    {
+      "text": "+%s Schild",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.use_item"
+      ],
+      "farbe": [110, 170, 255]
+    },
+    {
+      "text": "%s steht wieder!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.do_revive"
+      ],
+      "farbe": [160, 255, 190]
+    },
+    {
+      "text": "Aus %s steigen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Körper in %s verstauen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Körper loslassen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Bruder aufhelfen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Roboter auslesen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Gefesselten verhören",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Fesseln lösen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Eingefroren - nicht fesselbar",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Roboter klemmen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Ergebenen fesseln",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Bewusstlosen fesseln",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Hände hoch! (Ergeben erzwingen)",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Er gibt nicht auf - eigene Leute in Sicht",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Wrack ziehen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Leiche ziehen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Gefesselten ziehen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Bewusstlosen ziehen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Befreien",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Reden",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Lebkuchen schenken",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "10 Credits spenden",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Lebkuchen füttern: Rudi kämpft %d s, Pause %d s",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Streicheln (mag Lebkuchen...)",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Tür leise öffnen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Tür leise schließen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Fenster leise öffnen und durchsteigen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Fenster versperrt",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Durchs Fenster steigen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Fenster schließen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "noch %s%s",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": " · erneut drücken bricht ab",
+      "art": "Text",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Okay! Okay!",
+      "art": "Sprechblase",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Bitte! Ich weiß nichts!",
+      "art": "Sprechblase",
+      "quellen": [
+        "game:Game.interact"
+      ]
+    },
+    {
+      "text": "Munition",
+      "art": "Text",
+      "quellen": [
+        "game:Game.pickup_label"
+      ]
+    },
+    {
+      "text": "Kaufen (%d Cr): %s",
+      "art": "Text",
+      "quellen": [
+        "game:Game.pickup_label"
+      ]
+    },
+    {
+      "text": "Körper aus %s holen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "%s besetzt",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ]
+    },
+    {
+      "text": "In %s verstecken",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Safe hacken",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ]
+    },
+    {
+      "text": "Safe mit Karte öffnen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ]
+    },
+    {
+      "text": "Safe knacken (laut!)",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ]
+    },
+    {
+      "text": "Mainframe hacken",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ]
+    },
+    {
+      "text": "Terminal anzapfen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ]
+    },
+    {
+      "text": "Unter den Baum schauen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ]
+    },
+    {
+      "text": "Automat (%d Cr)",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ]
+    },
+    {
+      "text": "Lampe",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Neonreklame",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "%s einschalten",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ]
+    },
+    {
+      "text": "%s ausschalten",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ]
+    },
+    {
+      "text": "Geldautomat hacken",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ]
+    },
+    {
+      "text": "Geldautomat aufbrechen (Verbrechen!)",
+      "art": "Text",
+      "quellen": [
+        "game:Game.prop_action"
+      ]
+    },
+    {
+      "text": "Verstauen geht nicht mehr",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Fesseln geht nicht mehr",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "pruefen": true,
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Ergeben geht nicht mehr",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "pruefen": true,
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Verhör geht nicht mehr",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "pruefen": true,
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Körper ziehen - E lässt los",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "pruefen": true,
+      "farbe": [255, 210, 140]
+    },
+    {
+      "text": "Körper losgelassen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Andere Seite versperrt",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Durchgestiegen",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "farbe": [180, 230, 255]
+    },
+    {
+      "text": "Versteck besetzt",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "pruefen": true,
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Wieder draußen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.do_interact"
+      ]
+    },
+    {
+      "text": "Der Safe löst Alarm aus!",
+      "art": "Text",
+      "quellen": [
+        "game:Game.do_interact"
+      ]
+    },
+    {
+      "text": "Kein offener Auftrag · kein Alarm",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Hack entdeckt - Sicherheitskräfte unterwegs!",
+      "art": "Text",
+      "quellen": [
+        "game:Game.do_interact"
+      ]
+    },
+    {
+      "text": "Terminal: %d Sicherheitssysteme aus%s. Geheimraum auf der Karte markiert (M).",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "farbe": [120, 255, 200]
+    },
+    {
+      "text": ", Daten schon abgezogen (0 Cr)",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "farbe": [120, 255, 200]
+    },
+    {
+      "text": "Frohe Weihnachten! Unter dem Baum liegt etwas für euch.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "farbe": [255, 210, 120]
+    },
+    {
+      "text": "Leer · 0 Cr",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "fehlen %d Cr (hast %d)",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "farbe": [255, 120, 120]
+    },
+    {
+      "text": "Keine Wirkung",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "\"Danke, Junge. Schau mal auf deine Karte (M) - da ist ein vermauerter Raum.\"",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "farbe": [255, 210, 150]
+    },
+    {
+      "text": "Rudi schließt sich euch an! Kämpft %d s, pausiert %d s.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.do_interact"
+      ],
+      "farbe": [255, 120, 120]
+    },
+    {
+      "text": "Keine Wirkung · bleibt liegen",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.take_pickup"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Zu teuer!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.take_pickup"
+      ],
+      "farbe": [255, 120, 120]
+    },
+    {
+      "text": "Schon installiert · 0 Cr",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.take_pickup"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "%s installiert %s: %s",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.take_pickup"
+      ]
+    },
+    {
+      "text": "Auftrag erledigt (%s): %s +%d Cr",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.complete"
+      ],
+      "farbe": [120, 255, 160]
+    },
+    {
+      "text": "Auftrag gescheitert: %s - %s. Keine Belohnung.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.fail"
+      ],
+      "farbe": [255, 110, 90]
+    },
+    {
+      "text": "Aufträge vorbei - einer ist gescheitert. Der Aufzug ist offen.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.all_done"
+      ],
+      "farbe": [255, 190, 120]
+    },
+    {
+      "text": "Der Strom ist zurück! Die Lichter gehen an. Ab zum Aufzug!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.all_done"
+      ],
+      "farbe": [255, 220, 140]
+    },
+    {
+      "text": "Die Sonne bricht durch",
+      "art": "Text",
+      "quellen": [
+        "game:Game.all_done"
+      ]
+    },
+    {
+      "text": "die Geisel ist tot",
+      "art": "Text",
+      "quellen": [
+        "game:Game.check_missions"
+      ]
+    },
+    {
+      "text": "Wetter: ",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.update"
+      ],
+      "farbe": [190, 220, 255]
+    },
+    {
+      "text": "Klon-Chip verbraucht - noch %d übrig. %s",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.update"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Steh auf!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.update"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Steht auf, Brüder!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.update"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Letzter Klon-Chip verbraucht - danach geht es eine Ebene zurück!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.update"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Letzter Klon-Chip verbraucht - danach ist Schluss!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.update"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Geheimraum entdeckt!",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.update"
+      ],
+      "farbe": [255, 220, 120]
+    },
+    {
+      "text": "Erst deinen Bruder aufhelfen - der Aufzug wartet.",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.update"
+      ],
+      "farbe": [255, 190, 120]
+    },
+    {
+      "text": "KAMERA MELDET!",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.update_props"
+      ],
+      "farbe": [255, 110, 90]
+    },
+    {
+      "text": "Kamera hat euch erfasst - ALARM!",
+      "art": "Text",
+      "quellen": [
+        "game:Game.update_props"
+      ]
+    },
+    {
+      "text": "+%d Cr",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.update_pickups"
+      ],
+      "farbe": [255, 230, 100]
+    },
+    {
+      "text": "+ Munition",
+      "art": "Schwebetext",
+      "quellen": [
+        "game:Game.give_ammo"
+      ],
+      "farbe": [240, 200, 120]
+    },
+    {
+      "text": "Zeit",
+      "art": "Text",
+      "quellen": [
+        "game:Game.stats"
+      ]
+    },
+    {
+      "text": "Ausgeschaltet",
+      "art": "Text",
+      "quellen": [
+        "game:Game.stats"
+      ]
+    },
+    {
+      "text": "Credits",
+      "art": "Text",
+      "quellen": [
+        "game:Game.stats"
+      ]
+    },
+    {
+      "text": "Ebene",
+      "art": "Text",
+      "quellen": [
+        "game:Game.stats"
+      ]
+    },
+    {
+      "text": "Kamera-Neigung: %s (Pos1 = Normal).",
+      "art": "Meldung",
+      "quellen": [
+        "game:Game.compute_views"
+      ],
+      "pruefen": true,
+      "farbe": [170, 230, 255]
+    },
+    {
+      "text": "nicht schießen",
+      "art": "Text",
+      "quellen": [
+        "game:Game.draw_view"
+      ]
+    },
+    {
+      "text": "hände runter",
+      "art": "Text",
+      "quellen": [
+        "game:Game.draw_view"
+      ]
+    },
+    {
+      "text": "okay! okay",
+      "art": "Text",
+      "quellen": [
+        "game:Game.draw_view"
+      ]
+    },
+    {
+      "text": "Aufzug",
+      "art": "Text",
+      "quellen": [
+        "game:Game.draw_markers",
+        "game:Game.draw_overlay"
+      ]
+    },
+    {
+      "text": "Bruder liegt",
+      "art": "Text",
+      "quellen": [
+        "game:Game.draw_markers"
+      ],
+      "farbe": [255, 120, 110]
+    },
+    {
+      "text": "AUFZUG",
+      "art": "Oberfläche",
+      "quellen": [
+        "game:Game.draw_markers"
+      ],
+      "farbe": [120, 255, 150]
+    },
+    {
+      "text": "AUS",
+      "art": "Oberfläche",
+      "quellen": [
+        "game:Game.draw_prop"
+      ],
+      "farbe": [170, 200, 230]
+    },
+    {
+      "text": "AUS %ds",
+      "art": "Oberfläche",
+      "quellen": [
+        "game:Game.draw_prop"
+      ],
+      "farbe": [170, 230, 255]
+    },
+    {
+      "text": "%d Cr",
+      "art": "Oberfläche",
+      "quellen": [
+        "game:Game.draw_pickup"
+      ],
+      "farbe": [255, 230, 100]
+    },
+    {
+      "text": "INTEL %ds",
+      "art": "Oberfläche",
+      "quellen": [
+        "game:Game.draw_actor"
+      ],
+      "farbe": [170, 240, 255]
+    },
+    {
+      "text": "Zoom %.2f×",
+      "art": "Oberfläche",
+      "quellen": [
+        "game:Game.draw_overlay"
+      ],
+      "farbe": [160, 230, 255]
+    },
+    {
+      "text": "M / Back: schließen",
+      "art": "Oberfläche",
+      "quellen": [
+        "game:Game.draw_overlay"
+      ],
+      "farbe": [150, 220, 255]
+    },
+    {
+      "text": "Aufzug (noch zu)",
+      "art": "Text",
+      "quellen": [
+        "game:Game.draw_overlay"
+      ]
+    },
+    {
+      "text": "Automat",
+      "art": "Text",
+      "quellen": [
+        "game:Game.draw_overlay"
+      ]
+    },
+    {
+      "text": "Flasche",
+      "art": "Text",
+      "quellen": [
+        "game:Game.hud"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Glühwein",
+      "art": "Text",
+      "quellen": [
+        "game:Game.hud"
+      ]
+    },
+    {
+      "text": "Stim",
+      "art": "Text",
+      "quellen": [
+        "game:Game.hud"
+      ]
+    },
+    {
+      "text": "Getarnt",
+      "art": "Text",
+      "quellen": [
+        "game:Game.hud"
+      ]
+    },
+    {
+      "text": "Ebene %d - %s",
+      "art": "Text",
+      "quellen": [
+        "game:Game.hud"
+      ]
+    }
+  ]
+}

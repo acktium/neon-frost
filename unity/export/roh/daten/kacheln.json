@@ -1,0 +1,17 @@
+{
+  "_kopf": {
+    "tabelle": "kacheln",
+    "herkunft": "world.TILE_HP",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Leben je zerstörbarer Kachelart",
+    "anzahl": 1
+  },
+  "daten": {
+    "leben": {
+      "20": 70,
+      "22": 6,
+      "23": 45,
+      "24": 90
+    }
+  }
+}

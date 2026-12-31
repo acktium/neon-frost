@@ -1,0 +1,39 @@
+{
+  "name": "Neue Klasse",
+  "order": 9,
+  "health": 100,
+  "speedPxPerSecond": 265,
+  "guns": ["smg"],
+  "melee": "fist",
+  "items": ["medkit"],
+  "characters": {
+    "big": "hero_big_runner",
+    "small": "hero_small_runner"
+  },
+  "portraits": {
+    "big": "ui/portrait_big_runner",
+    "small": "ui/portrait_small_runner"
+  },
+  "abilityName": "Blitzschritt",
+  "abilityDescription": "Bis {ability.distancePx:meters} m in Blickrichtung durch Gegner und Kugeln, {ability.damage} Schockschaden auf der Linie, {ability.invulnerableSeconds} s unverwundbar. Wand oder Boss stoppt ihn.",
+  "abilityHint": "Bis {ability.distancePx:meters} m durch Gegner und Kugeln, {ability.damage} Schock.",
+  "passiveDescription": "Tempo {speedPxPerSecond}. Die Ausweichrolle ist {stat_factor.factor:reduction} % früher wieder bereit.",
+  "abilityCooldownSeconds": 3,
+  "abilitySound": "ability_dash",
+  "ability": {
+    "type": "dash",
+    "distancePx": 187,
+    "damage": 22,
+    "damageType": "shock",
+    "hitHalfWidthPx": 34,
+    "bossBouncePxPerSecond": 260,
+    "invulnerableSeconds": 0.35
+  },
+  "passives": [
+    {
+      "type": "stat_factor",
+      "stat": "rollCooldown",
+      "factor": 0.6
+    }
+  ]
+}

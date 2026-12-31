@@ -1,0 +1,26 @@
+{
+  "name": "Lichterkette",
+  "description": "Blitz springt auf bis zu {behavior.maxTargets} Ziele, jedes nächste bekommt {behavior.damageFactorPerJump:reduction} % weniger Schaden. Verschont Passanten, betäubt.",
+  "kind": "gun",
+  "tier": 2,
+  "damageType": "shock",
+  "damage": 20,
+  "attacksPerSecond": 2.3077,
+  "knockbackPxPerSecond": 0,
+  "noiseRadiusPx": 300,
+  "color": "#c88cff",
+  "icon": "icons/tesla",
+  "handSprite": "weapons/tesla",
+  "sound": "emp",
+  "behavior": {
+    "type": "chain",
+    "rangePx": 340,
+    "jumpRangePx": 190,
+    "maxTargets": 4,
+    "damageFactorPerJump": 0.8,
+    "aimHalfAngleDegrees": 28.65
+  },
+  "magazineSize": 12,
+  "reloadSeconds": 1.4,
+  "maxAmmo": 45
+}

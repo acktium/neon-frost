@@ -1,0 +1,7 @@
+{
+  "runtimePlaceholders": ["target"],
+  "entries": {
+    "example_single": ["Ein Text für {target}."],
+    "example_variants": ["Erste Fassung.", "Zweite Fassung."]
+  }
+}

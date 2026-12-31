@@ -1,0 +1,94 @@
+{
+  "_kopf": {
+    "tabelle": "spaeter_rastentscheidungen",
+    "herkunft": "direktor.CHOICES, direktor.CHOICE_EFFECTS",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Nur Heilung (Anteil) und Credits; Folgen für das weggelassene Stadtsystem sind nicht enthalten",
+    "anzahl": 6
+  },
+  "daten": [
+    {
+      "id": "festung",
+      "frage": "Festung gefallen. Was wird daraus?",
+      "a": "Stützpunkt für Bewohner",
+      "b": "Alles mitnehmen und gehen",
+      "da": "Widerstand wächst, Händler öffnen, Polizei wird nervös.",
+      "db": "Credits jetzt, Angst später, Gangs wittern Beute.",
+      "folgeA": {
+        "heal": 0.3
+      },
+      "folgeB": {
+        "credits": 120
+      }
+    },
+    {
+      "id": "psycho",
+      "frage": "Ein Cyberpsycho bittet um Hilfe statt Kampf.",
+      "a": "Klinik statt Knast",
+      "b": "Der Polizei übergeben",
+      "da": "Er kann später helfen, aber die Stadt bleibt nervös.",
+      "db": "Sicherer heute, härterer Widerstand morgen.",
+      "folgeA": {
+        "heal": 0.2
+      },
+      "folgeB": {
+        "credits": 70
+      }
+    },
+    {
+      "id": "viertel",
+      "frage": "Das Viertel hat wenig Strom. Wer bekommt ihn?",
+      "a": "Klinik und Markt",
+      "b": "Eure Ausrüstung",
+      "da": "Fest, Vertrauen und offene Türen.",
+      "db": "Stärker im Kampf, Läden schließen früher.",
+      "folgeA": {
+        "heal": 0.15
+      },
+      "folgeB": {
+        "credits": 80
+      }
+    },
+    {
+      "id": "gang",
+      "frage": "Eine Gang bietet Waffenruhe gegen Schutzgeld.",
+      "a": "Verhandeln",
+      "b": "Revier zurückholen",
+      "da": "Weniger Kämpfe, aber die Gang wächst.",
+      "db": "Härter heute, freier morgen.",
+      "folgeA": {
+        "credits_cost": 60
+      },
+      "folgeB": {
+        "heal": 0.1
+      }
+    },
+    {
+      "id": "polizei",
+      "frage": "Die Polizei kennt eure Wege. Neue Route?",
+      "a": "Durch Bewohner-Hinterhöfe",
+      "b": "Offen durch die Hauptstraße",
+      "da": "Vertrauen schützt euch, kostet Zeit.",
+      "db": "Schnell, aber der Direktor lernt mehr.",
+      "folgeA": {},
+      "folgeB": {
+        "credits": 70
+      }
+    },
+    {
+      "id": "waerme",
+      "frage": "Der Tower hortet Wärme. Wer friert diese Nacht?",
+      "a": "Wärme für alle Viertel",
+      "b": "Wärme nur für euch",
+      "da": "Die Stadt taut auf, Bewohner helfen, Tower wird wütend.",
+      "db": "Ihr seid sicher und stark, draußen wird es kälter und leiser.",
+      "folgeA": {
+        "heal": 0.2
+      },
+      "folgeB": {
+        "heal": 0.3,
+        "credits": 100
+      }
+    }
+  ]
+}

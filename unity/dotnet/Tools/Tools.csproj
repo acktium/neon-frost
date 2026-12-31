@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net7.0</TargetFramework>
+    <AssemblyName>NeonFrost.Tools</AssemblyName>
+    <RootNamespace>NeonFrost.Tools</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj" />
+    <ProjectReference Include="../Presentation/Presentation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Derselbe Leser wie im Spiel; er kennt Unity nicht. -->
+    <Compile Include="../../Assets/NeonFrost/Host/WavFile.cs" LinkBase="Quellen" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,34 @@
+{
+  "name": "Wachmann",
+  "characters": ["guard"],
+  "health": 55,
+  "speedPxPerSecond": 150,
+  "radiusPx": 14,
+  "body": "armor",
+  "faction": "corp",
+  "sightPx": 420,
+  "creditsMin": 6,
+  "creditsMax": 14,
+  "canBeElite": true,
+  "deathSound": "npc_death",
+  "barks": "barks.corp",
+  "brain": {
+    "type": "shooter",
+    "stance": "mixed",
+    "shotsPerAttack": 3,
+    "shotGapSeconds": 0.22
+  },
+  "attack": {
+    "weapon": "smg",
+    "damageFactor": 0.5,
+    "windupSeconds": 0.72,
+    "pauseMinSeconds": 1.95,
+    "pauseMaxSeconds": 2.9,
+    "shot": {
+      "projectileSpeedPxPerSecond": 285,
+      "projectileRangePx": 430,
+      "projectilesPerShot": 1,
+      "spreadDegrees": 10
+    }
+  }
+}

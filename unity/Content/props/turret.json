@@ -1,0 +1,42 @@
+{
+  "name": "Geschütz",
+  "sprites": ["props/turret_0"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "none",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 85,
+  "body": {
+    "xPx": -17,
+    "yPx": -8,
+    "widthPx": 34,
+    "heightPx": 26
+  },
+  "light": {
+    "xPx": 0,
+    "yPx": -6.8,
+    "radiusPx": 90,
+    "intensity": 0.5,
+    "colors": ["#ff3c3c"]
+  },
+  "turret": {
+    "rangePx": 330,
+    "turnDegreesPerSecond": 171.89,
+    "lockArcDegrees": 11.46,
+    "lockSeconds": 0.45,
+    "cooldownSeconds": 0.55,
+    "projectileSpeedPxPerSecond": 270,
+    "projectileRangePx": 430,
+    "damage": 6,
+    "damagePerFloor": 0.4,
+    "hostileDamageFactor": 1.6,
+    "aimFreezeSeconds": 0.2,
+    "allyCooldownSeconds": 0.32,
+    "allyProjectileSpeedPxPerSecond": 430
+  },
+  "breakSound": "robot_death",
+  "breakSoundFactor": 1.09
+}

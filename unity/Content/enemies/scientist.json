@@ -1,0 +1,18 @@
+{
+  "name": "Forscher",
+  "characters": ["scientist"],
+  "health": 30,
+  "speedPxPerSecond": 125,
+  "radiusPx": 14,
+  "body": "flesh",
+  "faction": "corp",
+  "sightPx": 380,
+  "creditsMin": 4,
+  "creditsMax": 12,
+  "deathSound": "npc_death",
+  "barks": "barks.civil_flee",
+  "brain": {
+    "type": "civilian",
+    "reportsCrimes": true
+  }
+}

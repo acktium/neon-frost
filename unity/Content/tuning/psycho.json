@@ -1,0 +1,56 @@
+{
+  "health": 355,
+  "healthPerFloor": 82,
+  "soloHealthFactor": 0.78,
+  "speedFactor": 1.05,
+  "damageFactor": 1.45,
+  "civilianDamageFactor": 1.85,
+  "sightPx": 620,
+  "rageBelowHealthFraction": 0.35,
+  "rageShield": 35,
+  "rageDamageFactor": 1.15,
+  "interruptPauseSeconds": 3.5,
+  "civilianFleeRangePx": 460,
+  "civilianFleeSeconds": 7,
+  "firstAbilityMinSeconds": 2.5,
+  "firstAbilityMaxSeconds": 4.5,
+  "detectFactor": 0.75,
+  "abilities": {
+    "mantis": {
+      "name": "Mantis-Sprung",
+      "windupSeconds": 0.65,
+      "cooldownSeconds": 6,
+      "minDistancePx": 145,
+      "maxDistancePx": 340,
+      "speedPxPerSecond": 720
+    },
+    "sandevistan": {
+      "name": "Sandevistan",
+      "windupSeconds": 0.55,
+      "cooldownSeconds": 7,
+      "minDistancePx": 150,
+      "maxDistancePx": 440,
+      "speedPxPerSecond": 560,
+      "sprintSeconds": 0.85,
+      "damageTakenFactor": 0.35
+    },
+    "schockwelle": {
+      "name": "Schockwelle",
+      "windupSeconds": 0.8,
+      "cooldownSeconds": 8,
+      "maxDistancePx": 155,
+      "radiusPx": 145,
+      "damage": 18,
+      "knockbackPxPerSecond": 360,
+      "damageTakenFactor": 0.84
+    },
+    "hackkonter": {
+      "name": "Hackkonter",
+      "windupSeconds": 0.7,
+      "cooldownSeconds": 9,
+      "maxDistancePx": 320,
+      "abilityJamSeconds": 2.2,
+      "fireJamSeconds": 0.45
+    }
+  }
+}

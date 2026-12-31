@@ -1,0 +1,31 @@
+{
+  "name": "Polarstern",
+  "description": "Lädt kurz auf und lange nach, {magazineSize} Schuss. Strahl durch Wände und bis zu {behavior.maxTargets} Gegner; jeder weitere bekommt weniger ab.",
+  "kind": "gun",
+  "tier": 3,
+  "damageType": "energy",
+  "damage": 110,
+  "attacksPerSecond": 0.7317,
+  "knockbackPxPerSecond": 300,
+  "recoilPxPerSecond": 110,
+  "noiseRadiusPx": 600,
+  "feelsHeavy": true,
+  "color": "#78ffff",
+  "icon": "icons/railgun",
+  "handSprite": "weapons/railgun",
+  "sound": "shoot_rifle",
+  "behavior": {
+    "type": "beam",
+    "chargeSeconds": 0.45,
+    "chargeSpeedFactor": 0.6,
+    "rangePx": 900,
+    "halfWidthPx": 8,
+    "maxTargets": 3,
+    "damageFactorPerTarget": 0.6,
+    "damageFactorBehindWall": 0.6
+  },
+  "magazineSize": 2,
+  "reloadSeconds": 2.2,
+  "maxAmmo": 12,
+  "shotShake": 3.4
+}

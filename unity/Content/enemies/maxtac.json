@@ -1,0 +1,33 @@
+{
+  "name": "MaxTac",
+  "characters": ["maxtac"],
+  "health": 210,
+  "speedPxPerSecond": 145,
+  "radiusPx": 16,
+  "body": "armor",
+  "faction": "law",
+  "sightPx": 500,
+  "creditsMin": 25,
+  "creditsMax": 45,
+  "canBeElite": true,
+  "deathSound": "npc_death",
+  "barks": "barks.maxtac",
+  "brain": {
+    "type": "shooter",
+    "stance": "anchor",
+    "shotsPerAttack": 1
+  },
+  "attack": {
+    "weapon": "rifle",
+    "damageFactor": 0.72,
+    "windupSeconds": 0.72,
+    "pauseMinSeconds": 1.95,
+    "pauseMaxSeconds": 2.9,
+    "shot": {
+      "projectileSpeedPxPerSecond": 285,
+      "projectileRangePx": 430,
+      "projectilesPerShot": 1,
+      "spreadDegrees": 4
+    }
+  }
+}

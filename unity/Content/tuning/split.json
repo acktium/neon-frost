@@ -1,0 +1,12 @@
+{
+  "splitWidth": 0.8,
+  "splitHeight": 0.62,
+  "instantWidth": 0.9,
+  "instantHeight": 0.78,
+  "mergeWidth": 0.5,
+  "mergeHeight": 0.34,
+  "minSeconds": 2.5,
+  "bossMergeSeconds": 6,
+  "sideMinShare": 0.1,
+  "sideMinRatio": 0.6
+}

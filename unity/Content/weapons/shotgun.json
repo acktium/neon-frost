@@ -1,0 +1,39 @@
+{
+  "name": "Türöffner",
+  "description": "{behavior.projectilesPerShot} Schrote, wirft Gegner zurück, zerlegt Türen, auch verriegelte.",
+  "kind": "gun",
+  "tier": 1,
+  "damageType": "kinetic",
+  "damage": 9,
+  "attacksPerSecond": 1.25,
+  "knockbackPxPerSecond": 320,
+  "recoilPxPerSecond": 70,
+  "noiseRadiusPx": 520,
+  "feelsHeavy": true,
+  "color": "#ffe696",
+  "icon": "icons/shotgun",
+  "handSprite": "weapons/shotgun",
+  "sound": "shoot_shotgun",
+  "shopPriceCredits": 70,
+  "behavior": {
+    "type": "projectile",
+    "projectilesPerShot": 7,
+    "spreadDegrees": 16,
+    "speedPxPerSecond": 850,
+    "rangePx": 330,
+    "radiusPx": 4,
+    "minSpeedFactor": 0.85,
+    "maxSpeedFactor": 1.1,
+    "sprite": "fx/bullet_small"
+  },
+  "onHit": [
+    {
+      "type": "breach",
+      "tileDamage": 14
+    }
+  ],
+  "magazineSize": 6,
+  "reloadSeconds": 1.5,
+  "maxAmmo": 28,
+  "ejectsCasings": true
+}

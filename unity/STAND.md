@@ -1,0 +1,45 @@
+# STAND des Unity-Remakes
+
+Stand: 2026-12-31, nach dem Aufräumen. Höchstens 60 Zeilen, wird überschrieben. Einzelheiten je System: `docs/systeme.md`.
+
+**Kurz: Das Spiel ist gebaut, geprüft und in Standbildern angesehen. Gespielt, gehört oder im echten Fenster gesehen hat es niemand.**
+
+## Gebaut
+- Kern: 21 Systeme, 10 Ebenen auf 50 Karten vom Start bis zum Sieg, zwei Bosse, Klassen, Implantate, Items, Aufträge, Läden, Alarm, Fahndung, Wetter, Vorfälle (Klon-Ausbruch, Gang-Reviere, Bandenkrieg, Streifenwagen), Rast, Klon-Chips, Rückfall, Speichern.
+- Presentation: Bildplan, Splitscreen, Kamera, HUD, Menüs, Optionen, Statistik, Ton- und Musikwahl, Vibration, Protokoll einer Partie.
+- Host für Unity samt `BAUEN.bat`, `SPIELEN.bat`, `AUSPROBIEREN.bat`.
+- Werkzeuge: `PRUEFEN.bat`, Bot, Messungen, Vorschaubilder, Vorlagen (auch Karten), 19 Rezepte.
+
+## Geprüft, und wie
+- `PRUEFEN` am 31.12.2026 mit Namensliste: `ALLES GUT`. Darin 1.884 Tests des Kerns, der Presentation und der Werkzeuge, 46 Tests der Host-Klassen, 50 Karten ohne Fehler, 144 Klangdateien gemessen, letzter Unity-Bau aktuell.
+- `BAUEN.bat` mit Unity 6000.7.1f1: `BAU BESTANDEN` samt Selbsttest.
+- Bot, sechs Startzahlen: sechs ganze Läufe (`campaign`) bis zum Sieg über Ebene 10, kein Rückfall. Jede Ebene einzeln mit Startausrüstung (`bot`): 56 von 60 geschafft; viermal verliert er gegen den Boss auf Ebene 10, nie steckt er fest. Für die Balance zählt das nicht (W-20): Er weicht Ansagen nicht aus und verliert mit gefundener Ausrüstung fast nie.
+
+## In Unity gesehen
+- 23 Standbilder aus dem Bildtest (ohne Fenster), alle einzeln angesehen: Titel, Heldenwahl, Optionen, Statistik, Pause, Rast, Kampf, geteiltes Bild, beide Bosse, Klontank, Revier, Streifenwagen, vier Wetter. Welt, Licht, Figuren, HUD, Minikarte und Umlaute stimmen. Bewegung zeigen sie nicht. In `fahrzeug` stehen die Brüder absichtlich im Wasser.
+
+## NICHT geprüft
+- Spielgefühl, Schwierigkeit, Lesbarkeit in Bewegung; Ton und Musik; echte Gamepads; das Bild im echten Fenster; der Play-Knopf im Editor.
+- Bildrate ohne Fenster, 1920 x 1080, Intel Arc A350M: allein gestartet im Mittel 12,7 ms (eine Ansicht) und 15,0 ms (geteilt), schlechtestes Hundertstel 23,4 und 26,1 ms. Im Durchlauf aller Szenen auf belastetem Rechner 18,4 und 24,6 ms, schlechtestes Hundertstel 36,6 und 50,3 ms. Ziel ist 16,7. Die Ausreißer sind ungeklärt (`docs/unity-host.md`). Laden: 3 bis 24 Sekunden.
+
+## Bekannte Mängel
+- Nebel und Wolkenschatten sind kaum zu sehen (`tuning/scene.json`, Abschnitt `sky`).
+- Das Ebenen-Schild verdeckt zu Beginn von Ebene 10 einen Teil des Bildes, auf manchen Karten den Boss (`bannerSeconds` in `tuning/hud.json`).
+- Liegt eine Waffe vor einem Terminal, tauscht E immer wieder die Waffe, statt das Terminal zu bedienen. Beute in einer Türschwelle kann verdeckt sein.
+- Enge Lücken: Große Gegner kommen nicht überall durch, wo die Brüder durchpassen.
+- Lärm: Der Tannenfäller ruft Verstärkung, der Polarstern nie. Ob das so bleiben soll, zeigt das Spielen.
+- Textregeln sind umgehbar: A5 sieht `MaxHealth` und `Knockback` nicht, A8 lässt `catch { return; }` zu, A7 erkennt Verhaltenszahlen nur am Namen.
+- Der Rechenweg eines Wertes (`StatSheet.Explain`, nur für Tests und Werkzeuge) enthält deutsche Wörter im Code; die Prüfung nennt sie als Warnung.
+- Der Host hat fast 3.000 Zeilen, seine Grenze. Konstruktoren über 60 Zeilen: `CombatTuning`, `FeedbackTuning`, `PlayerTuning`, `EnemyTuning`, `WantedTuning`.
+- Die Python-Exporter in `export/` kennen die hier ergänzten Felder nicht: nicht mehr über `Content/` laufen lassen.
+
+## Nächste Schritte
+1. Die Brüder spielen eine Partie mit `SPIELEN.bat`. Danach Balance anhand des Protokolls (Ort: `ANLEITUNG.md`).
+2. Bildrate im echten Fenster messen, `-vsync` vergleichen.
+
+## Fragen an die Brüder
+- **Tasten:** Nachladen auf T und Steuerkreuz unten? Darf ein Schuss das Nachladen abbrechen? Soll die Maus das Bild zum Umsehen verschieben?
+- **Fahndung:** Soll "Ebene neu starten" die Sterne behalten wie in der Vorlage?
+- **Bild:** Wer sitzt links, der weiter links läuft (jetzt) oder immer derselbe? Dunkelheit ohne Strom, Wetterleuchten, Schneesturm-Böe, Nebel: stärker oder schwächer? Ist die Zahl der Meldungen angenehm?
+- **Kampf:** Reichen Heilung und Munition? Bosse antworten auf Rollen: fair? Sind bis zu zwölf Kämpfer im Bandenkrieg und bis zu fünf Klone noch ruhig genug? Sollen Klinge und Wichtel-Bot sofort angreifen wie in der Vorlage?
+- **Laden:** Waffenverkauf behalten?

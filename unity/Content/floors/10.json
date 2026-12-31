@@ -1,0 +1,27 @@
+{
+  "number": 10,
+  "name": "Die Spitze",
+  "districtName": "Nordpol-Tower",
+  "district": "north_tower",
+  "boss": "nikolaus",
+  "track": "boss",
+  "levels": ["e10_v01", "e10_v02", "e10_v03", "e10_v04", "e10_v05"],
+  "objectives": ["boss", "destroy", "hack", "kill", "steal"],
+  "enemyMix": {
+    "civilian": 42,
+    "scientist": 15,
+    "heavy": 14,
+    "elfbot": 13,
+    "cop": 12,
+    "hobo": 12,
+    "guard": 11,
+    "drone": 10,
+    "ninja": 6,
+    "merchant": 5,
+    "reindeer": 1
+  },
+  "ambientLight": [0.46, 0.31, 0.25],
+  "accentColor": "#ff4646",
+  "bulbColors": ["#ff4646", "#ffd26e", "#5adc78"],
+  "windowColor": "#ffcd82"
+}

@@ -1,0 +1,101 @@
+{
+  "_kopf": {
+    "tabelle": "texte_code_main",
+    "herkunft": "Zeichenketten in main.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "%s/%d = eingesetzter Wert, {...} = Ausdruck der Vorlage. farbe RGB, wenn fest angegeben. pruefen: nennt wohl eine spätere oder weggelassene Mechanik. Bruchstücke möglich.",
+    "anzahl": 12
+  },
+  "daten": [
+    {
+      "text": "Zoom nicht gespeichert, bleibt wie vorher.",
+      "art": "Meldung",
+      "quellen": [
+        "main:main"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Automatisch pausiert.",
+      "art": "Meldung",
+      "quellen": [
+        "main:main"
+      ],
+      "farbe": [255, 220, 150]
+    },
+    {
+      "text": "Kein Neustart, solange niemand mehr steht.",
+      "art": "Meldung",
+      "quellen": [
+        "main:main"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Kein Ausweg, solange niemand mehr steht.",
+      "art": "Meldung",
+      "quellen": [
+        "main:main"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Milo",
+      "art": "Text",
+      "quellen": [
+        "main:main"
+      ]
+    },
+    {
+      "text": "Kai",
+      "art": "Text",
+      "quellen": [
+        "main:main"
+      ]
+    },
+    {
+      "text": "%s würde jetzt sagen, ich soll langsamer machen.",
+      "art": "Text",
+      "quellen": [
+        "main:main"
+      ]
+    },
+    {
+      "text": "Er hätte recht. Aber die Stadt wartet nicht.",
+      "art": "Text",
+      "quellen": [
+        "main:main"
+      ]
+    },
+    {
+      "text": "Ein Feuer, ein Atemzug. Dann weiter.",
+      "art": "Text",
+      "quellen": [
+        "main:main"
+      ]
+    },
+    {
+      "text": "Der Spielstand ist nicht lesbar",
+      "art": "Text",
+      "quellen": [
+        "main:main"
+      ]
+    },
+    {
+      "text": "Folge: ",
+      "art": "Meldung",
+      "quellen": [
+        "main:main"
+      ],
+      "farbe": [255, 220, 150]
+    },
+    {
+      "text": "SOFTWARE!",
+      "art": "Text",
+      "quellen": [
+        "main:main"
+      ],
+      "pruefen": true
+    }
+  ]
+}

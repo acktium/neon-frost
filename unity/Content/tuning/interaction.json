@@ -1,0 +1,9 @@
+{
+  "pickupRangePx": 46,
+  "propRangePx": 62,
+  "personRangePx": 60,
+  "doorRangePx": 52,
+  "hoboPriceCredits": 10,
+  "hoboHealth": 10,
+  "elevatorHintPauseSeconds": 4
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Gorilla-Arme",
+  "description": "Mehr Nahkampfschaden und mehr Reichweite.",
+  "color": "#ffaa6e",
+  "icon": "icons/mod_melee",
+  "passives": [
+    {
+      "type": "stat_factor",
+      "stat": "meleeDamage",
+      "factor": 1.4
+    },
+    {
+      "type": "stat_factor",
+      "stat": "meleeReach",
+      "factor": 1.3
+    }
+  ]
+}

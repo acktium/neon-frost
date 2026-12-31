@@ -1,0 +1,18 @@
+{
+  "name": "Barkeeper",
+  "characters": ["barkeeper"],
+  "health": 70,
+  "speedPxPerSecond": 110,
+  "radiusPx": 14,
+  "body": "flesh",
+  "faction": "civil",
+  "sightPx": 380,
+  "creditsMin": 0,
+  "creditsMax": 6,
+  "deathSound": "npc_death",
+  "barks": "barks.barkeeper",
+  "brain": {
+    "type": "service",
+    "service": "bar"
+  }
+}

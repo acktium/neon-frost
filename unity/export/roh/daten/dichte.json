@@ -1,0 +1,20 @@
+{
+  "_kopf": {
+    "tabelle": "dichte",
+    "herkunft": "game.DENSITY",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Obergrenzen für Teilchen und Wirkungen",
+    "anzahl": 9
+  },
+  "daten": {
+    "particles": 320,
+    "particles_soft": 170,
+    "rings": 10,
+    "flashes": 12,
+    "floats": 16,
+    "floats_big": 24,
+    "toasts": 3,
+    "captions": 2,
+    "barks": 3
+  }
+}

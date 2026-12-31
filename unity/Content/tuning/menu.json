@@ -1,0 +1,11 @@
+{
+  "lettersPerSecond": 34,
+  "lineHoldSeconds": 3,
+  "noteSeconds": 7,
+  "secretSeconds": 6,
+  "startHoldSeconds": 1.5,
+  "restLeaveSeconds": 0.6,
+  "captureMaxSeconds": 6,
+  "dawnLightSeconds": 16,
+  "dawnSunSeconds": 24
+}

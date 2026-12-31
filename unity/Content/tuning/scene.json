@@ -1,0 +1,80 @@
+{
+  "power": {
+    "darkFactor": 0.74,
+    "litFactor": 0.95,
+    "blendSeconds": 1,
+    "lampFactor": 0.72,
+    "treeFactor": 0.55,
+    "lampFlicker": 0.2
+  },
+  "flicker": {
+    "fireBarrel": 0.2,
+    "neonSign": 0.4,
+    "flashLightFactor": 0.55,
+    "flashLightMax": 1
+  },
+  "wetFloor": {
+    "poolStrength": 0.16,
+    "poolFogGain": 0.35,
+    "poolSunLoss": 0.3,
+    "streakStrength": 0.2,
+    "streakDry": 0.45,
+    "streakWetGain": 0.85,
+    "streakSunLoss": 0.25,
+    "fogWetness": 0.45,
+    "rainDarkening": 0.16,
+    "rainGrayness": 0.25
+  },
+  "sky": {
+    "gustDarkening": 0.22,
+    "gustFog": 0.72,
+    "blizzardFromStorm": 0.5,
+    "fogCellPx": 300,
+    "fogMin": 0.2,
+    "fogSpread": 0.62,
+    "fogMax": 0.85,
+    "fogGlow": 0.4,
+    "cloudCellPx": 430,
+    "cloudDarkness": 0.26,
+    "driftPxPerSecond": 26,
+    "fogWidthPerCell": 1.5,
+    "fogHeightPerCell": 1.1,
+    "cloudWidthPerCell": 1.3,
+    "cloudHeightPerCell": 0.8,
+    "jitterShare": 0.35
+  },
+  "windows": {
+    "litPercentDark": 34,
+    "litPercentPowered": 78,
+    "paneDark": 0.36,
+    "panePowered": 0.5,
+    "patchDark": 0.3,
+    "patchPowered": 0.42
+  },
+  "doors": {
+    "openColor": "#6effa0",
+    "closedColor": "#ffcd8c",
+    "lockedColor": "#ff645a",
+    "patchStrength": 0.42
+  },
+  "strings": {
+    "chanceByDistrict": [0.4, 1, 0.2, 0.35, 0.9],
+    "maxCount": 40,
+    "minTiles": 2,
+    "maxTiles": 8.5,
+    "maxTilesUpDown": 3.5,
+    "bulbGapPx": 13
+  },
+  "smoke": {
+    "emberProps": ["fire_barrel"],
+    "emberCount": 7,
+    "steamCount": 4,
+    "steamProps": {
+      "undercity": ["hydrant", "dumpster"],
+      "neon_bazaar": ["neon_sign", "vending", "hydrant"],
+      "frost_harbor": ["hydrant", "generator"],
+      "corporate": [],
+      "north_tower": []
+    }
+  }
+}

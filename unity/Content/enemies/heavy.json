@@ -1,0 +1,33 @@
+{
+  "name": "Schwerer",
+  "characters": ["heavy"],
+  "health": 150,
+  "speedPxPerSecond": 105,
+  "radiusPx": 17,
+  "body": "armor",
+  "faction": "corp",
+  "sightPx": 400,
+  "creditsMin": 12,
+  "creditsMax": 25,
+  "canBeElite": true,
+  "deathSound": "npc_death",
+  "barks": "barks.corp",
+  "brain": {
+    "type": "shooter",
+    "stance": "close",
+    "shotsPerAttack": 1
+  },
+  "attack": {
+    "weapon": "shotgun",
+    "damageFactor": 0.7,
+    "windupSeconds": 0.88,
+    "pauseMinSeconds": 2.6325,
+    "pauseMaxSeconds": 3.915,
+    "shot": {
+      "projectileSpeedPxPerSecond": 285,
+      "projectileRangePx": 430,
+      "projectilesPerShot": 4,
+      "spreadDegrees": 14.25
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Zuckerstange",
+  "description": "Süß. Wer damit tötet, heilt {lifesteal.healthPerKill} LP, höchstens alle {lifesteal.cooldownSeconds} s.",
+  "kind": "melee",
+  "tier": 3,
+  "damageType": "blunt",
+  "damage": 28,
+  "attacksPerSecond": 2.1429,
+  "knockbackPxPerSecond": 260,
+  "noiseRadiusPx": 60,
+  "color": "#e6e6e6",
+  "icon": "icons/candycane",
+  "handSprite": "weapons/candycane",
+  "sound": "melee_swing",
+  "behavior": {
+    "type": "melee_arc",
+    "reachPx": 79,
+    "arcDegrees": 120,
+    "sprite": "fx/swing_candycane"
+  },
+  "onHit": [
+    {
+      "type": "lifesteal",
+      "healthPerKill": 4,
+      "cooldownSeconds": 2
+    }
+  ]
+}

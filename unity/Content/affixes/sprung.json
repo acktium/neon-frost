@@ -1,0 +1,17 @@
+{
+  "name": "Sprungbeine",
+  "description": "Springt alle {leaper.cooldownSeconds} s auf dich zu oder weg.",
+  "color": "#ffdc5a",
+  "passives": [
+    {
+      "type": "leaper",
+      "cooldownSeconds": 4.5,
+      "meleeMinPx": 130,
+      "meleeMaxPx": 300,
+      "rangedBelowPx": 170,
+      "meleeLeapPxPerSecond": 700,
+      "rangedLeapPxPerSecond": 600,
+      "landingPauseSeconds": 0.3
+    }
+  ]
+}

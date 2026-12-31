@@ -1,0 +1,26 @@
+{
+  "name": "Klinge",
+  "characters": ["ninja"],
+  "health": 60,
+  "speedPxPerSecond": 250,
+  "radiusPx": 14,
+  "body": "flesh",
+  "faction": "corp",
+  "sightPx": 440,
+  "creditsMin": 10,
+  "creditsMax": 20,
+  "canBeElite": true,
+  "deathSound": "npc_death",
+  "barks": "barks.corp",
+  "brain": {
+    "type": "brawler",
+    "stance": "flanker"
+  },
+  "attack": {
+    "weapon": "katana",
+    "damageFactor": 0.6,
+    "windupSeconds": 0.46,
+    "pauseMinSeconds": 1.05,
+    "pauseMaxSeconds": 1.05
+  }
+}

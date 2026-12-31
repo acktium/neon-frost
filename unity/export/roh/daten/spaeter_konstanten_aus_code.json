@@ -1,0 +1,64 @@
+{
+  "_kopf": {
+    "tabelle": "spaeter_konstanten_aus_code",
+    "herkunft": "Muster KONSTANTEN in export_daten.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "anzahl": 2
+  },
+  "daten": {
+    "nahkampfCombo": {
+      "zeitfenster": {
+        "wert": 2.5,
+        "einheit": "s",
+        "quelle": "game.py:Game.melee_attack"
+      },
+      "schaden": {
+        "wert": 1.6,
+        "einheit": "Faktor beim dritten Treffer",
+        "quelle": "game.py:Game.melee_attack"
+      },
+      "partnerNaehe": {
+        "wert": 300,
+        "einheit": "px",
+        "quelle": "game.py:Game.melee_attack"
+      }
+    },
+    "quickhack": {
+      "geldautomat": {
+        "wert": [40, 8],
+        "einheit": "Credits (fest, je Ebene)",
+        "quelle": "game.py:atm_quickhack_credits"
+      },
+      "generator": {
+        "wert": [20, 4],
+        "einheit": "Credits (fest, je Ebene)",
+        "quelle": "game.py:generator_divert_credits"
+      },
+      "reichweite": {
+        "wert": 420,
+        "einheit": "px",
+        "quelle": "game.py:Game.quickhack_candidates"
+      },
+      "kostenBoss": {
+        "wert": 6,
+        "einheit": "RAM",
+        "quelle": "game.py:Game.quickhack_candidates"
+      },
+      "kostenPsycho": {
+        "wert": 5,
+        "einheit": "RAM",
+        "quelle": "game.py:Game.quickhack_candidates"
+      },
+      "kostenPanzer": {
+        "wert": 4,
+        "einheit": "RAM",
+        "quelle": "game.py:Game.quickhack_candidates"
+      },
+      "kostenSonst": {
+        "wert": 3,
+        "einheit": "RAM",
+        "quelle": "game.py:Game.quickhack_candidates"
+      }
+    }
+  }
+}

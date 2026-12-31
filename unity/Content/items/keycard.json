@@ -1,0 +1,12 @@
+{
+  "name": "Schlüsselkarte",
+  "description": "Öffnet eine verriegelte Tür oder einen Safe.",
+  "icon": "icons/keycard",
+  "shopPriceCredits": 55,
+  "lootWeight": 1,
+  "vendingWeight": 0,
+  "sound": "door_open",
+  "use": {
+    "type": "unlock"
+  }
+}

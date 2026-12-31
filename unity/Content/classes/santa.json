@@ -1,0 +1,35 @@
+{
+  "name": "Der Alte in Rot",
+  "hidden": true,
+  "order": 6,
+  "health": 120,
+  "speedPxPerSecond": 235,
+  "guns": ["giftgun"],
+  "melee": "candycane",
+  "items": ["cookie", "gluehwein"],
+  "characters": {
+    "big": "hero_big_santa",
+    "small": "hero_small_santa"
+  },
+  "portraits": {
+    "big": "ui/portrait_big_santa",
+    "small": "ui/portrait_small_santa"
+  },
+  "abilityName": "Bescherung",
+  "abilityDescription": "{ability.giftCount} Sprenggeschenke nach vorn mit je {ability.damage} Explosivschaden, {ability.packCount} Päckchen hinter dich.",
+  "abilityHint": "{ability.giftCount} Sprenggeschenke vorn, {ability.packCount} Päckchen hinten.",
+  "passiveDescription": "Ho. Ho. Ho. Keine Dauerwirkung; die Stärke sind Bescherung, Geschenkwerfer und Zuckerstange.",
+  "abilityCooldownSeconds": 10,
+  "abilitySound": "ability_gift",
+  "ability": {
+    "type": "gifts",
+    "giftCount": 5,
+    "damage": 40,
+    "radiusPx": 80,
+    "stepDegrees": 17.19,
+    "speedPxPerSecond": 430,
+    "flightSeconds": 0.8,
+    "packCount": 3,
+    "packItems": ["medkit", "ammo", "cookie", "gluehwein", "shield"]
+  }
+}

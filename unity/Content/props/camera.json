@@ -1,0 +1,25 @@
+{
+  "name": "Kamera",
+  "sprites": ["props/camera_0"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "none",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 12,
+  "body": {
+    "xPx": -5,
+    "yPx": 5,
+    "widthPx": 10,
+    "heightPx": 10
+  },
+  "camera": {
+    "rangePx": 190,
+    "detectSeconds": 1.1,
+    "forgetSeconds": 2.2
+  },
+  "breakSound": "robot_death",
+  "breakSoundFactor": 1.09
+}

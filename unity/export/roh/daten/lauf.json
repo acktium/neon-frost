@@ -1,0 +1,15 @@
+{
+  "_kopf": {
+    "tabelle": "lauf",
+    "herkunft": "data.<Name>",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Klon-Chips, Startgeld, Rückschläge je Lauf",
+    "anzahl": 4
+  },
+  "daten": {
+    "CHIPS_MAX": 2,
+    "START_CREDITS": 30,
+    "SETBACKS_MAX": 2,
+    "CHIP_PRICE": 600
+  }
+}

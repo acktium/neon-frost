@@ -1,0 +1,48 @@
+{
+  "_kopf": {
+    "tabelle": "spaeter_quickhack",
+    "herkunft": "data.QUICKHACKS, data.DISGUISE_NAME, game.*",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "anzahl": 6
+  },
+  "daten": {
+    "modi": [
+      [
+        "takeover",
+        "Übernahme",
+        "Roboter/Geschütze kämpfen kurz für euch, Kameras/Safes/Mainframe werden übernommen, Implantate werden blockiert."
+      ],
+      [
+        "short",
+        "Kurzschluss",
+        "Betäubt Gegner und legt Systeme kurz lahm; Generatoren bekommen schweren Schaden."
+      ],
+      [
+        "overheat",
+        "Überhitzung",
+        "Setzt Gegner in Brand und schmilzt Generatoren/Sicherheit; laut und sichtbar."
+      ],
+      [
+        "reset",
+        "Systemreset",
+        "Lange Betäubung ohne Schaden, Kameras aus, Safes/Mainframe leise öffnen."
+      ]
+    ],
+    "terminal": [18, 36],
+    "generatorAus": 60,
+    "generator": {
+      "1": 65,
+      "2": 95,
+      "3": 90
+    },
+    "verkleidungen": {
+      "gang": "Gang",
+      "corp": "Konzern",
+      "law": "Polizei"
+    },
+    "verstecke": {
+      "dumpster": "Müllcontainer",
+      "locker": "Spind"
+    }
+  }
+}

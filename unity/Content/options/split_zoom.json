@@ -1,0 +1,24 @@
+{
+  "name": "Zoom im geteilten Bild",
+  "help": "Etwas weiter herauszoomen, damit beide mehr Umgebung sehen.",
+  "group": "picture",
+  "order": 6,
+  "defaultChoice": "steps1",
+  "choices": [
+    {
+      "id": "steps0",
+      "name": "Gleich",
+      "value": 0
+    },
+    {
+      "id": "steps1",
+      "name": "Eine Stufe weiter",
+      "value": 1
+    },
+    {
+      "id": "steps2",
+      "name": "Zwei Stufen weiter",
+      "value": 2
+    }
+  ]
+}

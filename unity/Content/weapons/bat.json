@@ -1,0 +1,28 @@
+{
+  "name": "Nagelkeule",
+  "description": "Schleudert Gegner weg, betäubt {stun.seconds} s (Bosse nicht).",
+  "kind": "melee",
+  "tier": 1,
+  "damageType": "blunt",
+  "damage": 24,
+  "attacksPerSecond": 1.875,
+  "knockbackPxPerSecond": 380,
+  "noiseRadiusPx": 90,
+  "color": "#e6e6e6",
+  "icon": "icons/bat",
+  "handSprite": "weapons/bat",
+  "sound": "melee_swing",
+  "shopPriceCredits": 20,
+  "behavior": {
+    "type": "melee_arc",
+    "reachPx": 73,
+    "arcDegrees": 110,
+    "sprite": "fx/swing_bat"
+  },
+  "onHit": [
+    {
+      "type": "stun",
+      "seconds": 0.7
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "_kopf": {
+    "tabelle": "heiligabendmodus",
+    "herkunft": "meta.<Name>",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "Stufen nach Siegen; HEAT_HP: Leben je Stufe. Freischaltungen sind laut Triage später.",
+    "anzahl": 3
+  },
+  "daten": {
+    "HEAT_MAX": 5,
+    "HEAT_HP": 0.15,
+    "PX_PER_M": 32
+  }
+}

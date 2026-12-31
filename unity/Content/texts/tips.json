@@ -1,0 +1,33 @@
+{
+  "entries": {
+    "loading": [
+      "Wände aus Beton lassen sich sprengen, rammen oder einreißen.",
+      "Die Schadensart zählt: Schock bricht Roboter, Energie bricht Panzerung, Feuer verbrennt Fleisch.",
+      "Gefrorene Gegner zersplittern im Nahkampf.",
+      "Liegt jemand am Boden: hingehen und {hold:interact}. Allein rettet dich ein Klon-Chip.",
+      "Schlüsselkarten öffnen Türen und Safes. Wachen tragen welche.",
+      "Der Weihnachtsbaum auf dem Platz hat jedes Mal etwas für euch.",
+      "Cyberpsychos greifen ALLE an. Lasst sie für euch arbeiten.",
+      "Explosive Fässer sind Freunde. Aus der Ferne.",
+      "Lebkuchen heilt. Rentiere mögen ihn auch.",
+      "Verriegelte Türen: {hold:interact} knackt das Schloss in {doors.lockpickSeconds} s, aber man hört es. Schneller gehen Schlüsselkarte, Hack, Sprengstoff, Türöffner und Abrissbirne.",
+      "Ausweichrolle und dann Nahkampf ergibt einen Sprunghieb mit mehr Schaden und Wucht.",
+      "Ahnungslose Gegner nehmen {combat.unawareDamageFactor}-fachen Schaden. Leise lohnt sich.",
+      "Wer im Sperrbereich laut schießt, ruft Verstärkung. Aufträge ohne Alarm geben mehr Credits.",
+      "Große Zahl: Magazin, kleine Zahl: Reserve. Nachgeladen wird automatisch, mit {key:reload} sofort.",
+      "Implantate sind selten: Cyberpsychos und Bosse tragen welche.",
+      "Vorsicht: Kugeln und Explosionen treffen auch den Bruder, aber viel schwächer.",
+      "Klon-Chips retten euch, wenn niemand mehr steht: {run.chipsCoop} zu zweit, {run.chipsSolo} allein.",
+      "Heilung ist knapp: Ein Medkit ist eine Entscheidung.",
+      "Bosse lassen sich nicht einfrieren und kaum betäuben. Erholt sich einer: jetzt ran.",
+      "Cyberpsychos jagen Bewohner. Wer sie befreit, muss sie danach stoppen.",
+      "Spezialangriffe der Cyberpsychos sind angesagt: Ein Treffer bricht die Ansage.",
+      "Gepanzerte Cyberpsychos: Schock und Explosionen wirken besser als normale Kugeln."
+    ],
+    "start": [
+      "{key:fire} schießt, {key:dodge} rollt weg, {key:interact} benutzt und hilft auf.",
+      "{key:ability}: Fähigkeit eurer Klasse. Rote Ansage am Boden? Raus da!",
+      "Pfeile am Bildrand zeigen zum Auftrag. Danach gemeinsam zum Aufzug."
+    ]
+  }
+}

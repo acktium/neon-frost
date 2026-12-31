@@ -1,0 +1,25 @@
+{
+  "name": "Labortank",
+  "sprites": ["props/lab_tank_0", "props/lab_tank_1", "props/lab_tank_2"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "high",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 45,
+  "body": {
+    "xPx": -17,
+    "yPx": -9,
+    "widthPx": 34,
+    "heightPx": 28
+  },
+  "light": {
+    "xPx": 0,
+    "yPx": -0.8,
+    "radiusPx": 120,
+    "intensity": 0.6,
+    "colors": ["#5affaa"]
+  }
+}

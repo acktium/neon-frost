@@ -1,0 +1,15 @@
+{
+  "name": "Brandsatz",
+  "description": "Angriffe setzen in Brand. Explodiert beim Tod mit {death_explosion.damage} Schaden, also Abstand halten.",
+  "color": "#ff8228",
+  "passives": [
+    {
+      "type": "fire_attacks"
+    },
+    {
+      "type": "death_explosion",
+      "radiusPx": 75,
+      "damage": 22
+    }
+  ]
+}

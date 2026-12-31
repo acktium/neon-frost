@@ -1,0 +1,17 @@
+{
+  "name": "Gefangener",
+  "characters": ["hostage"],
+  "health": 40,
+  "speedPxPerSecond": 150,
+  "radiusPx": 14,
+  "body": "flesh",
+  "faction": "civil",
+  "sightPx": 380,
+  "creditsMin": 0,
+  "creditsMax": 6,
+  "deathSound": "npc_death",
+  "barks": "barks.hostage",
+  "brain": {
+    "type": "captive"
+  }
+}

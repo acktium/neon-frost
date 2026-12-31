@@ -1,0 +1,892 @@
+{
+  "_kopf": {
+    "tabelle": "texte_code_events",
+    "herkunft": "Zeichenketten in events.py",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "%s/%d = eingesetzter Wert, {...} = Ausdruck der Vorlage. farbe RGB, wenn fest angegeben. pruefen: nennt wohl eine spätere oder weggelassene Mechanik. Bruchstücke möglich.",
+    "anzahl": 117
+  },
+  "daten": [
+    {
+      "text": "VERDACHT",
+      "art": "Text",
+      "quellen": [
+        "events:wanted_hud"
+      ]
+    },
+    {
+      "text": "Wache Zeugen mit Sichtlinie melden",
+      "art": "Text",
+      "quellen": [
+        "events:wanted_hud"
+      ]
+    },
+    {
+      "text": "MAXTAC JAGT EUCH",
+      "art": "Text",
+      "quellen": [
+        "events:wanted_hud"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Verstecken hilft nicht mehr",
+      "art": "Text",
+      "quellen": [
+        "events:wanted_hud"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "POSITION BEKANNT",
+      "art": "Text",
+      "quellen": [
+        "events:wanted_hud",
+        "events:Events.knowledge_label"
+      ]
+    },
+    {
+      "text": "Polizei weiß immer, wo ihr seid",
+      "art": "Text",
+      "quellen": [
+        "events:wanted_hud"
+      ]
+    },
+    {
+      "text": "GESICHTET",
+      "art": "Text",
+      "quellen": [
+        "events:wanted_hud"
+      ]
+    },
+    {
+      "text": "Gesehen: Zeit läuft nicht ab",
+      "art": "Text",
+      "quellen": [
+        "events:wanted_hud"
+      ]
+    },
+    {
+      "text": "SUCHE AM LETZTEN ORT",
+      "art": "Text",
+      "quellen": [
+        "events:wanted_hud",
+        "events:Events.knowledge_label"
+      ]
+    },
+    {
+      "text": "letzter Ort",
+      "art": "Text",
+      "quellen": [
+        "events:wanted_hud"
+      ]
+    },
+    {
+      "text": "Stern fällt in %ds · %s · weiter %d%%",
+      "art": "Text",
+      "quellen": [
+        "events:wanted_hud"
+      ]
+    },
+    {
+      "text": "Grund: ",
+      "art": "Text",
+      "quellen": [
+        "events:draw_wanted"
+      ]
+    },
+    {
+      "text": "Fahndung übernommen: %d Sterne. Polizei kennt euren Start nicht.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.on_floor"
+      ],
+      "farbe": [255, 170, 120]
+    },
+    {
+      "text": "Zu teuer!",
+      "art": "Schwebetext",
+      "quellen": [
+        "events:Events.pay"
+      ],
+      "farbe": [255, 120, 120]
+    },
+    {
+      "text": "Norden",
+      "art": "Text",
+      "quellen": [
+        "events:Events.compass"
+      ]
+    },
+    {
+      "text": "Süden",
+      "art": "Text",
+      "quellen": [
+        "events:Events.compass"
+      ]
+    },
+    {
+      "text": "Westen",
+      "art": "Text",
+      "quellen": [
+        "events:Events.compass"
+      ]
+    },
+    {
+      "text": "Osten",
+      "art": "Text",
+      "quellen": [
+        "events:Events.compass"
+      ]
+    },
+    {
+      "text": "Eine Bar: Drinks, Gerüchte, Aufträge - Reden lohnt sich.",
+      "art": "Text",
+      "quellen": [
+        "events:Events.populate"
+      ]
+    },
+    {
+      "text": "+ DOC",
+      "art": "Text",
+      "quellen": [
+        "events:Events.populate"
+      ]
+    },
+    {
+      "text": "Straßendoc: heilt, Klon-Chip, Schwarzmarkt-Implantate (eins pro Ebene).",
+      "art": "Text",
+      "quellen": [
+        "events:Events.populate"
+      ]
+    },
+    {
+      "text": "Waffenhändler",
+      "art": "Text",
+      "quellen": [
+        "events:Events.populate"
+      ]
+    },
+    {
+      "text": "WAFFEN",
+      "art": "Text",
+      "quellen": [
+        "events:Events.populate"
+      ]
+    },
+    {
+      "text": "Waffenhändler: drei Waffen, Munition - daneben Panzerplatten.",
+      "art": "Text",
+      "quellen": [
+        "events:Events.populate"
+      ]
+    },
+    {
+      "text": "RÜSTUNG",
+      "art": "Text",
+      "quellen": [
+        "events:Events.populate"
+      ]
+    },
+    {
+      "text": "SPENDENBOX",
+      "art": "Text",
+      "quellen": [
+        "events:Events.populate"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "GLÜCK",
+      "art": "Text",
+      "quellen": [
+        "events:Events.add_slot"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Glücksautomat: für diese Ebene leer",
+      "art": "Text",
+      "quellen": [
+        "events:Events.prop_label"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Glücksautomat: fehlen %d Cr (hast %d)",
+      "art": "Text",
+      "quellen": [
+        "events:Events.prop_label"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Glücksautomat (%d Cr) - noch %d Spiele",
+      "art": "Text",
+      "quellen": [
+        "events:Events.prop_label"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Spendenbox (%d Cr): Weihnachtssegen für diese Ebene",
+      "art": "Text",
+      "quellen": [
+        "events:Events.prop_label"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Knast leise hacken: Cyberpsychos befreien (%d Cr, %s, X = anderer Hack)",
+      "art": "Text",
+      "quellen": [
+        "events:Events.prop_label"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Hochsicherheits-Knast: leer · X = anderer Hack",
+      "art": "Text",
+      "quellen": [
+        "events:Events.prop_label"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Niete",
+      "art": "Text",
+      "quellen": [
+        "events:Events.prop_interact"
+      ]
+    },
+    {
+      "text": "JACKPOT am Glücksautomaten: %d Cr Auszahlung, netto %+d Cr!",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.prop_interact"
+      ],
+      "pruefen": true,
+      "farbe": [255, 220, 120]
+    },
+    {
+      "text": "Weihnachtssegen: erster gefallener Bruder steht einmal mit %d%% Leben auf (nur diese Ebene).",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.prop_interact"
+      ],
+      "pruefen": true,
+      "farbe": [255, 220, 140]
+    },
+    {
+      "text": "Bar",
+      "art": "Text",
+      "quellen": [
+        "events:Events.wine_tip_pending",
+        "events:Events.npc_interact"
+      ]
+    },
+    {
+      "text": "fehlen %d Cr (hast %d)",
+      "art": "Text",
+      "quellen": [
+        "events:Events._pay_note"
+      ]
+    },
+    {
+      "text": "danach %d Cr übrig",
+      "art": "Text",
+      "quellen": [
+        "events:Events._pay_note"
+      ]
+    },
+    {
+      "text": "Bestechen (%d Cr): Fahndung löschen",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Bestechen (%d Cr): Türen auf, Augen zu",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Glühwein-Spezial (%d Cr): +%d LP, +%d%% Schaden %d s",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Info kaufen (%d Cr): Geheimraum auf Karte, falls vorhanden",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Schlüsselkarte kaufen (%d Cr)",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Auftrag: %d Gang-Mitglieder für %d Cr",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Auftrag: %d/%d Gang-Mitglieder",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Reden",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Anheuern (%d Cr): kämpft diese Ebene für euch",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Zusammenflicken (%d Cr): alle Stehenden voll heilen",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Klon-Chip (%d Cr) - nur einer pro Lauf",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Munition auffüllen (%d Cr)",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Munition voll (nichts zu kaufen)",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Panzerplatten (%d Cr): +%d Schild",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Schild fast voll (nichts zu kaufen)",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Dem Weihnachtsmann aufhelfen",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Zuhören: %d Cr spenden, +%d LP für Stehende",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_label"
+      ]
+    },
+    {
+      "text": "Der Beamte steckt die Credits ein. Fahndung gelöscht.",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_interact"
+      ]
+    },
+    {
+      "text": "Wache bestochen: %d Türen offen, er sieht weg.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.npc_interact"
+      ],
+      "farbe": [120, 255, 200]
+    },
+    {
+      "text": "Prost! +%d",
+      "art": "Schwebetext",
+      "quellen": [
+        "events:Events.npc_interact"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Der Doc",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_interact"
+      ]
+    },
+    {
+      "text": "Der Waffenhändler",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_interact"
+      ]
+    },
+    {
+      "text": "Barkeeper: \"%s sitzt %s von hier.\"",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.npc_interact"
+      ],
+      "farbe": [255, 210, 150]
+    },
+    {
+      "text": "Barkeeper: \"%s\"",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.npc_interact"
+      ],
+      "farbe": [255, 210, 150]
+    },
+    {
+      "text": "Info: Geheimraum auf der Karte markiert (M).",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_interact"
+      ]
+    },
+    {
+      "text": " Euer Ziel \"%s\" steckt %s.",
+      "art": "Text",
+      "quellen": [
+        "events:Events.npc_interact"
+      ]
+    },
+    {
+      "text": "+ Schlüsselkarte",
+      "art": "Schwebetext",
+      "quellen": [
+        "events:Events.npc_interact"
+      ],
+      "farbe": [220, 255, 220]
+    },
+    {
+      "text": "Nebenauftrag: %d Gang-Mitglieder ausschalten - %d Credits.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.npc_interact"
+      ],
+      "farbe": [255, 220, 120]
+    },
+    {
+      "text": "Fixerin: \"%s\"",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.npc_interact"
+      ],
+      "farbe": [255, 210, 150]
+    },
+    {
+      "text": "Die Söldnerin kämpft auf dieser Ebene für euch.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.npc_interact"
+      ],
+      "pruefen": true,
+      "farbe": [120, 255, 160]
+    },
+    {
+      "text": "Panzerplatten +%d",
+      "art": "Schwebetext",
+      "quellen": [
+        "events:Events.npc_interact"
+      ],
+      "farbe": [150, 200, 255]
+    },
+    {
+      "text": "Warm ums Herz: +%d",
+      "art": "Schwebetext",
+      "quellen": [
+        "events:Events.npc_interact"
+      ],
+      "farbe": [255, 220, 140]
+    },
+    {
+      "text": "Position bekannt",
+      "art": "Text",
+      "quellen": [
+        "events:Events.knowledge_label"
+      ]
+    },
+    {
+      "text": "FALSCHES SIGNAL",
+      "art": "Text",
+      "quellen": [
+        "events:Events.knowledge_label"
+      ]
+    },
+    {
+      "text": "sie suchen am falschen Ort",
+      "art": "Text",
+      "quellen": [
+        "events:Events.knowledge_label"
+      ]
+    },
+    {
+      "text": "letzter echter Ort",
+      "art": "Text",
+      "quellen": [
+        "events:Events.knowledge_label"
+      ]
+    },
+    {
+      "text": "SUCHE AM ALTEN ORT",
+      "art": "Text",
+      "quellen": [
+        "events:Events.knowledge_label"
+      ]
+    },
+    {
+      "text": "alter Suchbereich",
+      "art": "Text",
+      "quellen": [
+        "events:Events.knowledge_label"
+      ]
+    },
+    {
+      "text": "KEINE SICHTUNG",
+      "art": "Text",
+      "quellen": [
+        "events:Events.knowledge_label"
+      ]
+    },
+    {
+      "text": "kein Ort bekannt, breite Suche",
+      "art": "Text",
+      "quellen": [
+        "events:Events.knowledge_label"
+      ]
+    },
+    {
+      "text": "ZEUG·IN MELDET!",
+      "art": "Schwebetext",
+      "quellen": [
+        "events:Events.on_crime"
+      ],
+      "farbe": [255, 190, 120]
+    },
+    {
+      "text": "%d Zeugen haben es gesehen. Noch ist es nur ein Verdacht.",
+      "art": "Text",
+      "quellen": [
+        "events:Events.on_crime"
+      ]
+    },
+    {
+      "text": "Ein Zeuge hat es gesehen. Noch ist es nur ein Verdacht.",
+      "art": "Text",
+      "quellen": [
+        "events:Events.on_crime"
+      ]
+    },
+    {
+      "text": "Polizei-Funk meldet den Angriff. Euren Ort kennt sie nicht.",
+      "art": "Text",
+      "quellen": [
+        "events:Events.on_crime"
+      ]
+    },
+    {
+      "text": "Niemand hat es gesehen. Nur Gerüchte: Verdacht steigt ein wenig.",
+      "art": "Text",
+      "quellen": [
+        "events:Events.on_crime"
+      ]
+    },
+    {
+      "text": "Diebstahl",
+      "art": "Text",
+      "quellen": [
+        "events:Events.on_crime"
+      ]
+    },
+    {
+      "text": "Polizist ",
+      "art": "Text",
+      "quellen": [
+        "events:Events.on_crime"
+      ]
+    },
+    {
+      "text": "Zivilist ",
+      "art": "Text",
+      "quellen": [
+        "events:Events.on_crime"
+      ]
+    },
+    {
+      "text": "getötet",
+      "art": "Text",
+      "quellen": [
+        "events:Events.on_crime"
+      ]
+    },
+    {
+      "text": "Fahndungsstufe %d: %s.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.on_crime",
+        "events:Events.on_psycho_kill"
+      ],
+      "farbe": [255, 120, 120]
+    },
+    {
+      "text": "MaxTac hält euch für Cyberpsychos. Terminator-Polizei ist unterwegs.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.on_crime"
+      ],
+      "pruefen": true,
+      "farbe": [255, 80, 80]
+    },
+    {
+      "text": "Die Streife zieht ab.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.stand_down",
+        "events:Events.update_police_cars"
+      ],
+      "farbe": [160, 220, 255]
+    },
+    {
+      "text": "Ein Stern weniger: jetzt %d. Verstecken hilft.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.update_wanted"
+      ],
+      "pruefen": true,
+      "farbe": [160, 220, 255]
+    },
+    {
+      "text": "Die Fahndung wurde eingestellt.",
+      "art": "Text",
+      "quellen": [
+        "events:Events.update_wanted"
+      ]
+    },
+    {
+      "text": "Streife",
+      "art": "Text",
+      "quellen": [
+        "events:Events.update_wanted"
+      ]
+    },
+    {
+      "text": "Zwei Streifenwagen",
+      "art": "Text",
+      "quellen": [
+        "events:Events.update_wanted"
+      ]
+    },
+    {
+      "text": "SEK mit Straßensperre",
+      "art": "Text",
+      "quellen": [
+        "events:Events.update_wanted"
+      ]
+    },
+    {
+      "text": "MAXTAC mit Terminator-Polizei",
+      "art": "Text",
+      "quellen": [
+        "events:Events.update_wanted"
+      ],
+      "pruefen": true
+    },
+    {
+      "text": "Fahndung: %s in %d s, %s.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.update_wanted"
+      ],
+      "farbe": [255, 150, 120]
+    },
+    {
+      "text": "Die Polizei kommt zu Fuß - %s.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.foot_patrol"
+      ],
+      "farbe": [255, 150, 120]
+    },
+    {
+      "text": "Fahndung eingestellt - die Streife dreht wieder ab.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.unload_cops"
+      ],
+      "farbe": [160, 220, 255]
+    },
+    {
+      "text": "Es brennt! Die Feuerwehr ist alarmiert.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.start_incident"
+      ],
+      "farbe": [255, 170, 90]
+    },
+    {
+      "text": "Laden gerettet - heute 30 % Rabatt auf alles.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.update_incident"
+      ],
+      "farbe": [120, 255, 200]
+    },
+    {
+      "text": "Schutzgeld-Erpressung im Laden - Helfen bringt Rabatt.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.update_incident"
+      ],
+      "farbe": [255, 200, 120]
+    },
+    {
+      "text": "Die Gang hat abkassiert - der Laden wird teurer.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.update_incident"
+      ],
+      "farbe": [255, 170, 120]
+    },
+    {
+      "text": "Nebenauftrag erledigt: die Fixerin überweist %d Credits.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.scan"
+      ],
+      "farbe": [255, 220, 120]
+    },
+    {
+      "text": "INFIZIERT",
+      "art": "Schwebetext",
+      "quellen": [
+        "events:Events.scan"
+      ],
+      "farbe": [170, 255, 120]
+    },
+    {
+      "text": "Der Doc packt das andere Implantat weg - eins pro Ebene.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.scan"
+      ],
+      "farbe": [200, 230, 255]
+    },
+    {
+      "text": "Ein Weihnachtswunder: %s steht wieder auf!",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.scan"
+      ],
+      "farbe": [255, 220, 140]
+    },
+    {
+      "text": "Cyberpsycho tötet Bewohner! Polizei und MaxTac reagieren auf ihn.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.on_psycho_kill"
+      ],
+      "pruefen": true,
+      "farbe": [255, 80, 80]
+    },
+    {
+      "text": "Cyberpsycho wütet unter Bewohnern. Stoppt ihn, sonst kommen Polizei und MaxTac.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.update_psychos"
+      ],
+      "pruefen": true,
+      "farbe": [255, 90, 90]
+    },
+    {
+      "text": "Befreite Cyberpsychos erhöhen die Fahndung auf %d Sterne.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.update_psychos"
+      ],
+      "farbe": [255, 120, 120]
+    },
+    {
+      "text": "Polizei-Antwort auf Cyberpsycho: %s.",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.update_psychos"
+      ],
+      "farbe": [120, 170, 255]
+    },
+    {
+      "text": "MaxTac mit Terminator-Polizei",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.update_psychos"
+      ],
+      "pruefen": true,
+      "farbe": [120, 170, 255]
+    },
+    {
+      "text": "SEK und Streife",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.update_psychos"
+      ],
+      "farbe": [120, 170, 255]
+    },
+    {
+      "text": "Klon-Tank gebrochen! In %d s steigt etwas heraus - Abstand!",
+      "art": "Meldung",
+      "quellen": [
+        "events:Events.update_tanks"
+      ],
+      "farbe": [170, 255, 120]
+    },
+    {
+      "text": "Fehllieferung!",
+      "art": "Schwebetext",
+      "quellen": [
+        "events:Events.update"
+      ],
+      "farbe": [255, 220, 140]
+    },
+    {
+      "text": "Informantin",
+      "art": "Text",
+      "quellen": [
+        "events:Events.draw_top"
+      ]
+    }
+  ]
+}

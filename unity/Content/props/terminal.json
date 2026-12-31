@@ -1,0 +1,33 @@
+{
+  "name": "Terminal",
+  "sprites": ["props/terminal_0"],
+  "blocksMovement": true,
+  "blocksBullets": true,
+  "blocksSight": false,
+  "cover": "high",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 50,
+  "body": {
+    "xPx": -17,
+    "yPx": -5,
+    "widthPx": 34,
+    "heightPx": 22
+  },
+  "light": {
+    "xPx": 0,
+    "yPx": -0.8,
+    "radiusPx": 110,
+    "intensity": 0.55,
+    "colors": ["#5affc8"]
+  },
+  "interaction": {
+    "kind": "terminal",
+    "holdSeconds": 2.5,
+    "creditsMin": 12,
+    "creditsMax": 30
+  },
+  "breakSound": "robot_death",
+  "breakSoundFactor": 1.09
+}

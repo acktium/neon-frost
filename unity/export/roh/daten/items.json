@@ -1,0 +1,109 @@
+{
+  "_kopf": {
+    "tabelle": "items",
+    "herkunft": "data.ITEMS, data.USABLE, const.ITEMS, game.LOOT_ITEMS, game.ITEM_*/EMP_*/TREE_HEAL/HOBO_*",
+    "einheiten": "Längen px (48 px = 1 Kachel), Zeiten s, Tempo px/s, Winkel wie angegeben, y zeigt nach unten, Farben RGB 0-255, Anteile 0-1",
+    "hinweis": "price: Grundpreis in Credits aus data.ITEMS; Ladenpreise stehen in preise.json",
+    "anzahl": 5
+  },
+  "daten": {
+    "taschenitems": {
+      "medkit": {
+        "name": "Medkit",
+        "desc": "Heilt 55 LP. Selten - gut überlegen, wann.",
+        "price": 40
+      },
+      "grenade": {
+        "name": "Splittergranate",
+        "desc": "Werfen. Bumm. Wände und verriegelte Türen weg.",
+        "price": 35
+      },
+      "emp": {
+        "name": "EMP-Granate",
+        "desc": "Roboter/Geschütze/Kameras 20 s lahm, Generator 65 Schaden + 20 s aus, öffnet verriegelte Türen.",
+        "price": 35
+      },
+      "molotov": {
+        "name": "Molotow",
+        "desc": "Feuerteppich.",
+        "price": 30
+      },
+      "keycard": {
+        "name": "Schlüsselkarte",
+        "desc": "Öffnet eine verschlossene Tür oder einen Safe.",
+        "price": 45
+      },
+      "cookie": {
+        "name": "Lebkuchen",
+        "desc": "Heilt 12 LP. Rentiere lieben ihn.",
+        "price": 10
+      },
+      "gluehwein": {
+        "name": "Glühwein",
+        "desc": "Heilt 20 LP, 20s +40% Schaden, leicht wackelig.",
+        "price": 25
+      },
+      "stim": {
+        "name": "Stim",
+        "desc": "15 s: +25% Tempo, Fähigkeit lädt doppelt so schnell.",
+        "price": 30
+      },
+      "shield": {
+        "name": "Schildzelle",
+        "desc": "+35 Schild (höchstens 60).",
+        "price": 45
+      }
+    },
+    "benutzbar": [
+      "medkit",
+      "grenade",
+      "emp",
+      "molotov",
+      "keycard",
+      "cookie",
+      "gluehwein",
+      "stim",
+      "shield"
+    ],
+    "fundarten": [
+      "medkit",
+      "grenade",
+      "emp",
+      "molotov",
+      "keycard",
+      "cookie",
+      "gluehwein",
+      "stim",
+      "shield",
+      "datachip",
+      "credits",
+      "ammo",
+      "mod"
+    ],
+    "beuteliste": [
+      "medkit",
+      "medkit",
+      "grenade",
+      "emp",
+      "molotov",
+      "cookie",
+      "cookie",
+      "gluehwein",
+      "stim",
+      "shield",
+      "keycard"
+    ],
+    "wirkung": {
+      "ITEM_WINE_SECONDS": 20,
+      "ITEM_STIM_SECONDS": 15,
+      "ITEM_BUFF_MIN_GAIN": 1,
+      "EMP_RADIUS": 210,
+      "EMP_PROP_RADIUS": 230,
+      "EMP_DISABLE_SECONDS": 20,
+      "EMP_GENERATOR_DAMAGE": 65,
+      "TREE_HEAL": 30,
+      "HOBO_PRICE": 10,
+      "HOBO_HEAL": 10
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Sofa",
+  "sprites": ["props/sofa_0", "props/sofa_1", "props/sofa_2"],
+  "blocksMovement": true,
+  "blocksBullets": false,
+  "blocksSight": false,
+  "cover": "low",
+  "footprintTilesX": 1,
+  "footprintTilesY": 1,
+  "destructible": true,
+  "health": 50,
+  "body": {
+    "xPx": -30,
+    "yPx": -12,
+    "widthPx": 60,
+    "heightPx": 30
+  }
+}
