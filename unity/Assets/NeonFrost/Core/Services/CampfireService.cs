@@ -11,17 +11,29 @@ using NeonFrost.Core.Systems;
 namespace NeonFrost.Core.Services
 {
     /// <summary>
-    /// Stellt am Lagerfeuer die eine Frage der Rast, verbucht die Antwort im Stadtgedächtnis und lässt es auf der Ebene wirken.
+    /// Stellt am Lagerfeuer die eine Frage der Rast und auf der Spitze die letzte, verbucht die Antwort im Stadtgedächtnis und
+    /// lässt es auf der Ebene wirken.
     /// Wer dort einen Preis, eine Tat oder das Leben eines Gegners rechnet, fragt hier nach dem Faktor.
     /// </summary>
     internal static class CampfireService
     {
+        /// <summary>Wahr, sobald die oberste Ebene geschafft ist: Dann bleibt nur noch die Abstimmung auf der Spitze.</summary>
+        public static bool IsAtSummit(ContentDb content, RunState run)
+        {
+            return run.HighestFloorDone >= content.Tuning.Run.FloorCount;
+        }
+
         /// <summary>
         /// Frage dieser Rast; null, wenn sie beantwortet ist oder die nächste Ebene schon einmal geschafft war. Sie folgt allein aus
         /// der Ebene, darum fragt auch ein Spielstand von früher richtig.
         /// </summary>
         public static CampfireQuestionDef QuestionOf(ContentDb content, RunState run)
         {
+            if (IsAtSummit(content, run))
+            {
+                return run.Ending.Length == 0 ? content.Tuning.Endings.Summit : null;
+            }
+
             if (run.Floor <= run.HighestFloorDone || run.City.DecisionFor(run.Floor) != null)
             {
                 return null;

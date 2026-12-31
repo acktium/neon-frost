@@ -14,7 +14,12 @@ namespace NeonFrost.Core.Api
         /// <summary>Aufzugfahrt zwischen zwei Etagen; FinishRide beendet sie.</summary>
         Elevator,
 
+        /// <summary>Der letzte Boss ist besiegt: Auf der Spitze stimmen die Brüder ab (Decide), danach folgt Victory.</summary>
+        Summit,
+
         GameOver,
+
+        /// <summary>Gewonnen; RunState.Ending nennt das Ende.</summary>
         Victory
     }
 
@@ -39,7 +44,7 @@ namespace NeonFrost.Core.Api
         /// <summary>Aufzugfahrt zu Ende oder übersprungen: Die nächste Etage beginnt.</summary>
         FinishRide,
 
-        /// <summary>Am Lagerfeuer: beide haben abgestimmt, Kai für Answer, Milo für OtherAnswer.</summary>
+        /// <summary>Am Lagerfeuer und auf der Spitze: beide haben abgestimmt, Kai für Answer, Milo für OtherAnswer.</summary>
         Decide
     }
 
@@ -51,7 +56,7 @@ namespace NeonFrost.Core.Api
         public readonly string Key;
         public readonly RunOptions Options;
 
-        /// <summary>Stimme zur Frage am Lagerfeuer: 0 oder 1.</summary>
+        /// <summary>Stimme zur gemeinsamen Frage: 0 oder 1.</summary>
         public readonly int Answer;
 
         public readonly int OtherAnswer;

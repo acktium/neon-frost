@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NeonFrost.Core.Api;
+using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
 using NeonFrost.Presentation.App;
@@ -8,7 +9,7 @@ using NeonFrost.Presentation.Hud;
 
 namespace NeonFrost.Presentation.Menu.Screens
 {
-    /// <summary>Zeigt das Ende eines Laufs: beim Sieg erst den Ausklang, dann die Statistik und wie es weitergeht.</summary>
+    /// <summary>Zeigt das Ende eines Laufs: beim Sieg erst den Ausklang des Endes, dann die Statistik und wie es weitergeht.</summary>
     public sealed class EndScreen : Screen
     {
         private const float LockSeconds = 0.5f;
@@ -20,8 +21,19 @@ namespace NeonFrost.Presentation.Menu.Screens
         private const string HeroesId = "heroes";
         private const string MenuId = "menu";
 
-        private readonly bool _isVictory;
+        private static readonly RectF EndingBox = new RectF(40f, 148f, 320f, 190f);
+
+        // Beim Verlieren null, wie alles, was nur zu einem Ende gehört.
+        private readonly EndingDef _ending;
         private readonly Dialogue _outro;
+        private readonly SnowFall _snow;
+        private readonly EndingLights _lights;
+        private readonly string _seenLine;
+        private readonly string _unlockLine;
+        private readonly bool _isNewEnding;
+        private readonly TextBlock _unlockBlock = new TextBlock();
+        private readonly string _title;
+        private readonly Rgba _color;
         private readonly MenuList _list;
         private readonly string _line;
         private readonly string _record;
@@ -35,26 +47,45 @@ namespace NeonFrost.Presentation.Menu.Screens
         {
             _record = services.Texts.Get("menu.new_record");
             _profileLine = LineOf(services.Texts, profile);
-            _isVictory = session.Phase == SessionPhase.Victory;
             UiTexts texts = services.Texts;
-            _outro = _isVictory ? new Dialogue(texts.All("dialogs.outro"), services.Content.Tuning.Menu) : null;
-            _line = _isVictory ? UnlockLine(profile) : texts.Get("menu.over_text", session.Run.Floor);
+            _ending = services.Content.Tuning.Endings.Find(session.Run.Ending);
+            _color = _ending == null ? HudStyle.Danger : EndingLights.ColorOf(_ending);
+            _title = texts.Get(_ending == null ? "menu.over_title" : "endings." + _ending.Id + "_title");
+            _line = _ending == null ? texts.Get("menu.over_text", session.Run.Floor) : texts.Get("endings." + _ending.Id + "_line");
+            if (_ending != null)
+            {
+                MenuTuning tuning = services.Content.Tuning.Menu;
+                _outro = new Dialogue(texts.All("endings." + _ending.Id), tuning);
+                _snow = new SnowFall(tuning, tuning.SnowFlakes, Rgba.White, _ending.SnowWindFactor);
+                _lights = new EndingLights(services, _ending);
+                _unlockLine = UnlockLine(profile);
+                _seenLine = SeenEndings.Count(services, profile);
+                _isNewEnding = profile.Endings.TryGetValue(_ending.Id, out int times) && times == 1;
+            }
+
             var entries = new[]
             {
                 MenuEntry.Action(AgainId, texts.Get("menu.again")), MenuEntry.Action(HeroesId, texts.Get("menu.new_heroes")),
                 MenuEntry.Action(MenuId, texts.Get("menu.to_menu"))
             };
-            _box = new RectF(390f, 148f, 500f, 28f + _statistics.Count * RowHeight);
             _list = new MenuList(entries, new RectF(425f, 500f, 430f, 132f), ScreenArt.Style(services, HudStyle.Amber));
             CollectStatistics(session.Run, records);
+            _box = new RectF(390f, 148f, 500f, 28f + _statistics.Count * RowHeight);
         }
 
         public override void Paint(List<UiItem> ui)
         {
-            UiTexts texts = Services.Texts;
-            if (_isVictory)
+            if (_ending != null)
             {
-                CityDawn.Paint(ui, Services, Age, (byte)(_outro.IsDone ? 150 : 90));
+                CityDawn.Paint(ui, Services, _ending, _snow, Age, (byte)(_outro.IsDone ? 150 : 90));
+                _lights.Paint(ui, Age);
+                if (!_outro.IsDone)
+                {
+                    _outro.Paint(ui, new RectF(140f, 200f, 1000f, 300f));
+                    return;
+                }
+
+                PaintEnding(ui);
             }
             else
             {
@@ -63,15 +94,9 @@ namespace NeonFrost.Presentation.Menu.Screens
                 ui.Add(UiItem.Panel(ScreenArt.Whole, new Rgba(96, 12, 26, 70)));
             }
 
-            if (_isVictory && !_outro.IsDone)
-            {
-                _outro.Paint(ui, new RectF(140f, 200f, 1000f, 300f));
-                return;
-            }
-
-            PaintTitle(ui, texts.Get(_isVictory ? "menu.victory_title" : "menu.over_title"));
+            PaintTitle(ui);
             ui.Add(TextFit.Line(new RectF(140f, 108f, 1000f, 30f), _line, HudStyle.NormalFont + 3f, HudStyle.Amber, UiAlign.Center));
-            NeonFrame.Box(ui, Services.Icons, _box, _isVictory ? HudStyle.Amber : HudStyle.Danger);
+            NeonFrame.Box(ui, Services.Icons, _box, _ending != null ? HudStyle.Amber : HudStyle.Danger);
             for (int i = 0; i < _statistics.Count; i++)
             {
                 float top = _box.Y + 14f + i * RowHeight;
@@ -100,18 +125,33 @@ namespace NeonFrost.Presentation.Menu.Screens
             _list.Paint(ui, Services.Seconds);
         }
 
+        // Neben der Statistik: welches Ende es war, wie viele sie kennen und was der Sieg freischaltet.
+        private void PaintEnding(List<UiItem> ui)
+        {
+            UiTexts texts = Services.Texts;
+            float left = EndingBox.X + 20f;
+            float width = EndingBox.Width - 40f;
+            NeonFrame.Box(ui, Services.Icons, EndingBox, _color);
+            ui.Add(UiItem.Text(new RectF(left, EndingBox.Y + 12f, width, 24f), texts.Get(_isNewEnding ? "endings.new" : "endings.title"),
+                HudStyle.NormalFont, _isNewEnding ? HudStyle.Amber : HudStyle.Dim));
+            ui.Add(TextFit.Line(new RectF(left, EndingBox.Y + 36f, width, 32f), texts.Get("endings." + _ending.Id + "_name"),
+                HudStyle.BigFont, _color, isBold: true));
+            ui.Add(TextFit.Line(new RectF(left, EndingBox.Y + 70f, width, 26f), _seenLine, HudStyle.NormalFont, HudStyle.Text));
+            _unlockBlock.Paint(ui, _unlockLine, new RectF(left, EndingBox.Y + 104f, width, 80f), HudStyle.NormalFont, HudStyle.Amber);
+        }
+
         // Beim Verlieren steht ein kalter Schatten neben der roten Schrift, wie eine defekte Leuchtreklame.
-        private void PaintTitle(List<UiItem> ui, string title)
+        private void PaintTitle(List<UiItem> ui)
         {
             const float size = 62f;
             var place = new RectF(60f, 30f, 1160f, 74f);
-            if (!_isVictory)
+            if (_ending == null)
             {
                 var shadow = new RectF(place.X + 3f, place.Y + 2f, place.Width, place.Height);
-                ui.Add(TextFit.Line(shadow, title, size, new Rgba(60, 200, 255, 110), UiAlign.Center, isBold: true));
+                ui.Add(TextFit.Line(shadow, _title, size, new Rgba(60, 200, 255, 110), UiAlign.Center, isBold: true));
             }
 
-            ui.Add(TextFit.Line(place, title, size, _isVictory ? HudStyle.Amber : HudStyle.Danger, UiAlign.Center, isBold: true));
+            ui.Add(TextFit.Line(place, _title, size, _color, UiAlign.Center, isBold: true));
         }
 
         protected override FlowStep Step(in ScreenInput input)

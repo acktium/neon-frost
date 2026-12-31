@@ -22,11 +22,16 @@ namespace NeonFrost.Presentation.Menu.Screens
         private readonly float _wind;
         private readonly Rgba _color;
 
-        public SnowFall(MenuTuning tuning, int count, Rgba color)
+        public SnowFall(MenuTuning tuning, int count, Rgba color) : this(tuning, count, color, tuning.SnowWindFactor)
+        {
+        }
+
+        /// <param name="wind">Seitliches Tempo als Anteil des Falltempos.</param>
+        public SnowFall(MenuTuning tuning, int count, Rgba color, float wind)
         {
             _color = color;
             var random = new Rng(Seed);
-            _wind = tuning.SnowWindFactor;
+            _wind = wind;
             _flakes = new Flake[count];
             for (int i = 0; i < count; i++)
             {

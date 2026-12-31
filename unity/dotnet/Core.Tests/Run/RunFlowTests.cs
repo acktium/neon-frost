@@ -37,6 +37,8 @@ namespace NeonFrost.Core.Tests.Run
                 }
             }
 
+            Assert.That(session.Phase, Is.EqualTo(SessionPhase.Summit));
+            Assert.That(session.Execute(RunCommand.Decide(0, 0)).IsDone, Is.True);
             Assert.That(session.Phase, Is.EqualTo(SessionPhase.Victory));
             Assert.That(session.Run.Statistics.FloorsDone, Is.EqualTo(content.Tuning.Run.FloorCount));
             Assert.That(session.CreateSave(), Is.Null);

@@ -21,6 +21,7 @@ namespace NeonFrost.Core.Defs.Tuning
             Combat = Read(open, "combat", r => new CombatTuning(r));
             Doors = Read(open, "doors", r => new DoorTuning(r));
             Economy = Read(open, "economy", r => new EconomyTuning(r));
+            Endings = Read(open, "endings", r => new EndingTuning(r));
             Enemies = Read(open, "enemies", r => new EnemyTuning(r));
             Feedback = Read(open, "feedback", r => new FeedbackTuning(r));
             Gangs = Read(open, "gangs", r => new GangTuning(r));
@@ -56,6 +57,7 @@ namespace NeonFrost.Core.Defs.Tuning
         public CombatTuning Combat { get; }
         public DoorTuning Doors { get; }
         public EconomyTuning Economy { get; }
+        public EndingTuning Endings { get; }
         public EnemyTuning Enemies { get; }
         public FeedbackTuning Feedback { get; }
         public GangTuning Gangs { get; }
@@ -93,6 +95,7 @@ namespace NeonFrost.Core.Defs.Tuning
             "combat",
             "doors",
             "economy",
+            "endings",
             "enemies",
             "feedback",
             "gangs",

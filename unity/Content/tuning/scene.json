@@ -124,6 +124,13 @@
       "bank": ["#7a746a", "#eec670"]
     }
   },
+  "towerView": {
+    "tone": 0.72,
+    "backFollow": 0.4,
+    "frontFollow": 0.2,
+    "glowPerStage": 0.05,
+    "glowSeconds": 5
+  },
   "signs": {
     "maxCount": 5,
     "minWallTiles": 4,

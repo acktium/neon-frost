@@ -57,9 +57,14 @@ namespace NeonFrost.Presentation.Menu.Screens
 
         public void PaintWithSnow(List<UiItem> ui, in CityLook look, byte darkness)
         {
+            PaintWithSnow(ui, look, darkness, _snow);
+        }
+
+        internal void PaintWithSnow(List<UiItem> ui, in CityLook look, byte darkness, SnowFall snow)
+        {
             Paint(ui, look);
             PaintRow(ui, _pictures.Front, look, Sway(look.Seconds), 1f);
-            _snow.Paint(ui, look.Seconds);
+            snow.Paint(ui, look.Seconds);
             if (darkness > 0)
             {
                 ui.Add(UiItem.Panel(ScreenArt.Whole, new Rgba(6, 8, 20, darkness)));

@@ -90,7 +90,7 @@ namespace NeonFrost.Core.Api
             var session = new GameSession(content, run);
             if (isResting)
             {
-                session.Phase = SessionPhase.Rest;
+                session.Phase = CampfireService.IsAtSummit(content, run) ? SessionPhase.Summit : SessionPhase.Rest;
             }
             else
             {
@@ -150,6 +150,11 @@ namespace NeonFrost.Core.Api
                 return CommandResult.Done;
             }
 
+            if (Phase == SessionPhase.Summit && command.Kind == RunCommandKind.Decide)
+            {
+                return DecideTheEnd(command);
+            }
+
             if (Phase != SessionPhase.Rest || command.Kind == RunCommandKind.FinishRide)
             {
                 return CommandResult.Refused("");
@@ -176,7 +181,7 @@ namespace NeonFrost.Core.Api
 
         /// <summary>
         /// Spielstand zum Weiterspielen: der Beginn der laufenden Ebene oder Etage oder die Rast mit allen Entscheidungen bis
-        /// jetzt. Im Aufzug ist es schon der Beginn der nächsten Etage.
+        /// jetzt, ebenso auf der Spitze vor der Abstimmung. Im Aufzug ist es schon der Beginn der nächsten Etage.
         /// Nach dem Ende des Laufs gibt es keinen; dann ist das Ergebnis null.
         /// </summary>
         public SaveGame CreateSave()
@@ -187,12 +192,26 @@ namespace NeonFrost.Core.Api
                     // Verbrauchte Chips und ein fälliger Rückfall gelten auch nach Verlassen und Fortsetzen.
                     return Checkpoint.Settle(content, Run, Context.Floor, checkpoint);
                 case SessionPhase.Rest:
+                case SessionPhase.Summit:
                     return SaveCodec.Describe(content, Run, SaveWriter.Write(Run, isResting: true));
                 case SessionPhase.Elevator:
                     return SaveCodec.Describe(content, Run, SaveWriter.Write(Run, isResting: false));
                 default:
                     return null;
             }
+        }
+
+        // Erst jetzt steht das Ende fest: Boss, Funde und die letzte Stimme zählen mit.
+        private CommandResult DecideTheEnd(in RunCommand command)
+        {
+            CommandResult result = CampfireService.Decide(content, Run, command.Answer, command.OtherAnswer);
+            if (result.IsDone)
+            {
+                Run.Ending = EndingRules.Of(content.Tuning.Endings, Run).Id;
+                Phase = SessionPhase.Victory;
+            }
+
+            return result;
         }
 
         private void EnterFloor()
@@ -247,7 +266,9 @@ namespace NeonFrost.Core.Api
             Run.Statistics.FloorsDone++;
             if (Run.Floor >= content.Tuning.Run.FloorCount)
             {
-                Phase = SessionPhase.Victory;
+                // An dieser Marke erkennt auch ein Spielstand, dass nur noch die Abstimmung fehlt.
+                Run.HighestFloorDone = Run.Floor;
+                Phase = SessionPhase.Summit;
                 return;
             }
 

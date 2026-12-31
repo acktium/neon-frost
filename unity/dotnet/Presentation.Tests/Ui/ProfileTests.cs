@@ -74,6 +74,7 @@ namespace NeonFrost.Presentation.Tests.Ui
             game.StartRun();
             game.Session.Floor.Outcome = FloorOutcome.Completed;
             game.Wait(1f);
+            game.VoteOnTheSummit();
             Assert.That(game.App.Screen, Is.InstanceOf<EndScreen>());
             TextTests.Check(game.App.Frame.Ui, "Abspann");
             PlayerProfile profile = ProfileOf(saves);
@@ -81,6 +82,9 @@ namespace NeonFrost.Presentation.Tests.Ui
             Assert.That(profile.WinsByClass.Count, Is.EqualTo(2));
             Assert.That(profile.WinsByPair.Single().Key, Is.EqualTo("ghost+runner"));
             Assert.That(profile.BestWinSeconds, Is.GreaterThan(0f));
+            Assert.That(profile.Endings.Single(), Is.EqualTo(new System.Collections.Generic.KeyValuePair<string, int>(
+                game.Session.Run.Ending, 1)));
+            Assert.That(profile.DeepestFloor, Is.EqualTo(TestContent.Db.Tuning.Run.FloorCount));
         }
 
         [Test]
@@ -130,6 +134,7 @@ namespace NeonFrost.Presentation.Tests.Ui
             Assert.That(empty.App.Screen, Is.InstanceOf<TitleScreen>());
 
             string full = "laeufe=120\nsiege=60\nbestzeit=5000\ntiefste_ebene=10\nsumme.PlaySeconds=999999\nsumme.DamageDealt=9999999\n"
+                + string.Concat(TestContent.Real.Tuning.Endings.All.Select(ending => "ende." + ending.Id + "=3\n")) + "ende.unbekannt=1\n"
                 + "summe.Distance=48000\nwaffe.launcher=99999\nkaputt\nsieg_duo.medic+pyro=9\n"
                 + string.Concat(TestContent.Db.Classes.All.Select(playable => "sieg_klasse." + playable.Id + "=88\n"));
             saves.TrySave(SaveNames.Profile, full);
@@ -137,6 +142,7 @@ namespace NeonFrost.Presentation.Tests.Ui
             game.Choose(3);
             TextTests.Check(game.App.Frame.Ui, "volle Statistik");
             Assert.That(game.Shows("1 km"), Is.True);
+            Assert.That(game.Shows("6 von 6 gesehen"), Is.True);
             Assert.That(game.Shows("277 h 46 min"), Is.True);
         }
 

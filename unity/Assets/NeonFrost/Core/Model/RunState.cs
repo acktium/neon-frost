@@ -200,6 +200,9 @@ namespace NeonFrost.Core.Model
         /// <summary>Was sich die Stadt in diesem Lauf merkt.</summary>
         public CityMemory City { get; internal set; } = new CityMemory();
 
+        /// <summary>Kennung des Endes aus tuning/endings.json; leer, solange der Lauf nicht gewonnen ist.</summary>
+        public string Ending { get; internal set; } = "";
+
         /// <summary>Wahr, sobald der Hinweis zu verriegelten Türen in diesem Lauf schon kam; wird nicht gespeichert.</summary>
         internal bool KnowsLockedDoors { get; set; }
 

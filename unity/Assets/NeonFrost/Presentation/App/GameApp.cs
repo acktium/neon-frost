@@ -238,7 +238,8 @@ namespace NeonFrost.Presentation.App
             // Ton und HUD brauchen Ereignisse und echte Zeit; Musik und Menüklänge gibt es auch ohne Ebene.
             _audioDirector.Fill(Audio, new AudioInput
             {
-                Events = _events, Floor = floor, Scene = _flow.Scene, UiSounds = _flow.UiSounds, DeltaSeconds = realDeltaSeconds,
+                Events = _events, Floor = floor, Scene = _flow.Scene, Ending = Session?.Run.Ending,
+                UiSounds = _flow.UiSounds, DeltaSeconds = realDeltaSeconds,
                 IsPaused = _flow.IsPaused
             }, Settings);
             _flow.Paint(Frame, _events, realDeltaSeconds);

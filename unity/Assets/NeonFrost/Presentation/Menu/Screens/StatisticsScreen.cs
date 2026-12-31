@@ -21,6 +21,7 @@ namespace NeonFrost.Presentation.Menu.Screens
         private readonly PlayerProfile _profile;
         private readonly string _back;
         private readonly TextBlock _classBlock = new TextBlock();
+        private readonly string _endingNames;
         private string _classWins;
         private readonly List<KeyValuePair<string, string>> _runs = new List<KeyValuePair<string, string>>();
         private readonly List<KeyValuePair<string, string>> _fight = new List<KeyValuePair<string, string>>();
@@ -31,6 +32,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             _back = ScreenArt.BackHint(services);
             CollectRuns();
             CollectFight();
+            _endingNames = SeenEndings.Names(services, profile);
         }
 
         public override void Paint(List<UiItem> ui)
@@ -46,6 +48,14 @@ namespace NeonFrost.Presentation.Menu.Screens
                 NeonFrame.Box(ui, Services.Icons, place, HudStyle.Cyan);
                 _classBlock.Paint(ui, _classWins, new RectF(place.X + 24f, place.Y + 8f, Width - 48f, place.Height), HudStyle.NormalFont,
                     HudStyle.Text);
+            }
+
+            if (_endingNames != null)
+            {
+                var place = new RectF(LeftColumn, Top + 64f + _runs.Count * RowHeight + (_classWins == null ? 0f : 94f), Width, 34f);
+                NeonFrame.Box(ui, Services.Icons, place, HudStyle.Cyan);
+                ui.Add(TextFit.Line(new RectF(place.X + 24f, place.Y, Width - 48f, place.Height), _endingNames, HudStyle.NormalFont,
+                    HudStyle.Text));
             }
 
             PaintColumn(ui, 650f, texts.Get("menu.profile_fight"), _fight, HudStyle.OfBrother(1));
@@ -92,6 +102,7 @@ namespace NeonFrost.Presentation.Menu.Screens
             Add(_runs, "menu.stat_floors", StatisticKind.Floors);
             Add(_runs, "menu.stat_objectives", StatisticKind.Objectives);
             Add(_runs, "menu.profile_pair", BestPair() ?? none);
+            Add(_runs, "endings.title", SeenEndings.Count(Services, _profile));
             _classWins = ClassWins();
             Add(_runs, "menu.profile_classes", _classWins == null ? none : "");
         }

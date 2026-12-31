@@ -1,10 +1,11 @@
+using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Model;
 
 namespace NeonFrost.Core.Api
 {
     /// <summary>
     /// Fasst das Stadtgedächtnis zu dem zusammen, woran sich entscheidet, wie die Geschichte ausgeht. Welches Ende daraus folgt,
-    /// steht nicht hier.
+    /// sagt EndingRules.
     /// </summary>
     public readonly struct CityFate
     {
@@ -33,6 +34,22 @@ namespace NeonFrost.Core.Api
             Takeover = city.Gang + city.Police + System.Math.Max(0, Doom - Rescue) / 2;
             BrotherTrust = city.BrotherTrust;
             Quarrels = city.Quarrels;
+        }
+
+        /// <summary>
+        /// Der Weg mit dem größten Wert, sofern er weit genug führt. Halten sich Retten und ein böser Weg die Waage, bleibt es
+        /// offen; zwischen den beiden bösen entscheidet dann das Übernehmen.
+        /// </summary>
+        /// <param name="least">Ab diesem Wert zählt ein Weg.</param>
+        public CityPath PathFrom(int least)
+        {
+            int evil = System.Math.Max(Doom, Takeover);
+            if (System.Math.Max(Rescue, evil) < least || Rescue == evil)
+            {
+                return CityPath.Open;
+            }
+
+            return Rescue > evil ? CityPath.Rescue : Takeover >= Doom ? CityPath.Takeover : CityPath.Doom;
         }
 
         public static CityFate Of(RunState run)

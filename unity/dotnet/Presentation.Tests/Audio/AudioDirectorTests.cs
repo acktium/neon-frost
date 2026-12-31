@@ -4,6 +4,7 @@ using System.Linq;
 using NeonFrost.Core.Api;
 using NeonFrost.Core.Content;
 using NeonFrost.Core.Defs.Assets;
+using NeonFrost.Core.Defs.Tuning;
 using NeonFrost.Core.Math;
 using NeonFrost.Core.Model;
 using NeonFrost.Core.Services;
@@ -217,6 +218,23 @@ namespace NeonFrost.Presentation.Tests.Audio
                 case SimEventKind.PropUsed: return "xmas_tree";
                 default: return "";
             }
+        }
+
+        [Test]
+        public void TowerAndEndingsPlayTheUsualMusicUntilTheyHaveTheirOwn()
+        {
+            var director = new MusicDirector(_content);
+            MusicDef music = _content.Music;
+            foreach (EndingDef ending in _content.Tuning.Endings.All)
+            {
+                MusicWish wish = director.Choose(AudioScene.Victory, ending.Id, null, default, 1f, Frame60);
+                string moment = "ending_" + ending.Id;
+                string usual = music.States[music.StateByMoment[moment]].TargetId;
+                Assert.That(wish.Track, Is.EqualTo(music.Tracks.Contains(moment) ? moment : usual), ending.Id);
+                Assert.That(wish.Gain, Is.GreaterThan(0f), ending.Id);
+            }
+
+            Assert.That(director.Choose(AudioScene.Summit, "", null, default, 1f, Frame60).Track, Is.Not.Empty);
         }
 
         private MusicWish MusicIn(AudioScene scene)

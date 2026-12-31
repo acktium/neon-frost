@@ -132,6 +132,11 @@ namespace NeonFrost.Core.Run
                 CountHits(floor, events);
                 if (floor.Outcome != FloorOutcome.Running)
                 {
+                    if (session.Phase == SessionPhase.Summit)
+                    {
+                        session.Execute(RunCommand.Decide(0, 0));
+                    }
+
                     return Result(floor, level, OutcomeOf(floor.Outcome));
                 }
 

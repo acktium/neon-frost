@@ -1099,6 +1099,8 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `states.<kennung>.fadeInSeconds` | Kommazahl | 0 bis 30 | ja | Einblenden der neuen Musik in Sekunden |
 | `states.<kennung>.id` | Verweis | Kennung aus music | ja | Stück oder Schleife |
 | `states.<kennung>.id` | Verweis | Kennung aus sounds | ja | Stück oder Schleife |
+| `moments` | Objekt-Tabelle | ein Objekt mit einem Eintrag je Kennung | ja | besondere Augenblicke; steht unter demselben Namen ein Stück in tracks, spielt es, sonst die Musik von state |
+| `moments.<kennung>.state` | Text | Text, nicht leer | ja | Zustand aus states: seine Blenden und, ohne eigenes Stück, seine Musik |
 | `districts` | Objekt-Liste | 1 bis 50 Objekte | ja | Musik je Viertel |
 | `districts[].track` | Verweis | Kennung aus music | ja | Stück |
 | `districts[].floors` | Zahlen-Liste | 1 bis 20 Zahlen, je 1 bis 99 | ja | Ebenen des Viertels |
@@ -1870,6 +1872,49 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `incidents.maxActiveNpcs` | ganze Zahl | 1 bis 200 | ja | sind mehr Figuren in der Nähe der Brüder, beginnt nichts Neues |
 | `incidents.noPlaceSeconds` | Kommazahl | 1 bis 300 | ja | neuer Versuch, wenn es ruhig war, aber kein Vorfall Platz fand in Sekunden |
 
+## tuning/endings
+
+| Feld | Art | Erlaubt | Pflicht | Bedeutung |
+|---|---|---|---|---|
+| `pathFrom` | ganze Zahl | 1 bis 100 | ja | ab diesem Wert zählen Retten, Verdammen und Übernehmen als Weg der Stadt |
+| `summit` | Objekt | ein Objekt { ... } | ja | die Abstimmung nach dem letzten Boss; Texte in texts/campfire.json |
+| `summit.id` | Text | Text, nicht leer | ja | Kennung; danach heißen auch ihre Texte in texts/campfire.json |
+| `summit.first` | Objekt | ein Objekt { ... } | ja | erste Antwort; sie gilt auch, wenn sich die Brüder nicht einigen |
+| `summit.first.credits` | ganze Zahl | -1000 bis 1000 | nein, sonst 0 | Credits sofort; negativ kostet, aber nie mehr, als da ist |
+| `summit.first.healthFraction` | Kommazahl | 0 bis 1 | nein, sonst 0 | Lebensanteil, den jeder zu Beginn der nächsten Ebene dazubekommt |
+| `summit.first.gangTruce` | Ja/Nein | true oder false | nein, sonst false | Gangs mit Revier geben auf der nächsten Ebene freies Geleit |
+| `summit.first.closesShops` | Ja/Nein | true oder false | nein, sonst false | Läden sind auf der nächsten Ebene dunkel und darum teurer |
+| `summit.first.trust` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Vertrauen der Bewohner |
+| `summit.first.resistance` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Widerstand gegen den Tower |
+| `summit.first.festival` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Fest auf den Straßen |
+| `summit.first.fear` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Angst |
+| `summit.first.ruin` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Zerstörung |
+| `summit.first.gang` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Macht der Gangs |
+| `summit.first.police` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Wissen der Polizei |
+| `summit.second` | Objekt | ein Objekt { ... } | ja | zweite Antwort |
+| `summit.second.credits` | ganze Zahl | -1000 bis 1000 | nein, sonst 0 | Credits sofort; negativ kostet, aber nie mehr, als da ist |
+| `summit.second.healthFraction` | Kommazahl | 0 bis 1 | nein, sonst 0 | Lebensanteil, den jeder zu Beginn der nächsten Ebene dazubekommt |
+| `summit.second.gangTruce` | Ja/Nein | true oder false | nein, sonst false | Gangs mit Revier geben auf der nächsten Ebene freies Geleit |
+| `summit.second.closesShops` | Ja/Nein | true oder false | nein, sonst false | Läden sind auf der nächsten Ebene dunkel und darum teurer |
+| `summit.second.trust` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Vertrauen der Bewohner |
+| `summit.second.resistance` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Widerstand gegen den Tower |
+| `summit.second.festival` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Fest auf den Straßen |
+| `summit.second.fear` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Angst |
+| `summit.second.ruin` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Zerstörung |
+| `summit.second.gang` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Macht der Gangs |
+| `summit.second.police` | ganze Zahl | -10 bis 10 | nein, sonst 0 | Spur: Wissen der Polizei |
+| `endings` | Objekt-Liste | 1 bis 20 Objekte | ja | Enden nach Vorrang: Das erste, dessen Bedingungen stimmen, gilt; das letzte hat keine |
+| `endings[].id` | Text | Text, nicht leer | ja | Kennung; danach heißen seine Texte, seine Musik (ending_<Kennung>) und seine Zeile in der Statistik |
+| `endings[].path` | Auswahl | open, rescue, doom, takeover | nein, sonst open | Bedingung: Weg der Stadt |
+| `endings[].minBrotherTrust` | ganze Zahl | 0 bis 100 | nein, sonst 0 | Bedingung: mindestens so viel Vertrauen der Brüder |
+| `endings[].minQuarrels` | ganze Zahl | 0 bis 99 | nein, sonst 0 | Bedingung: mindestens so oft waren sie uneinig |
+| `endings[].maxQuarrels` | ganze Zahl | 0 bis 99 | nein, sonst 99 | Bedingung: höchstens so oft waren sie uneinig |
+| `endings[].minSecretRooms` | ganze Zahl | 0 bis 99 | nein, sonst 0 | Bedingung: so viele Geheimräume haben sie im Lauf betreten |
+| `endings[].sunShare` | Kommazahl | 0 bis 1 | ja | wie weit die Sonne aufgeht, 1 heißt ganz |
+| `endings[].snowWindFactor` | Kommazahl | -2 bis 2 | ja | Wind im Bild: seitliches Tempo als Anteil des Falltempos |
+| `endings[].lightColor` | Text | Text, nicht leer | ja | Farbe der Lichtpunkte und des Titels als #rrggbb |
+| `endings[].lightMotion` | Auswahl | drift, rise, fall, swing | ja | Bewegung der Lichtpunkte |
+
 ## tuning/enemies
 
 | Feld | Art | Erlaubt | Pflicht | Bedeutung |
@@ -2263,6 +2308,8 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `campLitPerFloor` | Kommazahl | 0 bis 1 | ja | Lagerfeuer: so viel heller wird die Stadt mit jeder geschafften Ebene |
 | `treeBlinkSeconds` | Kommazahl | 0,5 bis 30 | ja | so lange dauert ein Blinken des langsamsten Lichts am Weihnachtsbaum in Sekunden |
 | `sparkRiseSeconds` | Kommazahl | 0,2 bis 30 | ja | so lange steigt ein Funke aus der Feuertonne in Sekunden |
+| `endingLights` | ganze Zahl | 0 bis 100 | ja | Lichtpunkte im Bild eines Endes |
+| `endingLightPxPerSecond` | Kommazahl | 0 bis 200 | ja | mittleres Tempo der Lichtpunkte im Bild eines Endes in Pixeln je Sekunde |
 | `rideSeconds` | Kommazahl | 1 bis 60 | ja | so lange fährt der Aufzug im End Tower von einer Etage zur nächsten in Sekunden |
 | `rideLockSeconds` | Kommazahl | 0 bis 10 | ja | Aufzug: so lange nach der Abfahrt gilt noch kein Überspringen in Sekunden |
 | `rideLiftStart` | Kommazahl | 0 bis 260 | ja | Aufzug: so viele Pixel liegt die Stadt in der untersten Etage höher als im Titel |
@@ -2533,6 +2580,12 @@ ERZEUGT mit `Tools fields`. Nicht von Hand ändern: Die Angaben stehen beim Lese
 | `roofs.colors.hideout` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
 | `roofs.colors.police` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
 | `roofs.colors.bank` | Text-Liste | 2 Texte | ja | Deckung und Vordach als #rrggbb |
+| `towerView` | Objekt | ein Objekt { ... } | ja | Aussicht vom Balkon des Turms |
+| `towerView.tone` | Kommazahl | 0 bis 1 | ja | Helligkeit der Stadt; dunkler tritt sie hinter das Spielfeld zurück |
+| `towerView.backFollow` | Kommazahl | 0 bis 1 | ja | so weit wandern ferne Häuser mit der Kamera, 1 heißt ganz |
+| `towerView.frontFollow` | Kommazahl | 0 bis 1 | ja | so weit wandern nahe Häuser mit der Kamera |
+| `towerView.glowPerStage` | Kommazahl | 0 bis 1 | ja | Stärke des Feuerscheins, je Etage so viel mehr |
+| `towerView.glowSeconds` | Kommazahl | 0,5 bis 60 | ja | so lange dauert ein Auf und Ab des Feuerscheins in Sekunden |
 | `seasons` | Objekt | ein Objekt { ... } | ja | Aussehen der Jahreszeiten |
 | `seasons.leafCellPx` | Kommazahl | 60 bis 1000 | ja | Abstand der Blüten und Blätter in der Luft; kleiner heißt mehr Bilder je Ansicht in Pixeln |
 | `seasons.leafPxPerSecond` | Kommazahl | 0 bis 300 | ja | so schnell treiben sie bei vollem Wind in Pixeln je Sekunde |

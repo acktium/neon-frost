@@ -14,6 +14,9 @@ namespace NeonFrost.Presentation.Audio
 
         /// <summary>Fahrt zwischen zwei Etagen: Das Stück der Ebene läuft weiter.</summary>
         Elevator,
+
+        /// <summary>Abstimmung auf der Spitze des Turms.</summary>
+        Summit,
         GameOver,
         Victory
     }

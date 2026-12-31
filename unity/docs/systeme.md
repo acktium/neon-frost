@@ -37,6 +37,7 @@ Kein eigenes System: Sie laufen in den Systemen oben oder nur in Presentation. K
 | Raumkommentare, stiller Moment am Feuerfass | `Systems/{RoomTalk,QuietMoment}` | `tuning/city.json`, `texts/rooms.json` | RoomTalkTests |
 | Verkehr: Streifenwagen mit Durchfahrt, Ansage, Aufprall | `Systems/Traffic*` | `tuning/wanted.json` (`vehicle…`) | TrafficTests |
 | Verstecke: einsteigen, Zeugen, Suche, Herausziehen | `Services/Hideout*`, `Interactions/HideoutInteraction` | `tuning/hideout.json`; Haltezeiten am Prop | HideoutTests, HideoutHuntTests, HideoutViewTests |
+| Abstimmung auf der Spitze und Enden | `Run/EndingRules`, `Api/CityFate`, `Presentation/Menu/Screens/{SummitScreen,EndScreen}` | `tuning/endings.json`, `texts/endings.json` | EndingTests, EndingScreenTests |
 | Frage am Lagerfeuer und Stadtgedächtnis (Spuren, Folgen, Werte für die Enden) | `Services/{CampfireService,CityEffects}`, `Systems/CityEcho`, `Api/{CampfirePreview,CityFate}` | `tuning/campfire.json`, `texts/campfire.json` | CampfireTests, RestTests |
 | Terminal: fünf Funktionen, Wahl mit der Hack-Taste | `Systems/TerminalService` | `tuning/terminal.json` | TerminalTests |
 | Hilfestufe; Heiligabend-Modus nach Siegen | `Defs/Tuning/AssistTuning`, `Services/Spawner` | `tuning/assist.json`, `tuning/run.json` (`holiday…`) | ChoiceTests, CampfireTests, OptionTests |

@@ -119,6 +119,19 @@
       "id": "gameover"
     }
   },
+  "moments": {
+    "tower_explore": { "state": "explore" },
+    "tower_combat": { "state": "combat" },
+    "tower_boss": { "state": "boss" },
+    "tower_elevator": { "state": "explore" },
+    "tower_summit": { "state": "campfire" },
+    "ending_remembered": { "state": "xmas" },
+    "ending_rescued": { "state": "xmas" },
+    "ending_taken_over": { "state": "gameover" },
+    "ending_doomed": { "state": "gameover" },
+    "ending_two_ways": { "state": "menu" },
+    "ending_spring": { "state": "xmas" }
+  },
   "duck": {
     "boss": 0.84,
     "combatBase": 0.9,

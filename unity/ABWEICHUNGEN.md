@@ -139,7 +139,7 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 |---|---|---|---|
 | Spitze | Boss, Nebenauftrag, 12 bis 15 Gegner | nur der Boss und 12 Gegner | ruhiger Aufstieg, ein Ziel (W-10) |
 | Aufzugfahrt überspringen | einer genügt | erst, wenn beide es wollen | keiner verpasst das Gespräch |
-| Musik im Turm | eigene Stücke | das Stück des Viertels | Rechte an den neuen Stücken sind nicht geklärt |
+| Musik im Turm und zu den Enden | eigene Stücke | Namen stehen bereit (`moments` in `music/music.json`); bis ein Stück eingetragen ist, spielt ein vorhandenes | Rechte an den neuen Stücken sind nicht geklärt |
 | Alte Spielstände auf Ebene 10 | entfällt | beginnen in der Lobby | die Ebene hat jetzt fünf Etagen |
 | Geschenk vom Lagerfeuer, Stadtnachricht | je Etage | nur auf der ersten Etage; zwischen den Etagen keine Rast | der Turm ist ein zusammenhängender Aufstieg |
 
@@ -165,11 +165,19 @@ Reißt ein Angriff eine Grenze aus `Content/tuning/calm.json`, ändert sich der 
 | Schritte und Spuren ohne Schnee | eigene Klänge | derselbe Schritt, leiser; Spuren nur bei Regen | es gibt keinen anderen Schrittklang |
 | Spielstände von davor | - | laufen im Winter weiter | ein Lauf ändert sich nicht mittendrin |
 
+## Enden und Aussicht
+
+| Was | Vorlage | Hier | Warum |
+|---|---|---|---|
+| Geheimes Ende | in der Vorlage nicht erreichbar | nie gestritten, Vertrauen der Brüder hoch, Stadt gerettet, mindestens fünf Geheimräume | ein Ende, das niemand sehen kann, ist ein leeres Versprechen (W-19) |
+| Letzte Entscheidung | keine gemeinsame | Abstimmung auf der Spitze nach dem Boss, wie am Lagerfeuer; "behalten" wiegt schwerer als eine Lagerfeuerfrage | die Brüder entscheiden das Ende zusammen; ohne sie wären böse Enden fast unerreichbar |
+| Offenes Ende | keines | "Neon-Frühling", wenn kein anderes passt | jeder Lauf soll einen Ausgang haben, der stimmt |
+| Vorrang | aus Texten erraten | feste Kennung, Reihenfolge in `tuning/endings.json` | prüfbar und einstellbar |
+| Aussicht vom Turm | Stadt ringsum | Bildstreifen nördlich des Balkons auf den Etagen 1 bis 4; die Spitze hat keinen Balkon | wenige große Bilder, der Prozessor ist der Engpass |
+
 ## Fehlt noch
 Was es in der Vorlage gibt und hier noch nicht. Diese Liste ist die einzige Stelle dafür: Wer etwas davon baut, streicht die Zeile; wer
 etwas weglässt, trägt es ein. Quelle: Abschnitte SPAETER in `docs/vorlage/`. Was oben mit "fehlt" steht, gehört dazu.
-
-**Vier Enden (Stadt retten, verdammen, übernehmen, dazu die Brüder):** Die Werte liegen in `Core/Api/CityFate.cs`, die Enden selbst fehlen.
 
 **Welt und Haus**
 - Fliegende Drohnen, schwebende Schilder und Leuchtkanten an Dächern; die Minikarte zeigt Innenräume statt geschlossener Häuser.
@@ -187,7 +195,8 @@ etwas weglässt, trägt es ein. Quelle: Abschnitte SPAETER in `docs/vorlage/`. W
 - Ruf je Viertel; das Stadtgedächtnis gilt für die ganze Stadt.
 - Kommentare der Brüder zu Wetter, Nachrichten und Kälte.
 - Zuschauer, die bei Vorfällen stehen bleiben.
-- Bosse friedlich lösen: verhandeln oder vertreiben.
+- Bosse friedlich lösen: verhandeln oder vertreiben. Auch N.I.K.O.L.A.U.S. lässt nicht mit sich reden.
+- Eigene Leitfarbe je Etage im End Tower: Die Leitfarbe einer Ebene wird bisher nirgends gezeichnet.
 - Belohnung je nach Lösungsweg eines Auftrags.
 
 **Polizei und Vorfälle**

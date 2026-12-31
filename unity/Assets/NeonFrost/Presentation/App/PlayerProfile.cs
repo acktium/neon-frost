@@ -34,6 +34,9 @@ namespace NeonFrost.Presentation.App
         /// <summary>Siege je Duo; beide Kennungen alphabetisch mit + verbunden.</summary>
         public SortedDictionary<string, int> WinsByPair { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
 
+        /// <summary>Wie oft jedes Ende kam; Kennungen aus tuning/endings.json.</summary>
+        public SortedDictionary<string, int> Endings { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
         public SortedDictionary<string, int> BossKills { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
         public SortedDictionary<string, int> WeaponKills { get; } = new SortedDictionary<string, int>(StringComparer.Ordinal);
 
