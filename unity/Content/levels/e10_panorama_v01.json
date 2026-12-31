@@ -68,9 +68,9 @@
     {"id": 4, "kind": "shop", "tileRect": [13, 26, 5, 5], "owner": "civil", "restricted": false, "use": "shop"}
   ],
   "buildings": [
-    {"kind": "bar", "owner": "civil", "restricted": false, "rooms": [0], "outerTileRects": [[21, 18, 14, 7]]},
     {"kind": "lab", "owner": "corp", "restricted": true, "rooms": [1], "outerTileRects": [[7, 18, 10, 8]]},
     {"kind": "factory", "owner": "corp", "restricted": true, "rooms": [2], "outerTileRects": [[39, 18, 10, 8]]},
+    {"kind": "vault", "owner": "civil", "restricted": false, "rooms": [3], "outerTileRects": [[39, 27, 5, 5]]},
     {"kind": "shop", "owner": "civil", "restricted": false, "rooms": [4], "outerTileRects": [[12, 25, 7, 7]]}
   ],
   "cutCorners": [],

@@ -14,6 +14,8 @@ namespace NeonFrost.Core.World
         private const int ObjectiveCount = 1;
 
         private const int MaxShops = 1;
+
+        // Weniger Auswahl ist kein Laden.
         private const int MinWares = 3;
 
         // Laden oder Automat: Zwischen den Etagen gibt es kein Lagerfeuer.

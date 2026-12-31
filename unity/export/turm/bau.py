@@ -63,7 +63,8 @@ class Karte:
         self.boden(zeichen, *rechtecke)
 
     def raum(self, art, rechteck, boden, besitzer="corp", gesperrt=None, nutzung=None, haus=None, wand="#"):
-        """Legt einen Raum an und zieht Wände, wo noch keine stehen. Räume mit demselben haus bilden ein Gebäude."""
+        """Legt einen Raum an und zieht Wände, wo noch keine stehen. Räume mit demselben haus bilden ein Gebäude mit
+        einem Dach. Räume mit Glaswänden (wand="W") bekommen keines: In Glasbar und Serverkern sieht man hinein."""
         x, y, w, h = rechteck
         nummer = len(self.raeume)
         gesperrt = besitzer == "corp" if gesperrt is None else gesperrt
@@ -78,7 +79,8 @@ class Karte:
         if nutzung:
             raum["use"] = nutzung
         self.raeume.append(raum)
-        self.haeuser.setdefault(haus or nummer, []).append(nummer)
+        if wand != "W":
+            self.haeuser.setdefault(haus or nummer, []).append(nummer)
         if nutzung in ("shop", "bar", "club", "clinic", "weaponShop"):
             self._zone("safe", rechteck, nummer)
         if art == "secret":
@@ -223,10 +225,10 @@ class Karte:
         haeuser = []
         for nummern in self.haeuser.values():
             erster = self.raeume[nummern[0]]
-            if erster["kind"] == "secret":
-                continue
+            # Ein alleinstehender Geheimraum sieht von außen aus wie ein Lagerraum; sonst verriete ihn das fehlende Dach.
+            art = "vault" if erster["kind"] == "secret" else erster["kind"]
             aussen = [[x - 1, y - 1, w + 2, h + 2] for x, y, w, h in (self.raeume[n]["tileRect"] for n in nummern)]
-            haeuser.append({"kind": erster["kind"], "owner": erster["owner"], "restricted": erster["restricted"],
+            haeuser.append({"kind": art, "owner": erster["owner"], "restricted": erster["restricted"],
                             "rooms": nummern, "outerTileRects": aussen})
         return haeuser
 

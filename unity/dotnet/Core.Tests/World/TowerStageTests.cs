@@ -59,8 +59,8 @@ namespace NeonFrost.Core.Tests.World
 
             // Auch die vollste Etage bleibt unter der leersten Karte der Spitze.
             ContentDb content = TestContent.Real;
-            int top = content.Floors.All.Single(floor => floor.Number == 10).Levels
-                .Min(id => content.Levels[id].Spawns.Count(IsEnemy));
+            int top = content.Levels.All.Where(level => level.Floor == 10 && !level.IsStage)
+                .Min(level => level.Spawns.Count(IsEnemy));
             Assert.That(counts.Last(), Is.LessThanOrEqualTo(top));
         }
 
@@ -75,7 +75,8 @@ namespace NeonFrost.Core.Tests.World
 
         [TestCase("\"kind\": \"locker\"", "\"kind\": \"shelf\"", "Verstecke: 0")]
         [TestCase("\"kind\": \"balcony\"", "\"kind\": \"lobby\"", "Balkon: 0")]
-        [TestCase("\"kind\": \"(streetlamp|neon_sign)\"(.*?)\"variant\": \\d", "\"kind\": \"plant\"$2\"variant\": 0", "schaltbare Lampen: 0")]
+        [TestCase("\"kind\": \"(streetlamp|neon_sign)\"(.*?)\"variant\": \\d",
+            "\"kind\": \"plant\"$2\"variant\": 0", "schaltbare Lampen: 0")]
         public void AMissingPartOfAStageIsReported(string pattern, string replacement, string expected)
         {
             ContentLoadResult changed = LoadLobby(Regex.Replace(LobbyText(), pattern, replacement));

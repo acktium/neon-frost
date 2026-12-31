@@ -16,7 +16,7 @@
   ],
   "elevator": {"xPx": 2016, "yPx": 432, "tileRect": [41, 8, 2, 2], "prop": "p51"},
   "landmarks": {"mainPx": [1128, 696], "quietPx": [408, 1032], "discoveryPx": [552, 1416]},
-  "legend": {"_": "void", "=": "street", ".": "sidewalk", "*": "snow", "s": "floor_shop", "o": "floor_office", "v": "floor_vault", "#": "wall", "X": "wall_steel", "W": "window", "D": "door", "L": "door_locked"},
+  "legend": {"_": "void", "=": "street", ".": "sidewalk", "*": "snow", "h": "floor_home", "s": "floor_shop", "o": "floor_office", "v": "floor_vault", "#": "wall", "X": "wall_steel", "W": "window", "D": "door", "L": "door_locked"},
   "tiles": [
     "________________________________________________",
     "________________________________________________",
@@ -35,13 +35,13 @@
     "___W####D###.....==============....#ooooooooW___",
     "___#.............==============....#ooooooooW___",
     "___W.............==============....Doooooooo#___",
-    "___W.********....==============....#ooooooooW___",
-    "___#.********.........====.........#ooooooooW___",
-    "___W.********.........====.........####D#####___",
-    "___W.********.........====.........#vvvvvvvvW___",
-    "___#.********X....X...====...X.....#vvvvvvvvW___",
-    "___W.********.........====.........#vvvvvvvv#___",
-    "___W.********.........====.........LvvvvvvvvW___",
+    "___W.hhhhhhhh....==============....#ooooooooW___",
+    "___#.hhhhhhhh.........====.........#ooooooooW___",
+    "___W.hhhhhhhh.........====.........####D#####___",
+    "___W.hhhhhhhh.........====.........#vvvvvvvvW___",
+    "___#.hhhhhhhhX....X...====...X.....#vvvvvvvvW___",
+    "___W.hhhhhhhh.........====.........#vvvvvvvv#___",
+    "___W.hhhhhhhh.........====.........LvvvvvvvvW___",
     "___#..................====.........#vvvvvvvvW___",
     "___W..................====.........#vvvvvvvv#___",
     "___X#WW#WW#WW#W.......====.......W#WW#WW#WW#X___",
@@ -64,7 +64,8 @@
   ],
   "buildings": [
     {"kind": "shop", "owner": "civil", "restricted": false, "rooms": [0], "outerTileRects": [[3, 7, 9, 8]]},
-    {"kind": "office", "owner": "corp", "restricted": true, "rooms": [1, 2], "outerTileRects": [[35, 13, 10, 7], [35, 19, 10, 8]]}
+    {"kind": "office", "owner": "corp", "restricted": true, "rooms": [1, 2], "outerTileRects": [[35, 13, 10, 7], [35, 19, 10, 8]]},
+    {"kind": "vault", "owner": "civil", "restricted": false, "rooms": [3], "outerTileRects": [[9, 27, 5, 5]]}
   ],
   "cutCorners": [],
   "zones": [

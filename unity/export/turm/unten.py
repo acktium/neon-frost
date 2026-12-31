@@ -7,7 +7,7 @@ def lobby(inhalte):
     k = Karte("e10_lobby_v01", "lobby", "Nordpol-Tower - Lobby", 48, 34, inhalte)
     k.boden(".", (4, 8, 40, 18), (15, 26, 18, 4), (17, 30, 14, 2))
     k.boden("=", (22, 18, 4, 14), (17, 10, 14, 8), (31, 10, 12, 2))
-    k.boden("*", (5, 17, 8, 7))
+    k.boden("h", (5, 17, 8, 7))
     k.huelle("#WW")
     k.boden("*", (12, 5, 24, 2))
     k.balkon((12, 5, 24, 2))
@@ -105,7 +105,7 @@ def sicherheit(inhalte):
     haus = "zellenblock"
     k.raum("police", (15, 15, 5, 3), "v", haus=haus, wand="X")
     k.raum("police", (15, 19, 5, 4), "v", haus=haus, wand="X")
-    geheim = k.raum("secret", (15, 24, 5, 3), "v", "civil")
+    geheim = k.raum("secret", (15, 24, 5, 3), "v", "civil", haus=haus)
     k.raum("police", (21, 15, 4, 12), "f", haus=haus)
     leitung = k.raum("office", (26, 15, 5, 7), "o", haus=haus)
     k.raum("police", (26, 23, 5, 4), "v", haus=haus, wand="X")

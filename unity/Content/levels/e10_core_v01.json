@@ -77,11 +77,11 @@
     {"id": 5, "kind": "secret", "tileRect": [12, 39, 2, 3], "owner": "civil", "restricted": false}
   ],
   "buildings": [
-    {"kind": "lab", "owner": "corp", "restricted": true, "rooms": [0], "outerTileRects": [[19, 20, 10, 10]]},
     {"kind": "lab", "owner": "corp", "restricted": true, "rooms": [1], "outerTileRects": [[3, 15, 9, 8]]},
     {"kind": "vault", "owner": "corp", "restricted": true, "rooms": [2], "outerTileRects": [[36, 15, 9, 8]]},
     {"kind": "shop", "owner": "civil", "restricted": false, "rooms": [3], "outerTileRects": [[3, 27, 8, 8]]},
-    {"kind": "factory", "owner": "corp", "restricted": true, "rooms": [4], "outerTileRects": [[37, 27, 8, 8]]}
+    {"kind": "factory", "owner": "corp", "restricted": true, "rooms": [4], "outerTileRects": [[37, 27, 8, 8]]},
+    {"kind": "vault", "owner": "civil", "restricted": false, "rooms": [5], "outerTileRects": [[11, 38, 4, 5]]}
   ],
   "cutCorners": [],
   "zones": [
