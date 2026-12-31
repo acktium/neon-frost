@@ -95,7 +95,7 @@
     "gang_flee": ["Bullen! Weg hier!", "Abhauen!", "Das war es noch nicht!"],
     "gang_job": ["Abgemacht. Die anderen kommen gleich. Haltet euch bereit."],
     "gang_toll": ["Bezahlt ist bezahlt. Lasst sie durch!"],
-    "singer": ["♪ Stille Nacht ... ♪", "♪ O Tannenbaum ... ♪", "♪ Leise rieselt der Schnee ... ♪", "♪ Alle Jahre wieder ... ♪"],
+    "singer": ["~ Stille Nacht ... ~", "~ O Tannenbaum ... ~", "~ Leise rieselt der Schnee ... ~", "~ Alle Jahre wieder ... ~"],
     "santa_thanks": ["Hohoho ... hier, für euch. Hick."],
     "merc_hired": ["Deal. Wer ist dran?"]
   }
